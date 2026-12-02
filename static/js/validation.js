@@ -163,6 +163,17 @@ export function validateExamJSON(jsonString) {
             questions: normalizedQuestions
         };
 
+        const rawCreatedAt = raw.createdAt !== undefined ? raw.createdAt : raw.created_at;
+        if (rawCreatedAt !== undefined && rawCreatedAt !== null && rawCreatedAt !== '') {
+            if (typeof rawCreatedAt !== 'string' || Number.isNaN(Date.parse(rawCreatedAt.trim()))) {
+                return {
+                    valid: false,
+                    message: "Invalid 'createdAt' field. Use a valid ISO date string (e.g. '2026-11-21' or '2026-11-21T12:00:00Z')."
+                };
+            }
+            normalizedExam.createdAt = rawCreatedAt.trim();
+        }
+
         return { valid: true, data: normalizedExam };
     } catch (e) {
         let lineNum = 1;

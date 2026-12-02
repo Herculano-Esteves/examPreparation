@@ -1,0 +1,610 @@
+{
+  "title": {
+    "pt": "Exame 12 — Protocolos de Tempo Real (RTP, RTCP, SIP, SDP e H.323)",
+    "en": "Exam 12 — Real-Time Protocols (RTP, RTCP, SIP, SDP, and H.323)"
+  },
+  "description": {
+    "pt": "24 questões (17 escolha múltipla, 4 V/F, 3 desenvolvimento) | Exame autónomo sobre protocolos para aplicações conversacionais e de tempo real. Cobre o protocolo RTP sobre UDP (RFC 3550), campos exatos do cabeçalho RTP (Payload Type, Sequence Number, Timestamp em silêncio e SSRC), ausência de garantias QoS nos routers, streaming com RTSP/RTP, relatórios RTCP (RR, SR, SDES), sincronização de fluxos, escalabilidade de 5% da largura de banda RTCP, sinalização SIP/SDP (RFC 3261), negociação 606, registadores e proxies multidomínio, e comparação SIP vs H.323.",
+    "en": "24 questions (17 multiple choice, 4 T/F, 3 written) | Standalone exam on real-time and conversational multimedia protocols. Covers RTP over UDP (RFC 3550), exact RTP header fields (Payload Type, Sequence Number, Timestamp during silence, and SSRC), lack of router QoS guarantees, RTSP/RTP video streaming, RTCP packet types (RR, SR, SDES), cross-stream lip-sync, 5% RTCP bandwidth scaling, SIP/SDP call setup (RFC 3261), 606 negotiation, SIP registrars and multi-domain proxies, and SIP vs H.323 comparison."
+  },
+  "createdAt": "2026-11-21",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como se posiciona o protocolo RTP (RFC 3550) na pilha protocolar da Internet e que funcionalidades acrescenta ao UDP?",
+        "en": "How is RTP (RFC 3550) positioned in the Internet protocol stack and what functionality does it add on top of UDP?"
+      },
+      "options": {
+        "pt": [
+          "O RTP é um protocolo da camada de rede executado nos routers intermédios, fornecendo encaminhamento prioritário, reserva de largura de banda e retransmissão automática sobre IP.",
+          "O RTP executa nos sistemas finais como biblioteca que estende a interface de transporte UDP, fornecendo identificação de tipo de payload, numeração de sequência e marcação temporal (timestamping).",
+          "O RTP substitui completamente os números de porto e endereços IP do UDP por identificadores de sessão SDP, garantindo interoperabilidade através de ligações TCP orientadas à conexão.",
+          "O RTP opera acima do HTTP na camada aplicacional dos servidores proxy, fornecendo controlo de pausa/reposicionamento em banda e compressão automática de fluxos PCM para GSM."
+        ],
+        "en": [
+          "RTP is a network-layer protocol executed on intermediate routers, providing priority packet forwarding, bandwidth reservation, and automatic link retransmission over IP.",
+          "RTP runs in end systems as a library extending the UDP transport interface, providing payload type identification, packet sequence numbering, and timestamping.",
+          "RTP completely replaces UDP port numbers and IP addresses with SDP session identifiers, ensuring interoperability across connection-oriented TCP transport streams.",
+          "RTP operates above HTTP at the application layer on proxy servers, providing in-band pause/seek session control and automatic transcoding from PCM to GSM."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O RTP (RFC 3550) é executado nos sistemas finais e os seus pacotes são encapsulados em segmentos UDP. As bibliotecas RTP fornecem uma interface da camada de transporte que estende o UDP (portos e endereços IP) com identificação do tipo de payload, numeração de sequência e timestamping, permitindo interoperabilidade entre aplicações VoIP que implementem RTP.",
+        "en": "RTP (RFC 3550) runs in end systems and its packets are encapsulated in UDP segments. RTP libraries provide a transport-layer interface extending UDP (port numbers, IP addresses) with payload type identification, packet sequence numbering, and timestamping, enabling interoperability across RTP-compliant VoIP applications."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Como os pacotes RTP transportam números de sequência e timestamps para áudio e vídeo em tempo real, os routers intermédios da Internet inspecionam o cabeçalho RTP para dar prioridade a estes pacotes e garantir QoS temporal.",
+        "en": "Because RTP packets carry sequence numbers and timestamps for real-time audio and video, intermediate Internet routers inspect the RTP header to prioritise those packets and guarantee timely delivery (QoS)."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O RTP não fornece qualquer mecanismo para assegurar entrega atempada ou outras garantias de QoS: o encapsulamento RTP é visto apenas pelos sistemas finais (não pelos routers intermédios), continuando os routers a fornecer serviço *best-effort*.",
+        "en": "False. RTP provides no mechanism to ensure timely data delivery or other QoS guarantees: RTP encapsulation is seen only at end systems (not by intermediate routers), and routers continue to provide best-effort service."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No envio de voz PCM a 64 kbps em blocos de 20 ms sobre RTP, como são empacotados os dados e como reage o RTP se o emissor alterar a codificação áudio a meio de uma conferência?",
+        "en": "When transmitting 64 kbps PCM voice in 20 ms chunks over RTP, how is audio data packetised and how does RTP handle an encoding change mid-conference?"
+      },
+      "options": {
+        "pt": [
+          "Recolhe blocos de 160 bytes a cada 20 ms, junta o cabeçalho RTP e encapsula o conjunto num segmento UDP; o cabeçalho RTP indica a codificação em cada pacote, permitindo alterá-la durante a chamada.",
+          "Recolhe blocos de 320 bytes a cada 20 ms, junta o cabeçalho UDP e encapsula o conjunto num pacote RTP; para alterar a codificação o emissor tem de encerrar a sessão e abrir outra porta.",
+          "Recolhe blocos de 160 bytes a cada 20 ms dentro de pacotes RTCP dedicados; se a codificação mudar durante a conferência, os routers intermédios reescrevem o campo Payload Type.",
+          "Recolhe blocos de 160 bits a cada 20 ms em segmentos TCP persistentes; a codificação é negociada uma única vez antes da transmissão e permanece imutável até ao fim da chamada."
+        ],
+        "en": [
+          "It collects 160-byte chunks every 20 ms, adds the RTP header, and encapsulates the RTP packet in a UDP segment; the RTP header specifies encoding per packet, letting the sender switch mid-call.",
+          "It collects 320-byte chunks every 20 ms, adds the UDP header, and encapsulates it in an RTP packet; changing encoding mid-conference requires tearing down the session and opening a new port.",
+          "It collects 160-byte chunks every 20 ms inside dedicated RTCP packets; if the sender switches audio encoding during the conference, intermediate routers rewrite the Payload Type field.",
+          "It collects 160-bit chunks every 20 ms over persistent TCP segments; the audio encoding is fixed once before transmission and cannot change until the conference terminates."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A 64 kbps ($8\\text{ kbytes/s}$), a aplicação recolhe blocos de 20 ms = 160 bytes, junta o cabeçalho RTP formando o pacote RTP e encapsula-o num segmento UDP. Como cada cabeçalho RTP indica o tipo de codificação áudio desse pacote, o emissor pode mudar de codificação durante a conferência.",
+        "en": "For 64 kbps PCM voice ($8\\text{ kbytes/s}$), the application collects 20 ms chunks = 160 bytes, prepends the RTP header to form an RTP packet, and encapsulates it in a UDP segment. Because each RTP header indicates the audio encoding used in that packet, the sender can switch encodings during the call."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No campo *Payload Type* (7 bits) da norma RTP (RFC 3550 / perfil AVP), qual das seguintes opções apresenta corretamente os códigos numéricos padrão para áudio e vídeo?",
+        "en": "In the 7-bit *Payload Type* field of the RTP standard (RFC 3550 / AVP profile), which option accurately lists the standard numeric codes for audio and video?"
+      },
+      "options": {
+        "pt": [
+          "PT 0: GSM 13 kbps; PT 3: PCM $\\mu$-law 64 kbps; PT 7: LPC 2,4 kbps; PT 26: H.261; PT 31: MPEG2 vídeo; PT 33: Motion JPEG.",
+          "PT 0: PCM $\\mu$-law 64 kbps; PT 3: LPC 2,4 kbps; PT 7: GSM 13 kbps; PT 26: Motion JPEG; PT 31: MPEG2 vídeo; PT 33: H.261.",
+          "PT 0: PCM $\\mu$-law 64 kbps; PT 3: GSM 13 kbps; PT 7: LPC 2,4 kbps; PT 26: Motion JPEG; PT 31: H.261; PT 33: MPEG2 vídeo.",
+          "PT 0: PCM $\\mu$-law 64 kbps; PT 3: G.723.1 5,3 kbps; PT 7: GSM 13 kbps; PT 26: MPEG4 vídeo; PT 31: H.261; PT 33: Motion JPEG."
+        ],
+        "en": [
+          "PT 0: GSM 13 kbps; PT 3: PCM $\\mu$-law 64 kbps; PT 7: LPC 2.4 kbps; PT 26: H.261; PT 31: MPEG2 video; PT 33: Motion JPEG.",
+          "PT 0: PCM $\\mu$-law 64 kbps; PT 3: LPC 2.4 kbps; PT 7: GSM 13 kbps; PT 26: Motion JPEG; PT 31: MPEG2 video; PT 33: H.261.",
+          "PT 0: PCM $\\mu$-law 64 kbps; PT 3: GSM 13 kbps; PT 7: LPC 2.4 kbps; PT 26: Motion JPEG; PT 31: H.261; PT 33: MPEG2 video.",
+          "PT 0: PCM $\\mu$-law 64 kbps; PT 3: G.723.1 5.3 kbps; PT 7: GSM 13 kbps; PT 26: MPEG4 video; PT 31: H.261; PT 33: Motion JPEG."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Os códigos padrão do perfil RTP/AVP são: PT 0 = PCM $\\mu$-law (64 kbps), PT 3 = GSM (13 kbps), PT 7 = LPC (2,4 kbps), PT 26 = Motion JPEG, PT 31 = H.261 e PT 33 = MPEG2 vídeo. As restantes opções permutam os códigos ou os débitos.",
+        "en": "The standard RTP/AVP codes are: PT 0 = PCM $\\mu$-law (64 kbps), PT 3 = GSM (13 kbps), PT 7 = LPC (2.4 kbps), PT 26 = Motion JPEG, PT 31 = H.261, and PT 33 = MPEG2 video. The distractors swap those numeric codes or bitrates."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quais são os tamanhos exatos em bits dos quatro campos principais do cabeçalho RTP e a função do campo *Sequence Number*?",
+        "en": "What are the exact bit widths of the four primary RTP header fields and the role of the *Sequence Number* field?"
+      },
+      "options": {
+        "pt": [
+          "Payload type (8 bits), Sequence # (16 bits), Timestamp (16 bits), SSRC (32 bits); o Sequence # incrementa por cada byte enviado para calcular a taxa de codificação.",
+          "Payload type (7 bits), Sequence # (32 bits), Timestamp (16 bits), SSRC (32 bits); o Sequence # identifica unicamente a fonte de áudio ou vídeo na sessão multicast.",
+          "Payload type (7 bits), Sequence # (16 bits), Timestamp (32 bits), SSRC (16 bits); o Sequence # é incrementado de forma fixa mesmo durante períodos de silêncio sem envio de pacotes.",
+          "Payload type (7 bits), Sequence # (16 bits), Timestamp (32 bits), SSRC (32 bits); o Sequence # incrementa +1 por cada pacote RTP enviado para detetar perdas e restaurar a ordem."
+        ],
+        "en": [
+          "Payload type (8 bits), Sequence # (16 bits), Timestamp (16 bits), SSRC (32 bits); Sequence # increments per transmitted byte to measure encoding bitrate.",
+          "Payload type (7 bits), Sequence # (32 bits), Timestamp (16 bits), SSRC (32 bits); Sequence # uniquely identifies the audio or video stream source in the multicast session.",
+          "Payload type (7 bits), Sequence # (16 bits), Timestamp (32 bits), SSRC (16 bits); Sequence # increments at a constant rate even during silent periods when no packets are sent.",
+          "Payload type (7 bits), Sequence # (16 bits), Timestamp (32 bits), SSRC (32 bits); Sequence # increments by 1 for each RTP packet sent to detect packet loss and restore sequence order."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "No cabeçalho RTP (RFC 3550), os tamanhos são: Payload type (7 bits), Sequence # (16 bits), Timestamp (32 bits) e SSRC (32 bits). O *Sequence #* incrementa em 1 por cada pacote RTP efetivamente enviado, servindo para detetar perda de pacotes e restaurar a sequência correta.",
+        "en": "In the RTP header (RFC 3550), the field widths are: Payload type (7 bits), Sequence # (16 bits), Timestamp (32 bits), and SSRC (32 bits). The Sequence # increments by one for each RTP packet sent, allowing the receiver to detect packet loss and restore packet order."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Uma aplicação VoIP RTP utiliza um relógio de amostragem de $8\\text{ kHz}$ ($125\\,\\mu\\text{s}$ por tick) e gera blocos de 160 amostras ($20\\text{ ms}$) quando a fonte está ativa. O pacote com número de sequência `50` e timestamp `8000` é gerado em $t = 1000\\text{ ms}$. Segue-se um silêncio de $80\\text{ ms}$ (4 intervalos sem envio de pacotes), após o qual o pacote seguinte é gerado em $t = 1100\\text{ ms}$ ($100\\text{ ms}$ após o início do pacote `50`).",
+        "en": "A VoIP RTP application uses an $8\\text{ kHz}$ sampling clock ($125\\,\\mu\\text{s}$ per tick) and produces 160-sample ($20\\text{ ms}$) chunks while active. The packet with sequence number `50` and timestamp `8000` is generated at $t = 1000\\text{ ms}$. After an $80\\text{ ms}$ silent period (4 intervals with no packets sent), the next packet is generated at $t = 1100\\text{ ms}$ ($100\\text{ ms}$ after the start of packet `50`)."
+      },
+      "question": {
+        "pt": "Quais serão os valores de `Sequence #` e `Timestamp` do próximo pacote RTP enviado em $t = 1100\\text{ ms}$?",
+        "en": "What will be the `Sequence #` and `Timestamp` values in the next RTP packet transmitted at $t = 1100\\text{ ms}$?"
+      },
+      "options": {
+        "pt": [
+          "`Sequence # = 55` e `Timestamp = 8800`, pois ambos os contadores avançam de forma idêntica durante períodos de silêncio sem pacotes.",
+          "`Sequence # = 51` e `Timestamp = 8800`, pois o n.º de sequência sobe +1 por pacote enviado e o timestamp continua a avançar no silêncio (+800).",
+          "`Sequence # = 51` e `Timestamp = 8160`, pois tanto o n.º de sequência como o timestamp param no silêncio e avançam apenas uma unidade (+160).",
+          "`Sequence # = 55` e `Timestamp = 8160`, pois os pacotes omitidos no silêncio incrementam a sequência mas mantêm o mesmo valor de timestamp."
+        ],
+        "en": [
+          "`Sequence # = 55` and `Timestamp = 8800`, because both counters continue incrementing at a constant rate during silent intervals.",
+          "`Sequence # = 51` and `Timestamp = 8800`, because sequence number increments by +1 per sent packet while the timestamp clock keeps advancing during silence ($100\\text{ ms} / 125\\,\\mu\\text{s} = 800$).",
+          "`Sequence # = 51` and `Timestamp = 8160`, because both sequence number and timestamp pause during silent intervals and advance by only one chunk (160).",
+          "`Sequence # = 55` and `Timestamp = 8160`, because silent intervals increment the sequence counter while holding the sampling timestamp fixed."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O campo *Timestamp* (32 bits) regista o instante de amostragem do primeiro byte do pacote: a $8\\text{ kHz}$ avança 1 por cada $125\\,\\mu\\text{s}$ (+160 por cada 20 ms) e **continua a aumentar a taxa constante mesmo quando a fonte está inativa** ($100\\text{ ms} / 0{,}125\\text{ ms} = 800$ ticks $\\Rightarrow 8000 + 800 = 8800$). Já o *Sequence #* só incrementa +1 por cada pacote RTP efetivamente enviado (`50` $\\rightarrow$ `51`).",
+        "en": "The 32-bit *Timestamp* records the sampling instant of the packet's first byte: at $8\\text{ kHz}$ it increments every $125\\,\\mu\\text{s}$ (+160 per 20 ms) and **continues increasing at a constant rate when the source is inactive** ($100\\text{ ms} / 0.125\\text{ ms} = 800$ ticks $\\Rightarrow 8000 + 800 = 8800$). Meanwhile, *Sequence #* increments by +1 only per sent RTP packet (`50` $\\rightarrow$ `51`)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a finalidade específica do campo `SSRC` (32 bits) num cabeçalho RTP?",
+        "en": "What is the specific purpose of the 32-bit `SSRC` field in an RTP header?"
+      },
+      "options": {
+        "pt": [
+          "Identificar de forma distinta a fonte de um fluxo RTP, atribuindo um SSRC diferente a cada fluxo dentro de uma sessão RTP.",
+          "Transportar o endereço IPv4 de origem do servidor SIP para permitir o atravessamento de firewalls sem utilizar protocolos de proxy.",
+          "Indicar a taxa de bits média em kbps que os recetores devem utilizar para calcular o limite de 5% do tráfego de controlo RTCP.",
+          "Sincronizar automaticamente o relógio de áudio com o relógio de parede NTP sem necessidade de enviar pacotes RTCP Sender Report."
+        ],
+        "en": [
+          "Distinctly identify the source of an RTP stream, assigning a distinct SSRC to every stream participating in an RTP session.",
+          "Carry the source IPv4 address of the SIP registrar server so media streams can traverse NATs without relying on proxy relays.",
+          "Specify the session's average encoding bitrate in kbps so receivers can compute their 5% RTCP control bandwidth budget.",
+          "Automatically lock the audio sampling clock to wall-clock NTP time without requiring any RTCP Sender Report packets."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O campo SSRC (Synchronization Source ID, 32 bits) identifica a fonte de um fluxo RTP, tendo cada fluxo numa sessão RTP um SSRC distinto (por exemplo, o fluxo de áudio e o fluxo de vídeo de um mesmo participante têm SSRCs distintos, que depois são mapeados para o nome/e-mail via pacotes RTCP SDES).",
+        "en": "The 32-bit SSRC (Synchronization Source ID) identifies the source of an RTP stream; each stream within an RTP session has a distinct SSRC (for example, a sender's audio and video streams carry distinct SSRCs, later mapped to user names/e-mails via RTCP SDES packets)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa arquitetura clássica de streaming de vídeo armazenado que combina RTSP (controlo de sessão) e RTP sobre UDP (transporte de média), como se dividem as responsabilidades entre o servidor e o cliente?",
+        "en": "In a classic stored-video streaming architecture combining RTSP (session control) and RTP over UDP (media transport), how are responsibilities divided between the server and the client?"
+      },
+      "options": {
+        "pt": [
+          "O servidor envia comandos RTSP `PLAY`/`PAUSE` em banda dentro dos pacotes RTP e o cliente reencaminha frames encapsulados em TCP.",
+          "O cliente encapsula os frames de vídeo em cabeçalhos RTP e envia-os por socket UDP, enquanto o servidor de vídeo emite ordens RTSP de controlo.",
+          "O servidor de controlo RTSP encapsula áudio em RTCP e o cliente de vídeo envia pedidos `byte-range` HTTP sobre a mesma porta UDP do RTP.",
+          "O servidor captura cada frame de vídeo armazenado, adiciona cabeçalhos RTP (sequência e timestamp) e envia por UDP; o cliente RTSP emite comandos `play`/`pause`."
+        ],
+        "en": [
+          "The server embeds RTSP `PLAY`/`PAUSE` commands in-band inside RTP video headers, while the client forwards encapsulated frames over TCP.",
+          "The client encapsulates stored video frames with RTP headers into UDP sockets, while the video server issues RTSP playout control commands.",
+          "The RTSP control server encapsulates audio inside RTCP packets, while the video client sends HTTP `byte-range` requests on the RTP UDP port.",
+          "The server grabs each stored video frame, adds RTP headers (sequence numbers and timestamps), and sends UDP segments; the RTSP client issues `play`/`pause`."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Numa arquitetura RTSP/RTP para vídeo armazenado: do lado RTP, o servidor lê cada frame do vídeo armazenado, adiciona os cabeçalhos RTP (incluindo números de sequência e timestamps), cria os segmentos UDP e envia-os para o socket UDP; do lado RTSP, o cliente envia os comandos de controlo fora de banda (`play`/`pause`) para o servidor RTSP.",
+        "en": "In an RTSP/RTP stored-video streaming architecture: on the RTP media side, the server grabs stored video frames, adds RTP headers (with sequence numbers and timestamps), creates UDP segments, and sends them via a UDP socket; meanwhile, the RTSP client side issues out-of-band `play`/`pause` commands to the RTSP server."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa sessão multicast com RTP e RTCP, como coexistem os dois protocolos na rede e o que fazem os participantes relativamente à frequência de envio RTCP?",
+        "en": "In a multicast session running both RTP and RTCP, how do the two protocols coexist on the network and how do participants regulate RTCP sending rates?"
+      },
+      "options": {
+        "pt": [
+          "RTP e RTCP utilizam endereços IP multicast distintos na mesma porta UDP; os participantes aumentam o envio RTCP à medida que entram mais utilizadores na conferência.",
+          "RTP envia dados por multicast e RTCP envia relatórios apenas em unicast para o emissor na mesma porta; a taxa RTCP mantém-se fixa por participante.",
+          "RTP e RTCP partilham tipicamente um único endereço multicast e distinguem-se por números de porto distintos; cada participante reduz o seu tráfego RTCP quando o número de participantes cresce.",
+          "RTP encapsula os pacotes RTCP dentro da secção de dados do próprio fluxo vídeo usando o mesmo número de porto; o tráfego RTCP é limitado apenas pelo buffer TCP do emissor."
+        ],
+        "en": [
+          "RTP and RTCP use separate multicast IP addresses on the same UDP port; participants increase their RTCP transmission rate as more conference users join.",
+          "RTP sends media via multicast while RTCP sends reports strictly via unicast to the sender on the same port; each participant's RTCP rate stays constant.",
+          "RTP and RTCP typically share a single multicast address and are distinguished via distinct port numbers; each participant reduces RTCP traffic as participant count increases.",
+          "RTP encapsulates RTCP reports inside the video payload section on a single port number; RTCP traffic is throttled only by the sender's TCP congestion window."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Uma sessão RTP multicast usa tipicamente um único endereço multicast para todos os pacotes RTP e RTCP, distinguindo-os através de números de porto distintos. Para limitar o tráfego de controlo, cada participante reduz o seu ritmo de envio RTCP à medida que o número de participantes na conferência aumenta, permitindo que o emissor adapte a transmissão com base no feedback.",
+        "en": "A multicast RTP session typically uses a single multicast address for all session packets, distinguishing RTP from RTCP via distinct port numbers. To bound control overhead, each participant scales down its RTCP traffic as conference size grows, while feedback statistics help senders adapt transmissions."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes opções associa corretamente cada um dos três tipos principais de pacotes RTCP aos respetivos campos e função?",
+        "en": "Which option accurately matches each of the three main RTCP packet types with its respective fields and function?"
+      },
+      "options": {
+        "pt": [
+          "Receiver Report: fração perdida, último n.º de sequência e jitter médio entre chegadas; Sender Report: SSRC, hora atual, n.º de pacotes e bytes enviados; Source Description: e-mail, nome e mapeamento para SSRC.",
+          "Receiver Report: SSRC, hora atual e n.º de bytes enviados; Sender Report: fração perdida, último n.º de sequência e jitter médio; Source Description: endereço IP, porta 5060 e codecs suportados.",
+          "Receiver Report: e-mail do recetor, nome e SSRC; Sender Report: fração de pacotes perdidos e jitter médio entre chegadas; Source Description: hora atual, n.º de pacotes enviados e n.º de bytes.",
+          "Receiver Report: apenas n.º de sequência perdido; Sender Report: apenas timestamp de amostragem sem hora de relógio; Source Description: chave de cifra TLS e número de porto multicast do fluxo."
+        ],
+        "en": [
+          "Receiver Report: fraction lost, last sequence number, and average interarrival jitter; Sender Report: SSRC, current time, packets sent, and bytes sent; Source Description: e-mail, name, and SSRC mapping.",
+          "Receiver Report: SSRC, current time, and bytes sent; Sender Report: fraction lost, last sequence number, and average jitter; Source Description: IP address, port 5060, and supported codecs.",
+          "Receiver Report: receiver e-mail, name, and SSRC; Sender Report: fraction of lost packets and average interarrival jitter; Source Description: current time, packets sent, and bytes sent.",
+          "Receiver Report: only missing sequence numbers; Sender Report: only sampling timestamps without wall-clock time; Source Description: TLS encryption key and multicast port number of the stream."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "No RTCP (RFC 3550): (1) *Receiver report (RR)* inclui fração de pacotes perdidos, último número de sequência e jitter médio entre chegadas; (2) *Sender report (SR)* inclui SSRC do fluxo RTP, hora atual de relógio de parede, número de pacotes enviados e número de bytes enviados; (3) *Source description (SDES)* inclui e-mail e nome do emissor e SSRC associado, fornecendo o mapeamento entre SSRC e nome do utilizador/host.",
+        "en": "In RTCP (RFC 3550): (1) *Receiver report (RR)* includes fraction lost, last sequence number, and average interarrival jitter; (2) *Sender report (SR)* includes SSRC of the RTP stream, current wall-clock time, number of packets sent, and number of bytes sent; (3) *Source description (SDES)* includes sender's e-mail, sender's name, and associated SSRC, mapping the SSRC to user/host name."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Como os timestamps RTP de áudio e de vídeo numa videoconferência são regidos por relógios de amostragem independentes (não ligados à hora real do relógio de parede), cada pacote RTCP Sender Report inclui o timestamp RTP do pacote mais recente juntamente com a respetiva hora de relógio de parede para que o recetor sincronize os dois fluxos.",
+        "en": "Because audio and video RTP timestamps in a videoconference are tied to independent sampling clocks rather than wall-clock time, each RTCP Sender Report includes both the most recent RTP packet's timestamp and its corresponding wall-clock creation time so receivers can synchronise playout."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Num sistema de videoconferência, cada emissor gera um fluxo RTP para vídeo e outro para áudio, cujos timestamps dependem apenas dos respetivos relógios de amostragem. Ao associar em cada Sender Report o timestamp RTP com a hora real de criação (wall-clock time), o recetor consegue alinhar temporalmente a reprodução de áudio e vídeo (lip-sync).",
+        "en": "True. In a videoconferencing session, a sender produces separate video and audio RTP streams whose timestamps follow independent sampling clocks (not wall-clock time). By pairing the latest RTP timestamp with its wall-clock creation time inside each RTCP Sender Report, receivers can synchronise audio and video playout."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique detalhadamente: **(a)** porque é que os timestamps RTP isolados não chegam para sincronizar áudio e vídeo numa videoconferência e como o **RTCP Sender Report** resolve esse problema; e **(b)** como funciona a regra de escalabilidade de **5% da largura de banda do RTCP**, incluindo a partilha entre emissor e $R$ recetores e o cálculo do período de transmissão de pacotes RTCP.",
+        "en": "Explain in detail: **(a)** why standalone RTP timestamps are insufficient to synchronise audio and video in a videoconference and how **RTCP Sender Reports** solve this; and **(b)** how the **5% RTCP bandwidth scaling** rule operates, including the split between sender and $R$ receivers and how the RTCP transmission period is computed."
+      },
+      "solution": {
+        "pt": "**(a) Sincronização de fluxos (Lip-Sync):**\n- Cada fluxo de média (um para áudio, outro para vídeo) utiliza um SSRC distinto e um campo *Timestamp* RTP ligado ao seu próprio relógio de amostragem (e frequentemente iniciado num valor aleatório), **não** à hora real (wall-clock time).\n- Assim, o recetor não consegue alinhar os dois fluxos apenas pelos timestamps RTP.\n- Cada pacote **RTCP Sender Report (SR)** contém, para o pacote mais recente do fluxo associado, o **timestamp RTP** e a **hora real (wall-clock time)** em que foi criado. O recetor usa esta correspondência em ambos os fluxos para alinhar temporalmente áudio e vídeo na reprodução.\n\n**(b) Escalabilidade de 5% no RTCP:**\n- O RTCP tenta limitar o seu tráfego agregado a **5% da largura de banda total da sessão** (ex.: $100\\text{ kbps}$ numa sessão de $2\\text{ Mbps}$).\n- Desse orçamento RTCP: **25%** são reservados ao emissor (ex.: $25\\text{ kbps}$) e **75%** são partilhados igualmente pelos $R$ recetores (ex.: $75/R\\text{ kbps}$ cada).\n- Cada participante determina o seu **período de transmissão RTCP** dividindo o **tamanho médio dos pacotes RTCP** (observado em toda a sessão) pela **taxa alocada** a si próprio ($T = \\text{avg\\_pkt\\_size} / \\text{allocated\\_rate}$).",
+        "en": "**(a) Cross-stream synchronisation (Lip-Sync):**\n- Audio and video are transmitted as separate RTP streams (distinct SSRCs) whose RTP timestamps are tied to independent sampling clocks rather than wall-clock time.\n- Therefore, receivers cannot align audio and video playout using RTP timestamps alone.\n- Each **RTCP Sender Report (SR)** pairs the **RTP timestamp** of the most recently generated packet in that stream with its **wall-clock creation time**. Receivers use this pairing across both streams to synchronise playout.\n\n**(b) RTCP 5% bandwidth scaling:**\n- RTCP attempts to cap total control traffic at **5% of session bandwidth** (e.g., $100\\text{ kbps}$ in a $2\\text{ Mbps}$ session).\n- Of that RTCP budget, **25%** goes to the sender (e.g., $25\\text{ kbps}$) and **75%** is shared equally among all $R$ receivers ($75/R\\text{ kbps}$ per receiver).\n- Each participant computes its **RTCP packet transmission period** by dividing the **average RTCP packet size** (across the entire session) by its **allocated rate** ($T = \\text{avg\\_pkt\\_size} / \\text{allocated\\_rate}$)."
+      },
+      "explanation": {
+        "pt": "Integra a mecânica de sincronização inter-fluxos por RTCP Sender Reports com as equações de escalabilidade do orçamento de 5% no protocolo RTCP.",
+        "en": "Integrates cross-stream synchronisation via RTCP Sender Reports with the exact 5% RTCP bandwidth-scaling equations."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere uma sessão RTP/RTCP com um único emissor a transmitir vídeo a $2\\text{ Mbps}$ e $R = 15$ recetores. Suponha que o tamanho médio dos pacotes RTCP em toda a sessão é de $1000\\text{ bytes}$ ($8000\\text{ bits}$).",
+        "en": "Consider an RTP/RTCP session with one sender transmitting video at $2\\text{ Mbps}$ and $R = 15$ receivers. Assume the average RTCP packet size across the entire session is $1000\\text{ bytes}$ ($8000\\text{ bits}$)."
+      },
+      "question": {
+        "pt": "Segundo a regra padrão de escalabilidade de 5% do RTCP (25% para o emissor, 75% partilhados igualmente pelos recetores), qual é a taxa alocada a cada recetor e qual é o período de transmissão de pacotes RTCP para cada recetor e para o emissor?",
+        "en": "Under the standard 5% RTCP bandwidth scaling rule (25% to the sender, 75% shared equally among receivers), what is the RTCP rate allocated to each receiver and what are the RTCP transmission periods for each receiver and for the sender?"
+      },
+      "options": {
+        "pt": [
+          "Taxa por recetor: $6{,}67\\text{ kbps}$; período por recetor: $1{,}20\\text{ s}$; período do emissor: $0{,}32\\text{ s}$.",
+          "Taxa por recetor: $5{,}00\\text{ kbps}$; período por recetor: $1{,}60\\text{ s}$; período do emissor: $0{,}32\\text{ s}$.",
+          "Taxa por recetor: $5{,}00\\text{ kbps}$; período por recetor: $0{,}20\\text{ s}$; período do emissor: $0{,}11\\text{ s}$.",
+          "Taxa por recetor: $1{,}67\\text{ kbps}$; período por recetor: $4{,}80\\text{ s}$; período do emissor: $0{,}11\\text{ s}$."
+        ],
+        "en": [
+          "Rate per receiver: $6.67\\text{ kbps}$; receiver period: $1.20\\text{ s}$; sender period: $0.32\\text{ s}$.",
+          "Rate per receiver: $5.00\\text{ kbps}$; receiver period: $1.60\\text{ s}$; sender period: $0.32\\text{ s}$.",
+          "Rate per receiver: $5.00\\text{ kbps}$; receiver period: $0.20\\text{ s}$; sender period: $0.11\\text{ s}$.",
+          "Rate per receiver: $1.67\\text{ kbps}$; receiver period: $4.80\\text{ s}$; sender period: $0.11\\text{ s}$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Orçamento RTCP total: $5\\% \\times 2\\text{ Mbps} = 100\\text{ kbps}$. O emissor recebe $25\\% = 25\\text{ kbps}$, e os recetores partilham $75\\% = 75\\text{ kbps}$. Com $R = 15$, cada recetor recebe $75 / 15 = 5\\text{ kbps}$. Com pacotes de $8000\\text{ bits}$: período do recetor $= 8000 / 5000 = 1{,}60\\text{ s}$; período do emissor $= 8000 / 25000 = 0{,}32\\text{ s}$.",
+        "en": "Total RTCP budget: $5\\% \\times 2\\text{ Mbps} = 100\\text{ kbps}$. Sender gets $25\\% = 25\\text{ kbps}$; receivers share $75\\% = 75\\text{ kbps}$. With $R = 15$, each receiver gets $75 / 15 = 5\\text{ kbps}$. Given $8000$-bit RTCP packets: receiver period $= 8000 / 5000 = 1.60\\text{ s}$; sender period $= 8000 / 25000 = 0.32\\text{ s}$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa sessão RTP com largura de banda fixa de $2\\text{ Mbps}$ e um único emissor, o que acontece às taxas individuais e aos períodos de envio RTCP segundo a regra dos 5% (25% emissor / 75% recetores) quando o número de recetores $R$ cresce de $10$ para $1000$?",
+        "en": "In a fixed $2\\text{ Mbps}$ RTP session with one sender, what happens to the per-participant RTCP rates and transmission intervals under the 5% scaling rule (25% sender / 75% receivers) when the number of receivers $R$ grows from $10$ to $1000$?"
+      },
+      "options": {
+        "pt": [
+          "Tanto a taxa do emissor como a de cada recetor caem por um fator de 100, mantendo a soma agregada em 100 kbps mas atrasando os Sender Reports.",
+          "A taxa individual de cada recetor sobe para acompanhar o crescimento de $R$, enquanto a taxa do emissor diminui proporcionalmente a $25/R$ kbps.",
+          "O período de envio de cada recetor permanece constante porque o limite de 5% é aplicado individualmente a cada participante e não ao agregado da sessão.",
+          "A taxa do emissor mantém-se em 25 kbps (período inalterado), enquanto a taxa de cada recetor cai 100× (para $0{,}075\\text{ kbps}$) e o seu período de envio aumenta 100×."
+        ],
+        "en": [
+          "Both the sender's rate and each receiver's rate drop by a factor of 100, keeping aggregate control traffic at 100 kbps while slowing Sender Reports.",
+          "Each receiver's individual rate increases to track the growth of $R$, while the sender's allocated rate shrinks proportionally to $25/R$ kbps.",
+          "Each receiver's transmission interval stays constant because the 5% cap is enforced independently per participant rather than across the session aggregate.",
+          "The sender's rate remains 25 kbps (unchanged period), while each receiver's rate drops 100× (to $0.075\\text{ kbps}$) and its transmission period grows 100×."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A partilha fixa de 25% do orçamento de 100 kbps garante ao emissor sempre $25\\text{ kbps}$ (independentemente de $R$), pelo que o período do emissor não muda. Já os $75\\text{ kbps}$ dos recetores dividem-se por $R$ ($75/R$): passando $R$ de $10$ ($7{,}5\\text{ kbps}$) para $1000$ ($0{,}075\\text{ kbps}$), cada recetor recebe 100× menos débito e envia relatórios 100× menos frequentemente.",
+        "en": "The fixed 25% allocation of the 100 kbps RTCP budget keeps the sender at $25\\text{ kbps}$ regardless of $R$, so its period stays unchanged. Meanwhile, the $75\\text{ kbps}$ receiver share is divided by $R$ ($75/R$): growing $R$ from $10$ ($7.5\\text{ kbps}$) to $1000$ ($0.075\\text{ kbps}$) reduces each receiver's rate by 100× and lengthens its RTCP reporting period by 100×."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente à arquitetura de longo prazo e aos serviços fornecidos pelo SIP — *Session Initiation Protocol* (RFC 3261), qual opção descreve corretamente o seu âmbito?",
+        "en": "Regarding the architectural vision and services provided by SIP — *Session Initiation Protocol* (RFC 3261), which option accurately describes its scope?"
+      },
+      "options": {
+        "pt": [
+          "Identificar utilizadores por números telefónicos E.164 fixos ligados a um único dispositivo, oferecendo sinalização de chamada e transporte obrigatório via RTP.",
+          "Identificar utilizadores apenas pelo endereço IP atual do terminal e restringir a gestão da chamada à abertura inicial, sem alterar codecs a meio da sessão.",
+          "Identificar pessoas por nomes ou endereços de e-mail (alcançando quem está em roaming em qualquer dispositivo IP), oferecendo estabelecimento, mapeamento de IP e gestão de chamada.",
+          "Substituir o TCP e o UDP na camada de transporte para garantir qualidade de serviço determinística em chamadas telefónicas e videoconferências sobre a Internet."
+        ],
+        "en": [
+          "Identify users by fixed E.164 telephone numbers bound to one device, providing call signalling while mandating RTP for all media transport.",
+          "Identify users solely by their terminal's current IP address and restrict call management to initial setup, preventing codec changes during a call.",
+          "Identify people by names or e-mail addresses (reachable while roaming across IP devices), providing call setup, IP mapping, and mid-call management.",
+          "Replace TCP and UDP at the transport layer to enforce deterministic quality-of-service guarantees for Internet telephony and videoconferencing."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A visão do SIP (RFC 3261) passa por identificar pessoas por nomes ou endereços de e-mail em vez de números de telefone, permitindo alcançá-las em roaming e em diferentes dispositivos IP. Os serviços SIP incluem: estabelecimento/encerramento de chamada e acordo de média/codificação; tradução do identificador mnemónico para o IP atual; e gestão durante a chamada (adicionar fluxos, mudar codificação, convidar outros, transferir e colocar em espera).",
+        "en": "SIP's vision (RFC 3261) is to identify people by names or e-mail addresses instead of phone numbers and reach them regardless of roaming or IP device. SIP provides call setup (ringing, media/encoding agreement, teardown), mnemonic-to-IP address resolution, and call management (adding streams, changing encodings mid-call, inviting others, transfer, hold)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere o estabelecimento direto de uma chamada SIP entre a Alice (`167.180.112.24`) e o Bob (`193.64.210.89`), sabendo que no perfil RTP/AVP o Payload Type `0` representa PCM $\\mu$-law e `3` representa GSM:\n1. Alice $\\rightarrow$ Bob (porto 5060): `INVITE` com `c=IN IP4 167.180.112.24` e `m=audio 38060 RTP/AVP 0`\n2. Bob $\\rightarrow$ Alice (porto 5060): `200 OK` com `c=IN IP4 193.64.210.89` e `m=audio 48753 RTP/AVP 3`\n3. Alice $\\rightarrow$ Bob (porto 5060): `ACK`",
+        "en": "Consider the direct SIP call setup between Alice (`167.180.112.24`) and Bob (`193.64.210.89`), where under RTP/AVP Payload Type `0` denotes PCM $\\mu$-law and `3` denotes GSM:\n1. Alice $\\rightarrow$ Bob (port 5060): `INVITE` with `c=IN IP4 167.180.112.24` and `m=audio 38060 RTP/AVP 0`\n2. Bob $\\rightarrow$ Alice (port 5060): `200 OK` with `c=IN IP4 193.64.210.89` and `m=audio 48753 RTP/AVP 3`\n3. Alice $\\rightarrow$ Bob (port 5060): `ACK`"
+      },
+      "question": {
+        "pt": "Após o `ACK`, para que portos e com que codificações áudio flui a média RTP em cada direção?",
+        "en": "After the `ACK`, to which ports and using which audio encodings does the RTP media flow in each direction?"
+      },
+      "options": {
+        "pt": [
+          "O Bob envia áudio PCM $\\mu$-law (PT 0) para o porto 38060 da Alice, e a Alice envia áudio GSM (PT 3) para o porto 48753 do Bob.",
+          "A Alice envia áudio PCM $\\mu$-law (PT 0) para o porto 48753 do Bob, e o Bob envia áudio GSM (PT 3) para o porto 38060 da Alice.",
+          "Ambos os terminais enviam áudio GSM (PT 3) através do porto SIP 5060 após o `200 OK` impor a simetria da sessão.",
+          "O Bob envia áudio PCM $\\mu$-law (PT 0) para o porto 5060 da Alice, e a Alice envia áudio GSM (PT 3) para o porto 5060 do Bob sobre TCP."
+        ],
+        "en": [
+          "Bob sends PCM $\\mu$-law audio (PT 0) to Alice's port 38060, and Alice sends GSM audio (PT 3) to Bob's port 48753.",
+          "Alice sends PCM $\\mu$-law audio (PT 0) to Bob's port 48753, and Bob sends GSM audio (PT 3) to Alice's port 38060.",
+          "Both endpoints transmit GSM audio (PT 3) over SIP port 5060 after the `200 OK` enforces symmetric session codecs.",
+          "Bob sends PCM $\\mu$-law audio (PT 0) to Alice's port 5060, and Alice sends GSM audio (PT 3) to Bob's port 5060 over TCP."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Em SDP sobre SIP, o `INVITE` da Alice anuncia o IP, o porto (`38060`) e a codificação que ela prefere **receber** (`RTP/AVP 0` = PCM $\\mu$-law). O `200 OK` do Bob anuncia o seu IP, o seu porto (`48753`) e a codificação que ele prefere **receber** (`RTP/AVP 3` = GSM). Logo, os fluxos podem ser assimétricos: Bob $\\rightarrow$ Alice:38060 em PCM $\\mu$-law, e Alice $\\rightarrow$ Bob:48753 em GSM (enquanto a sinalização SIP usa o porto por omissão 5060).",
+        "en": "In SDP over SIP, Alice's `INVITE` advertises her IP, port (`38060`), and the encoding she prefers to **receive** (`RTP/AVP 0` = PCM $\\mu$-law). Bob's `200 OK` advertises his IP, port (`48753`), and the encoding he prefers to **receive** (`RTP/AVP 3` = GSM). Media streams can thus be asymmetric: Bob $\\rightarrow$ Alice:38060 in $\\mu$-law, and Alice $\\rightarrow$ Bob:48753 in GSM (with SIP signalling on default port 5060)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa chamada SIP em que a Alice propõe PCM $\\mu$-law no `INVITE`, se o Bob não possuir esse codificador ou pretender recusar a chamada, como responde segundo a especificação SIP (RFC 3261)?",
+        "en": "In a SIP call where Alice proposes PCM $\\mu$-law in her `INVITE`, if Bob lacks that encoder or chooses to reject the call, how does he respond under SIP (RFC 3261)?"
+      },
+      "options": {
+        "pt": [
+          "Responde com `200 OK` ignorando o codec da Alice; para recusar a chamada utiliza apenas códigos numéricos HTTP como `404` ou `503`.",
+          "Responde com `606 Not Acceptable` listando os seus codificadores para a Alice enviar novo `INVITE`; pode recusar com `busy`, `gone`, `payment required` ou `forbidden`.",
+          "Responde com `606 Not Acceptable` encerrando permanentemente o diálogo sem possibilidade de novo `INVITE`; a média é enviada apenas sobre RTP.",
+          "Responde com um pacote `RTCP BYE` na porta 5060 propondo GSM; as recusas de chamada utilizam respostas `REGISTER` com `Expires: 0`."
+        ],
+        "en": [
+          "He replies with `200 OK` ignoring Alice's codec; to reject the call he uses solely standard HTTP status codes such as `404` or `503`.",
+          "He replies with `606 Not Acceptable` listing his supported encoders so Alice can send a new `INVITE`; rejections include `busy`, `gone`, `payment required`, or `forbidden`.",
+          "He replies with `606 Not Acceptable` permanently aborting the call with no follow-up `INVITE`; media transport is strictly restricted to RTP.",
+          "He replies with an `RTCP BYE` packet on port 5060 proposing GSM; call rejections are signalled via `REGISTER` messages with `Expires: 0`."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em SIP, se o Bob não tiver o codificador pedido (ex.: PCM $\\mu$-law), responde com `606 Not Acceptable` listando os seus codificadores, permitindo que a Alice envie um novo `INVITE` com outro codec. Para rejeitar uma chamada, o Bob pode responder com estados como `busy`, `gone`, `payment required` ou `forbidden`. Além disso, a média pode ser enviada sobre RTP ou outro protocolo.",
+        "en": "In SIP, if Bob lacks the requested encoder (e.g., PCM $\\mu$-law), he replies with `606 Not Acceptable` listing his supported encoders, allowing Alice to issue a new `INVITE` advertising a different encoder. To reject a call, Bob can return statuses such as `busy`, `gone`, `payment required`, or `forbidden`. Media may run over RTP or another protocol."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a seguinte mensagem de sinalização SIP:\n```text\nINVITE sip:bob@domain.com SIP/2.0\nVia: SIP/2.0/UDP 167.180.112.24\nFrom: sip:alice@hereway.com\nTo: sip:bob@domain.com\nCall-ID: a2e3a@pigeon.hereway.com\nContent-Type: application/sdp\nContent-Length: 885\n\nc=IN IP4 167.180.112.24\nm=audio 38060 RTP/AVP 0\n```",
+        "en": "Examine the following SIP signalling message:\n```text\nINVITE sip:bob@domain.com SIP/2.0\nVia: SIP/2.0/UDP 167.180.112.24\nFrom: sip:alice@hereway.com\nTo: sip:bob@domain.com\nCall-ID: a2e3a@pigeon.hereway.com\nContent-Type: application/sdp\nContent-Length: 885\n\nc=IN IP4 167.180.112.24\nm=audio 38060 RTP/AVP 0\n```"
+      },
+      "question": {
+        "pt": "Qual interpretação sobre a sintaxe, os campos e o transporte desta mensagem é rigorosamente verdadeira?",
+        "en": "Which interpretation regarding the syntax, fields, and transport of this message is strictly accurate?"
+      },
+      "options": {
+        "pt": [
+          "Usa sintaxe binária H.323, transporta `Call-ID` partilhado por todos os utilizadores do domínio e indica transporte UDP no corpo SDP.",
+          "Usa sintaxe textual tipo HTTP onde `m=audio 38060` define a porta de sinalização SIP e `Via: SIP/2.0/UDP` especifica o codificador áudio GSM.",
+          "Usa sintaxe textual tipo HTTP com corpo SDP (`application/sdp`); como não conhece o IP do Bob, exige servidores SIP intermédios na porta 5060 e transporte UDP indicado em `Via`.",
+          "Usa sintaxe textual tipo HTTP com corpo SDP onde `Call-ID` identifica apenas a conta da Alice entre chamadas e o transporte SIP é forçado a TCP na porta 80."
+        ],
+        "en": [
+          "It uses H.323 binary syntax, carries a `Call-ID` shared across every user in the domain, and declares UDP transport inside the SDP body.",
+          "It uses HTTP-like text syntax where `m=audio 38060` sets the SIP signalling port and `Via: SIP/2.0/UDP` specifies the GSM audio encoder.",
+          "It uses HTTP-like text syntax with an SDP body (`application/sdp`); since Bob's IP is unknown, intermediate SIP servers on port 5060 are needed, with UDP declared in `Via`.",
+          "It uses HTTP-like text syntax with an SDP body where `Call-ID` identifies Alice's permanent account across calls and SIP transport defaults to TCP port 80."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O SIP adota sintaxe textual semelhante ao HTTP, transportando no corpo a descrição da sessão em SDP (`Content-Type: application/sdp`). O `Call-ID` é único para cada chamada. Como o `INVITE` usa `sip:bob@domain.com` (IP do Bob desconhecido), são necessários servidores SIP intermédios, usando a porta padrão 5060 do SIP e especificando transporte `UDP` no cabeçalho `Via`.",
+        "en": "SIP uses HTTP-like message syntax carrying an SDP payload (`Content-Type: application/sdp`), with a `Call-ID` unique to each call. Because Bob's IP is unknown (`sip:bob@domain.com`), intermediate SIP servers are needed, using SIP's default port 5060 and indicating UDP transport in the `Via` header."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No serviço de tradução de nomes e localização de utilizadores do SIP, o servidor devolve sempre o mesmo endereço IP estático para um utilizador registado, independentemente da hora do dia, da identidade do chamador ou de o utilizador já estar numa chamada.",
+        "en": "In SIP's name translation and user location service, the server resolves a registered user to a single static IP address regardless of the time of day, the caller's identity, or whether the callee is currently busy on another call."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Em SIP, o utilizador desloca-se, obtém novos endereços via DHCP e utiliza múltiplos dispositivos IP (PC, smartphone, dispositivo automóvel). Além disso, o resultado da resolução de localização pode depender da hora do dia (trabalho vs casa), de quem liga (ex.: filtrar chamadas do chefe em casa) e do estado do destinatário (encaminhar para voicemail se já estiver a falar).",
+        "en": "False. In SIP, users move around, acquire dynamic IPs via DHCP, and use multiple IP devices (PC, smartphone, car device). Furthermore, the location result can depend on the time of day (work vs home), the caller (e.g., blocking a boss at home), and callee status (routing to voicemail when already on a call)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Quando o Bob inicia o seu cliente SIP no terminal `193.64.210.89`, o cliente envia a seguinte mensagem:\n```text\nREGISTER sip:domain.com SIP/2.0\nVia: SIP/2.0/UDP 193.64.210.89\nFrom: sip:bob@domain.com\nTo: sip:bob@domain.com\nExpires: 3600\n```",
+        "en": "When Bob starts his SIP client on host `193.64.210.89`, the client transmits the following message:\n```text\nREGISTER sip:domain.com SIP/2.0\nVia: SIP/2.0/UDP 193.64.210.89\nFrom: sip:bob@domain.com\nTo: sip:bob@domain.com\nExpires: 3600\n```"
+      },
+      "question": {
+        "pt": "Qual é o servidor de destino desta mensagem e que significado exato têm os campos `From`/`To` idênticos e `Expires: 3600`?",
+        "en": "Which SIP server receives this message and what is the exact meaning of identical `From`/`To` URIs and `Expires: 3600`?"
+      },
+      "options": {
+        "pt": [
+          "Destina-se ao servidor SIP Proxy da Alice; `From`/`To` iniciam uma chamada de teste para si próprio com tempo máximo de conversação de 3600 ms.",
+          "Destina-se ao servidor DNS autoritativo do domínio; `From`/`To` criam um registo permanente e `Expires: 3600` define o número máximo de pacotes RTP por minuto.",
+          "Destina-se ao servidor SIP Registrar da Alice para encaminhar futuras chamadas recebidas em `193.64.210.89` para o domínio remoto durante 3600 minutos.",
+          "Destina-se ao servidor SIP Registrar do Bob; o cliente regista o seu endereço IP atual (`193.64.210.89`) para o URI `sip:bob@domain.com` com validade de 3600 segundos."
+        ],
+        "en": [
+          "It targets Alice's SIP Proxy server; identical `From`/`To` fields initiate a loopback test call limited to a maximum conversation duration of 3600 ms.",
+          "It targets the domain's authoritative DNS server; `From`/`To` insert a permanent A record and `Expires: 3600` caps RTP packets transmitted per minute.",
+          "It targets Alice's SIP Registrar server to forward future calls arriving at `193.64.210.89` toward the remote domain for the next 3600 minutes.",
+          "It targets Bob's SIP Registrar server; Bob's client binds its current IP address (`193.64.210.89`) to `sip:bob@domain.com` with a lifetime of 3600 seconds."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Quando o Bob arranca o cliente SIP, envia um `REGISTER` ao seu servidor **SIP registrar**, associando o seu identificador lógico (`From` e `To` iguais a `sip:bob@domain.com`) ao seu endereço IP atual (`193.64.210.89`), com validade de `3600` segundos (1 hora).",
+        "en": "Upon starting up, Bob's SIP client sends a `REGISTER` message to Bob's **SIP registrar** server, binding his logical URI (`From` and `To` both set to `sip:bob@domain.com`) to his current IP address (`193.64.210.89`) for `3600` seconds."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere uma chamada SIP multidomínio em que `jim@alpha.example` (`128.119.40.186`), associado ao seu proxy local `Alpha proxy`, telefona a `keith@beta.example`. O utilizador Keith deixou um reencaminhamento no servidor `Beta registrar` indicando que se encontra temporariamente registado como `keith@gamma.example` no terminal `197.87.54.21` (gerido pelo `Gamma registrar`).",
+        "en": "Consider a multi-domain SIP call in which `jim@alpha.example` (`128.119.40.186`), configured to use his local `Alpha proxy`, calls `keith@beta.example`. Keith has forwarding configured at the `Beta registrar` indicating that he is temporarily registered as `keith@gamma.example` on host `197.87.54.21` (managed by the `Gamma registrar`)."
+      },
+      "question": {
+        "pt": "Qual é a sequência correta da sinalização SIP e do fluxo subsequente de dados de média?",
+        "en": "What is the exact sequence of SIP signalling and subsequent media data flow?"
+      },
+      "options": {
+        "pt": [
+          "Jim envia `INVITE` ao Alpha proxy $\\rightarrow$ Beta registrar devolve redirect `keith@gamma.example` $\\rightarrow$ Alpha proxy reencaminha para Gamma registrar $\\rightarrow$ Keith; a resposta volta pelo mesmo caminho de servidores e os dados fluem diretamente entre `128.119.40.186` e `197.87.54.21`.",
+          "Jim envia `INVITE` diretamente ao Beta registrar $\\rightarrow$ Beta encaminha diretamente para o IP do Keith $\\rightarrow$ Keith responde diretamente ao Jim sem passar por proxies, enquanto todos os pacotes de voz RTP atravessam o Alpha proxy e o Gamma registrar.",
+          "Jim envia `INVITE` ao Alpha proxy $\\rightarrow$ Alpha proxy pede ao Gamma registrar sem contactar Beta $\\rightarrow$ Gamma responde em redirect ao Jim $\\rightarrow$ Jim contacta o Keith, circulando a média depois através do Beta registrar.",
+          "Jim envia `INVITE` ao Beta registrar $\\rightarrow$ Beta reencaminha ao Alpha proxy $\\rightarrow$ Alpha proxy regista Keith em `gamma.example`; a resposta `200 OK` regressa diretamente de `197.87.54.21` para `128.119.40.186` e os dados seguem via proxies."
+        ],
+        "en": [
+          "Jim sends `INVITE` to Alpha proxy $\\rightarrow$ Beta registrar returns a redirect to `keith@gamma.example` $\\rightarrow$ Alpha proxy forwards to Gamma registrar $\\rightarrow$ Keith; the SIP reply returns along the proxy/registrar chain while media flows directly between `128.119.40.186` and `197.87.54.21`.",
+          "Jim sends `INVITE` straight to Beta registrar $\\rightarrow$ Beta forwards directly to Keith's IP $\\rightarrow$ Keith replies directly to Jim bypassing proxies, while all RTP voice packets traverse both the Alpha proxy and Gamma registrar.",
+          "Jim sends `INVITE` to Alpha proxy $\\rightarrow$ Alpha proxy queries Gamma registrar without contacting Beta $\\rightarrow$ Gamma returns a redirect to Jim $\\rightarrow$ Jim calls Keith, with RTP media relayed through the Beta registrar.",
+          "Jim sends `INVITE` to Beta registrar $\\rightarrow$ Beta relays to Alpha proxy $\\rightarrow$ Alpha proxy registers Keith at `gamma.example`; the `200 OK` returns directly from `197.87.54.21` to `128.119.40.186` while media flows via proxies."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O fluxo completo em 9 passos segue a separação entre sinalização e média do SIP: (1) Jim $\\rightarrow$ Alpha proxy; (2) Alpha proxy $\\rightarrow$ Beta registrar; (3) Beta responde com *redirect* indicando `keith@gamma.example`; (4) Alpha proxy $\\rightarrow$ Gamma registrar; (5) Gamma registrar $\\rightarrow$ cliente de Keith (`197.87.54.21`); (6–8) a resposta SIP regressa por Gamma registrar $\\rightarrow$ Alpha proxy $\\rightarrow$ Jim; (9) os dados (média) fluem **diretamente** entre `128.119.40.186` e `197.87.54.21`.",
+        "en": "The 9-step call setup follows SIP's separation between signalling and media: (1) Jim $\\rightarrow$ Alpha proxy; (2) Alpha proxy $\\rightarrow$ Beta registrar; (3) Beta returns a redirect indicating `keith@gamma.example`; (4) Alpha proxy $\\rightarrow$ Gamma registrar; (5) Gamma registrar $\\rightarrow$ Keith's client (`197.87.54.21`); (6–8) the SIP response returns via Gamma registrar $\\rightarrow$ Alpha proxy $\\rightarrow$ Jim; (9) media data flows **directly** between `128.119.40.186` and `197.87.54.21`."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Descreva o papel dos **SIP Registrars** e **SIP Proxies** na resolução de utilizadores móveis. Em seguida, trace todos os passos da chamada em que `jim@alpha.example` (`128.119.40.186`, usando o seu `Alpha proxy`) telefona para `keith@beta.example`, o qual deixou redirecionamento no `Beta registrar` para `keith@gamma.example` (registado no `Gamma registrar` com IP `197.87.54.21`). Distinga claramente o caminho da sinalização SIP do caminho dos dados de média, e explique a analogia do proxy SIP com DNS + TCP.",
+        "en": "Describe the roles of **SIP Registrars** and **SIP Proxies** in locating mobile users. Then trace every step of a call where `jim@alpha.example` (`128.119.40.186`, using his `Alpha proxy`) calls `keith@beta.example`, who has forwarding at the `Beta registrar` pointing to `keith@gamma.example` (registered at the `Gamma registrar` on IP `197.87.54.21`). Clearly distinguish the SIP signalling path from the media data path, and explain the analogy between a SIP proxy and DNS + TCP."
+      },
+      "solution": {
+        "pt": "**Papéis:**\n- **SIP Registrar:** Recebe mensagens `REGISTER` (com `Expires`, ex.: `3600`) dos clientes quando estes iniciam ou mudam de IP, mantendo o mapeamento entre o URI lógico (`sip:user@domain`) e o endereço IP atual.\n- **SIP Proxy:** Recebe o `INVITE` do chamador (que desconhece o IP do destinatário), encaminha-o através dos proxies/registadores até localizar o destinatário e devolve a resposta SIP ao chamador com o IP do destinatário.\n\n**Traçado `jim@alpha.example` $\\rightarrow$ `keith@beta.example` (9 passos):**\n1. Jim envia `INVITE` para o **Alpha SIP proxy**.\n2. Alpha proxy reencaminha o pedido para o **Beta SIP registrar**.\n3. Beta devolve uma **resposta de redirect**, indicando tentar `keith@gamma.example`.\n4. Alpha proxy reencaminha o `INVITE` para o **Gamma SIP registrar**.\n5. Gamma registrar reencaminha o `INVITE` para o cliente de Keith em `197.87.54.21`.\n6–8. A resposta SIP regressa pelo caminho inverso da sinalização: Keith $\\rightarrow$ Gamma registrar $\\rightarrow$ Alpha proxy $\\rightarrow$ Jim.\n9. **Dados (média):** Conhecidos os endereços IP e portos SDP, o áudio/vídeo flui **diretamente** entre `128.119.40.186` e `197.87.54.21` (sem atravessar os proxies).\n\n**Analogia:** O SIP proxy é análogo a um **servidor DNS local** (resolução de nome/domínio para IP) combinado com o **estabelecimento de ligação TCP** (troca de sinalização prévia à transferência de dados).",
+        "en": "**Roles:**\n- **SIP Registrar:** Accepts `REGISTER` messages (with `Expires`, e.g., `3600`) whenever a user's client starts or changes IP, storing the mapping from logical SIP URI to current IP address.\n- **SIP Proxy:** Receives the caller's `INVITE` (when the callee's IP is unknown), routes signalling through intermediate proxies/registrars to locate the callee, and returns the callee's SIP response (containing the callee's IP) back to the caller.\n\n**Trace for `jim@alpha.example` $\\rightarrow$ `keith@beta.example` (9 steps):**\n1. Jim sends `INVITE` to the **Alpha SIP proxy**.\n2. Alpha proxy forwards the request to the **Beta SIP registrar**.\n3. Beta replies with a **redirect response**, indicating to try `keith@gamma.example`.\n4. Alpha proxy forwards the `INVITE` to the **Gamma SIP registrar**.\n5. Gamma registrar forwards the `INVITE` to Keith's SIP client at `197.87.54.21`.\n6–8. The SIP response returns along the signalling chain: Keith $\\rightarrow$ Gamma registrar $\\rightarrow$ Alpha proxy $\\rightarrow$ Jim.\n9. **Media data:** Once IP addresses and SDP ports are known, media flows **directly** between `128.119.40.186` and `197.87.54.21` (bypassing proxies).\n\n**Analogy:** A SIP proxy is analogous to a **local DNS server** (resolving a mnemonic identifier to an IP address) plus **TCP connection setup** (signalling handshake before data exchange)."
+      },
+      "explanation": {
+        "pt": "Destaca o funcionamento coordenado de registadores e proxies com redirecionamento multidomínio, evidenciando a separação fundamental entre o plano de sinalização (via proxies/registrars) e o plano de média fim-a-fim direto.",
+        "en": "Highlights coordinated registrar/proxy operation with multi-domain redirection, emphasising the fundamental separation between the signalling plane (through proxies/registrars) and direct end-to-end media flow."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Enquanto o H.323 provém da UIT (ITU) com uma filosofia telefónica e constitui um conjunto completo e verticalmente integrado de protocolos (sinalização, registo, controlo de admissão, transporte e codecs), o SIP provém do IETF com inspiração HTTP/Web e princípio KISS, funcionando como um único componente modular que colabora com o RTP sem o impor.",
+        "en": "Whereas H.323 originates from the ITU with a telephony flavour as a complete, vertically integrated protocol suite (signalling, registration, admission control, transport, and codecs), SIP originates from the IETF following HTTP/Web concepts and the KISS principle as a single modular component that works with RTP without mandating it."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. H.323 (ITU, filosofia telefónica) é uma suite completa verticalmente integrada; já o SIP (IETF, inspirado no HTTP, filosofia Web, princípio *Keep It Simple Stupid*) é um componente único e modular que trabalha com RTP mas não o exige obrigatoriamente, podendo combinar-se com outros protocolos e serviços.",
+        "en": "True. H.323 (ITU, telephony flavour) is a complete, vertically integrated suite, whereas SIP (IETF, HTTP-inspired, Web flavour, KISS — Keep It Simple Stupid) is a single component that works with RTP without mandating it and can be combined with other protocols and services."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Numa chamada VoIP completa baseada na arquitetura IETF, integre os papéis de **SIP/SDP (porta 5060)**, **RTP** e **RTCP (RFC 3550)**, explicando: **(1)** como a sinalização SIP/SDP contrasta com a suite H.323; **(2)** como são negociados os portos, endereços e *Payload Types* antes da transmissão; **(3)** como os pacotes de voz circulam em RTP/UDP e são monitorizados por RTCP; e **(4)** porque é que esta arquitetura aplicacional/end-system não garante QoS na rede.",
+        "en": "In a complete IETF-based VoIP call, integrate the roles of **SIP/SDP (port 5060)**, **RTP**, and **RTCP (RFC 3550)** by explaining: **(1)** how SIP/SDP design philosophy contrasts with H.323; **(2)** how IP addresses, ports, and *Payload Types* are negotiated before media starts; **(3)** how voice chunks flow over RTP/UDP and are monitored by RTCP; and **(4)** why this end-system architecture cannot guarantee network-level QoS."
+      },
+      "solution": {
+        "pt": "1. **SIP vs H.323:** Ao contrário do H.323 (UIT, suite vertical monolítica com sinalização, admissão, transporte e codecs acoplados), o SIP (IETF, porta padrão `5060` sobre UDP/TCP) aplica o princípio KISS e sintaxe tipo HTTP como um **componente único e modular** focado em localização (`REGISTER`/proxies) e gestão de sessão, combinando-se livremente com RTP ou outros protocolos.\n2. **Negociação SIP/SDP:** No `INVITE` e `200 OK`, cada participante inclui um corpo **SDP** (`c=IN IP4 ...`, `m=audio <porta> RTP/AVP <PT>`) indicando o IP, a porta de receção da média e o *Payload Type* preferido (ex.: `0` para PCM $\\mu$-law, `3` para GSM). Se um codec não for suportado, responde `606 Not Acceptable` com os encoders disponíveis.\n3. **Transporte RTP e controlo RTCP:** Após o `ACK`, os blocos de voz (ex.: $20\\text{ ms} = 160\\text{ bytes}$ a 64 kbps) recebem o cabeçalho **RTP** (PT 7 bits, Sequence # 16 bits, Timestamp 32 bits, SSRC 32 bits) e viajam diretamente em **UDP** para a porta SDP anunciada. Em paralelo (noutra porta, limitado a 5% da largura de banda), o **RTCP** troca Sender/Receiver Reports e SDES para monitorizar perdas, jitter e sincronizar fluxos áudio/vídeo.\n4. **Ausência de QoS:** Tanto o SIP como o RTP/RTCP operam exclusivamente nos **sistemas finais** sobre UDP/IP; os routers do núcleo não interpretam cabeçalhos RTP e fornecem apenas serviço **best-effort**, sem reserva de largura de banda nem garantia de atraso máximo.",
+        "en": "1. **SIP vs H.323:** Unlike H.323 (ITU, vertically integrated suite bundling signalling, admission control, transport, and codecs), SIP (IETF, default port `5060` over UDP/TCP) follows the KISS principle and HTTP-like syntax as a **single modular component** handling user location (`REGISTER`/proxies) and session management alongside RTP or other protocols.\n2. **SIP/SDP Negotiation:** Inside `INVITE` and `200 OK`, each endpoint embeds an **SDP** payload (`c=IN IP4 ...`, `m=audio <port> RTP/AVP <PT>`) advertising its IP, media receiving port, and preferred *Payload Type* (e.g., `0` for PCM $\\mu$-law, `3` for GSM). Unsupported codecs trigger `606 Not Acceptable` listing supported encoders.\n3. **RTP Transport & RTCP Feedback:** Following `ACK`, voice chunks (e.g., $20\\text{ ms} = 160\\text{ bytes}$ at 64 kbps) carry an **RTP** header (7-bit PT, 16-bit Sequence #, 32-bit Timestamp, 32-bit SSRC) inside **UDP** directly to the negotiated SDP ports. Concurrently (on a separate port, capped at 5% session bandwidth), **RTCP** exchanges SR, RR, and SDES packets to track loss/jitter and synchronise media streams.\n4. **No Network QoS Guarantees:** SIP, RTP, and RTCP reside strictly in **end systems** above UDP/IP; intermediate routers never inspect RTP headers and provide only **best-effort** forwarding without bandwidth or delay guarantees."
+      },
+      "explanation": {
+        "pt": "Síntese arquitetural completa, ligando a modularidade do SIP com a negociação SDP e o transporte/controlo em sistemas finais via RTP/RTCP.",
+        "en": "Complete architectural synthesis connecting SIP modularity with SDP negotiation and end-system media transport/control via RTP/RTCP."
+      }
+    }
+  ]
+}

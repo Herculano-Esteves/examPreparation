@@ -62,7 +62,7 @@ def test_solve_boolean_question(page: Page, base_url: str):
     page.goto(base_url)
 
     # 1. Click SSI course card
-    ssi_card = page.locator("#cadeiras-grid .exam-list-row:has-text('SSI')")
+    ssi_card = page.locator("#cadeiras-grid .exam-list-row:has-text('SSI - ')")
     expect(ssi_card).to_be_visible(timeout=5000)
     ssi_card.click()
 

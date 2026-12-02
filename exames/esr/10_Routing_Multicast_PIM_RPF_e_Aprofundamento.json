@@ -1,0 +1,546 @@
+{
+  "title": {
+    "pt": "Exame 10 — Routing Multicast, RPF, PIM-SM, PIM-DM e Comparação de Protocolos",
+    "en": "Exam 10 — Multicast Routing, RPF, PIM-SM, PIM-DM, and Protocol Comparison"
+  },
+  "description": {
+    "pt": "Exame avançado bilingue sobre protocolos e algoritmos de routing multicast. Cobre rastreamento detalhado em topologias de referência (R1–R10, S1, S2, G1–G3) para PIM-SM e PIM-DM, encapsulamento unicast e desencapsulamento no RP, algoritmo Reverse Path Forwarding (RPF) e MRIB, Designated Router (DR), RPT e transição para árvores source-based, mensagens Prune, Graft e Graft-Ack, e a comparação sistemática entre PIM-SM, PIM-DM, BIDIR-PIM, DVMRP e MOSPF.",
+    "en": "Advanced bilingual exam on multicast routing protocols and algorithms. Covers concrete topology tracing (R1–R10, S1, S2, G1–G3) for PIM-SM and PIM-DM, unicast encapsulation and RP decapsulation, Reverse Path Forwarding (RPF) and MRIB lookups, Designated Router (DR), RPT and switching to source-based trees, Prune, Graft, and unique Graft-Ack mechanics, and a systematic comparison across PIM-SM, PIM-DM, BIDIR-PIM, DVMRP, and MOSPF."
+  },
+  "createdAt": "2026-11-21",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere uma rede PIM-SM:\n- Routers: R1–R10 com ligações físicas R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8 e R4–R9 (ligado também a R10).\n- R1 é o Rendezvous Point (RP) / raiz da árvore para o grupo.\n- Recetores locais: G1 (LAN de R5), G2 (LAN de R9) e G3 (LAN de R8). Fontes: S1 (LAN de R3) e S2 (LAN de R1).\n- As rotas RPF (MRIB) em direção a R1 apontam: de R8 para R7, de R7 e R9 para R4, de R4 para R6, de R6 para R5 e de R5 para R1.",
+        "en": "Consider a PIM-SM network:\n- Routers: R1–R10 with physical links R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8, and R4–R9 (also connected to R10).\n- R1 is the Rendezvous Point (RP) / tree root for the group.\n- Local receivers: G1 (R5's LAN), G2 (R9's LAN), and G3 (R8's LAN). Sources: S1 (R3's LAN) and S2 (R1's LAN).\n- RPF (MRIB) routes toward R1 point: from R8 to R7, from R7 and R9 to R4, from R4 to R6, from R6 to R5, and from R5 to R1."
+      },
+      "question": {
+        "pt": "Após G1, G2 e G3 enviarem pedidos locais de adesão (IGMP/MLD) a R5, R9 e R8, respetivamente, qual é o percurso exato das mensagens PIM Join até à raiz R1?",
+        "en": "After G1, G2, and G3 send local membership requests (IGMP/MLD) to R5, R9, and R8 respectively, what is the exact path of PIM Join messages flowing upstream toward root R1?"
+      },
+      "options": {
+        "pt": [
+          "R8->R7, R7->R4, R9->R4, R4->R6, R6->R5 e R5->R1; os routers R2, R3 e R10 não enviam nem encaminham PIM Join.",
+          "R8->R7, R7->R4, R9->R4, R4->R3, R3->R2 e R2->R1; os routers R5, R6 e R10 ficam excluídos do plano de controlo.",
+          "R8->R7->R4->R9->R10 e R5->R1; o router R4 envia PIM Join diretamente a R1 através de um túnel por R6.",
+          "R5->R1, R6->R5, R4->R6, R9->R4, R10->R9, R7->R4 e R8->R7; todos os routers da malha central propagam Joins."
+        ],
+        "en": [
+          "R8->R7, R7->R4, R9->R4, R4->R6, R6->R5, and R5->R1; routers R2, R3, and R10 neither generate nor forward PIM Join messages.",
+          "R8->R7, R7->R4, R9->R4, R4->R3, R3->R2, and R2->R1; routers R5, R6, and R10 remain excluded from the control-plane path.",
+          "R8->R7->R4->R9->R10 and R5->R1; router R4 sends its PIM Join directly to R1 via an encapsulated tunnel across R6.",
+          "R5->R1, R6->R5, R4->R6, R9->R4, R10->R9, R7->R4, and R8->R7; every router in the core topology propagates Join messages."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Seguindo as rotas RPF rumo a R1, as mensagens PIM Join sobem através de R5->R1, R6->R5, R4->R6, R9->R4, R7->R4 e R8->R7. Como não há recetores em R2, R3 ou R10 e o caminho upstream de R4 passa por R6->R5->R1, os routers R2, R3 e R10 não participam nos Joins.",
+        "en": "Following the RPF paths toward RP R1, PIM Join messages travel upstream along R5->R1, R6->R5, R4->R6, R9->R4, R7->R4, and R8->R7. Since there are no receivers off R2, R3, or R10 and R4's upstream path goes via R6->R5->R1, routers R2, R3, and R10 do not send or forward Joins."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de entrega de dados em PIM-SM:\n- Routers ligados por R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8 e R4–R9–R10.\n- R1 é o RP da árvore partilhada (RPT) formada pelos Joins de R5, R6, R4, R9, R7 e R8 (entregando a G1 off R5, G2 off R9 e G3 off R8).\n- A fonte S1, ligada à LAN de R3, começa a transmitir dados multicast para o grupo (caminho unicast de R3 para R1 passa por R2).",
+        "en": "PIM-SM data delivery scenario:\n- Routers connected by R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8, and R4–R9–R10.\n- R1 is the RP of the Rendezvous Point Tree (RPT) established by Joins from R5, R6, R4, R9, R7, and R8 (serving G1 off R5, G2 off R9, and G3 off R8).\n- Source S1, attached to R3's LAN, begins transmitting multicast data to the group (unicast path from R3 to R1 traverses R2)."
+      },
+      "question": {
+        "pt": "Como é que os dados emitidos por S1 alcançam os recetores G1, G2 e G3 através dos routers R3, R2 e R1?",
+        "en": "How does data transmitted by S1 reach receivers G1, G2, and G3 across routers R3, R2, and R1?"
+      },
+      "options": {
+        "pt": [
+          "R3 encaminha nativamente em multicast por R4 até G2 e G3, e só encapsula para R1 a fração de pacotes destinada ao recetor G1.",
+          "S1 envia multicast nativo até R3; R3 encapsula os dados em unicast até R1 (passando por R2); R1 desencapsula e difunde pela RPT.",
+          "R3 descarta os pacotes de S1 até receber um PIM Join de R2, momento em que R2 encapsula os pacotes em unicast para R1 desencapsular.",
+          "R2 interceta o tráfego nativo de S1 enviado por R3, desencapsula os cabeçalhos multicast e entrega-os como tráfego unicast direto a R1."
+        ],
+        "en": [
+          "R3 forwards native multicast directly via R4 to G2 and G3, and only encapsulates toward R1 the subset of packets destined for receiver G1.",
+          "S1 sends native multicast to R3; R3 encapsulates the data as unicast to R1 (over R2); R1 decapsulates and forwards natively down the RPT.",
+          "R3 drops S1's packets until receiving a PIM Join from R2, at which point R2 encapsulates the packets in unicast for R1 to decapsulate.",
+          "R2 intercepts native S1 traffic from R3, strips the multicast headers locally, and delivers the payload as direct unicast packets to R1."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "S1 envia multicast nativo para R3; R3 encapsula os dados como unicast e envia para o RP R1 (passando por R2); R1 desencapsula e encaminha multicast nativo ao longo da RPT (R1->R5->G1, R5->R6->R4->R9->G2 e R4->R7->R8->G3).",
+        "en": "S1 sends native multicast to R3; R3 encapsulates the data as unicast and sends it to RP R1 (over R2); R1 decapsulates and forwards native multicast down the RPT (R1->R5->G1, R5->R6->R4->R9->G2, and R4->R7->R8->G3)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário PIM-DM Flood & Prune:\n- Routers ligados por R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8 e R4–R9–R10.\n- A fonte S2 está ligada a R1. Os recetores interessados são G1 (off R5), G2 (off R9) e G3 (off R8); não existem recetores interessados em R2, R3 ou R10.\n- Na fase inicial, os dados de S2 são inundados por R1->R2->R3->R4, R1->R5->R6->R4, R5->G1, R4->R9->G2, R9->R10 e R4->R7->R8->G3 (R4 descarta por RPF o fluxo vindo de R3).",
+        "en": "PIM-DM Flood & Prune scenario:\n- Routers connected by R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8, and R4–R9–R10.\n- Source S2 is attached to R1. Interested receivers are G1 (off R5), G2 (off R9), and G3 (off R8); no interested receivers exist off R2, R3, or R10.\n- Initially, S2 data is flooded along R1->R2->R3->R4, R1->R5->R6->R4, R5->G1, R4->R9->G2, R9->R10, and R4->R7->R8->G3 (R4 drops the R3 arrival on RPF)."
+      },
+      "question": {
+        "pt": "Na fase de poda (prune) subsequente e na árvore resultante em PIM-DM, que mensagens PIM Prune são enviadas e que ramos deixam de receber dados?",
+        "en": "During the subsequent prune phase and in the resulting PIM-DM tree, which PIM Prune messages are sent and which branches stop receiving data?"
+      },
+      "options": {
+        "pt": [
+          "R4 envia Prune para R6 e R9 envia Prune para R4; o tráfego passa a alcançar G2 e G3 diretamente através da ligação R1->R2->R3->R4.",
+          "R3 envia Prune para R4 e R9 envia Prune para R4; apenas R5 e R6 mantêm estado ativo para entregar dados ao recetor G1.",
+          "São enviadas mensagens Prune em R3->R2->R1 e R10->R9; os ramos R1–R2–R3 e R9–R10 são podados e deixam de receber dados multicast.",
+          "Apenas R10 envia Prune para R9, enquanto R2 e R3 continuam a receber dados de R1 para servir de caminho de reserva caso R6 falhe."
+        ],
+        "en": [
+          "R4 sends Prune to R6 and R9 sends Prune to R4; traffic subsequently reaches G2 and G3 directly through the R1->R2->R3->R4 path.",
+          "R3 sends Prune to R4 and R9 sends Prune to R4; only R5 and R6 retain active forwarding state to deliver traffic solely to receiver G1.",
+          "Prune messages are sent along R3->R2->R1 and R10->R9; branches R1–R2–R3 and R9–R10 are pruned and no longer receive multicast data.",
+          "Only R10 sends Prune to R9, while R2 and R3 continue receiving data from R1 to serve as a hot-standby backup path in case R6 fails."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "As mensagens PIM Prune seguem para upstream ao longo de R3->R2->R1 e R10->R9. Como resultado, os ramos R1–R2–R3 e R9–R10 ficam podados e deixam de receber dados, mantendo-se o fluxo S2->R1->R5->G1, R5->R6->R4, R4->R9->G2 e R4->R7->R8->G3.",
+        "en": "PIM Prune messages flow upstream along R3->R2->R1 and R10->R9. Consequently, branches R1–R2–R3 and R9–R10 are pruned and no longer receive data, leaving S2->R1->R5->G1, R5->R6->R4, R4->R9->G2, and R4->R7->R8->G3."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa LAN partilhada por vários routers PIM-SM, um dos routers da LAN é eleito como Designated Router (DR), ficando responsável por aderir ao grupo multicast e encaminhar o tráfego.",
+        "en": "On a LAN shared by multiple PIM-SM routers, one of the LAN routers is elected as the Designated Router (DR), becoming responsible for joining the multicast group and forwarding traffic."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Os hosts anunciam interesse via IGMP/MLD e, quando existem vários routers na LAN, um deles é eleito como Designated Router (DR), assumindo a responsabilidade de aderir ao grupo multicast e encaminhar o tráfego.",
+        "en": "True. Hosts indicate interest via IGMP/MLD and, when multiple routers share a LAN, one is elected as Designated Router (DR), responsible for joining the multicast group and forwarding traffic."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Que duplo papel desempenha a interface upstream determinada pelo algoritmo Reverse Path Forwarding (RPF) num router multicast?",
+        "en": "What dual role does the upstream interface determined by the Reverse Path Forwarding (RPF) algorithm serve in a multicast router?"
+      },
+      "options": {
+        "pt": [
+          "Atua como interface de entrada para pacotes de controlo (Join/Prune) vindos dos clientes e como interface de saída para reencaminhar dados ao RP.",
+          "Atua como interface de saída exclusiva para pacotes Graft-Ack em PIM-DM e como interface de backup passivo para tráfego unicast encapsulado.",
+          "Atua como interface para consultas IGMP periódicas na sub-rede local e como interface para eleição do querier entre os switches da LAN.",
+          "Atua como interface de saída para pacotes de controlo (join, leave, prune) e como interface de entrada esperada para dados, descartando outras origens."
+        ],
+        "en": [
+          "It serves as the incoming interface for control packets (Join/Prune) from hosts and as the outgoing interface for forwarding data to the RP.",
+          "It serves as the sole outgoing interface for Graft-Ack packets in PIM-DM and as a passive backup interface for encapsulated unicast packets.",
+          "It serves as the interface for periodic IGMP queries on the local subnet and as the interface for querier election among Ethernet switches.",
+          "It serves as the outgoing interface for control packets (join, leave, prune) and as the expected incoming interface for data, dropping other arrivals."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O router usa a interface upstream determinada pelo RPF: (1) como interface de saída para pacotes de controlo (join, leave, prune) e (2) como interface de entrada esperada para dados multicast, descartando/ignorando pacotes chegados por outra interface para evitar duplicações e loops.",
+        "en": "A router uses the RPF-selected upstream interface: (1) as the outgoing interface for control packets (join, leave, prune) and (2) as the expected incoming interface for multicast data, dropping/ignoring packets arriving on a distinct interface to avoid duplicated packets and loops."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em protocolos como o PIM, que estrutura de informação é consultada para executar as pesquisas RPF e identificar a próxima interface upstream?",
+        "en": "In protocols such as PIM, what information base is queried to perform RPF lookups and determine the next upstream interface?"
+      },
+      "options": {
+        "pt": [
+          "A Multicast Routing Information Database (MRIB), que funciona de forma semelhante a uma tabela de encaminhamento unicast.",
+          "A estrutura local de relatórios IGMPv3, que armazena as listas de exclusão e inclusão enviadas pelos hosts ligados à LAN.",
+          "Uma base de dados topológica construída através de inundações Link State LSA próprias e internas do protocolo PIM.",
+          "O cabeçalho de encapsulamento unicast inserido pelo Rendezvous Point em cada pacote antes de ser entregue na árvore partilhada."
+        ],
+        "en": [
+          "The Multicast Routing Information Database (MRIB), which operates similarly to a unicast forwarding table.",
+          "The local IGMPv3 membership table, which stores solely the source-exclusion lists reported by hosts attached to the LAN.",
+          "A topological link-state database constructed solely through PIM-specific Link State Advertisement floods across routers.",
+          "The unicast encapsulation header inserted by the Rendezvous Point into each packet prior to delivery down the shared tree."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O PIM recorre a uma Multicast Routing Information Database (MRIB), semelhante a uma tabela de encaminhamento unicast, para efetuar pesquisas RPF e determinar a próxima interface upstream.",
+        "en": "PIM relies on a Multicast Routing Information Database (MRIB), which is similar to a unicast forwarding table, to perform RPF lookups and determine the next upstream interface."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Por se designar Protocol Independent Multicast, o PIM implementa o seu próprio protocolo interno de estado de ligação para descobrir a topologia da rede sem depender de estruturas de encaminhamento como a MRIB.",
+        "en": "Because it is called Protocol Independent Multicast, PIM implements its own internal link-state routing protocol to discover network topology without relying on forwarding databases like MRIB."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. 'Protocol Independent' significa que o PIM é independente do protocolo de routing unicast a operar na rede, consultando a MRIB (semelhante a uma tabela de encaminhamento unicast) para realizar pesquisas RPF em vez de implementar um protocolo próprio de descoberta de topologia.",
+        "en": "False. 'Protocol Independent' means PIM is independent of whichever unicast routing protocol runs in the network; it relies on the MRIB (similar to a unicast forwarding table) for RPF lookups rather than running its own topology-discovery protocol."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque se diz que o PIM Sparse Mode (PIM-SM) é um protocolo soft-state, e como é preservada a árvore de encaminhamento ao longo do tempo?",
+        "en": "Why is PIM Sparse Mode (PIM-SM) classified as a soft-state protocol, and how is forwarding state preserved over time?"
+      },
+      "options": {
+        "pt": [
+          "Porque os routers podam os ramos por defeito após cada pacote entregue, exigindo mensagens Graft-Ack constantes para reativar a ligação.",
+          "Porque o estado de encaminhamento expira após algum tempo sem mensagens de controlo, pelo que as mensagens Join são retransmitidas periodicamente.",
+          "Porque o estado reside apenas no Rendezvous Point em memória volátil e é reconstruído por inundação de dados quando uma fonte muda.",
+          "Porque os hosts na LAN precisam de reenviar mensagens Leave Group em intervalos regulares para manter o estado ativo no Designated Router."
+        ],
+        "en": [
+          "Because routers prune branches by default after each delivered packet, requiring constant Graft-Ack messages to reactivate links.",
+          "Because forwarding state times out after a period without control messages, so Join messages are periodically retransmitted to keep state.",
+          "Because state is kept solely inside the Rendezvous Point's volatile memory and rebuilt via domain-wide data flooding when a source changes.",
+          "Because hosts on the LAN must periodically resend Leave Group messages at fixed intervals to keep forwarding state active on the Designated Router."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O PIM-SM é um protocolo soft-state: o estado de encaminhamento nos routers expira (times-out) algum tempo depois de receber mensagens de controlo, pelo que as mensagens Join são periodicamente retransmitidas para manter o estado ativo.",
+        "en": "PIM-SM is a soft-state protocol: forwarding state times out some time after receiving control messages, and Join messages are periodically retransmitted to keep state alive."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Embora o PIM-SM utilize árvores partilhadas (RPT) enraizadas no RP por omissão, quais são exatamente as três razões fundamentais pelas quais também suporta árvores por fonte (source-based)?",
+        "en": "Although PIM-SM uses shared trees (RPT) rooted at the RP by default, what are the exact three fundamental reasons it also supports source-based trees?"
+      },
+      "options": {
+        "pt": [
+          "Para eliminar a eleição de DR na LAN, permitir inundações iniciais em domínios densos e suportar mensagens Graft com confirmação explícita.",
+          "Para substituir a MRIB por métricas de distância-vetor, eliminar o temporizador aleatório do IGMPv2 e desativar o soft-state nos routers.",
+          "Para evitar encapsulamento (fonte-RP), otimizar o caminho de dados e suportar Source-Specific Multicast (SSM).",
+          "Para impedir que múltiplas fontes enviem para o mesmo grupo ASM, forçar a filtragem IGMPv3 obrigatória e eliminar o uso de pacotes (*, G)."
+        ],
+        "en": [
+          "To eliminate DR election on LANs, enable initial data flooding in dense domains, and support Graft messages with explicit acknowledgment.",
+          "To replace the MRIB with distance-vector metrics, eliminate the randomized IGMPv2 query timer, and disable soft-state expiration on routers.",
+          "To avoid encapsulation (source-to-RP), optimize the data path, and support Source-Specific Multicast (SSM).",
+          "To prevent multiple sources from sending to the same ASM group, enforce mandatory IGMPv3 filtering, and eliminate all (*, G) packets."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Os três motivos pelos quais o PIM-SM também suporta árvores source-based são: (1) evitar o encapsulamento entre fonte e RP, (2) otimizar o caminho de dados e (3) suportar Source-Specific Multicast (SSM).",
+        "en": "The three reasons PIM-SM also supports source-based trees are: (1) to avoid source-to-RP encapsulation, (2) to optimize the data path, and (3) to support Source-Specific Multicast (SSM)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes afirmações resume com rigor uma vantagem e uma desvantagem características do protocolo PIM-SM?",
+        "en": "Which of the following statements accurately summarizes a key advantage and disadvantage characteristic of the PIM-SM protocol?"
+      },
+      "options": {
+        "pt": [
+          "Vantagem: dispensa configuração ou seleção de RP; desvantagem: inunda todo o domínio periodicamente mesmo quando não existem recetores.",
+          "Vantagem: mantém estado por fonte obrigatório em todos os routers do domínio; desvantagem: não consegue suportar o modelo SSM.",
+          "Vantagem: utiliza um mecanismo link-state proprietário para evitar RPF; desvantagem: suporta apenas árvores partilhadas (*, G).",
+          "Vantagem: escala bem e suporta ASM, SSM, árvores partilhadas e source-based; desvantagem: árvores partilhadas exigem encapsulamento e mecanismo fonte-RP."
+        ],
+        "en": [
+          "Advantage: avoids any RP configuration or selection; disadvantage: periodically floods the entire domain even when no receivers exist.",
+          "Advantage: maintains mandatory per-source state on all domain routers; disadvantage: cannot support the Source-Specific Multicast (SSM) model.",
+          "Advantage: uses a proprietary link-state mechanism to bypass RPF; disadvantage: supports strictly shared (*, G) trees without source trees.",
+          "Advantage: scales well and supports ASM, SSM, shared and source-based trees; disadvantage: shared trees require encapsulation and a source-to-RP mechanism."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "As vantagens do PIM-SM incluem ser independente do protocolo unicast, escalar bem, suportar SSM e ASM, e suportar árvores partilhadas e source-based; as desvantagens prendem-se com o uso de árvores partilhadas, que exigem encapsulamento/desencapsulamento entre fonte e RP e um mecanismo da fonte para o RP.",
+        "en": "PIM-SM advantages include being independent of the unicast protocol, scaling well, supporting both SSM and ASM, and supporting shared and source-based trees; its disadvantages stem from shared trees requiring encapsulation/decapsulation between source and RP as well as a source-to-RP mechanism."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Durante a fase de inundação do PIM Dense Mode (PIM-DM), o que faz um router se receber um pacote multicast de uma fonte numa interface diferente daquela mais próxima da fonte?",
+        "en": "During the flooding phase of PIM Dense Mode (PIM-DM), what does a router do if it receives a multicast packet from a source on an interface other than the one closest to the source?"
+      },
+      "options": {
+        "pt": [
+          "Descarta o pacote na verificação RPF; e se o pacote válido chegar pela interface correta mas o router não precisar dos dados, envia um PIM (S, G) Prune para upstream.",
+          "Encapsula o pacote em unicast para o router raiz adjacente à fonte e aguarda uma mensagem Graft-Ack antes de atualizar a sua interface upstream.",
+          "Aceita o pacote temporariamente para evitar perdas e envia um relatório (*, G) aos vizinhos da LAN antes de remover a interface da MRIB.",
+          "Reencaminha o pacote para todas as restantes interfaces exceto o RP e marca a ligação como caminho alternativo de reserva em distância-vetor."
+        ],
+        "en": [
+          "It drops the packet via RPF check; and if valid data arrives on the right interface while the router has no need for it, it sends a PIM (S, G) Prune upstream.",
+          "It encapsulates the packet in unicast to the root router adjacent to the source and waits for a Graft-Ack before updating its upstream interface.",
+          "It accepts the packet temporarily to prevent loss and sends a (*, G) report to LAN neighbors before removing the interface from its MRIB.",
+          "It forwards the packet out all remaining interfaces except toward the RP and marks the link as a standby backup path in its distance-vector state."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Em PIM-DM os dados são inundados por toda a rede, mas o router verifica via RPF se o pacote chega pela interface mais próxima da fonte (caso contrário o pacote é descartado); se o pacote for válido mas o router não precisar dos dados, envia uma mensagem PIM (S, G) Prune para upstream.",
+        "en": "In PIM-DM data is flooded across the network, but the router checks via RPF whether the packet arrives from the interface closest to the source (otherwise the packet is dropped); if valid data arrives and the router does not need it, it sends a PIM (S, G) Prune message upstream."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No PIM-DM, o estado de poda (prune state) armazenado nos routers expira após algum tempo, fazendo com que os dados voltem a fluir para as zonas anteriormente podadas.",
+        "en": "In PIM-DM, the prune state stored at routers eventually times out, causing multicast data to resume flowing toward previously pruned areas."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O estado de poda nos routers expira (prune state times out), levando a que os dados voltem a seguir para áreas previamente podadas, obrigando a podar novamente ou a aceitar (graft) caso exista interesse.",
+        "en": "True. Prune state at routers will time out, so data begins to flow to previously pruned areas again, requiring routers to prune again or accept/graft if interested."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa área da rede que se encontra podada em PIM-DM, surge um novo recetor interessado antes de o estado de poda expirar. Que mecanismo específico de controlo ocorre?",
+        "en": "In a pruned area of a PIM-DM network, a new interested receiver appears before the prune state times out. What specific control mechanism takes place?"
+      },
+      "options": {
+        "pt": [
+          "O router local envia uma mensagem (*, G) Join até ao RP, que responde apenas implicitamente ao retomar o encapsulamento unicast.",
+          "O router local envia uma mensagem PIM (S, G) Graft para upstream a pedir reentrada na árvore, a qual é confirmada por uma mensagem explícita Graft-Ack.",
+          "O router local envia uma mensagem IGMPv2 Leave Group invertida ao vizinho upstream e aguarda o próximo ciclo periódico de inundação para confirmar.",
+          "O router local altera o seu estado para opt-in na MRIB e difunde uma mensagem PIM (S, G) Prune cancelada sem qualquer confirmação explícita do upstream."
+        ],
+        "en": [
+          "The local router sends a (*, G) Join message toward the RP, which replies only implicitly by resuming unicast encapsulation down the tree.",
+          "The local router sends a PIM (S, G) Graft message upstream to rejoin the tree, which is confirmed by an explicit Graft-Ack acknowledgment.",
+          "The local router sends an inverted IGMPv2 Leave Group message to its upstream neighbor and waits for the next flooding cycle for confirmation.",
+          "The local router switches its MRIB entry to opt-in mode and broadcasts a canceled PIM (S, G) Prune without any explicit upstream acknowledgment."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Perante um novo recetor numa parte podada da rede em PIM-DM, o router local envia uma mensagem PIM (S, G) Graft para upstream (pedido de reentrada na árvore multicast), e as mensagens Graft são confirmadas por uma confirmação explícita (Graft-Ack) — situação única no PIM.",
+        "en": "When a new receiver joins a pruned part of a PIM-DM network, the local router sends a PIM (S, G) Graft message upstream to rejoin the multicast tree, and Graft messages are confirmed by an explicit acknowledgment (Graft-Ack), which is a unique situation in PIM."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Uma das vantagens do PIM-DM face ao PIM-SM é reduzir a quantidade de estado armazenado nos routers em grandes domínios, uma vez que evita a configuração do Rendezvous Point.",
+        "en": "One advantage of PIM-DM over PIM-SM is that it reduces the amount of state stored in routers across large domains because it avoids Rendezvous Point configuration."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Embora o PIM-DM evite a complexidade de configuração de um RP, uma das suas principais desvantagens é que todos os routers têm de armazenar estado por fonte para cada fonte do domínio, não escalando bem em domínios onde a maioria dos recetores não quer receber dados.",
+        "en": "False. Although PIM-DM avoids the complexity of RP configuration, one of its key disadvantages is that all routers must store per-source state for every source in the domain, scaling poorly when most receivers do not wish to receive data."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No contexto dos protocolos de routing multicast, quais são exatamente as quatro características estruturais do protocolo BIDIR-PIM?",
+        "en": "In the context of multicast routing protocols, what are the exact four structural characteristics of the BIDIR-PIM protocol?"
+      },
+      "options": {
+        "pt": [
+          "Opt-in | Suporta SSM: Sim | Tipo de árvore: Source-based | Info do router upstream via: Mecanismo link-state.",
+          "Opt-out | Suporta SSM: Não | Tipo de árvore: Shared ou source-based | Info do router upstream via: MRIB.",
+          "Opt-in | Suporta SSM: Não | Tipo de árvore: Shared | Info do router upstream via: MRIB.",
+          "Opt-in | Suporta SSM: Sim | Tipo de árvore: Shared | Info do router upstream via: Mecanismo distance-vector."
+        ],
+        "en": [
+          "Opt-in | Supports SSM: Yes | Tree Type: Source-based | Upstream Router Info Via: Link state mechanism.",
+          "Opt-out | Supports SSM: No | Tree Type: Shared or source-based | Upstream Router Info Via: MRIB.",
+          "Opt-in | Supports SSM: No | Tree Type: Shared | Upstream Router Info Via: MRIB.",
+          "Opt-in | Supports SSM: Yes | Tree Type: Shared | Upstream Router Info Via: Distance vector mechanism."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O BIDIR-PIM caracteriza-se por: modo Opt-in | Suporte de SSM: Não (No) | Tipo de árvore: apenas Shared | Informação do router upstream via: MRIB.",
+        "en": "BIDIR-PIM is characterized by: Opt-in | Supports SSM: No | Tree Type: Shared | Upstream Router Info Via: MRIB."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Comparando os protocolos DVMRP e PIM-DM quanto ao modo de construção, suporte de SSM, tipo de árvore e obtenção de informação upstream, em que propriedades coincidem e em que propriedade diferem exatamente?",
+        "en": "Comparing DVMRP and PIM-DM across construction mode, SSM support, tree type, and upstream router info mechanism, on which properties do they match and on which property do they specifically differ?"
+      },
+      "options": {
+        "pt": [
+          "Ambos são Opt-out, suportam SSM e usam árvores partilhadas, mas o DVMRP consulta a MRIB enquanto o PIM-DM usa distância-vetor.",
+          "Ambos usam árvores source-based e consultam a MRIB, mas o DVMRP é Opt-in sem suporte de SSM enquanto o PIM-DM é Opt-out com SSM.",
+          "Ambos são Opt-in e usam árvores source-based, mas o DVMRP não suporta SSM e obtém informação upstream por um mecanismo link-state.",
+          "Ambos são Opt-out, suportam SSM e usam árvores source-based, mas o DVMRP usa um mecanismo distance-vector e o PIM-DM usa a MRIB."
+        ],
+        "en": [
+          "Both are Opt-out, support SSM, and use shared trees, but DVMRP queries the MRIB while PIM-DM relies on distance-vector updates.",
+          "Both use source-based trees and query the MRIB, but DVMRP is Opt-in without SSM support while PIM-DM is Opt-out with SSM.",
+          "Both are Opt-in and use source-based trees, but DVMRP lacks SSM support and obtains upstream router info via a link-state mechanism.",
+          "Both are Opt-out, support SSM, and use source-based trees, but DVMRP uses a distance vector mechanism whereas PIM-DM uses the MRIB."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O PIM-DM é (Opt-out | SSM: Sim | Source-based | MRIB) e o DVMRP é (Opt-out | SSM: Sim | Source-based | Mecanismo distance-vector). Partilham o modo opt-out, o suporte de SSM e as árvores source-based, diferindo no mecanismo de obtenção da informação do router upstream.",
+        "en": "PIM-DM is (Opt-out | SSM: Yes | Source-based | MRIB) and DVMRP is (Opt-out | SSM: Yes | Source-based | Distance vector mechanism). They match on opt-out, SSM support, and source-based trees, differing only in how upstream router info is obtained."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como se caracteriza o protocolo MOSPF face ao PIM-SM e ao BIDIR-PIM quanto a modo de construção, suporte de SSM, tipo de árvore e mecanismo de informação upstream?",
+        "en": "How is the MOSPF protocol characterized in comparison to PIM-SM and BIDIR-PIM across construction mode, SSM support, tree type, and upstream info mechanism?"
+      },
+      "options": {
+        "pt": [
+          "O MOSPF é Opt-in, não suporta SSM, usa árvores source-based e obtém informação do router upstream por um mecanismo link-state.",
+          "O MOSPF é Opt-out, não suporta SSM, usa árvores partilhadas e obtém informação do router upstream diretamente a partir da MRIB.",
+          "O MOSPF é Opt-in, suporta SSM, usa árvores source-based ou partilhadas e obtém informação upstream através de um mecanismo link-state.",
+          "O MOSPF é Opt-in, suporta SSM, usa árvores source-based e obtém informação do router upstream através de um mecanismo distance-vector."
+        ],
+        "en": [
+          "MOSPF is Opt-in, does not support SSM, uses source-based trees, and obtains upstream router info via a link state mechanism.",
+          "MOSPF is Opt-out, does not support SSM, uses shared trees, and obtains upstream router info directly from the local MRIB store.",
+          "MOSPF is Opt-in, supports SSM, uses shared or source-based trees, and obtains upstream router info via a link state mechanism.",
+          "MOSPF is Opt-in, supports SSM, uses source-based trees, and obtains upstream router info via a distance vector mechanism."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O MOSPF apresenta: Opt-in | Suporta SSM: Não | Tipo de árvore: Source-based | Informação upstream via: Mecanismo link-state — distinguindo-se do PIM-SM (suporta SSM, shared/source-based, MRIB) e do BIDIR-PIM (shared, MRIB).",
+        "en": "MOSPF has: Opt-in | Supports SSM: No | Tree Type: Source-based | Upstream Router Info Via: Link state mechanism — distinguishing it from PIM-SM (SSM Yes, shared or source-based, MRIB) and BIDIR-PIM (shared, MRIB)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considerando os cinco protocolos de routing multicast PIM-SM, PIM-DM, BIDIR-PIM, DVMRP e MOSPF, qual conjunto reúne exatamente todos aqueles que suportam Source-Specific Multicast (SSM)?",
+        "en": "Considering the five multicast routing protocols PIM-SM, PIM-DM, BIDIR-PIM, DVMRP, and MOSPF, which set includes all protocols that support Source-Specific Multicast (SSM)?"
+      },
+      "options": {
+        "pt": [
+          "Apenas PIM-SM, BIDIR-PIM e MOSPF, porque a especificação de origem (S, G) exige um modelo de construção de natureza opt-in.",
+          "Exatamente PIM-SM, PIM-DM e DVMRP, enquanto BIDIR-PIM e MOSPF não oferecem suporte ao modelo SSM.",
+          "Apenas PIM-SM e MOSPF, visto que os protocolos opt-out baseados em inundação e poda não permitem filtrar fontes individuais.",
+          "Todos os cinco protocolos suportam SSM, variando apenas entre o uso da MRIB, distância-vetor ou estado de ligação."
+        ],
+        "en": [
+          "Only PIM-SM, BIDIR-PIM, and MOSPF, because source-specific (S, G) signaling requires a strictly opt-in tree construction model.",
+          "Specifically PIM-SM, PIM-DM, and DVMRP, whereas BIDIR-PIM and MOSPF do not support the SSM model.",
+          "Only PIM-SM and MOSPF, since opt-out flood-and-prune protocols cannot distinguish individual multicast source addresses.",
+          "All five protocols support SSM, differing only in whether upstream routing relies on MRIB, distance-vector, or link-state."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Quanto ao suporte de SSM: PIM-SM = Sim, PIM-DM = Sim, DVMRP = Sim, enquanto BIDIR-PIM = Não e MOSPF = Não. Logo, exatamente PIM-SM, PIM-DM e DVMRP suportam SSM.",
+        "en": "Regarding SSM support: PIM-SM = Yes, PIM-DM = Yes, DVMRP = Yes, whereas BIDIR-PIM = No and MOSPF = No. Thus, exactly PIM-SM, PIM-DM, and DVMRP support SSM."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário integrado PIM-DM:\n- Rede com ligações R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8 e R4–R9–R10 em operação PIM-DM para a fonte S2 (ligada a R1) e o grupo G.\n- O ramo R10–R9 foi recentemente podado através de R10 -> R9 porque não havia recetores interessados em R10.\n- Antes de o temporizador de poda em R9 expirar, um novo host na LAN de R10 adere ao grupo G.",
+        "en": "Integrated PIM-DM scenario:\n- Network with links R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8, and R4–R9–R10 running PIM-DM for source S2 (off R1) and group G.\n- Branch R10–R9 was recently pruned via R10 -> R9 because there were no interested receivers off R10.\n- Before the prune timer at R9 expires, a new host on R10's LAN joins group G."
+      },
+      "question": {
+        "pt": "Que sequência de controlo PIM-DM permite que o novo host na LAN de R10 receba os dados de S2 sem aguardar pela expiração do estado de poda?",
+        "en": "What PIM-DM control sequence enables the new host on R10's LAN to receive S2's data without waiting for the prune state to time out?"
+      },
+      "options": {
+        "pt": [
+          "R10 envia um (*, G) Join para R9 e R9 encaminha o pedido até R1, que encapsula os dados em unicast para R10.",
+          "R10 envia uma mensagem de anulação de IGMP Query para R9, obrigando R1 a reiniciar imediatamente a inundação global do domínio.",
+          "R10 envia um PIM (S2, G) Graft para R9; R9 responde com um Graft-Ack explícito e retoma o encaminhamento para R10.",
+          "R9 deteta automaticamente a nova entrada IGMP na LAN de R10 através do temporizador aleatório e reativa o ramo sem mensagens PIM."
+        ],
+        "en": [
+          "R10 sends a (*, G) Join to R9 and R9 forwards it toward R1, which then encapsulates data as unicast directly toward R10.",
+          "R10 sends an IGMP Query cancellation notice to R9, forcing R1 to immediately restart domain-wide flooding for all routers.",
+          "R10 sends a PIM (S2, G) Graft message to R9; R9 replies with an explicit Graft-Ack and resumes forwarding S2 traffic to R10.",
+          "R9 automatically detects the new IGMP membership on R10's LAN via the randomized query timer and unprunes without PIM messages."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Em PIM-DM, R10 envia um PIM (S2, G) Graft para upstream (R9) para reentrar na árvore source-based de S2; R9 confirma com uma mensagem explícita Graft-Ack (única no PIM) e retoma o envio dos dados para R10.",
+        "en": "In PIM-DM, R10 sends a PIM (S2, G) Graft upstream to R9 to rejoin S2's source-based tree; R9 acknowledges with an explicit Graft-Ack (unique in PIM) and resumes forwarding data to R10."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique o duplo papel do algoritmo Reverse Path Forwarding (RPF) com recurso à MRIB e aplique-o à fase de inundação inicial do PIM-DM numa rede com os routers R1–R10 (ligados por R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8 e R4–R9–R10): considerando que a fonte S2 está ligada a R1, descreva o que acontece em R4 se a sua MRIB indicar R6 como próximo salto para S2 e um pacote de S2 chegar também vindo de R3, indicando ainda o que faz R3 de seguida se não tiver recetores locais.",
+        "en": "Explain the dual role of Reverse Path Forwarding (RPF) using the MRIB and apply it to the initial PIM-DM flooding phase in a network with routers R1–R10 (linked by R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8, and R4–R9–R10): given source S2 off R1, describe what happens at R4 if its MRIB points to R6 as the upstream neighbor for S2 and a packet from S2 also arrives from R3, and state what R3 does next if it has no local receivers."
+      },
+      "solution": {
+        "pt": "1. **Duplo papel do RPF e MRIB**:\n   - O router consulta a **MRIB** (*Multicast Routing Information Database*, semelhante a uma tabela de encaminhamento unicast) para identificar a interface upstream em direção à fonte (ou raiz).\n   - Essa interface RPF é usada: (a) como **interface de saída** para mensagens de controlo (join, leave, prune) e (b) como **interface de entrada esperada** para pacotes de dados multicast.\n   - Qualquer pacote multicast que chegue por uma interface distinta da interface RPF é **descartado/ignorado**, evitando pacotes duplicados e loops.\n\n2. **Aplicação à inundação em R4**:\n   - Se a MRIB de R4 apontar **R6** como interface upstream mais próxima de S2 (R1), R4 aceita e reencaminha (para R7 e R9) os pacotes vindos por `R1 -> R5 -> R6 -> R4`.\n   - Quando os pacotes inundados por `R1 -> R2 -> R3 -> R4` chegam a R4 através da interface ligada a **R3**, falham a verificação RPF e são **descartados por R4**, impedindo duplicação e ciclos no anel `R1–R2–R3–R4–R6–R5–R1`.\n\n3. **Comportamento seguinte de R3**:\n   - Como R3 não tem recetores locais interessados e não possui vizinhos downstream ativos após o descarte em R4, R3 envia uma mensagem **PIM (S2, G) Prune** para upstream (`R3 -> R2 -> R1`), podando o ramo `R1–R2–R3`.",
+        "en": "1. **Dual role of RPF and MRIB**:\n   - The router queries the **MRIB** (*Multicast Routing Information Database*, similar to a unicast forwarding table) to determine the upstream interface toward the source (or root).\n   - This RPF interface acts both as: (a) the **outgoing interface** for control packets (join, leave, prune) and (b) the **expected incoming interface** for multicast data.\n   - Any multicast packet arriving on a different interface is **dropped/ignored**, preventing duplicate packets and routing loops.\n\n2. **Application during flooding at R4**:\n   - If R4's MRIB selects **R6** as the upstream interface closest to S2 (R1), R4 accepts and forwards (toward R7 and R9) the packets arriving along `R1 -> R5 -> R6 -> R4`.\n   - When flooded packets from `R1 -> R2 -> R3 -> R4` arrive at R4 on the interface facing **R3**, they fail the RPF check and are **dropped by R4**, preventing duplication and loops around the `R1–R2–R3–R4–R6–R5–R1` cycle.\n\n3. **Subsequent action by R3**:\n   - Because R3 has no interested local receivers and no active downstream need along that branch, R3 sends a **PIM (S2, G) Prune** message upstream (`R3 -> R2 -> R1`), pruning the `R1–R2–R3` branch."
+      },
+      "explanation": {
+        "pt": "Esta questão verifica a ligação causal entre pesquisas RPF na MRIB e a supressão de loops e pacotes duplicados durante a inundação em topologias com ciclos.",
+        "en": "This question verifies the causal link between MRIB/RPF checks and loop/duplicate suppression during flooding in cyclic topologies."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Analise o funcionamento completo do PIM-SM numa rede com os routers R1–R10 (ligações R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8 e R4–R9–R10), onde R1 é o RP, a fonte S1 está na LAN de R3 e os recetores interessados são G1 (R5), G2 (R9) e G3 (R8) com RPF de R4 a apontar para R6: descreva a eleição do DR na LAN, a construção da RPT no plano de controlo, o encapsulamento/desencapsulamento no plano de dados (passando por R2), o mecanismo de manutenção soft-state e os motivos pelos quais o PIM-SM pode passar a usar árvores source-based.",
+        "en": "Analyze the end-to-end operation of PIM-SM in a network with routers R1–R10 (links R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8, and R4–R9–R10), where R1 is the RP, source S1 is on R3's LAN, interested receivers are G1 (R5), G2 (R9), and G3 (R8), and R4's RPF points via R6: describe DR election on the LAN, RPT setup in the control plane, encapsulation/decapsulation in the data plane (via R2), soft-state maintenance, and the reasons why PIM-SM may switch to source-based trees."
+      },
+      "solution": {
+        "pt": "1. **Descoberta local e Designated Router (DR)**:\n   - G1, G2 e G3 sinalizam adesão via **IGMP** (IPv4) ou **MLD** (IPv6) aos respetivos routers.\n   - Caso haja vários routers numa LAN, um é eleito **Designated Router (DR)**, ficando responsável por aderir ao grupo e encaminhar o tráfego.\n\n2. **Plano de controlo — RPT e soft-state**:\n   - Os routers enviam mensagens **PIM (*, G) Join** para upstream em direção ao RP (**R1**): `R8 -> R7 -> R4`, `R9 -> R4`, `R4 -> R6 -> R5 -> R1`, criando estado da **Rendezvous Point Tree (RPT)**.\n   - Sendo **soft-state**, o estado expira sem controlo, pelo que as mensagens Join são **retransmitidas periodicamente**.\n\n3. **Plano de dados — encapsulamento e entrega**:\n   - S1 envia multicast nativo para **R3**.\n   - **R3 encapsula** os pacotes em **unicast** e envia-os até **R1** (sobre R2).\n   - **R1 desencapsula** e envia multicast nativo pela RPT: `R1 -> R5 -> G1`, `R5 -> R6 -> R4 -> R9 -> G2` e `R4 -> R7 -> R8 -> G3`.\n\n4. **Porquê usar também árvores source-based (S, G)**:\n   - Para **evitar o encapsulamento/desencapsulamento** entre fonte e RP.\n   - Para **otimizar o caminho de dados** (evitando desvios pelo RP).\n   - Para suportar **Source-Specific Multicast (SSM)**.",
+        "en": "1. **Local discovery and Designated Router (DR)**:\n   - G1, G2, and G3 indicate group interest via **IGMP** (IPv4) or **MLD** (IPv6).\n   - On LANs with multiple routers, one is elected **Designated Router (DR)**, responsible for joining the group and forwarding traffic.\n\n2. **Control plane — RPT and soft-state**:\n   - Routers send **PIM (*, G) Join** messages upstream toward RP (**R1**): `R8 -> R7 -> R4`, `R9 -> R4`, `R4 -> R6 -> R5 -> R1`, installing forwarding state for the **Rendezvous Point Tree (RPT)**.\n   - Because PIM-SM is **soft-state**, state times out without refreshes, so Join messages are **periodically retransmitted**.\n\n3. **Data plane — encapsulation and native delivery**:\n   - S1 sends native multicast to **R3**.\n   - **R3 encapsulates** the data as **unicast** and sends it to **R1** (over R2).\n   - **R1 decapsulates** and forwards native multicast down the RPT: `R1 -> R5 -> G1`, `R5 -> R6 -> R4 -> R9 -> G2`, and `R4 -> R7 -> R8 -> G3`.\n\n4. **Why PIM-SM also uses source-based (S, G) trees**:\n   - To **avoid encapsulation/decapsulation** overhead between source and RP.\n   - To **optimize the data path** (avoiding detours through the RP).\n   - To support **Source-Specific Multicast (SSM)**."
+      },
+      "explanation": {
+        "pt": "A resposta integra todas as componentes do PIM-SM, distinguindo claramente o plano de controlo, o plano de dados e a motivação para a transição para árvores por fonte.",
+        "en": "The answer integrates all PIM-SM components, clearly distinguishing control plane, data plane, and the motivation for switching to source-based trees."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Considere dois cenários de rede: (A) um grande operador/WAN esparso com múltiplos grupos, baixa percentagem de sub-redes interessadas por grupo e requisito obrigatório de SSM; e (B) um pequeno domínio local denso onde a maioria dos recetores pretende receber o fluxo e não se deseja configurar um Rendezvous Point (RP). Comparando os cinco protocolos de routing multicast (PIM-SM, PIM-DM, BIDIR-PIM, DVMRP, MOSPF), selecione o protocolo mais adequado a cada cenário, justificando as quatro dimensões arquiteturais (modo opt-in/opt-out, suporte de SSM, tipo de árvore e obtenção de informação upstream) e os compromissos de escalabilidade.",
+        "en": "Consider two network scenarios: (A) a large sparse WAN/backbone with many groups, low receiver density per group, and mandatory SSM support; and (B) a small dense local domain where most receivers want the stream and no Rendezvous Point (RP) infrastructure is desired. Comparing the five multicast routing protocols (PIM-SM, PIM-DM, BIDIR-PIM, DVMRP, MOSPF), select the most suitable protocol for each scenario, justifying all four architectural dimensions (opt-in/opt-out mode, SSM support, tree type, and upstream router info mechanism) and scalability trade-offs."
+      },
+      "solution": {
+        "pt": "1. **Cenário A (Grande domínio esparso + SSM obrigatório) → `PIM-SM`**:\n   - **Perfil arquitetural**: `Opt-in` | `Suporta SSM: Sim` | `Tipo de árvore: Shared ou source-based` | `Informação upstream via: MRIB`.\n   - **Justificação**: Sendo *opt-in*, apenas os routers com recetores pedem tráfego (escala bem em ambientes esparsos, ao contrário de `PIM-DM` e `DVMRP` que inundam por *opt-out*). Ao contrário de `BIDIR-PIM` e `MOSPF` (que não suportam SSM), o `PIM-SM` suporta **SSM** (através de árvores *source-based*) e ASM (partilhadas e *source-based*), mantendo independência do protocolo unicast via **MRIB**.\n\n2. **Cenário B (Domínio pequeno denso + sem RP) → `PIM-DM` (ou `DVMRP` se baseado em distância-vetor)**:\n   - **Perfil arquitetural (`PIM-DM`)**: `Opt-out` | `Suporta SSM: Sim` | `Tipo de árvore: Source-based` | `Informação upstream via: MRIB`.\n   - **Justificação**: Num domínio pequeno com recetores densamente distribuídos, o modelo *opt-out* (*flood/prune*) é eficiente porque a maioria quer os dados e poucas podas são necessárias, evitando a complexidade de seleção/configuração de um **RP** (que `PIM-SM` e `BIDIR-PIM` exigem) e evitando encapsulamento. Se o domínio usasse um mecanismo de distância-vetor em vez da MRIB, o `DVMRP` partilharia as restantes características (`Opt-out`, `SSM: Sim`, `Source-based`).\n   - **Limitação de escalabilidade**: Em `PIM-DM`, todos os routers guardam estado `(S, G)` por fonte, tornando-o inadequado para grandes domínios esparsos.",
+        "en": "1. **Scenario A (Large sparse domain + mandatory SSM) → `PIM-SM`**:\n   - **Architectural profile**: `Opt-in` | `Supports SSM: Yes` | `Tree Type: Shared or source-based` | `Upstream Router Info Via: MRIB`.\n   - **Justification**: Being *opt-in*, only branches with interested receivers pull traffic (scaling well in sparse environments, unlike *opt-out* protocols `PIM-DM` and `DVMRP` that flood domain-wide). Unlike `BIDIR-PIM` and `MOSPF` (`SSM: No`), `PIM-SM` supports **SSM** (via *source-based* trees) alongside ASM, while remaining independent of the unicast routing protocol via **MRIB**.\n\n2. **Scenario B (Small dense domain + no RP) → `PIM-DM` (or `DVMRP` if tied to distance-vector)**:\n   - **Architectural profile (`PIM-DM`)**: `Opt-out` | `Supports SSM: Yes` | `Tree Type: Source-based` | `Upstream Router Info Via: MRIB`.\n   - **Justification**: In a small domain with densely distributed receivers, *opt-out* (*flood/prune*) is efficient since most routers want the traffic and few prunes occur, while avoiding **RP** configuration complexity (required by `PIM-SM` and `BIDIR-PIM`) and encapsulation overhead. (`DVMRP` matches the first three properties if using a *distance vector mechanism* instead of `MRIB`.)\n   - **Scalability trade-off**: In `PIM-DM`, every router must store per-source `(S, G)` state, making it unsuitable for large sparse domains."
+      },
+      "explanation": {
+        "pt": "A resposta aplica integralmente as quatro dimensões comparativas (Opt-in/Opt-out, SSM, tipo de árvore, informação upstream) e os compromissos de escalabilidade de cada arquitetura.",
+        "en": "The answer applies all four comparative dimensions (Opt-in/Opt-out, SSM, tree type, upstream info) together with the scalability trade-offs of each architecture."
+      }
+    }
+  ]
+}

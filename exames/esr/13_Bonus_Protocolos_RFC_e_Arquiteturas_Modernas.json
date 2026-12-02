@@ -1,0 +1,598 @@
+{
+  "title": {
+    "pt": "Exame Bónus 13 — Protocolos IETF/RFC, QUIC, PIM-SM Avançado, WebRTC e Arquiteturas OTT",
+    "en": "Bonus Exam 13 — IETF/RFC Protocols, QUIC, Advanced PIM-SM, WebRTC, and OTT Architectures"
+  },
+  "description": {
+    "pt": "EXAME BÓNUS AVANÇADO E INVESTIGAÇÃO EXTERNA | 22 questões | Dificuldade: avançada a especialista. Explora especificações IETF/RFC reais e arquiteturas modernas de distribuição multimédia: HTTP/2 (RFC 9113) vs HTTP/3 sobre QUIC (RFC 9000/9114/9204), mecânica interna do PIM-SM (RFC 7761: Register-Stop, Null-Register, SPT Switchover, eleição de DR e Assert), RTP/RTCP (RFC 3550), SRTP/DTLS-SRTP (RFC 3711/5764), WebRTC/ICE e SDP Offer/Answer (RFC 3264/8445), compromisso de algoritmos ABR em MPEG-DASH e engenharia de overlays OTT.",
+    "en": "ADVANCED BONUS AND EXTERNAL-RESEARCH EXAM | 22 questions | Difficulty: advanced to expert. Explores real-world IETF/RFC specifications and modern multimedia distribution architectures: HTTP/2 (RFC 9113) vs HTTP/3 over QUIC (RFC 9000/9114/9204), deep PIM-SM mechanics (RFC 7761: Register-Stop, Null-Register, SPT Switchover, DR election, and Assert), RTP/RTCP (RFC 3550), SRTP/DTLS-SRTP (RFC 3711/5764), WebRTC/ICE and SDP Offer/Answer (RFC 3264/8445), MPEG-DASH ABR trade-offs, and OTT overlay engineering."
+  },
+  "createdAt": "2026-11-21",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Num cenário de streaming adaptativo sobre uma ligação com perda de pacotes não nula, um cliente descarrega múltiplos segmentos DASH concorrentemente, comparando HTTP/2 sobre TCP (RFC 9113) com HTTP/3 sobre QUIC (RFC 9000 / RFC 9114).",
+        "en": "In an adaptive streaming scenario over a link with non-zero packet loss, a client fetches multiple DASH segments concurrently, comparing HTTP/2 over TCP (RFC 9113) against HTTP/3 over QUIC (RFC 9000 / RFC 9114)."
+      },
+      "question": {
+        "pt": "Porque é que a perda de um único pacote IP afeta de forma distinta os fluxos multiplexados de HTTP/2 e de HTTP/3?",
+        "en": "Why does losing a single IP packet affect multiplexed streams differently in HTTP/2 versus HTTP/3?"
+      },
+      "options": {
+        "pt": [
+          "O TCP entrega um único fluxo contínuo de bytes ordenado, bloqueando todos os streams HTTP/2 até à retransmissão, ao passo que o QUIC isola a recuperação por stream independente.",
+          "O HTTP/2 serializa os frames de aplicação sem identificadores de stream, ao passo que o HTTP/3 atribui um socket UDP separado por cada segmento transferido.",
+          "O TCP descarta todos os segmentos fora de ordem sem usar buffers de receção, ao passo que o QUIC aplica correção direta de erros sem exigir retransmissões.",
+          "O HTTP/2 utiliza janelas de controlo de fluxo por stream que paralisam o emissor, ao passo que o HTTP/3 desativa o controlo de congestionamento em ligações com perdas."
+        ],
+        "en": [
+          "TCP enforces a single ordered byte stream that stalls all HTTP/2 streams until retransmission, whereas QUIC isolates loss recovery independently per stream.",
+          "HTTP/2 serialises application frames without stream identifiers, whereas HTTP/3 opens a separate UDP socket for every individual segment transfer.",
+          "TCP discards all out-of-order segments without receive buffering, whereas QUIC relies solely on forward error correction without retransmissions.",
+          "HTTP/2 uses per-stream flow-control windows that freeze the sender, whereas HTTP/3 disables congestion control whenever packet loss occurs."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Embora o HTTP/2 multiplexe vários streams na camada de aplicação, todos partilham um único fluxo de bytes ordenado no TCP. Qualquer segmento TCP perdido retém a entrega ao espaço de utilizador de dados posteriores de outros streams (Head-of-Line blocking na camada de transporte). No QUIC (RFC 9000), a multiplexagem ocorre na camada de transporte sobre UDP, permitindo que cada stream avance e recupere perdas de forma independente.",
+        "en": "Although HTTP/2 multiplexes multiple streams at the application layer, they all ride inside one ordered TCP byte stream. Any lost TCP segment stalls kernel delivery of subsequent data belonging to unrelated streams (transport-layer Head-of-Line blocking). In QUIC (RFC 9000), stream multiplexing lives at the transport layer over UDP, so packet loss only stalls the affected stream while other streams proceed."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "De que modo o QPACK (RFC 9204) evita o bloqueio Head-of-Line associado à compressão de cabeçalhos HPACK (RFC 7541) quando os pacotes chegam fora de ordem no HTTP/3?",
+        "en": "How does QPACK (RFC 9204) prevent the Head-of-Line blocking associated with HPACK header compression (RFC 7541) when packets arrive out of order in HTTP/3?"
+      },
+      "options": {
+        "pt": [
+          "Elimina totalmente as tabelas dinâmicas de compressão e envia cada cabeçalho HTTP em texto limpo dentro de pacotes UDP não ordenados.",
+          "Separa as atualizações da tabela dinâmica em streams unidirecionais dedicados e permite referenciar a tabela estática ou entradas já confirmadas.",
+          "Força todos os streams HTTP/3 a aguardar pelo número de sequência global da ligação antes de descomprimir qualquer campo da tabela estática.",
+          "Comprime o bloco de cabeçalhos inteiro com algoritmos sem estado por pacote, proibindo o emissor de reutilizar cabeçalhos de pedidos anteriores."
+        ],
+        "en": [
+          "It removes dynamic compression tables entirely and transmits every HTTP header field in plaintext inside unordered UDP datagrams.",
+          "It decouples dynamic table updates onto dedicated unidirectional streams and allows referencing the static table or already acknowledged entries.",
+          "It forces every HTTP/3 stream to wait for the global connection packet number before decompressing any entry from the static table.",
+          "It compresses each header block with stateless per-packet algorithms, forbidding the sender from reusing headers from earlier requests."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O HPACK assume entrega estritamente ordenada no TCP para manter sincronizada a tabela dinâmica. No HTTP/3, como os streams QUIC podem ser entregues fora de ordem, o QPACK (RFC 9204) utiliza dois streams unidirecionais de controlo (Encoder e Decoder) para atualizar e confirmar a tabela dinâmica, permitindo aos streams de pedido evitar dependências não confirmadas recorrendo à tabela estática ou a entradas já reconhecidas.",
+        "en": "HPACK relies on strictly ordered TCP delivery to keep its dynamic table synchronised. In HTTP/3, where QUIC streams may arrive out of order, QPACK (RFC 9204) separates table updates and acknowledgements onto dedicated unidirectional Encoder and Decoder streams, enabling request streams to avoid blocking by referencing the static table or previously acknowledged dynamic entries."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Um dispositivo móvel está a reproduzir vídeo DASH sobre HTTP/3 quando passa de uma rede Wi-Fi doméstica para uma rede 5G, alterando o seu endereço IP de origem e a porta NAT atribuída.",
+        "en": "A mobile device is streaming DASH video over HTTP/3 when it roams from home Wi-Fi to 5G, changing both its source IP address and NAT-mapped source port."
+      },
+      "question": {
+        "pt": "Que mecanismo do QUIC (RFC 9000) permite manter a sessão ativa sem reiniciar a ligação, ao contrário do TCP?",
+        "en": "Which QUIC (RFC 9000) mechanism keeps the session alive without tearing down the connection, unlike TCP?"
+      },
+      "options": {
+        "pt": [
+          "A extensão Multipath TCP encapsulada em UDP que sincroniza os quatro elementos do tuplo entre interfaces sem validação de caminho.",
+          "A preservação da porta de origem UDP pelo router NAT da operadora, que reescreve o endereço IP no cabeçalho de transporte.",
+          "O Connection ID (CID) desacoplado do tuplo IP/porta, combinado com validação de caminho por frames PATH_CHALLENGE e PATH_RESPONSE.",
+          "O reenvio automático do pacote ClientHello em 0-RTT assim que o cliente deteta alteração da interface de rede no sistema operativo."
+        ],
+        "en": [
+          "A UDP-encapsulated Multipath TCP extension that synchronises the 4-tuple across interfaces without performing path validation.",
+          "Source port preservation by the mobile carrier NAT, which rewrites the source IP directly inside the transport header.",
+          "A Connection ID (CID) decoupled from the IP/port 4-tuple, paired with path validation via PATH_CHALLENGE and PATH_RESPONSE frames.",
+          "Automatic retransmission of a 0-RTT ClientHello packet whenever the client detects an operating-system interface transition."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "No TCP, a ligação está presa ao tuplo de 4 elementos (IP origem, porto origem, IP destino, porto destino), pelo que qualquer mudança de IP ou porta obriga a novo handshake. No QUIC (RFC 9000), a sessão é identificada por Connection IDs (CIDs) independentes do endereço IP/porto, permitindo Connection Migration contínua validada por `PATH_CHALLENGE` e `PATH_RESPONSE`.",
+        "en": "A TCP connection is bound to the 4-tuple (source IP, source port, destination IP, destination port), so changing IP or port forces a new handshake. QUIC (RFC 9000) identifies connections via endpoint-chosen Connection IDs (CIDs) independent of IP/port tuples, enabling seamless Connection Migration verified with `PATH_CHALLENGE` and `PATH_RESPONSE` frames."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como se compara o estabelecimento de ligação seguro em HTTP/3 (QUIC + TLS 1.3 integrado) face ao HTTP/2 clássico sobre TCP + TLS 1.2/1.3 em termos de RTTs até ao primeiro pedido HTTP?",
+        "en": "How does secure connection establishment compare in HTTP/3 (QUIC with integrated TLS 1.3) versus HTTP/2 over TCP + TLS 1.2/1.3 in terms of RTTs before the first HTTP request?"
+      },
+      "options": {
+        "pt": [
+          "O HTTP/3 requer 2 RTTs no arranque inicial e 1 RTT na retoma, enquanto o HTTP/2 exige 3 RTTs antes de enviar o primeiro pedido.",
+          "Ambos requerem exatamente 1 RTT no arranque inicial porque o TCP Fast Open e o TLS 1.3 eliminam por completo a troca SYN/SYN-ACK.",
+          "O HTTP/3 envia o ClientHello no primeiro pacote com 0-RTT na ligação inicial, passando a 1-RTT nas ligações retomadas.",
+          "O HTTP/3 combina transporte e TLS 1.3 em 1 RTT inicial (e 0-RTT na retoma), enquanto TCP+TLS somam 2 RTTs (TLS 1.3) ou 3 RTTs (TLS 1.2)."
+        ],
+        "en": [
+          "HTTP/3 requires 2 RTTs on initial setup and 1 RTT on resumption, whereas HTTP/2 requires 3 RTTs before any request can be sent.",
+          "Both require exactly 1 RTT on initial setup because TCP Fast Open and TLS 1.3 eliminate the SYN/SYN-ACK exchange across networks.",
+          "HTTP/3 sends the ClientHello in 0-RTT during the very first connection, falling back to 1-RTT for resumed connections.",
+          "HTTP/3 merges transport and TLS 1.3 into 1 initial RTT (and 0-RTT on resumption), whereas TCP+TLS take 2 RTTs (TLS 1.3) or 3 RTTs (TLS 1.2)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O QUIC integra a negociação criptográfica do TLS 1.3 diretamente no seu handshake de transporte: numa primeira ligação completa em 1 RTT (podendo enviar dados aplicacionais imediatamente após o primeiro voo do servidor), e numa retoma com PSK permite 0-RTT. Em TCP+TLS sequenciais, o handshake TCP consome 1 RTT (SYN/SYN-ACK) seguido de 1 RTT (TLS 1.3) ou 2 RTTs (TLS 1.2), totalizando 2 a 3 RTTs.",
+        "en": "QUIC embeds the TLS 1.3 cryptographic handshake directly inside its transport handshake: an initial connection completes in 1 RTT, and a resumed connection with cached parameters enables 0-RTT early data. Sequential TCP+TLS spends 1 RTT on the TCP three-way handshake followed by 1 RTT (TLS 1.3) or 2 RTTs (TLS 1.2), totalling 2 to 3 RTTs."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No HTTP/3 sobre QUIC, uma vez eliminado o Head-of-Line blocking na camada de transporte, um stream que utilize entradas da tabela dinâmica do QPACK nunca sofre bloqueio aplicacional mesmo quando o stream unidirecional do codificador QPACK perde pacotes.",
+        "en": "In HTTP/3 over QUIC, because transport-layer Head-of-Line blocking is eliminated, a stream referencing QPACK dynamic table entries can never stall at the application layer even if the unidirectional QPACK encoder stream suffers packet loss."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Embora o QUIC elimine o HoL blocking entre streams na camada de transporte, se um stream de pedido referenciar uma inserção da tabela dinâmica do QPACK cujo pacote no stream unidirecional do codificador se perdeu, esse stream tem de aguardar até atingir o `Required Insert Count` (bloqueio aplicacional). Para mitigar isto, o QPACK permite referenciar apenas a tabela estática ou entradas já confirmadas.",
+        "en": "False. While QUIC removes transport-layer HoL blocking across independent streams, if a request stream references a dynamic QPACK table entry whose update on the unidirectional encoder stream was lost, that stream must wait until the decoder reaches the `Required Insert Count` (application-layer blocking). To avoid this, QPACK encoders can rely on the static table or acknowledged entries."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Numa rede PIM-SM (RFC 7761), uma fonte S1 começa a transmitir pacotes multicast para o grupo G. O First-Hop Router (FHR) encapsula inicialmente os pacotes em mensagens PIM Register unicast para o RP.",
+        "en": "In a PIM-SM network (RFC 7761), source S1 starts sending multicast packets to group G. The First-Hop Router (FHR) initially encapsulates data packets into unicast PIM Register messages toward the RP."
+      },
+      "question": {
+        "pt": "Em que circunstância o RP envia uma mensagem PIM Register-Stop ao FHR e como reage o FHR periodicamente após recebê-la?",
+        "en": "Under what conditions does the RP send a PIM Register-Stop to the FHR, and how does the FHR periodically probe afterwards?"
+      },
+      "options": {
+        "pt": [
+          "Quando o RP não tem recetores interessados em G ou já recebe tráfego nativo via SPT (S,G); o FHR suspende os dados e envia sondas Null-Register periódicas.",
+          "Quando o FHR deteta que não existem recetores na sua LAN local; o RP suspende a RPT e envia mensagens Graft periódicas ao FHR.",
+          "Quando o RP recebe o primeiro pacote encapsulado e confirma a entrega na RPT; o FHR passa a enviar pacotes multicast nativos sem Joins.",
+          "Quando o temporizador Hello do FHR expira sem resposta; o RP comuta automaticamente o fluxo para modo denso inundando todas as interfaces."
+        ],
+        "en": [
+          "When the RP has no interested receivers for G or already receives native traffic via the (S,G) SPT; the FHR stops data encapsulation and sends periodic Null-Register probes.",
+          "When the FHR detects no local receivers on its attached LAN; the RP tears down the RPT and transmits periodic Graft messages toward the FHR.",
+          "When the RP receives the first encapsulated packet and confirms RPT delivery; the FHR switches to native multicast forwarding without Joins.",
+          "When the FHR's Hello holdtimer expires without acknowledgement; the RP switches the group to dense mode and floods all downstream interfaces."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Segundo a RFC 7761, o RP envia `Register-Stop` quando não possui estado de interesse para o grupo `(*,G)`/`(S,G)` ou quando já concluiu a junção à SPT `(S,G)` e está a receber os pacotes nativamente. O FHR inicia o *Register-Suppression-Timer* (parando de encapsular dados) e, pouco antes de expirar, envia um `Null-Register` (com o bit N ativo e sem carga útil) para verificar se deve manter a supressão.",
+        "en": "Per RFC 7761, the RP sends a `Register-Stop` either when there are no active receivers for `G` or once it has joined the `(S,G)` SPT and receives native multicast packets directly. The FHR starts the *Register-Suppression-Timer* (halting data encapsulation) and, shortly before expiry, sends a `Null-Register` (N-bit set, no payload data) to probe whether suppression should continue."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na RFC 7761, quando um Last-Hop Router (LHR) decide efetuar o SPT Switchover para uma fonte ativa S no grupo G (ultrapassado o limiar de taxa), que par de mensagens de controlo descreve corretamente a transição?",
+        "en": "In RFC 7761, when a Last-Hop Router (LHR) triggers an SPT Switchover for an active source S in group G (after exceeding the threshold), which pair of control messages accurately describes the transition?"
+      },
+      "options": {
+        "pt": [
+          "Envia um Prune (*,G) em direção à fonte S e um Join (S,G) em direção ao RP para redirecionar os dados pelo centro da topologia.",
+          "Envia um Join (S,G) pelo caminho RPF até S e, após receber o fluxo nativo, envia um Prune (S,G,rpt) em direção ao RP para suprimir duplicados.",
+          "Envia um Assert (S,G) em broadcast para todos os routers vizinhos e aguarda uma mensagem Register-Stop emitida diretamente pelo LHR.",
+          "Envia um Graft (S,G) em unicast ao FHR e um Prune (*,G) a todos os recetores locais para reiniciar a árvore partilhada desde a origem."
+        ],
+        "en": [
+          "It sends a (*,G) Prune toward source S and an (S,G) Join toward the RP to route traffic through the core of the topology.",
+          "It sends an (S,G) Join along the RPF path toward S and, once native data arrives, sends an (S,G,rpt) Prune toward the RP to avoid duplicates.",
+          "It broadcasts an (S,G) Assert to all neighbouring routers and waits for a Register-Stop generated directly by the LHR.",
+          "It unicasts an (S,G) Graft to the FHR and sends a (*,G) Prune to all local receivers to rebuild the shared tree from scratch."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "No SPT Switchover (RFC 7761), o LHR junta-se primeiro à árvore mais curta baseada na fonte enviando um `Join (S,G)` em direção a `S`. Assim que começa a receber pacotes de `S` pela nova interface RPF `(S,G)`, envia um `Prune (S,G,rpt)` upstream em direção ao RP para cortar apenas o tráfego dessa fonte específica na RPT, mantendo `(*,G)` para outras fontes.",
+        "en": "During SPT Switchover (RFC 7761), the LHR first builds the source-specific branch by sending an `(S,G)` Join toward `S`. Once native packets from `S` arrive via the `(S,G)` RPF interface, it sends an `(S,G,rpt)` Prune upstream toward the RP to stop duplicate delivery of `S` over the shared tree while keeping `(*,G)` active for other sources."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Numa sub-rede Ethernet partilhada, três routers PIM-SM (R1, R2 e R3) trocam mensagens PIM Hello com os seguintes parâmetros:\n- R1: IP = 10.0.1.10, DR Priority = 100\n- R2: IP = 10.0.1.50, DR Priority = 100\n- R3: IP = 10.0.1.99, DR Priority = 50",
+        "en": "On a shared Ethernet subnet, three PIM-SM routers (R1, R2, and R3) exchange PIM Hello messages with the following parameters:\n- R1: IP = 10.0.1.10, DR Priority = 100\n- R2: IP = 10.0.1.50, DR Priority = 100\n- R3: IP = 10.0.1.99, DR Priority = 50"
+      },
+      "question": {
+        "pt": "Segundo as regras de eleição de Designated Router (DR) da RFC 7761, qual dos routers é eleito DR da sub-rede e porquê?",
+        "en": "According to the Designated Router (DR) election rules in RFC 7761, which router is elected DR for the subnet and why?"
+      },
+      "options": {
+        "pt": [
+          "R3 é eleito DR porque possui o endereço IP mais elevado (10.0.1.99), critério que prevalece sobre a opção DR Priority.",
+          "R1 é eleito DR porque empata com R2 na maior DR Priority (100) e o desempate favorece o endereço IP mais baixo.",
+          "R2 é eleito DR porque tem a maior DR Priority (100) e, em empate com R1, vence o endereço IP mais elevado (10.0.1.50).",
+          "Nenhum é eleito DR até que o router R3 aumente a sua DR Priority para igualar os restantes vizinhos na mensagem Hello."
+        ],
+        "en": [
+          "R3 is elected DR because it holds the highest IP address (10.0.1.99), which takes precedence over the DR Priority option.",
+          "R1 is elected DR because it ties with R2 on highest DR Priority (100) and tie-breaking favours the lowest IP address.",
+          "R2 is elected DR because it advertises the highest DR Priority (100) and beats R1 on the tie-breaker by having the higher IP address (10.0.1.50).",
+          "No router is elected DR until R3 raises its DR Priority option in PIM Hello messages to match the other neighbours on the LAN."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na RFC 7761 (Secção 4.3.2), se todos os vizinhos na LAN suportarem a opção `DR Priority` nos PIM Hellos, vence o router com a **maior DR Priority** (100 > 50, eliminando R3). Em caso de empate na prioridade (R1 vs R2), o desempate é feito pelo **endereço IP mais elevado**, logo R2 (`10.0.1.50`) vence R1 (`10.0.1.10`).",
+        "en": "Per RFC 7761 (Section 4.3.2), when all neighbours on the LAN advertise the `DR Priority` Hello option, the router with the **highest DR Priority** wins (100 > 50, excluding R3). Ties in priority (R1 vs R2) are broken in favour of the **highest primary IP address**, so R2 (`10.0.1.50`) beats R1 (`10.0.1.10`)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Dois routers (RA e RB) estão ligados à mesma LAN multiacesso onde existem recetores e encaminham simultaneamente pacotes multicast duplicados para o mesmo fluxo (S,G). Ambos geram mensagens PIM Assert com os seguintes valores de métrica unicast até S (ambos em SPT, RPT-bit = 0):\n- RA: Protocolo OSPF (Distância Administrativa = 110), Métrica = 20, IP na LAN = 192.168.10.254\n- RB: Rota Estática (Distância Administrativa = 1), Métrica = 500, IP na LAN = 192.168.10.1",
+        "en": "Two routers (RA and RB) share a multi-access LAN with active receivers and simultaneously forward duplicate multicast packets for the same (S,G) flow. Both trigger PIM Assert messages with the following unicast metrics toward S (both on SPT, RPT-bit = 0):\n- RA: OSPF route (Administrative Distance = 110), Metric = 20, LAN IP = 192.168.10.254\n- RB: Static route (Administrative Distance = 1), Metric = 500, LAN IP = 192.168.10.1"
+      },
+      "question": {
+        "pt": "De acordo com o mecanismo PIM Assert (RFC 7761), qual router vence a eleição para encaminhador único e qual é a sequência exata de critérios?",
+        "en": "According to the PIM Assert mechanism (RFC 7761), which router wins the election to remain the sole forwarder and in what exact comparison order?"
+      },
+      "options": {
+        "pt": [
+          "Vence RA, pois o algoritmo compara primeiro a menor métrica de routing (20 < 500) e só depois a distância administrativa.",
+          "Vence RA, pois na presença de rotas distintas o critério determinante em LANs partilhadas é o endereço IP mais elevado.",
+          "Vence RB, pois a menor métrica da rota vence primeiro, e no empate entre OSPF e estática prevalece a interface de menor IP.",
+          "Vence RB, pois avalia-se: (1) RPT-bit (SPT vence RPT), (2) menor distância administrativa, (3) menor métrica, (4) maior IP."
+        ],
+        "en": [
+          "RA wins because the algorithm compares the lowest unicast routing metric first (20 < 500) before checking administrative distance.",
+          "RA wins because whenever routers use different routing protocols on a shared LAN, the highest LAN IP address is chosen directly.",
+          "RB wins because lowest route metric is evaluated first, and static routes fall back to the lowest interface IP address.",
+          "RB wins because Assert compares: (1) RPT-bit (SPT beats RPT), (2) lowest administrative distance, (3) lowest route metric, (4) highest IP."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na RFC 7761 (Secção 4.6.3), a comparação de `assert_metric` segue estritamente a ordem: 1) `rpt_bit_flag` (0/SPT vence 1/RPT); 2) `metric_preference` (menor distância administrativa, logo RB com AD=1 vence RA com AD=110, tornando irrelevantes a métrica 20 vs 500 e o IP); 3) `route_metric` (menor métrica); 4) `ip_address` (maior IP). O perdedor (RA) faz prune da interface da LAN.",
+        "en": "Per RFC 7761 (Section 4.6.3), `assert_metric` comparison strictly follows: (1) `rpt_bit_flag` (0/SPT beats 1/RPT); (2) `metric_preference` (lowest administrative distance, so RB with AD=1 beats RA with AD=110 regardless of metric or IP); (3) `route_metric` (lowest cost); (4) `ip_address` (highest IP). The Assert loser (RA) prunes the shared LAN interface."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No PIM-SM (RFC 7761), uma mensagem PIM Null-Register transporta o cabeçalho IP interno identificando (S,G) com o bit Null-Register ativo e sem dados de carga útil da aplicação, permitindo ao FHR sondar o RP durante a supressão sem desperdiçar largura de banda.",
+        "en": "In PIM-SM (RFC 7761), a PIM Null-Register message carries the inner IP header identifying (S,G) with the Null-Register bit set and no application payload data, allowing the FHR to probe the RP during suppression without wasting bandwidth."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O `Null-Register` (RFC 7761, Secção 4.4.1) contém um cabeçalho IP interno mínimo (identificando a fonte `S` e o grupo `G`, com comprimento de payload 0) e o bit N ativo no cabeçalho PIM Register, permitindo manter o estado e renovar ou terminar a supressão sem encapsular tráfego real de media.",
+        "en": "True. A `Null-Register` (RFC 7761, Section 4.4.1) includes a minimal dummy inner IP header (identifying source `S` and group `G`, with zero payload) and the N-bit set in the PIM Register header, allowing the FHR to probe RP state without encapsulating live media packets."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Numa sessão de conferência RTP (RFC 3550), dois participantes independentes geram aleatoriamente o mesmo identificador SSRC de 32 bits.",
+        "en": "In an RTP conference session (RFC 3550), two independent participants randomly pick the exact same 32-bit SSRC identifier."
+      },
+      "question": {
+        "pt": "Como deteta um participante a colisão de SSRC segundo a RFC 3550 e qual é o procedimento normalizado para a resolver?",
+        "en": "How does a participant detect an SSRC collision under RFC 3550, and what is the standardised resolution procedure?"
+      },
+      "options": {
+        "pt": [
+          "Deteta pacotes com o seu SSRC oriundos de outro endereço de transporte, envia RTCP BYE para o SSRC antigo e sorteia um novo SSRC.",
+          "Consulta um servidor central de numeração RTP via RTCP RR, bloqueia o fluxo remoto e mantém o mesmo SSRC até ao fim da chamada.",
+          "Compara os números de sequência RTP entre fontes e, em caso de divergência, incrementa o SSRC atual em exatamente uma unidade.",
+          "Ignora o conflito no plano de dados RTP e resolve a ambiguidade através da reordenação dos timestamps de NTP nos relatórios RTCP."
+        ],
+        "en": [
+          "It observes packets carrying its SSRC from a different transport address, sends an RTCP BYE for the old SSRC, and picks a new random SSRC.",
+          "It queries a central RTP numbering authority via RTCP RR, blocks the remote stream, and retains its original SSRC until call teardown.",
+          "It compares RTP sequence numbers across packets and, upon mismatch, deterministically increments its current SSRC by one.",
+          "It ignores collisions in the RTP data plane and resolves ambiguity purely by shifting NTP timestamps inside RTCP Sender Reports."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Conforme a Secção 8.2 da RFC 3550, um participante deteta uma colisão quando recebe pacotes RTP ou RTCP com o seu próprio SSRC provenientes de um endereço de transporte (IP/porto) diferente do seu. Para resolver, regista o endereço conflitante, envia um pacote RTCP `BYE` para o SSRC antigo e gera aleatoriamente um novo SSRC.",
+        "en": "Under RFC 3550 Section 8.2, a participant detects a collision when RTP or RTCP packets bearing its own SSRC arrive from a different transport address (IP/port). To resolve it, the participant records the conflicting address, transmits an RTCP `BYE` for the old SSRC, and randomly selects a new SSRC."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa ponte de audioconferência que atua como mixer RTP (RFC 3550) combinando fluxos de 18 oradores simultâneos num único fluxo misturado de saída, qual é o papel dos campos SSRC, CSRC e CC no cabeçalho RTP enviado aos participantes?",
+        "en": "In an audio conference bridge acting as an RTP mixer (RFC 3550) combining streams from 18 simultaneous speakers into one mixed output stream, what is the role of the SSRC, CSRC list, and CC fields in the outgoing RTP header?"
+      },
+      "options": {
+        "pt": [
+          "O campo SSRC preserva o identificador do primeiro orador, o campo CC indica o total de 18 fontes e o cabeçalho omite a lista CSRC.",
+          "O mixer insere o seu próprio SSRC, lista até 15 SSRCs originais na lista CSRC e indica a contagem no campo CC de 4 bits.",
+          "O mixer atua como tradutor transparente mantendo os 18 SSRCs originais separados e define o campo CC a zero em todos os pacotes.",
+          "O campo CC de 8 bits enumera todos os 18 participantes ativos na lista CSRC, substituindo o campo SSRC pelo identificador da sala."
+        ],
+        "en": [
+          "The SSRC field retains the first speaker's identifier, the CC field reports all 18 sources, and the header omits the CSRC list.",
+          "The mixer sets its own SSRC, places up to 15 original SSRCs in the CSRC list, and encodes that count in the 4-bit CC field.",
+          "The mixer acts as a transparent translator preserving all 18 original SSRCs untouched and sets the CC field to zero in every packet.",
+          "An 8-bit CC field enumerates all 18 active speakers in the CSRC list while replacing the SSRC field with a static room identifier."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Um **mixer** RTP (RFC 3550) gera um novo fluxo sincronizado com o seu próprio `SSRC` e identifica as fontes originais que contribuíram para a mistura na lista **CSRC** (Contributing Source). Como o campo `CC` (CSRC Count) tem apenas **4 bits**, cada pacote RTP pode listar no máximo **15** SSRCs na lista CSRC (mesmo existindo 18 oradores).",
+        "en": "An RTP **mixer** (RFC 3550) generates a newly timed stream carrying its own `SSRC` and identifies the original contributing streams in the **CSRC** (Contributing Source) list. Because the `CC` (CSRC Count) header field is **4 bits** wide, at most **15** contributing SSRCs can be listed per RTP packet even when 18 speakers are active."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque é que o WebRTC protege o tráfego de media combinando SRTP (RFC 3711) com negociação de chaves por DTLS-SRTP (RFC 5764) em vez de usar transporte TLS clássico sobre TCP ou chaves SDES em claro no SDP?",
+        "en": "Why does WebRTC secure media by combining SRTP (RFC 3711) with DTLS-SRTP key negotiation (RFC 5764) rather than running media over TLS/TCP or sending plaintext SDES keys in SDP?"
+      },
+      "options": {
+        "pt": [
+          "Porque o SRTP cifra tanto o cabeçalho RTP completo como o payload em TCP e usa o SDP para derivar chaves efémeras no servidor SIP.",
+          "Porque o DTLS-SRTP envia os pacotes de media dentro de registos DTLS completos e dispensa proteção contra ataques de repetição no RTP.",
+          "Porque o SRTP mantém o cabeçalho RTP legível (com cifra/autenticação do payload e anti-replay) e o DTLS-SRTP deriva chaves P2P no canal de media.",
+          "Porque o SRTP desativa a verificação de integridade para reduzir latência e o DTLS-SRTP substitui o ICE na travessia de firewalls simétricos."
+        ],
+        "en": [
+          "Because SRTP encrypts both the entire RTP header and payload over TCP and uses SDP to derive ephemeral keys at the SIP proxy.",
+          "Because DTLS-SRTP encapsulates every media packet inside full DTLS records and omits replay protection from the RTP layer.",
+          "Because SRTP keeps the RTP header unencrypted (with payload encryption, auth, and anti-replay) while DTLS-SRTP derives keys end-to-end on the media path.",
+          "Because SRTP disables integrity checks to lower jitter while DTLS-SRTP replaces ICE for traversing symmetric NAT firewalls."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O SRTP (RFC 3711) cifra o payload RTP (ex. AES-CM/GCM), autentica cabeçalho+payload (HMAC-SHA1/AEAD) e protege contra replay via Rollover Counter (ROC) e número de sequência, deixando o cabeçalho RTP em claro para encaminhamento e compressão. O DTLS-SRTP (RFC 5764) executa o handshake DTLS diretamente entre pares no canal UDP e exporta as chaves SRTP sem as expor no plano de sinalização SDP (como acontecia com SDES).",
+        "en": "SRTP (RFC 3711) encrypts the RTP payload, authenticates header+payload, and enforces anti-replay protection using the sequence number and Rollover Counter (ROC) while leaving the RTP header unencrypted for inspection/compression. DTLS-SRTP (RFC 5764) runs a DTLS handshake directly over the media channel and derives SRTP master keys via TLS exporters without exposing keys in SDP signalling."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Dois clientes WebRTC pretendem estabelecer uma chamada de áudio/vídeo em tempo real, mas encontram-se atrás de NATs distintos (um Cone NAT e um Symmetric NAT).",
+        "en": "Two WebRTC clients attempt to establish a real-time audio/video call, but sit behind different NAT devices (one Cone NAT and one Symmetric NAT)."
+      },
+      "question": {
+        "pt": "Como orquestra o protocolo ICE (RFC 8445) os mecanismos STUN e TURN para garantir conectividade de media?",
+        "en": "How does the ICE framework (RFC 8445) coordinate STUN and TURN to guarantee media connectivity?"
+      },
+      "options": {
+        "pt": [
+          "Recolhe candidatos host locais, aplica STUN somente após a chamada falhar e encaminha todo o áudio de media através de um proxy SIP.",
+          "Utiliza o servidor TURN para descobrir endereços privados da LAN, desativa verificações de conectividade e abre túneis TCP diretos entre NATs.",
+          "Negoceia primeiro a troca de chaves SRTP via STUN e só depois utiliza o SDP para abrir mapeamentos persistentes no Symmetric NAT.",
+          "Recolhe candidatos host, server-reflexive (STUN) e relayed (TURN), testa pares por ordem de prioridade e comuta para TURN se o NAT bloquear ligação direta."
+        ],
+        "en": [
+          "It gathers only local host candidates, invokes STUN only after media times out, and routes all audio permanently through a SIP proxy.",
+          "It uses a TURN server to discover private LAN addresses, skips connectivity checks, and establishes direct TCP tunnels across both NATs.",
+          "It negotiates SRTP keying material via STUN first and then uses SDP packets to pin permanent port mappings in the Symmetric NAT.",
+          "It gathers host, server-reflexive (STUN), and relayed (TURN) candidates, runs prioritised connectivity checks, and falls back to TURN if direct traversal fails."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O ICE (RFC 8445) recolhe três tipos de candidatos: *host* (IP/porto local), *server-reflexive* (IP/porto público descoberto via STUN) e *relayed* (endereço de retransmissão num servidor TURN). De seguida executa verificações de conectividade STUN par-a-par; quando um Symmetric NAT altera o mapeamento por destino e impede ligação direta, o ICE seleciona o candidato TURN como fallback fiável.",
+        "en": "ICE (RFC 8445) gathers *host* (local interface), *server-reflexive* (public NAT mapping via STUN), and *relayed* (relay address allocated on a TURN server) candidates. It performs prioritised STUN connectivity checks across candidate pairs; when a Symmetric NAT prevents direct hole punching, ICE falls back reliably to the TURN relay."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No modelo Offer/Answer de SDP (RFC 3264) utilizado em sinalização SIP ou WebRTC, se o destinatário rejeitar uma das streams de media propostas na oferta (por exemplo, rejeitar vídeo mantendo áudio), pode simplesmente omitir a linha `m=` correspondente na resposta SDP.",
+        "en": "In the SDP Offer/Answer model (RFC 3264) used by SIP and WebRTC signalling, if the answerer rejects one of the media streams proposed in the offer (for example, rejecting video while accepting audio), it may simply omit the corresponding `m=` line from its SDP answer."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. A Secção 6 da RFC 3264 exige explicitamente que a resposta SDP contenha **exatamente o mesmo número de linhas `m=` e pela mesma ordem** que a oferta recebida. Para rejeitar uma stream específica, o destinatário mantém a respetiva linha `m=` na resposta com o número de porto definido a `0`.",
+        "en": "False. RFC 3264 Section 6 explicitly mandates that an SDP answer must contain **the exact same number of `m=` lines in the exact same order** as the offer. To reject an unwanted media stream, the answerer preserves that `m=` line in the answer with its port set to `0`."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Num cenário de streaming MPEG-DASH, um leitor adapta dinamicamente as representações de vídeo (500, 1000 e 2000 kbps) perante variações de largura de banda e oscilações de buffer.",
+        "en": "In an MPEG-DASH streaming scenario, a player dynamically adapts among video representations (500, 1000, and 2000 kbps) under bandwidth transitions and buffer fluctuations."
+      },
+      "question": {
+        "pt": "Qual é o compromisso fundamental entre algoritmos ABR puramente baseados em débito (throughput-based) e algoritmos baseados na ocupação do buffer (buffer-based)?",
+        "en": "What is the fundamental trade-off between purely throughput-based ABR algorithms and buffer-based ABR algorithms?"
+      },
+      "options": {
+        "pt": [
+          "Os baseados em débito reagem depressa mas oscilam com bursts/tráfego ON-OFF, enquanto os baseados em buffer estabilizam a qualidade mas reagem mais tarde a quedas súbitas.",
+          "Os baseados em débito suprimem de imediato o rebuffering inicial, enquanto os baseados em buffer exigem alterar os cabeçalhos HTTP em cada segmento.",
+          "Os baseados em buffer requerem medição ativa do RTT por ICMP antes de cada chunk, enquanto os baseados em débito ignoram o débito dos segmentos.",
+          "Os baseados em débito funcionam apenas em HTTP/3 sobre QUIC, enquanto os baseados em buffer requerem sessões TCP persistentes sem pipelining."
+        ],
+        "en": [
+          "Throughput-based ABR reacts quickly yet oscillates under TCP bursts and ON-OFF traffic, whereas buffer-based ABR smooths quality yet reacts later to sharp drops.",
+          "Throughput-based ABR eliminates initial startup rebuffering completely, whereas buffer-based ABR requires rewriting HTTP headers on every segment.",
+          "Buffer-based ABR relies on active ICMP RTT probing before every chunk, whereas throughput-based ABR ignores observed segment download rates.",
+          "Throughput-based ABR works solely over HTTP/3 and QUIC, whereas buffer-based ABR requires persistent TCP connections without pipelining."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Algoritmos baseados apenas em estimativa de débito reagem rapidamente a mudanças de capacidade, mas são vulneráveis a ciclos ON-OFF do estado estacionário, variação de VBR e competição TCP, gerando oscilações de qualidade. Algoritmos baseados em buffer (ex. BBA) suavizam picos curtos usando o buffer como amortecedor, mas podem demorar mais a descer de bitrate quando a largura de banda colapsa abruptamente (ou exigir maior buffer inicial). Leitores modernos (como BOLA/MPC) combinam ambos.",
+        "en": "Purely throughput-based ABR reacts rapidly to link shifts but suffers from quality oscillations caused by steady-state ON-OFF cycles, VBR spikes, and competing TCP flows. Purely buffer-based ABR (e.g., BBA) filters transient throughput noise by mapping buffer occupancy to bitrate, at the cost of slower reaction to sudden bandwidth collapses or higher startup buffering. Hybrid algorithms combine both signals."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num serviço MPEG-DASH, qual é a consequência técnica direta de reduzir a duração dos segmentos de vídeo de 10 segundos para 1 segundo?",
+        "en": "In an MPEG-DASH service, what is the direct technical consequence of shrinking video segment duration from 10 seconds to 1 second?"
+      },
+      "options": {
+        "pt": [
+          "Aumenta a eficiência da compressão temporal inter-frame e reduz o número total de pedidos HTTP GET ao servidor CDN.",
+          "Melhora a agilidade de adaptação ABR e reduz a latência, à custa de menor eficiência de codificação (mais I-frames) e maior sobrecarga HTTP/MPD.",
+          "Elimina a necessidade do ficheiro MPD porque o leitor passa a inferir automaticamente todos os bitrates a partir do cabeçalho TCP.",
+          "Impede o uso de HTTP/2 ou HTTP/3 porque os segmentos menores que 2 segundos apenas podem ser transportados sobre RTP/UDP."
+        ],
+        "en": [
+          "It improves inter-frame temporal compression efficiency and lowers the total number of HTTP GET requests sent to the CDN.",
+          "It increases ABR adaptation agility and reduces latency, at the expense of lower coding efficiency (more I-frames) and higher HTTP/MPD overhead.",
+          "It removes the need for an MPD manifest because the player can infer every available representation directly from TCP headers.",
+          "It prevents using HTTP/2 or HTTP/3 because segments shorter than 2 seconds must be carried directly over RTP/UDP."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Cada segmento DASH tem de ser decodificável de forma independente, começando por um I-frame (IDR). Segmentos de 1 s permitem ao ABR mudar de qualidade e acompanhar canais em direto com menor atraso, mas inserem 10× mais I-frames (pior eficiência de compressão), geram 10× mais pedidos HTTP e aumentam o tamanho da timeline no MPD.",
+        "en": "Each DASH segment must be independently decodable, starting with an IDR/I-frame. Shorter 1 s segments enable faster ABR bitrate switching and lower live latency, but require 10× more frequent I-frames (reducing compression efficiency), 10× higher HTTP request overhead, and larger MPD segment timelines."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Num serviço de distribuição multimédia Over-the-Top (OTT) baseado numa rede overlay aplicacional construída por nós terminais sobre a Internet pública, pretende-se distribuir fluxos contínuos sem depender de suporte multicast IP na camada de rede (ex. PIM-SM).",
+        "en": "In an Over-the-Top (OTT) multimedia distribution service built on an application-layer overlay network across end-hosts over the public Internet, streams are delivered without relying on network-layer IP multicast (such as PIM-SM)."
+      },
+      "question": {
+        "pt": "Qual é o principal compromisso arquitetural entre uma árvore de distribuição em overlay aplicacional (OTT) e o multicast IP nativo?",
+        "en": "What is the primary architectural trade-off between an application-layer overlay distribution tree (OTT) and native IP multicast?"
+      },
+      "options": {
+        "pt": [
+          "O overlay OTT exige suporte IGMP e PIM em todos os routers do backbone, ao passo que o multicast IP nativo funciona sem estado nos routers.",
+          "O overlay OTT garante o menor número de saltos físicos na rede underlay, ao passo que o multicast IP introduz duplicação de pacotes.",
+          "O overlay OTT é imediatamente implementável sem suporte dos ISPs, mas desconhece a topologia física, causando stretch de encaminhamento e travessia duplicada de links.",
+          "O multicast IP nativo requer conexões TCP full-duplex entre os clientes finais, ao passo que o overlay OTT utiliza endereços IP Classe D."
+        ],
+        "en": [
+          "The OTT overlay requires IGMP and PIM state in every core ISP router, whereas native IP multicast operates statelessly across routers.",
+          "The OTT overlay achieves the minimum physical hop count in the underlay, whereas native IP multicast duplicates packets on shared links.",
+          "The OTT overlay deploys immediately without ISP router support, yet is underlay-unaware, causing routing stretch and duplicate physical link traversal.",
+          "Native IP multicast requires full-duplex TCP meshes among all end clients, whereas the OTT overlay forwards packets via Class D IP addresses."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O multicast aplicacional (OTT overlay) contorna a falta de suporte global de multicast IP nos ISPs da Internet pública, pois usa ligações unicast (UDP/TCP) entre nós terminais. Contudo, como cada ligação virtual do overlay atravessa múltiplos saltos físicos da rede IP subjacente (underlay) sem conhecer a topologia física exata, ocorrem ineficiências como *routing stretch* (desigualdade triangular) e passagem repetida do mesmo fluxo pelo mesmo link físico.",
+        "en": "Application-layer multicast (OTT overlay) bypasses the lack of global native IP multicast across public ISPs by relaying data over standard unicast (UDP/TCP) connections between end hosts. However, because the overlay is largely unaware of the physical underlay topology, virtual hops introduce *routing stretch* (triangle inequality) and may traverse the same underlying physical links multiple times."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um protocolo de encaminhamento e tolerância a falhas para uma rede overlay aplicacional OTT onde cada nó mantém até X vizinhos, recebe anúncios periódicos do servidor com métrica de custo (ex. saltos ou atraso) e ativa rotas por pedido do cliente.",
+        "en": "Consider a routing and fault-recovery protocol for an OTT application-layer overlay network where each node maintains up to X neighbours, receives periodic server announcements with a cost metric (e.g., hops or latency), and activates routes on client demand."
+      },
+      "question": {
+        "pt": "Qual é a implicação crítica de usar o número de saltos no overlay como única métrica face a métricas medidas no underlay (como RTT) durante falhas ou saída dinâmica de nós?",
+        "en": "What is the critical implication of using overlay hop count as the sole routing metric compared to underlay-aware metrics (such as RTT) under dynamic node departures?"
+      },
+      "options": {
+        "pt": [
+          "O número de saltos no overlay impede automaticamente a formação de ciclos na inundação controlada mesmo sem identificadores de sequência.",
+          "A utilização de RTT garante que nenhum nó intermédio abandona o overlay sem enviar previamente uma mensagem PIM Prune ao servidor.",
+          "Métricas de RTT eliminam a necessidade de manter tabelas de fluxo por stream porque os clientes passam a partilhar o mesmo caminho unicast.",
+          "A contagem de saltos virtuais oculta ligações geograficamente longas ou congestionadas, escolhendo caminhos lentos e degradando o fluxo até re-convergir."
+        ],
+        "en": [
+          "Overlay hop count automatically prevents forwarding loops during controlled flooding even without sequence numbers or reverse-path checks.",
+          "Using RTT guarantees that no intermediate relay node leaves the overlay without first transmitting a PIM Prune message to the streaming server.",
+          "RTT metrics eliminate the need for per-stream routing tables because every client converges onto a single shared unicast connection.",
+          "Overlay hop count hides geographically long or congested virtual links, potentially selecting slower underlay paths and stalling playback until re-convergence."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Um único salto no overlay pode corresponder a dezenas de saltos físicos intercontinentais ou a uma ligação congestionada no underlay. Assim, otimizar apenas por saltos virtuais pode produzir latência e perda de pacotes elevadas em streaming em tempo real. Além disso, perante saídas abruptas de nós (*churn*), o fluxo interrompe-se até os keepalives detetarem a falha e novos anúncios/ativações convergirem numa rota alternativa.",
+        "en": "A single virtual hop in an overlay can span an intercontinental or congested underlay path. Optimising solely by overlay hop count can therefore select high-latency or bottlenecked paths that harm real-time media. Moreover, under sudden node departures (*churn*), active streams suffer disruption until neighbour keepalives detect the failure and periodic announcements/activations re-converge."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Síntese 1 (Streaming Adaptativo DASH + HTTP/2 vs HTTP/3 — RFC 9000 / 9113 / 9114 / 9204):\nUm serviço de streaming MPEG-DASH transmite segmentos de 2 s (com vídeo e áudio em Adaptation Sets separados, em perfis de 500, 1000 e 2000 kbps) para utilizadores móveis sujeitos a 3% de perda de pacotes e transições frequentes entre Wi-Fi e 5G.",
+        "en": "Synthesis 1 (DASH Adaptive Streaming + HTTP/2 vs HTTP/3 — RFC 9000 / 9113 / 9114 / 9204):\nAn MPEG-DASH streaming service delivers 2 s segments (separate video and audio Adaptation Sets, across 500, 1000, and 2000 kbps profiles) to mobile users experiencing 3% packet loss and frequent Wi-Fi-to-5G handoffs."
+      },
+      "question": {
+        "pt": "Diagnostique e compare o comportamento do HTTP/2 sobre TCP vs HTTP/3 sobre QUIC neste cenário, abordando: (1) HoL blocking no transporte e na compressão de cabeçalhos (HPACK vs QPACK); (2) impacto no algoritmo ABR do DASH; (3) latência de handshake e migração de ligação (Wi-Fi -> 5G); e (4) uma condição em que o HTTP/2 pode igualar ou superar o HTTP/3.",
+        "en": "Diagnose and compare HTTP/2 over TCP versus HTTP/3 over QUIC in this scenario, covering: (1) transport and header-compression HoL blocking (HPACK vs QPACK); (2) impact on the DASH ABR algorithm; (3) handshake latency and connection migration (Wi-Fi -> 5G); and (4) one condition under which HTTP/2 can match or outperform HTTP/3."
+      },
+      "solution": {
+        "pt": "**Critérios de avaliação e resposta-modelo:**\n1. **HoL blocking (Transporte e Cabeçalhos):** No HTTP/2 (RFC 9113), os pedidos concorrentes de segmentos de vídeo e áudio partilham um único fluxo TCP ordenado; com 3% de perda, a falta de um pacote trava ambos os streams (e atrasa atualizações ordenadas da tabela dinâmica HPACK). No HTTP/3 sobre QUIC (RFC 9000/9114), vídeo e áudio viajam em streams QUIC independentes — a perda num segmento de vídeo não bloqueia a entrega do segmento de áudio nem de outros objetos. O QPACK (RFC 9204) evita bloqueios usando a tabela estática ou streams unidirecionais Encoder/Decoder (podendo ainda bloquear um stream específico se referenciar uma entrada dinâmica cujo pacote no stream do codificador se perdeu).\n2. **Impacto no ABR do DASH:** No HTTP/2, as paragens por HoL blocking e a redução da janela de congestionamento TCP distorcem as medições de débito por segmento, induzindo oscilações ou quedas prematuras de representação (para 500 kbps) e maior risco de esgotamento do buffer. O HTTP/3 mantém entregas mais previsíveis por stream, estabilizando a estimativa do ABR.\n3. **Handshake e Migração:** O QUIC integra TLS 1.3 em **1 RTT inicial** (ou **0-RTT** na retoma) vs **2–3 RTTs** sequenciais em TCP+TLS. Na transição Wi-Fi -> 5G (mudança de IP/porta), o TCP quebra a ligação definida pelo tuplo de 4 elementos e exige novo handshake; o QUIC preserva a sessão usando **Connection IDs (CID)** e valida o novo caminho com `PATH_CHALLENGE`/`PATH_RESPONSE`.\n4. **Quando HTTP/2 pode igualar ou superar HTTP/3:** Em redes cabladas estáveis com 0% de perda e sem mobilidade (como numa rede Ethernet/fibra sem congestionamento), ou quando o servidor/cliente é limitado por CPU (criptografia por pacote em espaço de utilizador no QUIC vs TCP Segmentation Offload/AES-NI no kernel), ou ainda em redes empresariais onde firewalls limitam/estrangulam tráfego UDP na porta 443.",
+        "en": "**Model Answer & Grading Rubric:**\n1. **Transport & Header HoL Blocking:** In HTTP/2 (RFC 9113), concurrent requests for separate video and audio Adaptation Sets share one ordered TCP byte stream; at 3% packet loss, a single lost packet stalls both streams and stalls ordered HPACK table updates. In HTTP/3 over QUIC (RFC 9000/9114), audio and video run on independent QUIC streams, isolating loss recovery per stream. QPACK (RFC 9204) decouples dynamic table updates onto unidirectional Encoder/Decoder streams and uses static/acknowledged entries to avoid cross-stream stalls (though referencing an unacknowledged dynamic entry still stalls that stream).\n2. **DASH ABR Impact:** Under HTTP/2, HoL stalls cause spiky per-segment download times that distort throughput estimation, triggering premature down-switching or quality oscillation and increasing rebuffering risk. HTTP/3 delivers smoother per-stream completion times for steadier ABR decisions.\n3. **Handshake & Migration:** QUIC integrates TLS 1.3 into **1 initial RTT** (**0-RTT** on resumption) versus **2–3 sequential RTTs** in TCP+TLS. On Wi-Fi -> 5G handoff (IP/port change), TCP's 4-tuple breaks and forces reconnection; QUIC preserves the session via **Connection IDs (CIDs)** validated with `PATH_CHALLENGE`/`PATH_RESPONSE`.\n4. **When HTTP/2 matches or outperforms HTTP/3:** On low-loss, stationary links (such as a non-congested wired link), or under CPU-bound endpoints lacking hardware UDP/QUIC offloads (whereas TCP benefits from kernel TSO/GRO), or behind middleboxes that rate-limit or block UDP/443."
+      },
+      "explanation": {
+        "pt": "Esta questão sintetiza o comportamento comparativo das pilhas HTTP/2 vs HTTP/3 em condições de rede estáveis e degradadas com os mecanismos normativos das RFCs 9000, 9113, 9114 e 9204.",
+        "en": "This question synthesises the comparative behaviour of HTTP/2 vs HTTP/3 stacks under clean and degraded network profiles with the normative mechanisms of RFCs 9000, 9113, 9114, and 9204."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Síntese 2 (RTP/RTCP, SRTP/DTLS-SRTP, WebRTC/ICE e SIP/SDP):\nUma empresa pretende substituir uma solução legada de voz/vídeo baseada em SIP + RTP em claro sobre redes empresariais por uma arquitetura WebRTC capaz de funcionar entre clientes residenciais atrás de Symmetric NATs.",
+        "en": "Synthesis 2 (RTP/RTCP, SRTP/DTLS-SRTP, WebRTC/ICE, and SIP/SDP):\nAn enterprise wants to replace a legacy plaintext SIP + RTP voice/video system with a WebRTC architecture supporting residential clients located behind Symmetric NATs."
+      },
+      "question": {
+        "pt": "Desenhe e compare o fluxo completo fim-a-fim da chamada segura WebRTC face ao legado SIP+RTP, detalhando: (1) sinalização SDP Offer/Answer (RFC 3264); (2) recolha de candidatos ICE e razão pela qual o STUN falha em Symmetric NATs exigindo TURN; (3) negociação de chaves DTLS-SRTP (RFC 5764) e proteção SRTP/SRTCP (RFC 3711); e (4) tratamento de colisões SSRC e identificadores CSRC em conferências com mixer.",
+        "en": "Design and compare the end-to-end secure WebRTC call flow against legacy SIP+RTP, detailing: (1) SDP Offer/Answer negotiation (RFC 3264); (2) ICE candidate gathering and why STUN alone fails behind Symmetric NATs requiring TURN; (3) DTLS-SRTP key agreement (RFC 5764) and SRTP/SRTCP protection (RFC 3711); and (4) SSRC collision handling and CSRC lists when a conference mixer is introduced."
+      },
+      "solution": {
+        "pt": "**Critérios de avaliação e resposta-modelo:**\n1. **Sinalização SDP Offer/Answer (RFC 3264):** No legado, SIP `INVITE`/`200 OK`/`ACK` transporta SDP com o IP/porto de media e codecs. No WebRTC, a sinalização aplicacional (ex. WebSocket/SIP) troca igualmente um *SDP Offer* e *SDP Answer* contendo linhas `m=` correspondentes em número e ordem (streams rejeitadas usam porto `0`), codecs, parâmetros ICE (`ice-ufrag`/`ice-pwd`, candidatos) e impressões digitais DTLS (`a=fingerprint`).\n2. **Travessia NAT com ICE, STUN e TURN (RFC 8445):** O legado SIP+RTP em claro falha atrás de NATs porque os endereços privados no SDP não são alcançáveis externamente. No WebRTC, o ICE recolhe candidatos *host*, *server-reflexive* (via STUN) e *relayed* (via TURN). Num **Symmetric NAT**, o NAT atribui uma porta externa diferente para cada IP:porto de destino; assim, o mapeamento descoberto junto do servidor STUN não coincide com o usado para o par remoto, inviabilizando *hole punching* direto. O ICE recorre então ao candidato **TURN**, que encaminha os pacotes através de um endereço público de retransmissão.\n3. **Segurança (DTLS-SRTP e SRTP/SRTCP):** Ao contrário do RTP em claro (ou SDES com chaves expostas no SDP), após o ICE selecionar o par UDP funcional, os pares executam um handshake **DTLS** diretamente no canal de media, validando o certificado contra o `a=fingerprint` do SDP. O **DTLS-SRTP (RFC 5764)** exporta o material criptográfico para o **SRTP/SRTCP (RFC 3711)**, que cifra o payload (AES), autentica cabeçalho+payload e bloqueia ataques de replay via índice de pacote (ROC + sequência), mantendo o cabeçalho RTP legível.\n4. **Conferência (SSRC/CSRC, RFC 3550):** Se um participante detetar colisão de SSRC (mesmo SSRC de outro endereço de transporte), envia RTCP `BYE` para o SSRC antigo e sorteia um novo. Num servidor **mixer** (MCU), o mixer recombina o áudio e envia um pacote com o seu próprio `SSRC`, incluindo na lista **CSRC** os SSRCs dos participantes que contribuíram (até ao limite de **15** devido ao campo `CC` de 4 bits).",
+        "en": "**Model Answer & Grading Rubric:**\n1. **SDP Offer/Answer Signalling (RFC 3264):** Legacy systems exchange IP/port and codecs via SIP `INVITE`/`200 OK`/`ACK` carrying SDP. WebRTC exchanges an SDP Offer and Answer over an application signalling channel (e.g., WebSocket/SIP), preserving matching `m=` line count and order (rejected streams set port `0`), codecs, ICE credentials/candidates, and DTLS certificate fingerprints (`a=fingerprint`).\n2. **NAT Traversal via ICE, STUN, and TURN (RFC 8445):** Legacy plaintext SIP+RTP breaks when private IPs in SDP are unreachable across NATs. WebRTC ICE gathers *host*, *server-reflexive* (STUN), and *relayed* (TURN) candidates. Behind a **Symmetric NAT**, the router allocates a distinct external port mapping per destination IP:port tuple, so the public port learned from STUN cannot be reused by the remote peer for direct hole punching. Connectivity checks fail on reflexive pairs and ICE falls back to the **TURN** relay.\n3. **Media Security (DTLS-SRTP & SRTP/SRTCP):** Unlike plaintext RTP (or SDES leaking keys in SDP), once ICE selects a UDP path, endpoints perform a **DTLS** handshake directly over the media path and verify certificates against the SDP `a=fingerprint`. **DTLS-SRTP (RFC 5764)** exports master keys into **SRTP/SRTCP (RFC 3711)**, providing payload encryption, header+payload authentication, and anti-replay protection (via ROC + sequence number) while leaving RTP headers unencrypted.\n4. **Conferencing Mechanics (SSRC/CSRC, RFC 3550):** On detecting an SSRC collision (same SSRC from a different transport address), a sender issues an RTCP `BYE` for the old SSRC and picks a new random SSRC. When an audio **mixer** combines streams, it transmits with its own `SSRC` and populates the **CSRC** list with up to **15** contributing SSRCs (bounded by the 4-bit `CC` field)."
+      },
+      "explanation": {
+        "pt": "Esta síntese liga os fundamentos de entrega em tempo real RTP/RTCP às normas atuais de comunicação segura e travessia NAT (RFCs 3264, 3550, 3711, 5764 e 8445).",
+        "en": "This capstone synthesis connects real-time RTP/RTCP delivery fundamentals with modern secure real-time communications and NAT-traversal standards (RFCs 3264, 3550, 3711, 5764, and 8445)."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Síntese 3 (Ciclo completo PIM-SM RFC 7761):\nConsidere um domínio PIM-SM com: uma sub-rede de origem contendo a fonte ativa S e dois routers FHR (R1 e R2) ligados à mesma LAN; um Rendezvous Point (RP); e uma sub-rede de destino partilhada por dois LHRs (R3 e R4) ligados a um recetor H.",
+        "en": "Synthesis 3 (Complete PIM-SM RFC 7761 Lifecycle):\nConsider a PIM-SM domain comprising: a source LAN hosting active source S and two FHRs (R1 and R2) on the shared LAN; a Rendezvous Point (RP); and a receiver LAN shared by two LHRs (R3 and R4) serving receiver H."
+      },
+      "question": {
+        "pt": "Descreva cronologicamente todo o ciclo de vida PIM-SM segundo a RFC 7761, justificando cada mecanismo: (1) eleição de DR na LAN da fonte e encapsulamento Register até ao RP; (2) atuação do RP, envio de Register-Stop e sondas Null-Register; (3) adesão de H via IGMP/MLD, construção da RPT e transição SPT Switchover; e (4) resolução de encaminhamento duplicado na LAN de destino caso R3 e R4 encaminhem ambos o fluxo (S,G) (mecanismo Assert e ordem completa de desempate).",
+        "en": "Trace the complete chronological PIM-SM lifecycle under RFC 7761, justifying each mechanism: (1) DR election on the source LAN and Register encapsulation to the RP; (2) RP decapsulation, Register-Stop, and periodic Null-Register probing; (3) H's IGMP/MLD join, RPT setup, and SPT Switchover; and (4) resolving duplicate forwarding on the destination LAN if both R3 and R4 forward (S,G) traffic (Assert mechanism and exact tie-breaking order)."
+      },
+      "solution": {
+        "pt": "**Critérios de avaliação e resposta-modelo:**\n1. **Eleição de DR na origem e Register:** R1 e R2 trocam `PIM Hello`; é eleito DR na LAN de S o router com a **maior `DR Priority`** (desempatando pelo **maior endereço IP**). Apenas o DR (ex. R1) processa o tráfego multicast nativo de S e encapsula os pacotes em mensagens **PIM Register** unicast endereçadas ao RP (enquanto R2 ignora o registo).\n2. **RP, SPT do RP, Register-Stop e Null-Register:** Se não existirem recetores na RPT, o RP responde imediatamente com **Register-Stop**. Se existirem recetores em `(*,G)`, o RP desencapsula e difunde pela RPT, enquanto envia um `Join (S,G)` RPF em direção a R1/S. Assim que passa a receber tráfego nativo pela SPT `(S,G)` (ou na ausência de recetores), o RP envia **Register-Stop** a R1. R1 inicia o *Register-Suppression-Timer*, pára de encapsular dados e envia periodicamente **Null-Register** (bit N ativo, sem dados) antes do temporizador expirar para confirmar se o RP continua a dispensar encapsulamento.\n3. **Adesão de H, RPT e SPT Switchover:** Na LAN de destino, H envia um relatório IGMP/MLD ao DR da LAN (ex. R3), que cria estado `(*,G)` e envia `Join (*,G)` pelo caminho RPF até ao RP, formando a árvore partilhada (RPT). Quando R3 recebe tráfego de S e excede o limiar de comutação, inicia o **SPT Switchover**: envia `Join (S,G)` pelo caminho RPF diretamente até S e, ao receber pacotes nativos pela SPT, envia `Prune (S,G,rpt)` em direção ao RP para impedir duplicação via RPT mantendo `(*,G)` para outras fontes.\n4. **Resolução de duplicados na LAN de destino (PIM Assert):** Se R3 e R4 estiverem ambos a encaminhar `(S,G)` para a LAN partilhada (ex. por junções independentes ou assimetria de topologia), ao receberem pacotes do mesmo `(S,G)` na própria interface de saída (`oif`), ambos emitem mensagens **PIM Assert** contendo a sua métrica. O vencedor único é eleito pela ordem estrita da RFC 7761: (a) **RPT-bit** (`0`/SPT vence `1`/RPT); (b) menor **Metric Preference / Distância Administrativa**; (c) menor **Route Metric / Custo unicast** até S; (d) **maior endereço IP** da interface na LAN como desempate final. O router perdedor remove a interface da sua lista `oif` (prune) até à expiração do temporizador Assert.",
+        "en": "**Model Answer & Grading Rubric:**\n1. **Source-LAN DR Election & Registration:** R1 and R2 exchange `PIM Hello` messages; the router with the **highest `DR Priority`** (tie-broken by **highest IP address**) becomes DR. Only the DR (say, R1) intercepts native multicast from S and encapsulates packets into unicast **PIM Register** messages toward the RP.\n2. **RP Handling, Register-Stop & Null-Register:** If no receivers exist on `(*,G)`, the RP immediately replies with **Register-Stop**. If receivers exist, the RP decapsulates and forwards packets down the RPT while sending an `(S,G)` RPF Join toward S. Once native `(S,G)` traffic arrives (or if no receivers remain), the RP sends **Register-Stop** to R1. R1 starts the *Register-Suppression-Timer*, halts data encapsulation, and periodically transmits **Null-Register** probes (N-bit set, zero payload) just before timer expiry to check whether suppression should continue.\n3. **Receiver Join, RPT & SPT Switchover:** On the destination LAN, H issues an IGMP/MLD membership report to the local DR (say, R3), which installs `(*,G)` state and sends a `(*,G)` Join along the RPF path to the RP, building the RPT. After traffic from S exceeds the switchover threshold, R3 triggers **SPT Switchover**: it sends an `(S,G)` Join directly along the RPF path toward S and, upon receiving native `(S,G)` packets, sends an `(S,G,rpt)` Prune toward the RP to eliminate RPT duplicates while retaining `(*,G)` for other sources.\n4. **Destination-LAN Duplicate Resolution (PIM Assert):** If both R3 and R4 end up forwarding `(S,G)` onto the shared LAN, each detects packets for `(S,G)` arriving on its own outgoing interface (`oif`) and sends a **PIM Assert** advertising its metric. The sole forwarder is elected in strict RFC 7761 order: (a) **RPT-bit** (`0`/SPT beats `1`/RPT); (b) lowest **Metric Preference / Administrative Distance**; (c) lowest **unicast Route Metric** to S; (d) **highest LAN interface IP address** as the final tie-breaker. The Assert loser prunes the shared interface from its `oif` list."
+      },
+      "explanation": {
+        "pt": "Esta síntese cobre de ponta a ponta toda a máquina de estados e controlo do PIM-SM definida na RFC 7761, integrando a arquitetura conceptual com os detalhes normativos reais.",
+        "en": "This synthesis integrates the full PIM-SM control-plane lifecycle defined in RFC 7761, connecting conceptual multicast routing architecture with production protocol rules."
+      }
+    }
+  ]
+}

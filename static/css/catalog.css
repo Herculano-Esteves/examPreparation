@@ -1106,6 +1106,33 @@
     color: #e4e4e7;
 }
 
+.exam-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.exam-date-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.55rem;
+    border-radius: var(--border-radius-pill);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-muted);
+    font-family: var(--font-jetbrains-mono, monospace);
+    font-size: 0.7rem;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.exam-date-badge i {
+    font-size: 0.68rem;
+    opacity: 0.8;
+}
+
 /* --------------------------------------------------------------------------
    Exam Question Type Filter Capsule (Connected Segments with Vertical Dividers)
    -------------------------------------------------------------------------- */

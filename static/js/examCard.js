@@ -125,6 +125,38 @@ export function updateExamRowUI(row, exam) {
 }
 
 /**
+ * Formats an optional exam creation date for mini-badge display.
+ * Returns an empty string if the exam has no valid creation date.
+ *
+ * @param {object} exam
+ * @param {string} uiLang
+ * @returns {string}
+ */
+function renderExamDateBadgeHTML(exam, uiLang) {
+    const rawDate = exam && (exam.createdAt || exam.created_at);
+    if (!rawDate || typeof rawDate !== 'string') return '';
+
+    const parsed = Date.parse(rawDate);
+    if (Number.isNaN(parsed)) return '';
+
+    const dateObj = new Date(parsed);
+    const locale = uiLang === 'en' ? 'en-GB' : 'pt-PT';
+    const formatted = new Intl.DateTimeFormat(locale, {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    }).format(dateObj);
+    const title = t('exam_created_at_title', { date: formatted });
+
+    return `
+        <span class="exam-date-badge" title="${escapeHTML(title)}" aria-label="${escapeHTML(title)}">
+            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+            <span>${escapeHTML(formatted)}</span>
+        </span>
+    `;
+}
+
+/**
  * Creates and returns the DOM element for an exam row card.
  *
  * @param {object} exam - Prepared exam object with _questionTypes, _effectiveExcluded, _totalCount, _activeCount
@@ -154,6 +186,7 @@ export function createExamCardElement(exam, onStartExam) {
     row.setAttribute('aria-label', t('aria_start_exam', { title: localizedTitle }));
 
     const typesHTML = renderQuestionTypeTagsHTML(exam._questionTypes, exam._effectiveExcluded);
+    const dateBadgeHTML = renderExamDateBadgeHTML(exam, settingsLang);
 
     const totalLabel = exam._totalCount === 1 ? t('question_singular') : t('question_plural', { count: exam._totalCount });
     let actionHTML = `[ ${totalLabel} ]`;
@@ -191,7 +224,10 @@ export function createExamCardElement(exam, onStartExam) {
                 <span class="exam-list-action">${actionHTML}</span>
             </div>
         </div>
-        ${typesHTML}
+        <div class="exam-meta-row">
+            ${typesHTML}
+            ${dateBadgeHTML}
+        </div>
         <p class="exam-list-desc">${escapeHTML(localizedDesc)}</p>
     `;
 

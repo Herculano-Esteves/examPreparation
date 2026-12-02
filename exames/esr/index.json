@@ -160,5 +160,201 @@
       "written": 2
     },
     "path": "exames/esr/6_Integracao_P2P_Streaming_Transporte_Multicast.json"
+  },
+  {
+    "id": "7_Camada_Aplicacao_P2P_e_Sockets",
+    "title": {
+      "pt": "Exame 7 — Camada de Aplicação, Arquiteturas P2P, Sockets e Digitalização",
+      "en": "Exam 7 — Application Layer, P2P Architectures, Sockets, and Digitisation"
+    },
+    "description": {
+      "pt": "EXAME TEMÁTICO DE REDES E SERVIÇOS | 24 questões (17 escolha múltipla, 4 V/F, 3 desenvolvimento) | Exame autónomo sobre os fundamentos da camada de aplicação: princípio fim-a-fim, arquiteturas cliente-servidor e P2P, endereçamento de processos, requisitos de transporte, TLS Record Protocol, programação com sockets UDP/TCP, limites teóricos de distribuição e BitTorrent, e digitalização de texto, imagem e áudio.",
+      "en": "NETWORK SERVICES THEMATIC EXAM | 24 questions (17 multiple choice, 4 T/F, 3 written) | Self-contained exam covering application-layer foundations: end-to-end principle, client-server vs P2P architectures, process addressing, transport requirements, TLS Record Protocol, UDP/TCP socket programming, theoretical file distribution bounds, BitTorrent mechanisms, and text, image, and audio digitisation."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 24,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 17,
+      "boolean": 4,
+      "written": 3
+    },
+    "path": "exames/esr/7_Camada_Aplicacao_P2P_e_Sockets.json",
+    "createdAt": "2026-11-21"
+  },
+  {
+    "id": "8_Video_DASH_CDNs_e_Aprofundamento",
+    "title": {
+      "pt": "Exame 8 — Vídeo Streaming, MPEG-DASH, CDNs e Redes Overlay OTT",
+      "en": "Exam 8 — Video Streaming, MPEG-DASH, CDNs, and OTT Overlay Networks"
+    },
+    "description": {
+      "pt": "EXAME TEMÁTICO DE STREAMING E CDNs | 22 questões (15 escolha múltipla, 4 V/F, 3 desenvolvimento) | Exame autónomo sobre codificação de vídeo espacial/temporal, CBR/VBR, MPEG-DASH, limitações de mega-servidor, CDNs Enter Deep vs Bring Home, desafios OTT, redirecionamento DNS autoritativo, arquitetura Netflix, síntese HTTP/2 vs HTTP/3 e RTP unicast vs multicast, e redes overlay OTT aplicacionais.",
+      "en": "STREAMING & CDNs THEMATIC EXAM | 22 questions (15 multiple choice, 4 T/F, 3 written) | Self-contained exam covering spatial/temporal video coding, CBR/VBR, MPEG-DASH, mega-server limits, Enter Deep vs Bring Home CDNs, OTT challenges, authoritative DNS redirection, Netflix architecture, HTTP/2 vs HTTP/3 and RTP unicast vs multicast synthesis, and application-layer OTT overlay networks."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 22,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 15,
+      "boolean": 4,
+      "written": 3
+    },
+    "path": "exames/esr/8_Video_DASH_CDNs_e_Aprofundamento.json",
+    "createdAt": "2026-11-21"
+  },
+  {
+    "id": "9_Multicast_IGMP_MLD_e_Arvores",
+    "title": {
+      "pt": "Exame 9 — Fundamentos de Multicast IP, IGMP/MLD e Árvores de Distribuição",
+      "en": "Exam 9 — IP Multicast Foundations, IGMP/MLD, and Distribution Trees"
+    },
+    "description": {
+      "pt": "Exame bilingue sobre fundamentos de comunicação em grupo em redes TCP/IP. Cobre motivação ponto-multiponto e multiponto-multiponto face a múltiplos unicasts, abstração de endereços multicast e replicação em routers (topologia S2, R1–R10, G1–G5), descoberta de membros (IGMP/MLD, v1/v2/v3, querier, supressão de relatórios, filtragem de fontes), modelos ASM (*,G) e SSM (S,G), construção opt-in vs opt-out e árvores source-based vs shared.",
+      "en": "Bilingual exam on group communication foundations in TCP/IP networks. Covers point-to-multipoint and multipoint-to-multipoint motivation versus multiple unicast inefficiencies, multicast group addressing and router-level replication (S2, R1–R10, G1–G5 topology), group membership discovery (IGMP/MLD, v1/v2/v3, querier election, report suppression, source filtering), ASM (*,G) vs SSM (S,G), opt-in vs opt-out construction, and source-based vs shared trees."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 22,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 16,
+      "boolean": 4,
+      "written": 2
+    },
+    "path": "exames/esr/9_Multicast_IGMP_MLD_e_Arvores.json",
+    "createdAt": "2026-11-21"
+  },
+  {
+    "id": "10_Routing_Multicast_PIM_RPF_e_Aprofundamento",
+    "title": {
+      "pt": "Exame 10 — Routing Multicast, RPF, PIM-SM, PIM-DM e Comparação de Protocolos",
+      "en": "Exam 10 — Multicast Routing, RPF, PIM-SM, PIM-DM, and Protocol Comparison"
+    },
+    "description": {
+      "pt": "Exame avançado bilingue sobre protocolos e algoritmos de routing multicast. Cobre rastreamento detalhado em topologias de referência (R1–R10, S1, S2, G1–G3) para PIM-SM e PIM-DM, encapsulamento unicast e desencapsulamento no RP, algoritmo Reverse Path Forwarding (RPF) e MRIB, Designated Router (DR), RPT e transição para árvores source-based, mensagens Prune, Graft e Graft-Ack, e a comparação sistemática entre PIM-SM, PIM-DM, BIDIR-PIM, DVMRP e MOSPF.",
+      "en": "Advanced bilingual exam on multicast routing protocols and algorithms. Covers concrete topology tracing (R1–R10, S1, S2, G1–G3) for PIM-SM and PIM-DM, unicast encapsulation and RP decapsulation, Reverse Path Forwarding (RPF) and MRIB lookups, Designated Router (DR), RPT and switching to source-based trees, Prune, Graft, and unique Graft-Ack mechanics, and a systematic comparison across PIM-SM, PIM-DM, BIDIR-PIM, DVMRP, and MOSPF."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 22,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 15,
+      "boolean": 4,
+      "written": 3
+    },
+    "path": "exames/esr/10_Routing_Multicast_PIM_RPF_e_Aprofundamento.json",
+    "createdAt": "2026-11-21"
+  },
+  {
+    "id": "11_Multimedia_VoIP_Jitter_e_Recuperacao_Perdas",
+    "title": {
+      "pt": "Exame 11 — Multimédia, Streaming, VoIP, Jitter e Recuperação de Perdas",
+      "en": "Exam 11 — Multimedia, Streaming, VoIP, Jitter, and Loss Recovery"
+    },
+    "description": {
+      "pt": "24 questões (17 escolha múltipla, 4 V/F, 3 desenvolvimento) | Exame autónomo sobre redes multimédia, streaming e VoIP. Cobre amostragem e quantização áudio, codificação espacial/temporal de vídeo, classes de aplicações multimédia, buffering no cliente, streaming por UDP/RTSP vs HTTP/TCP com backpressure, DASH/HLS, características de VoIP, atraso de reprodução fixo e adaptativo (EWMA), deteção de talk spurts, esquemas FEC/interleaving e arquitetura P2P/NAT do Skype.",
+      "en": "24 questions (17 multiple choice, 4 T/F, 3 written) | Standalone exam on multimedia networking, video streaming, and VoIP. Covers audio sampling and quantisation, spatial/temporal video coding, multimedia application classes, client-side buffering, UDP/RTSP vs HTTP/TCP streaming with backpressure, DASH/HLS, VoIP characteristics, fixed and adaptive playout delay (EWMA), talkspurt detection, FEC/interleaving loss recovery, and Skype P2P/NAT relay architecture."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 24,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 17,
+      "boolean": 4,
+      "written": 3
+    },
+    "path": "exames/esr/11_Multimedia_VoIP_Jitter_e_Recuperacao_Perdas.json",
+    "createdAt": "2026-11-21"
+  },
+  {
+    "id": "12_Protocolos_Tempo_Real_RTP_RTCP_SIP",
+    "title": {
+      "pt": "Exame 12 — Protocolos de Tempo Real (RTP, RTCP, SIP, SDP e H.323)",
+      "en": "Exam 12 — Real-Time Protocols (RTP, RTCP, SIP, SDP, and H.323)"
+    },
+    "description": {
+      "pt": "24 questões (17 escolha múltipla, 4 V/F, 3 desenvolvimento) | Exame autónomo sobre protocolos para aplicações conversacionais e de tempo real. Cobre o protocolo RTP sobre UDP (RFC 3550), campos exatos do cabeçalho RTP (Payload Type, Sequence Number, Timestamp em silêncio e SSRC), ausência de garantias QoS nos routers, streaming com RTSP/RTP, relatórios RTCP (RR, SR, SDES), sincronização de fluxos, escalabilidade de 5% da largura de banda RTCP, sinalização SIP/SDP (RFC 3261), negociação 606, registadores e proxies multidomínio, e comparação SIP vs H.323.",
+      "en": "24 questions (17 multiple choice, 4 T/F, 3 written) | Standalone exam on real-time and conversational multimedia protocols. Covers RTP over UDP (RFC 3550), exact RTP header fields (Payload Type, Sequence Number, Timestamp during silence, and SSRC), lack of router QoS guarantees, RTSP/RTP video streaming, RTCP packet types (RR, SR, SDES), cross-stream lip-sync, 5% RTCP bandwidth scaling, SIP/SDP call setup (RFC 3261), 606 negotiation, SIP registrars and multi-domain proxies, and SIP vs H.323 comparison."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 24,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 17,
+      "boolean": 4,
+      "written": 3
+    },
+    "path": "exames/esr/12_Protocolos_Tempo_Real_RTP_RTCP_SIP.json",
+    "createdAt": "2026-11-21"
+  },
+  {
+    "id": "13_Bonus_Protocolos_RFC_e_Arquiteturas_Modernas",
+    "title": {
+      "pt": "Exame Bónus 13 — Protocolos IETF/RFC, QUIC, PIM-SM Avançado, WebRTC e Arquiteturas OTT",
+      "en": "Bonus Exam 13 — IETF/RFC Protocols, QUIC, Advanced PIM-SM, WebRTC, and OTT Architectures"
+    },
+    "description": {
+      "pt": "EXAME BÓNUS AVANÇADO E INVESTIGAÇÃO EXTERNA | 22 questões | Dificuldade: avançada a especialista. Explora especificações IETF/RFC reais e arquiteturas modernas de distribuição multimédia: HTTP/2 (RFC 9113) vs HTTP/3 sobre QUIC (RFC 9000/9114/9204), mecânica interna do PIM-SM (RFC 7761: Register-Stop, Null-Register, SPT Switchover, eleição de DR e Assert), RTP/RTCP (RFC 3550), SRTP/DTLS-SRTP (RFC 3711/5764), WebRTC/ICE e SDP Offer/Answer (RFC 3264/8445), compromisso de algoritmos ABR em MPEG-DASH e engenharia de overlays OTT.",
+      "en": "ADVANCED BONUS AND EXTERNAL-RESEARCH EXAM | 22 questions | Difficulty: advanced to expert. Explores real-world IETF/RFC specifications and modern multimedia distribution architectures: HTTP/2 (RFC 9113) vs HTTP/3 over QUIC (RFC 9000/9114/9204), deep PIM-SM mechanics (RFC 7761: Register-Stop, Null-Register, SPT Switchover, DR election, and Assert), RTP/RTCP (RFC 3550), SRTP/DTLS-SRTP (RFC 3711/5764), WebRTC/ICE and SDP Offer/Answer (RFC 3264/8445), MPEG-DASH ABR trade-offs, and OTT overlay engineering."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 22,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 16,
+      "boolean": 3,
+      "written": 3
+    },
+    "path": "exames/esr/13_Bonus_Protocolos_RFC_e_Arquiteturas_Modernas.json",
+    "createdAt": "2026-11-21"
   }
 ]

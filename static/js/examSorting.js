@@ -71,6 +71,12 @@ export function initSortDropdown(onSortChange) {
     }
 }
 
+function getExamTimestamp(exam) {
+    const rawDate = exam && (exam.createdAt || exam.created_at);
+    if (!rawDate || typeof rawDate !== 'string') return NaN;
+    return Date.parse(rawDate);
+}
+
 /**
  * Sorts an array of prepared exam objects in-place or returns the sorted array.
  *
@@ -119,6 +125,18 @@ export function sortExams(examsList, sortMode = 'default', lang = null, prioriti
             const titleA = ExamService.getTitle(a, pLang || currentLang);
             const titleB = ExamService.getTitle(b, pLang || currentLang);
             return titleB.localeCompare(titleA, currentLang, { numeric: true, sensitivity: 'base' });
+        }
+        if (sortMode === 'date_desc' || sortMode === 'date_asc') {
+            const tsA = getExamTimestamp(a);
+            const tsB = getExamTimestamp(b);
+            const validA = !Number.isNaN(tsA);
+            const validB = !Number.isNaN(tsB);
+            if (validA && !validB) return -1;
+            if (!validA && validB) return 1;
+            if (validA && validB && tsA !== tsB) {
+                return sortMode === 'date_desc' ? tsB - tsA : tsA - tsB;
+            }
+            return a._originalIndex - b._originalIndex;
         }
         return a._originalIndex - b._originalIndex;
     });

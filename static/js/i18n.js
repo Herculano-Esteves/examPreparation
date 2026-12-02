@@ -76,7 +76,9 @@ export function updateSortDropdownLabel() {
         questions_desc: 'fa-arrow-down-9-1',
         questions_asc: 'fa-arrow-up-1-9',
         title_asc: 'fa-arrow-down-a-z',
-        title_desc: 'fa-arrow-up-z-a'
+        title_desc: 'fa-arrow-up-z-a',
+        date_desc: 'fa-calendar-days',
+        date_asc: 'fa-calendar-days'
     };
     const sortKeys = {
         default: 'sort_default',
@@ -85,7 +87,9 @@ export function updateSortDropdownLabel() {
         questions_desc: 'sort_questions_desc',
         questions_asc: 'sort_questions_asc',
         title_asc: 'sort_title_asc',
-        title_desc: 'sort_title_desc'
+        title_desc: 'sort_title_desc',
+        date_desc: 'sort_date_desc',
+        date_asc: 'sort_date_asc'
     };
 
     const currentSort = State.examSort || 'default';

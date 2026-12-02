@@ -1,0 +1,555 @@
+{
+  "title": {
+    "pt": "Exame 9 — Fundamentos de Multicast IP, IGMP/MLD e Árvores de Distribuição",
+    "en": "Exam 9 — IP Multicast Foundations, IGMP/MLD, and Distribution Trees"
+  },
+  "description": {
+    "pt": "Exame bilingue sobre fundamentos de comunicação em grupo em redes TCP/IP. Cobre motivação ponto-multiponto e multiponto-multiponto face a múltiplos unicasts, abstração de endereços multicast e replicação em routers (topologia S2, R1–R10, G1–G5), descoberta de membros (IGMP/MLD, v1/v2/v3, querier, supressão de relatórios, filtragem de fontes), modelos ASM (*,G) e SSM (S,G), construção opt-in vs opt-out e árvores source-based vs shared.",
+    "en": "Bilingual exam on group communication foundations in TCP/IP networks. Covers point-to-multipoint and multipoint-to-multipoint motivation versus multiple unicast inefficiencies, multicast group addressing and router-level replication (S2, R1–R10, G1–G5 topology), group membership discovery (IGMP/MLD, v1/v2/v3, querier election, report suppression, source filtering), ASM (*,G) vs SSM (S,G), opt-in vs opt-out construction, and source-based vs shared trees."
+  },
+  "createdAt": "2026-11-21",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num serviço que exige entrega ponto-multiponto ou multiponto-multiponto na Internet, qual é a principal limitação de utilizar múltiplas comunicações unicast em vez de um modelo multicast?",
+        "en": "In a service requiring point-to-multipoint or multipoint-to-multipoint delivery over the Internet, what is the primary limitation of using multiple unicast communications instead of a multicast model?"
+      },
+      "options": {
+        "pt": [
+          "A fonte tem de manter a lista completa de destinatários e enviar múltiplas cópias idênticas dos mesmos dados, desperdiçando recursos de processamento e transmissão.",
+          "Os routers intermédios têm de desencapsular cada pacote unicast num ponto de encontro central, aumentando a latência e a sobrecarga de estado por grupo.",
+          "Os recetores na mesma rede local têm de executar um algoritmo de eleição periódica de querier para impedir que pacotes unicast se multipliquem nos switches.",
+          "Cada destinatário é obrigado a filtrar explicitamente os endereços das fontes interessadas através de mensagens de inclusão antes de receber qualquer pacote."
+        ],
+        "en": [
+          "The source must maintain the full list of recipients and transmit multiple identical copies of the same data, wasting processing and transmission resources.",
+          "Intermediate routers must decapsulate each unicast packet at a central rendezvous point, increasing forwarding latency and per-group routing state overhead.",
+          "Receivers on the same local network must run a periodic querier election algorithm to prevent unicast packets from duplicating across Ethernet switches.",
+          "Each recipient is forced to filter interested source addresses explicitly through inclusion reports before accepting any incoming network-layer packet."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O uso de múltiplas comunicações unicast obriga a fonte a conhecer e manter a lista completa de destinatários e a gerar e transmitir várias cópias idênticas da mesma informação, originando um consumo ineficiente de recursos de processamento e transmissão.",
+        "en": "Using multiple unicast streams requires the source to hold a complete list of recipients and send multiple identical copies of the same data, leading to inefficient consumption of both processing and transmission resources."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "De que forma a arquitetura de multicast ao nível da rede resolve a ineficiência do envio de múltiplas cópias pela fonte?",
+        "en": "How does network-layer multicast architecture resolve the inefficiency of having the source transmit multiple data copies?"
+      },
+      "options": {
+        "pt": [
+          "A fonte envia pacotes endereçados individualmente ao router mais próximo de cada grupo, que os armazena em cache para entrega assíncrona.",
+          "A fonte envia uma única cópia para um endereço de grupo multicast, cabendo aos routers encaminhar e duplicar os pacotes apenas quando necessário.",
+          "A fonte divide os dados em fluxos unicast alternados por cada caminho físico e os nós terminais recombinam os fragmentos recebidos.",
+          "A fonte envia uma única cópia para todos os routers do domínio em modo permanente, cabendo apenas aos hosts descartar os pacotes indesejados."
+        ],
+        "en": [
+          "The source sends packets individually addressed to the nearest router of each group, which caches them locally for asynchronous delivery.",
+          "The source sends a single copy to a multicast group address, and routers forward and duplicate the packets along the network only when needed.",
+          "The source splits the data into alternating unicast streams across physical links while end hosts reassemble the fragmented packets.",
+          "The source permanently broadcasts a single copy to all domain routers, leaving end hosts solely responsible for discarding unwanted traffic."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O endereço de grupo multicast introduz um nível de abstração: a fonte envia uma única cópia dos dados para esse endereço e os nós da rede (routers) encaminham e duplicam os pacotes apenas nas ramificações necessárias.",
+        "en": "The multicast group address introduces a level of abstraction: the source sends a single copy of data to the group address, and network nodes (routers) forward and duplicate packets only where distribution branches diverge."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere uma rede multicast com os seguintes elementos:\n- Routers: R1–R10 com ligações físicas R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8 e R4–R9 (ligado também a R10).\n- Fontes: S2 (na LAN de R1) e S1 (na LAN de R3).\n- Recetores interessados no grupo: G1 (LAN de R5), G2 (LAN de R3) e G3 (LAN de R8).\n- Hosts não interessados: G4 e G5 (na LAN de R9, ligada também a R10).\n- Árvore de entrega ativa a partir de R1: R1->R2->R3->R4->R7->R8 e R1->R5->R6.",
+        "en": "Consider a multicast network with the following topology:\n- Routers: R1–R10 with physical links R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8, and R4–R9 (also connected to R10).\n- Sources: S2 (on R1's LAN) and S1 (on R3's LAN).\n- Interested group receivers: G1 (R5's LAN), G2 (R3's LAN), and G3 (R8's LAN).\n- Uninterested hosts: G4 and G5 (on R9's LAN, which also connects to R10).\n- Active delivery tree from R1: R1->R2->R3->R4->R7->R8 and R1->R5->R6."
+      },
+      "question": {
+        "pt": "Quando S2 envia uma única cópia de dados para o grupo multicast nesta rede, qual é exatamente o comportamento de replicação e encaminhamento observado?",
+        "en": "When S2 sends a single copy of data to the multicast group in this network, what exact replication and forwarding behavior takes place?"
+      },
+      "options": {
+        "pt": [
+          "Apenas R1 duplica o fluxo para R2 e R5; R3 encaminha só para G2 sem chegar a R4, e R9 entrega dados a G4.",
+          "R1 encaminha para R5 e R5 duplica para G1, R6 e R4; R4 encaminha para R7 e R9 para alcançar respetivamente G3 e os hosts G4 e G5.",
+          "R1 duplica para R2 e R5, R3 duplica para G2 e R4 (que envia via R7–R8 até G3), R5 duplica para G1 e R6, e G4 e G5 não recebem dados.",
+          "S2 envia cópias separadas a R1 e R3; R3 duplica para G2 e R4, R4 duplica para R7 e R9, e R9 filtra localmente o tráfego destinado a G4 e G5."
+        ],
+        "en": [
+          "Only R1 duplicates the stream to R2 and R5; R3 forwards only to G2 without reaching R4, and R9 delivers data solely to host G4.",
+          "R1 forwards to R5 and R5 duplicates to G1, R6, and R4; R4 forwards to R7 and R9 to reach G3 as well as uninterested hosts G4 and G5.",
+          "R1 duplicates to R2 and R5, R3 duplicates to G2 and R4 (reaching G3 via R7–R8), R5 duplicates to G1 and R6, and G4 and G5 receive no data.",
+          "S2 sends separate copies to R1 and R3; R3 duplicates to G2 and R4, R4 duplicates to R7 and R9, and R9 locally filters out traffic toward G4 and G5."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na árvore descrita: S2 envia uma única cópia para R1; R1 duplica para R2 e R5; R2 encaminha para R3, onde R3 duplica para G2 e R4; R4 envia via R7 e R8 até G3; R5 duplica para G1 e R6; e como G4 e G5 não estão interessados, o tráfego não é encaminhado para R9 nem lhes é entregue.",
+        "en": "Along the described tree: S2 sends a single copy to R1; R1 duplicates to R2 and R5; R2 forwards to R3, where R3 duplicates to G2 and R4; R4 forwards via R7 and R8 to G3; R5 duplicates to G1 and R6; and because G4 and G5 are uninterested, no data is forwarded toward R9 or delivered to them."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Embora o multicast IP seja instanciado ao nível da camada de rede através de routers, os mesmos princípios do modelo de entrega multicast também podem ser aplicados na camada de aplicação.",
+        "en": "Although IP multicast is instantiated at the network layer via routers, the same principles of the multicast delivery model can also be applied at the application layer."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O modelo de entrega multicast (envio de uma cópia única com replicação em nós intermédios da árvore de distribuição) é instanciado ao nível da rede no multicast IP, mas os seus conceitos aplicam-se igualmente na camada de aplicação (ex.: sobreposições P2P ou árvores aplicacionais).",
+        "en": "True. While IP multicast instantiates the multicast delivery model at the network layer, the same concepts (single source transmission with intermediate tree replication) apply to the application layer as well."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como se repartem as responsabilidades entre os protocolos de descoberta de membros de grupo (ex.: IGMP) e os protocolos de routing multicast?",
+        "en": "How are responsibilities divided between Multicast Group Membership Discovery Protocols (e.g., IGMP) and Multicast Routing Protocols?"
+      },
+      "options": {
+        "pt": [
+          "Os protocolos de descoberta constroem as árvores entre routers ao longo do núcleo, enquanto os protocolos de routing elegem o querier da LAN.",
+          "Os protocolos de descoberta encapsulam os pacotes das fontes para o RP, enquanto os protocolos de routing suprimem relatórios duplicados na LAN.",
+          "Os protocolos de routing informam os hosts sobre quais as fontes ativas, enquanto os protocolos de descoberta aplicam RPF nas interfaces de saída.",
+          "Os protocolos de descoberta permitem aos hosts informar o router local do interesse no grupo, enquanto os de routing constroem a árvore entre routers."
+        ],
+        "en": [
+          "Discovery protocols construct distribution trees among core routers, while multicast routing protocols elect the local querier on the LAN.",
+          "Discovery protocols encapsulate source packets toward the RP, while multicast routing protocols suppress duplicate host reports on the LAN.",
+          "Routing protocols notify end hosts about active group sources, while discovery protocols enforce RPF verification on router outgoing interfaces.",
+          "Discovery protocols let hosts inform a local router of group interest, while multicast routing protocols build the inter-router distribution tree."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "As aplicações e hosts usam protocolos de descoberta de membros (como IGMP) para informar um router multicast local da vontade de receber dados de um grupo, enquanto os routers comunicam entre si via protocolos de routing multicast para construir a árvore de distribuição que minimiza cópias idênticas.",
+        "en": "Applications and hosts use Group Membership Discovery Protocols (e.g., IGMP) to inform a local multicast router of their willingness to receive data, whereas multicast routers communicate among themselves using Multicast Routing Protocols to construct a distribution tree minimizing identical copies."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Que par de protocolos desempenha a função de descoberta de membros de grupos multicast na LAN respetivamente em redes IPv4 e IPv6?",
+        "en": "Which pair of protocols performs multicast group membership discovery on a LAN for IPv4 and IPv6 networks, respectively?"
+      },
+      "options": {
+        "pt": [
+          "IGMP (Internet Group Management Protocol) para IPv4 e MLD (Multicast Listener Discovery) para IPv6.",
+          "PIM-SM (Protocol Independent Multicast) para IPv4 e DVMRP (Distance Vector Multicast) para IPv6.",
+          "MOSPF (Multicast Open Shortest Path First) para IPv4 e IGMPv3 (Source Filtering) para IPv6.",
+          "MLD (Multicast Listener Discovery) para IPv4 e BIDIR-PIM (Bidirectional PIM) para IPv6."
+        ],
+        "en": [
+          "IGMP (Internet Group Management Protocol) for IPv4 and MLD (Multicast Listener Discovery) for IPv6.",
+          "PIM-SM (Protocol Independent Multicast) for IPv4 and DVMRP (Distance Vector Multicast) for IPv6.",
+          "MOSPF (Multicast Open Shortest Path First) for IPv4 and IGMPv3 (Source Filtering) for IPv6.",
+          "MLD (Multicast Listener Discovery) for IPv4 and BIDIR-PIM (Bidirectional PIM) for IPv6."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Os dois protocolos padrão usados por aplicações e hosts para informar os routers da LAN sobre o endereço do grupo multicast a que pretendem aderir são o IGMP (Internet Group Management Protocol) em IPv4 e o MLD (Multicast Listener Discovery) em IPv6.",
+        "en": "The two standard protocols used by apps and hosts to inform LAN routers of the multicast group address to join are Internet Group Management Protocol (IGMP) for IPv4 and Multicast Listener Discovery (MLD) for IPv6."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No funcionamento básico do IGMP, que sequência de eventos ocorre desde que um host decide aderir a um grupo até ao eventual abandono silencioso de todos os hosts da LAN?",
+        "en": "In basic IGMP operation, what sequence of events occurs from when a host decides to join a group until all hosts on the LAN silently stop participating?"
+      },
+      "options": {
+        "pt": [
+          "O host aguarda o próximo Query periódico antes de sinalizar adesão; o querier remove o grupo imediatamente após receber um único Query sem resposta.",
+          "O host envia um Report não solicitado ao aderir; o router entra no grupo via routing multicast; o querier envia Queries periódicos e remove o grupo por timeout se não receber Reports.",
+          "O router difunde um Report inicial para os hosts da LAN; os hosts respondem com mensagens Query; o router mantém o grupo indefinidamente até receber um Prune unicast.",
+          "O host envia um Graft direto ao router raiz; o querier responde com um Graft-Ack; o router remove a sub-rede apenas quando todos os switches da LAN perdem ligação."
+        ],
+        "en": [
+          "The host waits for the next periodic Query before signaling membership; the querier removes the group immediately after a single unanswered Query.",
+          "The host sends an unsolicited Report on join; the router joins via multicast routing; the querier sends periodic Queries and removes the group after a timeout with no Reports.",
+          "The router broadcasts an initial Report to LAN hosts; hosts reply with Query messages; the router keeps the group indefinitely until receiving a unicast Prune.",
+          "The host sends a Graft directly to the root router; the querier replies with a Graft-Ack; the router removes the subnet only when all LAN switches lose link."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Ao desejar aderir a um novo grupo, o host envia um IGMP Report não solicitado; o router local usa um protocolo de routing multicast para aderir ao grupo; periodicamente o querier difunde mensagens IGMP Query e os hosts respondem com Reports; se não receber Reports durante um período de tempo, o router assume que não restam membros na LAN e remove-se do grupo.",
+        "en": "To join a new group, a host sends an unsolicited IGMP Report; the local router uses a multicast routing protocol to join; periodically a querier broadcasts IGMP Query messages and hosts respond with Reports; if no Report arrives for a timeout period, the router assumes no LAN members remain and removes itself from the group."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No IGMPv1, o protocolo já inclui um mecanismo próprio e autónomo de eleição do router querier na LAN, independente do protocolo de routing multicast utilizado.",
+        "en": "In IGMPv1, the protocol already includes its own built-in querier election mechanism on the LAN, independent of the active multicast routing protocol."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O IGMPv1 depende do protocolo de routing multicast subjacente para decidir qual é o router querier na LAN; o processo próprio de eleição do querier só foi introduzido no IGMPv2.",
+        "en": "False. IGMPv1 depends on the underlying multicast routing protocol to decide which router is the querier; the built-in querier election process was introduced in IGMPv2."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes associações descreve corretamente as funcionalidades introduzidas pelo IGMPv2 e pelo IGMPv3 em relação à versão inicial?",
+        "en": "Which of the following associations accurately describes the features introduced by IGMPv2 and IGMPv3 relative to the initial version?"
+      },
+      "options": {
+        "pt": [
+          "O IGMPv2 introduziu a filtragem por endereço de origem (include/exclude) e o IGMPv3 adicionou o temporizador aleatório de supressão.",
+          "O IGMPv2 introduziu a entrega por árvores partilhadas RP e o IGMPv3 adicionou a mensagem explícita Graft-Ack para reentrada.",
+          "O IGMPv2 introduziu a eleição de querier e a mensagem Leave Group; o IGMPv3 adicionou a filtragem por endereço de origem nos relatórios.",
+          "O IGMPv2 adicionou o suporte nativo de IPv6 (MLD) e o IGMPv3 substituiu as mensagens Query periódicas por consultas unicast dirigidas."
+        ],
+        "en": [
+          "IGMPv2 introduced source address filtering (include/exclude lists) and IGMPv3 added the randomized query response suppression timer.",
+          "IGMPv2 introduced RP-based shared tree delivery and IGMPv3 added the explicit Graft-Ack confirmation message for branch rejoin.",
+          "IGMPv2 introduced querier election and the Leave Group message; IGMPv3 added source address filtering in membership reports.",
+          "IGMPv2 added native IPv6 support (MLD) and IGMPv3 replaced periodic broadcast Query messages with targeted unicast host probes."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O IGMPv2 introduz o processo de eleição do querier e a mensagem Leave Group (reduzindo a latência de saída do grupo); o IGMPv3 introduz mensagens de relatório que permitem incluir ou excluir listas de fontes para os grupos.",
+        "en": "IGMPv2 introduces a querier election process and a Leave Group message (improving group membership leave latency); IGMPv3 introduces a report message allowing hosts to include or exclude a list of sources for their multicast groups."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quando um router querier difunde um IGMP Query numa LAN onde existem vários hosts membros do mesmo grupo G, como é que o protocolo evita uma tempestade de respostas simultâneas?",
+        "en": "When a querier router broadcasts an IGMP Query on a LAN where multiple hosts belong to the same group G, how does the protocol prevent simultaneous response bursts?"
+      },
+      "options": {
+        "pt": [
+          "Cada host envia imediatamente um Report em unicast ao querier e descarta qualquer mensagem Query subsequente recebida dentro do intervalo de atualização.",
+          "Apenas o host com o menor endereço IP na sub-rede está autorizado a iniciar um temporizador fixo, cabendo aos restantes permanecer em silêncio.",
+          "O querier anexa uma lista escalonada de identificadores ao pacote Query, atribuindo janelas temporais exclusivas a cada membro registado na LAN.",
+          "Cada host inicia um temporizador aleatório por grupo e envia o Report ao expirar, cancelando o envio se entretanto receber outro Report para o mesmo grupo."
+        ],
+        "en": [
+          "Each host immediately sends a unicast Report to the querier and discards any subsequent Query messages received within the refresh interval.",
+          "Only the host with the lowest IP address on the subnet is allowed to start a fixed timer, while all other members remain permanently silent.",
+          "The querier attaches a staggered list of host identifiers to the Query packet, assigning exclusive transmission slots to each registered host.",
+          "Each host starts a randomized timer per group and sends a Report when it expires, canceling it if another Report for the same group is heard first."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Para evitar várias respostas simultâneas, cada host inicia um temporizador aleatório para cada grupo de que é membro; quando o temporizador termina envia um IGMP Report, mas se entretanto receber outro Report para o mesmo grupo, cancela o envio.",
+        "en": "To avoid several simultaneous responses, each host starts a randomized timer for each group it is a member of; when the timer finishes it sends an IGMP Report, or cancels if meanwhile another Report is received for the same group."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa LAN com IGMPv3 em que o Host A pretende incluir apenas a fonte S1 para o grupo G e o Host B pretende receber de todas as fontes do grupo G exceto S2, qual é o papel do router local?",
+        "en": "On an IGMPv3 LAN where Host A wants to include only source S1 for group G and Host B wants to receive from all sources of group G except S2, what is the role of the local router?"
+      },
+      "options": {
+        "pt": [
+          "O router combina (funde) os requisitos de filtragem de fontes dos diferentes hosts da LAN para determinar o estado agregado a pedir na árvore.",
+          "O router rejeita o pedido mais restritivo do Host A e impõe um estado (*, G) irrestrito a toda a sub-rede para preservar a compatibilidade.",
+          "O router elege o Host A como host designado da sub-rede e encaminha o tráfego proveniente de S1 para ambos os recetores.",
+          "O router cria dois túneis encapsulados separados até às respetivas fontes para evitar que os requisitos de filtragem de A e B interfiram."
+        ],
+        "en": [
+          "The router merges the source-filtering requirements of the different hosts on the LAN to determine the aggregate upstream state.",
+          "The router rejects Host A's stricter filter and enforces an unrestricted (*, G) membership across the subnet for backward compatibility.",
+          "The router elects Host A as the subnet's designated host and forwards traffic solely from source S1 to both local receivers.",
+          "The router builds two separate encapsulated tunnels toward the sources so that Host A's and Host B's filter states do not interact."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O IGMPv3 permite incluir ou excluir uma lista de fontes nos relatórios, cabendo aos routers fundir (merge) os requisitos provenientes de diferentes hosts na mesma LAN para calcular o estado agregado a sinalizar na árvore multicast.",
+        "en": "IGMPv3 introduces a report message allowing hosts to include or exclude a list of sources, and routers merge the requirements of different hosts on the LAN to compute the aggregate upstream state."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A introdução da mensagem Leave Group no IGMPv2 teve como objetivo melhorar a latência de atualização da pertença ao grupo quando os hosts deixam de estar interessados.",
+        "en": "The introduction of the Leave Group message in IGMPv2 was aimed at improving group membership latency when hosts are no longer interested."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. A mensagem Leave Group do IGMPv2 permite aos hosts sinalizar explicitamente a saída de um grupo, reduzindo a latência de saída em comparação com a espera passiva pelo timeout dos Queries periódicos.",
+        "en": "True. IGMPv2's Leave Group message lets hosts explicitly signal departure, reducing leave latency compared to passive soft-state timeout."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a distinção fundamental entre os modelos de serviço Any Source Multicast (ASM) e Source-Specific Multicast (SSM) do ponto de vista do host que adere a um grupo?",
+        "en": "What is the fundamental distinction between Any Source Multicast (ASM) and Source-Specific Multicast (SSM) from the perspective of a host joining a group?"
+      },
+      "options": {
+        "pt": [
+          "No ASM os pacotes são entregues em árvore partilhada sem controlo de loops, enquanto no SSM os pacotes fluem em anéis unicast redundantes.",
+          "No ASM o host especifica apenas o grupo multicast para receber de qualquer fonte, enquanto no SSM especifica grupo e fonte para receber apenas dessa fonte.",
+          "No ASM o host comunica apenas via MLD em redes IPv6, enquanto no SSM o host comunica apenas via IGMPv1 em redes IPv4 locais.",
+          "No ASM cada host recebe tráfego após inundação global do domínio, enquanto no SSM o host atua como Rendezvous Point para a sua sub-rede."
+        ],
+        "en": [
+          "In ASM packets travel over a shared tree without loop checks, whereas in SSM packets circulate over redundant unicast rings.",
+          "In ASM the host specifies only the multicast group to receive from any source, whereas in SSM it specifies group and source to receive only from that source.",
+          "In ASM the host communicates via MLD over IPv6 networks, whereas in SSM the host communicates via IGMPv1 over local IPv4 subnets.",
+          "In ASM each host receives traffic after domain-wide flooding, whereas in SSM the host acts as the Rendezvous Point for its local subnet."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em ASM (Any Source Multicast) o host especifica apenas o grupo multicast e recebe dados enviados para o grupo a partir de qualquer fonte; em SSM (Source-Specific Multicast) especifica grupo multicast + fonte e só recebe dados dessa fonte específica.",
+        "en": "In Any Source Multicast (ASM), hosts specify only the multicast group to receive data from any source; in Source-Specific Multicast (SSM), hosts specify both multicast group and source to receive data only from that specific source."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No desenho de protocolos de routing multicast, o que distingue a abordagem de construção de árvore opt-in da abordagem opt-out?",
+        "en": "In multicast routing protocol design, what distinguishes the opt-in tree construction approach from the opt-out approach?"
+      },
+      "options": {
+        "pt": [
+          "Protocolos opt-in inundam todo o domínio e usam mensagens Graft para remover ramos ociosos, enquanto protocolos opt-out não enviam controlo.",
+          "Protocolos opt-in aplicam-se a redes IPv6 baseadas em MLD, enquanto protocolos opt-out operam apenas em redes IPv4 com IGMPv2.",
+          "Protocolos opt-in constroem a árvore apenas após pedidos explícitos (joins) dos nós interessados; opt-out assumem interesse inicial e podam (prune) ramos sem clientes.",
+          "Protocolos opt-in exigem um construtor de árvore baseado em estado de ligação (OSPF), enquanto protocolos opt-out utilizam estruturas de vetor distância."
+        ],
+        "en": [
+          "Opt-in protocols flood the entire domain and send Graft messages to remove idle branches, whereas opt-out protocols omit control exchanges.",
+          "Opt-in protocols apply strictly to IPv6 networks running MLD, whereas opt-out protocols apply strictly to IPv4 networks running IGMPv2.",
+          "Opt-in protocols build the tree only when triggered by explicit client joins; opt-out protocols assume interest initially (flood) and prune uninterested branches.",
+          "Opt-in protocols require a link-state topology database (OSPF), whereas opt-out protocols rely solely on distance-vector metric updates."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Nos protocolos opt-in os nós da rede indicam os grupos de interesse e a construção da árvore é desencadeada por pedidos explícitos (joins) dos clientes; nos protocolos opt-out (flood/prune) assume-se que todos os nós querem receber os dados e aqueles sem clientes interessados podam-se (prune) da árvore.",
+        "en": "In opt-in protocols, multicast network nodes indicate groups of interest and tree construction is triggered by explicit client joins; in opt-out (flood/prune) protocols, nodes are assumed to want data and later prune themselves if no clients are interested."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Sobre protocolos baseados em árvores por fonte (source-based trees), qual das afirmações reflete rigorosamente a sua estrutura, formato de adesão e principal compromisso?",
+        "en": "Regarding source-based tree protocols, which statement accurately reflects their structure, join notation, and primary trade-off?"
+      },
+      "options": {
+        "pt": [
+          "Partilham uma única árvore por grupo enraizada num Rendezvous Point, requerendo mensagens (*, G) e encapsulamento unicast a partir da fonte.",
+          "Constroem uma árvore por fonte enraizada num RP central eleito, garantindo escalabilidade ótima mesmo quando existem milhares de fontes.",
+          "Utilizam árvores independentes para cada recetor na LAN, permitindo que o SSM funcione sem necessidade de indicar o endereço da fonte.",
+          "Constroem uma árvore separada por fonte enraizada no router adjacente à fonte, com mensagens (S, G), caminhos eficientes e menor escalabilidade com muitas fontes."
+        ],
+        "en": [
+          "They share a single tree per group rooted at a Rendezvous Point, requiring (*, G) joins and unicast encapsulation from the source router.",
+          "They build one tree per source rooted at an elected central RP, ensuring superior scalability even when thousands of sources transmit.",
+          "They construct separate trees rooted at each LAN receiver, allowing SSM to operate without specifying the source IP address in joins.",
+          "They build a separate tree per source rooted at a router adjacent to the source, using (S, G) joins, offering efficient paths but scaling poorly with many sources."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "As árvores source-based criam uma árvore separada para cada fonte, enraizada no router adjacente à fonte; os routers enviam mensagens (S, G) para upstream; os caminhos são eficientes e são exigidas pelo SSM, mas sofrem problemas de escalabilidade quando há muitas fontes.",
+        "en": "Source-based trees build a separate tree per source rooted at the router adjacent to the source; routers send (S, G) messages upstream; paths are efficient and required by SSM, but they face scalability problems when there is a large number of sources."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere uma topologia de encaminhamento por árvores source-based:\n- Routers: R1–R10 com ligações físicas R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8 e R4–R9 (ligado também a R10).\n- S2 e o recetor G2 estão ligados à LAN de R3; S1 está ligado à LAN de R1; G1 está na LAN de R5; G3 está na LAN de R8; R9 e R10 não têm recetores interessados.\n- Caminhos de menor custo a partir de R3: R3->R2->R1->R5 para G1 e R3->R4->R7->R8 para G3.",
+        "en": "Consider a topology using source-based tree protocols:\n- Routers: R1–R10 with physical links R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8, and R4–R9 (also connected to R10).\n- S2 and receiver G2 are on R3's LAN; S1 is on R1's LAN; G1 is on R5's LAN; G3 is on R8's LAN; R9 and R10 have no interested receivers.\n- Shortest paths from R3: R3->R2->R1->R5 for G1 and R3->R4->R7->R8 for G3."
+      },
+      "question": {
+        "pt": "Com S2 a transmitir numa árvore source-based, onde está enraizada a árvore de S2, como chega o fluxo a G1 e o que acontece se S1 começar também a transmitir para o mesmo grupo?",
+        "en": "With S2 transmitting on a source-based tree, where is S2's tree rooted, how does traffic reach G1, and what happens if S1 also begins transmitting to the same group?"
+      },
+      "options": {
+        "pt": [
+          "A árvore de S2 está enraizada em R3, o fluxo segue R3 -> R2 -> R1 -> R5 -> G1, e uma nova fonte S1 origina uma nova árvore source-based enraizada em R1.",
+          "A árvore de S2 está enraizada em R1, o fluxo segue R3 -> R2 -> R1 -> R5 -> G1 após desencapsulamento, e S1 reutiliza a mesma árvore enraizada em R1.",
+          "A árvore de S2 está enraizada em R3, o fluxo segue R3 -> R4 -> R6 -> R5 -> G1, e S1 encapsula os seus pacotes em unicast até R3 para partilhar a árvore.",
+          "A árvore de S2 está enraizada em R2, o fluxo divide-se entre R1 e R4 antes de alcançar G1 e G3, e S1 requer a reeleição do RP para o router R5."
+        ],
+        "en": [
+          "S2's tree is rooted at R3, traffic flows R3 -> R2 -> R1 -> R5 -> G1, and a new source S1 creates a new source-based tree rooted at R1.",
+          "S2's tree is rooted at R1, traffic flows R3 -> R2 -> R1 -> R5 -> G1 after decapsulation, and S1 reuses the exact same tree rooted at R1.",
+          "S2's tree is rooted at R3, traffic flows R3 -> R4 -> R6 -> R5 -> G1, and S1 encapsulates its packets in unicast to R3 to share the tree.",
+          "S2's tree is rooted at R2, traffic splits between R1 and R4 to reach G1 and G3, and S1 triggers re-election of the RP to router R5."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "S2 envia diretamente para R3 (o router adjacente, raiz da árvore source-based de S2), que entrega localmente a G2, via R3->R2->R1->R5->G1 e via R3->R4->R7->R8->G3. Se surgir uma nova fonte em S1, é criada uma nova árvore source-based separada e enraizada em R1.",
+        "en": "S2 sends directly to R3 (its adjacent router and root of S2's source-based tree), which forwards to G2, along R3->R2->R1->R5->G1, and along R3->R4->R7->R8->G3. A new source at S1 requires a separate new source-based tree rooted at R1."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num protocolo baseado em árvores por fonte (source-based trees), os routers que pretendem aderir ao grupo enviam apenas uma mensagem (*, G) para upstream, pois a árvore por fonte descobre automaticamente todas as origens.",
+        "en": "In a source-based tree protocol, routers wishing to join a multicast group only send a (*, G) message upstream because source-based trees discover all sources automatically."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Nas árvores source-based os routers têm de especificar tanto a fonte como o grupo, enviando uma mensagem (S, G) ao router upstream; a notação (*, G) é característica das árvores partilhadas (shared trees).",
+        "en": "False. In source-based tree protocols routers must specify both the source and the group by sending an (S, G) message upstream; (*, G) joins are characteristic of shared tree protocols."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num protocolo baseado em árvore partilhada (shared tree), como é efetuada a adesão pelos routers interessados e como é definido o nó raiz da árvore?",
+        "en": "In a shared tree protocol, how do interested routers join the multicast group and how is the root node of the tree determined?"
+      },
+      "options": {
+        "pt": [
+          "Os routers enviam mensagens (S, G) para cada fonte conhecida, e a raiz coincide com o router onde o primeiro recetor enviou o seu IGMP Report.",
+          "Os routers enviam mensagens (*, G) sem especificar a fonte, e a árvore única é enraizada num nó selecionado (RP no PIM) por pré-configuração ou eleição.",
+          "Os routers aguardam a inundação inicial de cada fonte, e a raiz é atribuída dinamicamente ao router com o menor custo de distância-vetor até à fonte.",
+          "Os routers enviam mensagens (*, G) apenas para os vizinhos da LAN, e a raiz coincide com o router designado (DR) ligado diretamente à fonte ativa."
+        ],
+        "en": [
+          "Routers send (S, G) messages for every known source, and the root coincides with the router where the first receiver sent its IGMP Report.",
+          "Routers send (*, G) messages without specifying the source, and the single shared tree is rooted at a selected node (RP in PIM) via pre-configuration or election.",
+          "Routers wait for initial flooding from each source, and the root is dynamically assigned to the router with the lowest distance-vector cost to the source.",
+          "Routers send (*, G) messages only to LAN neighbors, and the root must be the Designated Router (DR) directly attached to the active sending host."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Numa árvore partilhada, uma única árvore serve todas as fontes do grupo; o router que adere não precisa de especificar a fonte e envia (*, G) para upstream; a raiz é um nó selecionado (chamado RP em PIM), determinado por pré-configuração ou eleição.",
+        "en": "In a shared tree protocol, a single tree is used by all sources in the group; a joining router does not specify the source and sends (*, G) upstream; the tree is rooted at a selected node (called RP in PIM) chosen via pre-configuration or election."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No funcionamento de árvores partilhadas unidirecionais (como no PIM-SM), como chega o tráfego de uma fonte à raiz (RP) e qual é o compromisso fundamental desta arquitetura?",
+        "en": "In unidirectional shared trees (such as in PIM-SM), how does traffic from a source reach the root (RP) and what is the core architectural trade-off?"
+      },
+      "options": {
+        "pt": [
+          "O router da fonte inunda os pacotes em multicast até ao RP; melhora a eficiência dos caminhos, mas falha quando o número de fontes no grupo é elevado.",
+          "A fonte envia diretamente um pacote (*, G) ao RP sem intervenção do router local; dispensa eleição de raiz, mas exige suporte obrigatório de SSM.",
+          "O router da fonte encapsula cada pacote e envia-o em unicast ao RP, que o desencapsula; escala melhor com muitas fontes, mas gera caminhos menos eficientes.",
+          "Todos os routers no caminho encapsulam novamente o pacote a cada salto até ao RP; reduz o estado por fonte, mas impede que vários recetores partilhem a árvore."
+        ],
+        "en": [
+          "The source router floods packets in multicast toward the RP; this improves path efficiency, but fails when the number of sources in the group is high.",
+          "The source sends a (*, G) packet directly to the RP bypassing the local router; this avoids root selection, but requires mandatory SSM support.",
+          "The source router encapsulates each packet and sends it via unicast to the RP for decapsulation; this scales better for many sources, but yields inefficient paths.",
+          "Every router along the path re-encapsulates the packet hop-by-hop to the RP; this reduces per-source state, but prevents multiple receivers from sharing a tree."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Em árvores partilhadas unidirecionais (como PIM-SM), cada pacote de dados é encapsulado pelo router da fonte, enviado ao RP por entrega unicast e aí desencapsulado. A vantagem é escalar melhor que source-based para um grande número de fontes; as desvantagens são caminhos de dados menos eficientes e a necessidade de um mecanismo de seleção do RP.",
+        "en": "In unidirectional shared trees (such as PIM-SM), each data packet is encapsulated by a source router, sent to the root (RP) using unicast delivery, and decapsulated there. The advantage is better scaling than source-based trees for many sources; the disadvantages are inefficient data paths and needing an RP selection mechanism."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere uma árvore partilhada unidirecional:\n- Routers: R1–R10 com ligações físicas R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8 e R4–R9–R10.\n- O router R1 é o core router (RP) da árvore partilhada.\n- A fonte S1 está na LAN de R1; a fonte S2 e o recetor G2 partilham a LAN de R3; G1 está em R5; G3 está em R8.\n- A árvore partilhada a partir de R1 encaminha via R1 -> R5 -> G1, R1 -> R2 -> R3 -> G2 e R3 -> R4 -> R7 -> R8 -> G3.",
+        "en": "Consider a unidirectional shared tree setup:\n- Routers: R1–R10 with physical links R1–R2–R3–R4, R1–R5–R6–R4, R4–R7–R8, and R4–R9–R10.\n- Router R1 is the core router (RP) of the shared tree.\n- Source S1 is on R1's LAN; source S2 and receiver G2 share R3's LAN; G1 is off R5; G3 is off R8.\n- The shared tree from R1 forwards via R1 -> R5 -> G1, R1 -> R2 -> R3 -> G2, and R3 -> R4 -> R7 -> R8 -> G3."
+      },
+      "question": {
+        "pt": "Como é entregue um pacote enviado por S2 ao recetor G2 (ambos ligados ao router R3) neste cenário de árvore partilhada unidirecional?",
+        "en": "How is a packet sent by S2 delivered to receiver G2 (both connected to router R3) in this unidirectional shared tree scenario?"
+      },
+      "options": {
+        "pt": [
+          "R3 entrega localmente a G2 de imediato e apenas envia em unicast até R1 uma cópia de controlo destinada aos recetores G1 e G3.",
+          "R3 encapsula os dados para R4 em multicast, que os reencaminha via R6 -> R5 -> R1 antes de descerem por R2 até ao recetor G2.",
+          "S2 envia os dados em unicast diretamente para R1 sem passar por R3, e R1 converte-os em multicast para R5, R2, R3 e G2.",
+          "S2 envia para R3, R3 envia em unicast (passando por R2) até ao core R1, onde R1 converte para multicast e reenvia por R2 -> R3 -> G2."
+        ],
+        "en": [
+          "R3 delivers locally to G2 immediately and only sends a unicast control copy toward R1 destined for remote receivers G1 and G3.",
+          "R3 encapsulates the data in multicast toward R4, which forwards it via R6 -> R5 -> R1 before descending through R2 back to G2.",
+          "S2 sends the data in unicast directly to R1 bypassing R3, and R1 converts it into multicast for delivery to R5, R2, R3, and G2.",
+          "S2 sends to R3, R3 sends via unicast (over R2) to core router R1, where R1 converts to multicast and forwards back via R2 -> R3 -> G2."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Este exemplo ilustra a ineficiência de caminho da árvore partilhada unidirecional: S2 envia em multicast para R3; R3 envia por unicast (passando por R2) para o core router R1; R1 converte para multicast e distribui pela árvore partilhada, descendo novamente por R1 -> R2 -> R3 -> G2 (além de R1 -> R5 -> G1 e R3 -> R4 -> R7 -> R8 -> G3).",
+        "en": "This scenario illustrates the path inefficiency of unidirectional shared trees: S2 sends to R3; R3 sends via unicast (over R2) to core router R1; R1 converts to multicast and forwards down the shared tree, traveling back along R1 -> R2 -> R3 -> G2 (as well as R1 -> R5 -> G1 and R3 -> R4 -> R7 -> R8 -> G3)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique a separação de papéis entre protocolos de descoberta de membros de grupo e protocolos de routing multicast, e compare a evolução do IGMP (v1, v2 e v3) incluindo eleição de querier, temporização aleatória com supressão de relatórios, latência de saída e filtragem de fontes.",
+        "en": "Explain the separation of roles between group membership discovery protocols and multicast routing protocols, and compare the evolution of IGMP (v1, v2, and v3), covering querier election, randomized query timers with report suppression, leave latency, and source filtering."
+      },
+      "solution": {
+        "pt": "1. **Separação de papéis**:\n   - **Descoberta de membros de grupo** (IGMP em IPv4, MLD em IPv6): opera entre aplicações/hosts e os routers multicast locais da LAN, permitindo aos hosts declarar os grupos em que têm interesse.\n   - **Routing multicast**: opera entre routers, trocando informação de pertença para construir uma árvore de distribuição que entregue tráfego a todos os recetores interessados minimizando cópias idênticas.\n\n2. **Operação base e temporização**:\n   - Ao aderir, o host envia um **IGMP Report não solicitado**; o router local adere via protocolo de routing.\n   - Periodicamente, o **querier** envia **IGMP Query**; para evitar respostas simultâneas, cada host inicia um **temporizador aleatório** por grupo e envia o Report ao expirar, cancelando-o se ouvir outro Report para o mesmo grupo (**supressão**).\n   - Se o router não receber Reports durante um intervalo (*soft-state timeout*), assume não haver membros na LAN e sai do grupo.\n\n3. **Evolução IGMPv1 → IGMPv2 → IGMPv3**:\n   - **IGMPv1**: depende do protocolo de routing multicast para decidir o querier; a saída depende de expiração por timeout.\n   - **IGMPv2**: introduz um **processo próprio de eleição do querier** e a mensagem **Leave Group**, reduzindo a latência de saída do grupo.\n   - **IGMPv3**: introduz relatórios com **filtragem de endereços de origem** (listas *include* ou *exclude*), cabendo aos routers fundir (*merge*) os requisitos dos vários hosts da LAN.",
+        "en": "1. **Role separation**:\n   - **Group Membership Discovery** (IGMP for IPv4, MLD for IPv6): operates between apps/hosts and local LAN multicast routers so hosts can declare group interest.\n   - **Multicast Routing**: operates between routers, exchanging membership state to build a distribution tree that reaches all interested receivers while minimizing identical packet copies.\n\n2. **Basic operation and query timers**:\n   - On join, a host sends an **unsolicited IGMP Report**; the local router joins via multicast routing.\n   - Periodically, the **querier** broadcasts **IGMP Query** messages; to avoid simultaneous responses, each host starts a **randomized timer** per group and sends a Report on expiry unless another Report for the same group is received first (**suppression**).\n   - If no Report arrives over a timeout period (*soft-state*), the router assumes no LAN members remain and removes itself.\n\n3. **Evolution IGMPv1 → IGMPv2 → IGMPv3**:\n   - **IGMPv1**: relies on the multicast routing protocol to pick the querier; departure relies on timeout.\n   - **IGMPv2**: adds a dedicated **querier election process** and a **Leave Group message**, improving group membership leave latency.\n   - **IGMPv3**: adds **source address filtering** in reports (*include* or *exclude* source lists), with routers merging requirements across different LAN hosts."
+      },
+      "explanation": {
+        "pt": "Uma resposta completa deve distinguir claramente o âmbito local (host–router) do âmbito inter-router e cobrir cada melhoria específica entre IGMPv1, IGMPv2 e IGMPv3.",
+        "en": "A complete answer should clearly distinguish local host-to-router signaling from inter-router routing and cover each concrete addition across IGMPv1, IGMPv2, and IGMPv3."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare as arquiteturas de árvores source-based (S, G) e árvores partilhadas (*, G) quanto ao posicionamento da raiz, formato das mensagens de adesão, transporte da fonte até à raiz, eficiência dos caminhos, escalabilidade com muitas fontes e relação com os modelos ASM e SSM.",
+        "en": "Compare source-based trees (S, G) and shared trees (*, G) in terms of root placement, join message format, source-to-root transport, path efficiency, scalability with many sources, and relationship with ASM and SSM."
+      },
+      "solution": {
+        "pt": "1. **Posicionamento da raiz e número de árvores**:\n   - **Source-based**: uma árvore separada por cada fonte, enraizada no router adjacente à respetiva fonte.\n   - **Shared**: uma única árvore para todas as fontes do grupo, enraizada num nó selecionado (Rendezvous Point / RP no PIM) definido por pré-configuração ou eleição.\n\n2. **Formato de adesão e relação com ASM/SSM**:\n   - **Source-based**: exige mensagens **(S, G)** especificando fonte e grupo; é **obrigatória para SSM**, embora também suporte ASM.\n   - **Shared**: usa mensagens **(*, G)** sem especificar a fonte, adequando-se ao modelo **ASM**.\n\n3. **Transporte fonte → raiz**:\n   - **Source-based**: a fonte envia diretamente para o router adjacente (que já é a raiz), sem encapsulamento.\n   - **Shared (unidirecional, ex. PIM-SM)**: o router da fonte encapsula cada pacote em **unicast** até ao RP, onde é desencapsulado para envio multicast na árvore.\n\n4. **Compromisso eficiência vs escalabilidade**:\n   - **Source-based**: caminhos de dados eficientes (ótimos desde cada fonte), mas sofre problemas de escalabilidade de estado quando há muitas fontes.\n   - **Shared**: escala melhor para um grande número de fontes (sem estado por fonte), mas origina caminhos de dados subótimos (por exemplo, tráfego entre fonte e recetor ligados ao mesmo router tendo de passar pelo RP) e exige mecanismo de seleção/gestão do RP.",
+        "en": "1. **Root placement and number of trees**:\n   - **Source-based**: a separate tree per source, rooted at a router adjacent to that source.\n   - **Shared**: a single tree shared by all sources in the group, rooted at a selected node (Rendezvous Point / RP in PIM) chosen via pre-configuration or election.\n\n2. **Join notation and ASM/SSM relationship**:\n   - **Source-based**: requires **(S, G)** joins specifying both source and group; **required by SSM** and also usable for ASM.\n   - **Shared**: uses **(*, G)** joins without specifying the source, matching the **ASM** service model.\n\n3. **Source-to-root transport**:\n   - **Source-based**: the source transmits directly to its adjacent root router without encapsulation.\n   - **Shared (unidirectional, e.g., PIM-SM)**: the source router encapsulates each packet in **unicast** toward the RP, where it is decapsulated into native multicast down the shared tree.\n\n4. **Path efficiency vs. scalability trade-off**:\n   - **Source-based**: delivers efficient data paths, but faces scalability issues when there are many active sources.\n   - **Shared**: scales better with a large number of sources (avoiding per-source state), at the cost of inefficient data paths (for example, traffic between a source and receiver on the same router detouring through the RP) and requiring an RP selection mechanism."
+      },
+      "explanation": {
+        "pt": "A resposta sintetiza ambos os paradigmas de árvore de distribuição, contrastando posicionamento da raiz, sinalização, encapsulamento e compromissos de escalabilidade.",
+        "en": "The answer synthesizes both distribution tree paradigms, contrasting root placement, signaling, encapsulation, and scalability trade-offs."
+      }
+    }
+  ]
+}

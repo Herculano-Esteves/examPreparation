@@ -1,0 +1,602 @@
+{
+  "title": {
+    "pt": "Exame 11 — Multimédia, Streaming, VoIP, Jitter e Recuperação de Perdas",
+    "en": "Exam 11 — Multimedia, Streaming, VoIP, Jitter, and Loss Recovery"
+  },
+  "description": {
+    "pt": "24 questões (17 escolha múltipla, 4 V/F, 3 desenvolvimento) | Exame autónomo sobre redes multimédia, streaming e VoIP. Cobre amostragem e quantização áudio, codificação espacial/temporal de vídeo, classes de aplicações multimédia, buffering no cliente, streaming por UDP/RTSP vs HTTP/TCP com backpressure, DASH/HLS, características de VoIP, atraso de reprodução fixo e adaptativo (EWMA), deteção de talk spurts, esquemas FEC/interleaving e arquitetura P2P/NAT do Skype.",
+    "en": "24 questions (17 multiple choice, 4 T/F, 3 written) | Standalone exam on multimedia networking, video streaming, and VoIP. Covers audio sampling and quantisation, spatial/temporal video coding, multimedia application classes, client-side buffering, UDP/RTSP vs HTTP/TCP streaming with backpressure, DASH/HLS, VoIP characteristics, fixed and adaptive playout delay (EWMA), talkspurt detection, FEC/interleaving loss recovery, and Skype P2P/NAT relay architecture."
+  },
+  "createdAt": "2026-11-21",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na digitalização clássica de áudio telefónico e de CD por amostragem e quantização uniforme, qual é a combinação correta entre taxa de amostragem, níveis de quantização, débito binário telefónico e erro de quantização?",
+        "en": "In standard audio digitisation for telephony and CD music using uniform sampling and quantisation, which combination accurately describes sampling rates, quantisation levels, telephony bitrate, and quantisation error?"
+      },
+      "options": {
+        "pt": [
+          "A telefonia usa 8.000 amostras/s e o CD 44.100 amostras/s; com $2^8 = 256$ níveis (8 bits/amostra) obtém-se 64.000 bps, sendo o erro de quantização o desvio entre o sinal analógico e o nível arredondado.",
+          "A telefonia usa 44.100 amostras/s e o CD 8.000 amostras/s; com $2^8 = 256$ níveis (8 bits/amostra) obtém-se 64.000 bps, sendo o erro de quantização o atraso entre amostras sucessivas.",
+          "A telefonia usa 8.000 amostras/s e o CD 44.100 amostras/s; com $2^7 = 128$ níveis (7 bits/amostra) obtém-se 64.000 bps, sendo o erro de quantização a perda de pacotes durante a reprodução.",
+          "A telefonia usa 8.000 amostras/s e o CD 44.100 amostras/s; com $2^8 = 256$ níveis (8 bits/amostra) obtém-se 128.000 bps, sendo o erro de quantização eliminado quando o recetor reconstrói o sinal."
+        ],
+        "en": [
+          "Telephony uses 8,000 samples/s and CDs use 44,100 samples/s; $2^8 = 256$ levels (8 bits/sample) yield 64,000 bps, where quantisation error is the difference between the analogue curve and the rounded level.",
+          "Telephony uses 44,100 samples/s and CDs use 8,000 samples/s; $2^8 = 256$ levels (8 bits/sample) yield 64,000 bps, where quantisation error is the time interval separating consecutive samples.",
+          "Telephony uses 8,000 samples/s and CDs use 44,100 samples/s; $2^7 = 128$ levels (7 bits/sample) yield 64,000 bps, where quantisation error is the packet loss introduced during receiver playback.",
+          "Telephony uses 8,000 samples/s and CDs use 44,100 samples/s; $2^8 = 256$ levels (8 bits/sample) yield 128,000 bps, where quantisation error disappears once the receiver converts bits back to analogue."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O áudio telefónico tradicional é amostrado a 8.000 amostras/s e o áudio de CD a 44.100 amostras/s. Arredondando cada amostra para $2^8 = 256$ valores quantizados (8 bits por amostra), obtém-se $8.000 \\times 8 = 64.000$ bps. A diferença vertical entre a curva analógica original e o nível discretizado é o erro de quantização, mantendo-se alguma redução de qualidade quando o recetor reconverte os bits para sinal analógico.",
+        "en": "Traditional telephone audio is sampled at 8,000 samples/s and CD music at 44,100 samples/s. Rounding each sample to $2^8 = 256$ quantised values (8 bits/sample) yields $8,000 \\times 8 = 64,000$ bps. The vertical difference between the original analogue curve and the discrete quantised level is the quantisation error, and converting the bits back to an analogue signal still entails some quality reduction."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente às taxas de transmissão típicas de formatos e codecs de áudio, qual dos seguintes conjuntos associa corretamente cada norma ou formato ao seu débito característico?",
+        "en": "Regarding typical bitrates of audio formats and telephony codecs, which of the following sets accurately pairs each standard with its characteristic rate?"
+      },
+      "options": {
+        "pt": [
+          "Áudio de CD a 1,411 Mbps, ficheiros MP3 a 5,3 kbps, telefonia G.723.1 a 64 kbps e telefonia G.711 entre 96 e 160 kbps.",
+          "Áudio de CD a 64 kbps, ficheiros MP3 entre 96 e 160 kbps (ou mais), telefonia G.723.1 a 1,411 Mbps e G.711 a 5,3 kbps.",
+          "Áudio de CD a 1,411 Mbps, ficheiros MP3 a 96, 128 ou 160 kbps (e superiores), G.723.1 a 5,3 kbps e G.711 a 64 kbps.",
+          "Áudio de CD a 1,411 Mbps, ficheiros MP3 a 13 kbps, telefonia G.723.1 a 5,3 kbps e telefonia G.711 a 128 kbps."
+        ],
+        "en": [
+          "CD audio at 1.411 Mbps, MP3 streams at 5.3 kbps, G.723.1 telephony at 64 kbps, and G.711 telephony from 96 to 160 kbps.",
+          "CD audio at 64 kbps, MP3 streams from 96 to 160 kbps (and up), G.723.1 telephony at 1.411 Mbps, and G.711 at 5.3 kbps.",
+          "CD audio at 1.411 Mbps, MP3 streams at 96, 128, or 160 kbps (and up), G.723.1 at 5.3 kbps, and G.711 at 64 kbps.",
+          "CD audio at 1.411 Mbps, MP3 streams at 13 kbps, G.723.1 telephony at 5.3 kbps, and G.711 telephony at 128 kbps."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Os débitos padrão são: áudio de CD estéreo não comprimido ($44{,}1\\text{ kHz} \\times 16\\text{ bits} \\times 2$) a 1,411 Mbps; MP3 tipicamente a 96, 128, 160 kbps e superiores; e telefonia na Internet a 5,3 kbps (G.723.1) e 64 kbps (G.711). As restantes opções permutam os débitos entre normas.",
+        "en": "Standard audio bitrates are: uncompressed stereo CD audio ($44.1\\text{ kHz} \\times 16\\text{ bits} \\times 2$) at 1.411 Mbps; MP3 typically at 96, 128, 160 kbps and up; and Internet telephony at 5.3 kbps (G.723.1) and 64 kbps (G.711). The distractors permute these rates across standards."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Sobre a compressão de vídeo digital (codificação espacial e temporal) e os débitos CBR/VBR das normas MPEG, qual é a afirmação mais rigorosa?",
+        "en": "Concerning digital video compression (spatial and temporal coding) and MPEG CBR/VBR bitrates, which statement is most accurate?"
+      },
+      "options": {
+        "pt": [
+          "A codificação espacial envia apenas as diferenças entre o frame $i$ e o frame $i+1$; a codificação temporal comprime regiões uniformes dentro de um único frame, mantendo MPEG-1 a 3–6 Mbps.",
+          "A codificação espacial reduz redundância dentro de uma imagem (ex.: enviar cor e contagem $N$) e a temporal envia diferenças entre frames; em VBR o débito varia com essa codificação, com MPEG-1 a 1,5 Mbps, MPEG-2 a 3–6 Mbps e MPEG-4 entre 64 kbps e 12 Mbps.",
+          "A codificação espacial reduz redundância entre frames consecutivos e a temporal codifica blocos dentro da mesma imagem; em CBR o débito oscila consoante a cena, com MPEG-1 a 64 kbps–12 Mbps, MPEG-2 a 1,5 Mbps e MPEG-4 a 3–6 Mbps.",
+          "A codificação espacial e temporal aplicam-se apenas a vídeo CBR de taxa fixa; o modo VBR desativa a compressão inter-frame para fixar MPEG-2 em 1,5 Mbps e MPEG-4 em 64 kbps constantes."
+        ],
+        "en": [
+          "Spatial coding transmits only pixel differences between frame $i$ and frame $i+1$; temporal coding compresses uniform areas inside one frame, with MPEG-1 operating at 3–6 Mbps.",
+          "Spatial coding exploits redundancy within one image (e.g., colour plus repeat count $N$) and temporal coding sends inter-frame differences; VBR rate varies with coding efficiency, with MPEG-1 at 1.5 Mbps, MPEG-2 at 3–6 Mbps, and MPEG-4 from 64 kbps to 12 Mbps.",
+          "Spatial coding removes redundancy across successive frames and temporal coding compresses pixels within one image; CBR rate fluctuates with scene motion, with MPEG-1 at 64 kbps–12 Mbps, MPEG-2 at 1.5 Mbps, and MPEG-4 at 3–6 Mbps.",
+          "Spatial and temporal coding apply only to fixed-rate CBR video; VBR disables inter-frame prediction so that MPEG-2 stays fixed at 1.5 Mbps and MPEG-4 at a constant 64 kbps."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na codificação de vídeo, a compressão espacial explora redundância dentro de uma mesma imagem (por exemplo, numa região uniforme de céu, enviar apenas o valor da cor e o número $N$ de píxeis repetidos), enquanto a compressão temporal envia apenas as diferenças do frame $i$ para o frame $i+1$. Em CBR a taxa de codificação é fixa e em VBR varia conforme a eficiência da codificação espacial/temporal. Os débitos típicos são MPEG-1 (1,5 Mbps), MPEG-2 (3–6 Mbps) e MPEG-4 (64 kbps a 12 Mbps).",
+        "en": "In video compression, spatial coding exploits redundancy within a single image (e.g., across a uniform sky region, sending only the colour value plus repetition count $N$), whereas temporal coding sends only differences from frame $i$ to $i+1$. CBR maintains a fixed encoding rate while VBR varies as spatial/temporal coding changes. Typical rates are MPEG-1 (1.5 Mbps), MPEG-2 (3–6 Mbps), and MPEG-4 (64 kbps to 12 Mbps)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No streaming de áudio e vídeo armazenado (como YouTube ou Netflix), o cliente pode iniciar a reprodução antes de descarregar o ficheiro completo e o servidor pode transmitir a uma taxa superior à de visualização, exigindo buffering no cliente; já nas aplicações conversacionais (como VoIP), a natureza interativa impõe limites estritos ao atraso.",
+        "en": "In stored audio/video streaming (such as YouTube or Netflix), the client can start playout before downloading the entire file and the server can transmit faster than the rendering rate, implying client-side buffering; in contrast, conversational applications (such as VoIP) have strict delay limits due to human interactivity."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. As aplicações multimédia em rede dividem-se em três classes: (1) streaming armazenado, onde a reprodução começa antes do download completo e a transmissão mais rápida que a visualização implica buffering no cliente; (2) voz/vídeo conversacional sobre IP, com baixa tolerância a atrasos devido à interatividade humana; e (3) streaming em direto (ex.: eventos desportivos).",
+        "en": "True. Networked multimedia applications fall into three classes: (1) stored streaming, where playout begins before full download and faster-than-playback transmission implies client-side buffering; (2) conversational voice/video over IP, where human interactivity limits delay tolerance; and (3) live streaming (e.g., live sporting events)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um gráfico de «dados acumulados versus tempo» no streaming de vídeo armazenado a taxa constante (CBR), contendo três curvas em escada: a transmissão uniforme pelo servidor (vermelha), a receção irregular no cliente após atravessar a rede (preta) e a reprodução uniforme no cliente (azul).",
+        "en": "Consider a cumulative-data-versus-time graph for constant-bitrate (CBR) stored video streaming containing three staircase curves: uniform server transmission (red), irregular client reception after traversing the network (black), and uniform client playout (blue)."
+      },
+      "question": {
+        "pt": "O que representam, respetivamente, a distância horizontal entre a curva vermelha e a preta, a distância vertical entre a curva preta e a azul, e o desfasamento horizontal inicial entre o início da receção e o início da reprodução?",
+        "en": "What do the horizontal gap between the red and black curves, the vertical gap between the black and blue curves, and the initial horizontal offset between reception start and playout start represent, respectively?"
+      },
+      "options": {
+        "pt": [
+          "A taxa de codificação VBR do servidor, a largura de banda perdida na rede e o tempo total de gravação do vídeo no servidor.",
+          "O erro de quantização do áudio, o número de frames descartados por timeout e o tempo de ida e volta (RTT) da ligação RTSP.",
+          "O atraso de propagação fixo da ligação, a capacidade máxima $B$ do buffer de envio TCP e o período de silêncio entre talk spurts.",
+          "O atraso variável da rede (jitter), a quantidade de vídeo armazenado em buffer no cliente e o atraso inicial de reprodução (client playout delay)."
+        ],
+        "en": [
+          "The server's VBR encoding rate, the network bandwidth wasted during playback, and the total recording duration at the server.",
+          "The audio quantisation error, the count of frames discarded due to timeouts, and the round-trip time (RTT) of the RTSP session.",
+          "The fixed link propagation delay, the maximum size $B$ of the TCP send buffer, and the silent period separating talk spurts.",
+          "The variable network delay (jitter), the amount of buffered video at the client, and the initial client playout delay."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Num gráfico de dados acumulados versus tempo, a distância horizontal entre a transmissão CBR (curva vermelha) e a receção irregular (curva preta) corresponde ao atraso variável introduzido pela rede (jitter). A distância vertical entre o volume acumulado já recebido (preta) e o volume já reproduzido (azul) mede o vídeo armazenado em buffer no cliente. O intervalo no eixo temporal entre o primeiro bit recebido e o início da reprodução é o atraso inicial de reprodução (client playout delay).",
+        "en": "In a cumulative-data-versus-time plot, the horizontal separation between uniform transmission (red) and irregular client reception (black) is the variable network delay (jitter). The vertical distance between cumulative received data (black) and cumulative played-out data (blue) equals the buffered video at the client. The horizontal interval between reception start and playout start is the initial client playout delay."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num cliente de streaming com buffer de aplicação de capacidade $B$, nível de enchimento $Q(t)$, taxa média de enchimento $\\bar{x}$ e taxa constante de reprodução $r$, qual condição descreve corretamente o comportamento do buffer após o início da reprodução em $t_p$?",
+        "en": "In a streaming client with an application buffer of size $B$, fill level $Q(t)$, average fill rate $\\bar{x}$, and constant playout rate $r$, which condition accurately describes buffer behaviour after playout begins at $t_p$?"
+      },
+      "options": {
+        "pt": [
+          "Se $\\bar{x} < r$, o buffer acabará por esvaziar causando congelamento do vídeo; se $\\bar{x} > r$, o buffer não esvazia desde que o atraso inicial $t_p$ seja suficiente para absorver a variabilidade de $x(t)$.",
+          "Se $\\bar{x} < r$, o buffer enche até $B$ e bloqueia o servidor; se $\\bar{x} > r$, o vídeo congela porque a taxa de consumo $r$ não acompanha a chegada de pacotes.",
+          "Se $\\bar{x} < r$, aumentar o atraso inicial $t_p$ impede indefinidamente o esvaziamento do buffer; se $\\bar{x} > r$, a reprodução começa imediatamente sem necessitar de qualquer atraso inicial.",
+          "Se $\\bar{x} = r$, a probabilidade de starvation aumenta quando $t_p$ cresce; se $\\bar{x} > r$, reduzir $t_p$ elimina a variabilidade instantânea de $x(t)$ sem risco de interrupção."
+        ],
+        "en": [
+          "If $\\bar{x} < r$, the buffer eventually empties causing video freezing; if $\\bar{x} > r$, the buffer will not empty provided the initial playout delay $t_p$ is large enough to absorb variability in $x(t)$.",
+          "If $\\bar{x} < r$, the buffer fills to $B$ and throttles the server; if $\\bar{x} > r$, playback freezes because the playout rate $r$ cannot match packet arrival rates.",
+          "If $\\bar{x} < r$, choosing a sufficiently large initial delay $t_p$ prevents buffer starvation indefinitely; if $\\bar{x} > r$, playback starts instantaneously without requiring any initial delay.",
+          "If $\\bar{x} = r$, buffer starvation becomes more likely as $t_p$ grows; if $\\bar{x} > r$, shrinking $t_p$ eliminates instantaneous variability in $x(t)$ without risking stalls."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Quando a taxa média de chegada é inferior à taxa de reprodução ($\\bar{x} < r$), o buffer acaba inevitavelmente por esvaziar, congelando o vídeo até voltar a encher. Quando $\\bar{x} > r$, o buffer não esvazia se o atraso inicial até $t_p$ for suficientemente grande para absorver flutuações de $x(t)$ — existindo o compromisso entre reduzir o risco de starvation e aumentar a espera inicial do utilizador.",
+        "en": "When the average fill rate is below the playout rate ($\\bar{x} < r$), the buffer eventually drains, freezing playback until it refills. When $\\bar{x} > r$, the buffer will not empty provided the initial playout delay up to $t_p$ is large enough to absorb variability in $x(t)$, reflecting the trade-off between avoiding starvation and delaying when the user starts watching."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente ao streaming multimédia sobre UDP com RTP/RTCP e RTSP (RFC 2326), qual das seguintes afirmações identifica corretamente a sua operação e as suas três limitações principais?",
+        "en": "Concerning UDP multimedia streaming using RTP/RTCP and RTSP (RFC 2326), which statement accurately identifies its operational model and its three main drawbacks?"
+      },
+      "options": {
+        "pt": [
+          "O servidor ajusta dinamicamente o débito pelo controlo de congestionamento TCP e usa apenas uma ligação UDP partilhada; as limitações são atraso inicial de 30 segundos, necessidade de byte-range e bloqueio de pacotes HTTP por firewalls.",
+          "O servidor envia os dados sobre HTTP GET dentro de segmentos UDP com RTSP em banda; as limitações são consumo excessivo de buffer TCP, ausência de taxas CBR e impossibilidade de recuperar erros ao nível da aplicação.",
+          "O servidor envia a taxa constante (frequentemente cega ao congestionamento) com atraso de 1–2 s e controlo RTSP separado; as limitações são congelamento quando a largura de banda desce, ligação RTSP adicional e bloqueio de UDP por firewalls.",
+          "O servidor reduz a taxa quando deteta perda via RTCP em hardware de router; as limitações são incapacidade de usar atrasos curtos de 1–2 s, ausência de controlo de pausa/reposicionamento e desperdício de $B$ bits em cada pedido RTSP."
+        ],
+        "en": [
+          "The server dynamically scales its rate via TCP congestion control over one shared UDP connection; drawbacks are 30-second playout delays, byte-range complexity, and middleboxes blocking HTTP headers.",
+          "The server sends media via HTTP GET inside UDP datagrams with in-band RTSP commands; drawbacks are excessive TCP buffer backpressure, lack of CBR encoding, and inability to perform application-level recovery.",
+          "The server transmits at a steady rate (often blind to congestion) with a 1–2 s playout delay and out-of-band RTSP control; drawbacks are freezing when bandwidth drops, a separate RTSP connection, and firewall blocking of UDP.",
+          "The server throttles its rate via router-level RTCP congestion signals; drawbacks are inability to use short 1–2 s playout delays, lack of pause/reposition control, and wasting $B$ buffer bits on every RTSP command."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "No streaming sobre UDP, o servidor envia normalmente à taxa de consumo/codificação (podendo ser cego ao congestionamento), com atraso curto de 1–2 s, usando RTP/RTCP (RFC 3550) e RTSP (RFC 2326) para controlo da sessão (pausa, retoma, reposicionamento). As três desvantagens principais são: (1) congelamento/perda de frames se a largura de banda cair abaixo da taxa de codificação, (2) necessidade de ligação RTSP separada para interações de reprodução, e (3) firewalls/middleboxes que podem bloquear tráfego UDP, dificultando o desenvolvimento em grande escala.",
+        "en": "In UDP streaming, the server transmits at a rate matching consumption/encoding (often blind to congestion) with a short 1–2 s playout delay, relying on RTP/RTCP (RFC 3550) and RTSP (RFC 2326) for out-of-band session control (pause, resume, reposition). Its three drawbacks are: (1) freezing and frame loss when available bandwidth falls below encoding rate, (2) an additional RTSP control connection for playout interactions, and (3) middleboxes/firewalls blocking UDP, making large-scale deployment harder."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No streaming multimédia sobre HTTP/TCP, porque é que um buffer de reprodução cheio na aplicação cliente acaba por limitar indiretamente a taxa de envio do servidor?",
+        "en": "In HTTP/TCP multimedia streaming, why does a full client application playout buffer indirectly cap the server's transmission rate?"
+      },
+      "options": {
+        "pt": [
+          "Porque o servidor lê a ocupação do buffer aplicacional através de pacotes RTCP dedicados e ajusta o algoritmo de codificação CBR em tempo real.",
+          "Porque o cliente exerce backpressure na cadeia de buffers TCP: só quando a aplicação remove $f$ bits do buffer de reprodução é que se liberta espaço para o servidor enviar mais $f$ bits.",
+          "Porque o cliente fecha a ligação TCP quando o buffer de reprodução atinge metade de $B$, abrindo um novo pedido HTTP GET a cada segundo.",
+          "Porque o protocolo TCP descarta segmentos recebidos quando o buffer da aplicação enche, forçando o controlo de congestionamento a manter a janela em zero."
+        ],
+        "en": [
+          "Because the server inspects the client application buffer fill level via dedicated RTCP feedback and dynamically scales its CBR video encoder.",
+          "Because the client backpressures the TCP buffer chain: only when the client application removes $f$ bits from its playout buffer does room open for the server to send $f$ more bits.",
+          "Because the client tears down the TCP socket once the playout buffer reaches half of $B$, issuing a fresh HTTP GET connection every second.",
+          "Because TCP silently drops incoming segments once the application buffer fills, forcing congestion control to lock the congestion window at zero."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "No pipeline HTTP/TCP (ficheiro no servidor → buffer de envio TCP → rede → buffer de receção TCP → buffer de reprodução da aplicação → taxa $r$), quando o buffer de reprodução fica cheio o cliente exerce contrapressão (backpressure) sobre os buffers TCP; apenas quando a aplicação consome $f$ bits fica disponível espaço para mais $f$ bits, limitando a taxa média de envio do servidor à taxa de consumo $r$ do cliente.",
+        "en": "In the HTTP/TCP streaming pipeline (server video file → TCP send buffer → network → TCP receive buffer → client application playout buffer → playout rate $r$), a full client application buffer exerts TCP flow-control backpressure on the server: removing $f$ bits at playout creates room for $f$ more bits, capping the server's send rate at the client consumption rate $r$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Um cliente reproduz um vídeo sobre HTTP/TCP com taxa constante $r = 2\\text{ Mbps}$ e possui um buffer aplicacional cheio de tamanho $B = 8\\text{ Mbits}$ no instante $t_0$. Nesse instante $t_0$, o utilizador salta para um instante futuro $t = t_0 + 10\\text{ s}$.",
+        "en": "A client streams video over HTTP/TCP at a constant playout rate $r = 2\\text{ Mbps}$ and holds a full application buffer of size $B = 8\\text{ Mbits}$ at time $t_0$. At $t_0$, the user jumps forward to a future playback instant $t = t_0 + 10\\text{ s}$."
+      },
+      "question": {
+        "pt": "De acordo com o mecanismo padrão de reposicionamento por HTTP, como é executado o salto e qual é o impacto nos dados já armazenados em buffer?",
+        "en": "According to the standard HTTP repositioning mechanism, how is this jump executed and what happens to the data already stored in the buffer?"
+      },
+      "options": {
+        "pt": [
+          "O cliente envia um comando RTSP PAUSE seguido de SEEK na mesma ligação TCP, preservando os 8 Mbits em buffer para acelerar o carregamento posterior.",
+          "O cliente mantém o buffer cheio de 8 Mbits em espera e só emite um novo pedido HTTP GET quando o tempo real alcançar $t_0 + B/r = t_0 + 4\\text{ s}$.",
+          "O cliente descarta apenas os primeiros 2 Mbits correspondentes ao segundo inicial e reaproveita os restantes 6 Mbits através de um cabeçalho HTTP Range parcial.",
+          "O cliente emite um novo pedido HTTP GET com cabeçalho byte-range para o novo bloco inicial; como $t > t_0 + B/r$ ($10\\text{ s} > 4\\text{ s}$), os $B = 8\\text{ Mbits}$ do buffer e a largura de banda gasta são desperdiçados."
+        ],
+        "en": [
+          "The client sends an RTSP PAUSE followed by SEEK over the same TCP socket, keeping the 8 Mbits in the buffer to speed up subsequent playback.",
+          "The client holds the full 8 Mbits buffer idle and delays issuing a new HTTP GET request until wall-clock time reaches $t_0 + B/r = t_0 + 4\\text{ s}$.",
+          "The client discards only the first 2 Mbits corresponding to one second of video and reuses the remaining 6 Mbits using a partial HTTP Range header.",
+          "The client issues a new HTTP GET request with a byte-range header for the new starting block; since $t > t_0 + B/r$ ($10\\text{ s} > 4\\text{ s}$), all $B = 8\\text{ Mbits}$ in the buffer and their bandwidth are wasted."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O reposicionamento em HTTP dispensa um servidor de controlo RTSP: o cliente emite um novo `HTTP GET` usando o cabeçalho `byte-range` para indicar o novo bloco de bytes desejado. Contudo, se o salto em $t_0$ for para um instante futuro $t > t_0 + B/r$ (aqui $B/r = 8\\text{ Mbits} / 2\\text{ Mbps} = 4\\text{ s}$, e $t_0 + 10 > t_0 + 4$), todo o conteúdo $B = 8\\text{ Mbits}$ já descarregado para o buffer e a respetiva largura de banda são desperdiçados.",
+        "en": "HTTP repositioning avoids a dedicated media control server by issuing a new `HTTP GET` with a `byte-range` header specifying the target starting byte block. However, if a client repositions at $t_0$ to a future instant $t > t_0 + B/r$ (here $B/r = 8\\text{ Mbits} / 2\\text{ Mbps} = 4\\text{ s}$, and $t_0 + 10 > t_0 + 4$), the entire $B = 8\\text{ Mbits}$ buffered content and its consumed bandwidth are wasted."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Na arquitetura DASH (MPEG-DASH, norma ISO/IEC 23009-1:2019, equivalente ao Apple HLS da RFC 8216), toda a inteligência de adaptação reside no servidor HTTP, que mede a largura de banda de cada cliente e envia proativamente os chunks na taxa adequada sem intervenção do cliente.",
+        "en": "In the DASH architecture (MPEG-DASH, ISO/IEC 23009-1:2019, equivalent to Apple HLS RFC 8216), adaptation intelligence resides at the HTTP server, which measures each client's bandwidth and proactively pushes chunks at the appropriate bitrate without client selection."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Em DASH a «inteligência» está no cliente: o servidor limita-se a segmentar o vídeo em chunks codificados a várias taxas (replicados em nós CDN) e a fornecer um ficheiro manifesto (manifest) com os URLs. É o cliente que mede periodicamente a largura de banda, consulta o manifesto e decide *quando* pedir um chunk, *que taxa de codificação* escolher e *a que servidor* pedir.",
+        "en": "False. DASH places adaptation intelligence at the client: the server divides the video into multi-bitrate chunks (replicated across CDN nodes) and serves a manifest file with chunk URLs. The client periodically measures bandwidth, reads the manifest, and decides *when* to request a chunk, *what encoding rate* to request, and *where* (which server URL) to fetch it from."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare as três abordagens de streaming de vídeo armazenado — **(1) UDP com RTP/RTSP**, **(2) HTTP/TCP progressivo** e **(3) DASH** — analisando: adaptação a variações de largura de banda, atravessamento de firewalls, mecanismo de backpressure no servidor e impacto do reposicionamento ($t > t_0 + B/r$).",
+        "en": "Compare the three stored-video streaming approaches — **(1) UDP with RTP/RTSP**, **(2) progressive HTTP/TCP**, and **(3) DASH** — analysing: adaptation to bandwidth fluctuations, firewall traversal, server rate backpressure, and repositioning waste ($t > t_0 + B/r$)."
+      },
+      "solution": {
+        "pt": "**1. UDP com RTP/RTCP e RTSP (RFC 2326):**\n- **Adaptação à largura de banda:** O servidor envia normalmente à taxa de codificação/consumo, de forma cega ao congestionamento; quedas de largura de banda provocam congelamento e perda de frames.\n- **Firewalls e controlo:** Exige ligação RTSP separada para pausa/reposicionamento e o tráfego UDP pode ser bloqueado por firewalls/middleboxes.\n\n**2. HTTP/TCP progressivo:**\n- **Adaptação e firewalls:** Envia à taxa máxima permitida pelo controlo de congestionamento TCP e retransmissões ordenadas; atravessa facilmente firewalls e dispensa servidor de controlo dedicado.\n- **Backpressure:** Quando o buffer aplicacional do cliente enche, exerce contrapressão sobre os buffers TCP (receção e envio), limitando a taxa do servidor à taxa de consumo $r$ (libertam-se $f$ bits no consumo, enviam-se $f$ bits).\n- **Reposicionamento:** Usa um novo `HTTP GET` com `byte-range`; se saltar em $t_0$ para $t > t_0 + B/r$, desperdiça os $B$ bits já em buffer.\n\n**3. DASH (MPEG-DASH / HLS):**\n- **Adaptação inteligente no cliente:** O vídeo é partido em chunks codificados a múltiplas taxas e descritos num *manifest*. O cliente mede a largura de banda e decide *quando* pedir, *qual a taxa máxima sustentável* e *de que servidor CDN* descarregar via `HTTP GET`, evitando starvation/overflow e reduzindo desperdício de banda em saltos.",
+        "en": "**1. UDP with RTP/RTCP and RTSP (RFC 2326):**\n- **Bandwidth adaptation:** The server typically transmits at the fixed encoding/consumption rate, blind to network congestion; bandwidth drops cause freezing and frame loss.\n- **Firewalls & control:** Requires a separate out-of-band RTSP connection for pause/seek, and UDP traffic is frequently blocked by firewalls/middleboxes.\n\n**2. Progressive HTTP/TCP:**\n- **Adaptation & firewalls:** Transfers at the maximum rate allowed by TCP congestion control and in-order retransmissions; traverses firewalls easily and removes the need for a dedicated media control server.\n- **Backpressure:** A full client playout buffer exerts flow-control backpressure through the TCP receive and send buffers, capping server send rate at client consumption rate $r$ (removing $f$ bits allows sending $f$ new bits).\n- **Repositioning:** Uses a new `HTTP GET` with `byte-range`; jumping at $t_0$ to $t > t_0 + B/r$ wastes the $B$ buffered bits and their bandwidth.\n\n**3. DASH (MPEG-DASH / HLS):**\n- **Client-driven adaptation:** Video is split into multi-bitrate chunks indexed in a *manifest*. The client measures bandwidth and chooses *when* to fetch, *which bitrate* is sustainable, and *which CDN URL* to query via `HTTP GET`, preventing starvation/overflow while preserving firewall traversal."
+      },
+      "explanation": {
+        "pt": "Síntese comparativa das arquiteturas de streaming armazenado, evidenciando a evolução desde o streaming UDP rígido até ao HTTP progressivo (com backpressure TCP e desperdício de $B$ bits em `byte-range`) e ao DASH adaptativo no cliente.",
+        "en": "Comparative synthesis of stored-video streaming architectures, tracing the progression from rigid UDP+RTSP streaming to progressive HTTP/TCP (with TCP backpressure and $B$-bit waste on `byte-range` seeks) and client-driven adaptive DASH."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa chamada VoIP com áudio de 64 kbps e requisitos de interatividade conversacional, quais são os limiares de atraso fim-a-fim e as dimensões dos pacotes gerados pelo emissor?",
+        "en": "In a 64 kbps VoIP call subject to conversational interactivity requirements, what are the end-to-end delay thresholds and the packet generation parameters at the sender?"
+      },
+      "options": {
+        "pt": [
+          "Atraso $< 150\\text{ ms}$ é bom e $> 300\\text{ ms}$ é mau; geram-se pacotes apenas durante talk spurts a cada $20\\text{ ms}$, com $160\\text{ bytes}$ de dados ($8\\text{ kbytes/s}$) mais cabeçalho aplicacional em UDP ou TCP.",
+          "Atraso $< 300\\text{ ms}$ é bom e $> 500\\text{ ms}$ é mau; geram-se pacotes continuamente mesmo em silêncio a cada $20\\text{ ms}$, com $160\\text{ bytes}$ de dados mais cabeçalho aplicacional.",
+          "Atraso $< 150\\text{ ms}$ é bom e $> 300\\text{ ms}$ é mau; geram-se pacotes apenas durante talk spurts a cada $20\\text{ ms}$, com $320\\text{ bytes}$ de dados ($16\\text{ kbytes/s}$) encapsulados diretamente em IP.",
+          "Atraso $< 50\\text{ ms}$ é bom e $> 150\\text{ ms}$ é mau; geram-se pacotes a cada $40\\text{ ms}$ durante períodos de silêncio e talk spurts, com $160\\text{ bytes}$ enviados apenas sobre UDP."
+        ],
+        "en": [
+          "Delay $< 150\\text{ ms}$ is good and $> 300\\text{ ms}$ is bad; packets are generated only during talk spurts every $20\\text{ ms}$, carrying $160\\text{ bytes}$ of audio ($8\\text{ kbytes/s}$) plus an application header in UDP or TCP.",
+          "Delay $< 300\\text{ ms}$ is good and $> 500\\text{ ms}$ is bad; packets are generated continuously even during silent periods every $20\\text{ ms}$, carrying $160\\text{ bytes}$ plus an application header.",
+          "Delay $< 150\\text{ ms}$ is good and $> 300\\text{ ms}$ is bad; packets are generated only during talk spurts every $20\\text{ ms}$, carrying $320\\text{ bytes}$ ($16\\text{ kbytes/s}$) encapsulated directly inside IP.",
+          "Delay $< 50\\text{ ms}$ is good and $> 150\\text{ ms}$ is bad; packets are generated every $40\\text{ ms}$ across both silent periods and talk spurts, carrying $160\\text{ bytes}$ strictly over UDP."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Em VoIP conversacional, um atraso fim-a-fim $< 150\\text{ ms}$ é considerado bom e $> 300\\text{ ms}$ é mau (incluindo atrasos da aplicação e da rede). Durante os períodos ativos (talk spurts) a $64\\text{ kbps} = 8\\text{ kbytes/s}$, a aplicação gera blocos de $20\\text{ ms} = 160\\text{ bytes}$ (não enviando pacotes durante os silêncios), adiciona um cabeçalho aplicacional e encapsula num segmento UDP ou TCP.",
+        "en": "In conversational VoIP, end-to-end delay $< 150\\text{ ms}$ is good and $> 300\\text{ ms}$ is bad (including both application and network delays). During talk spurts at $64\\text{ kbps} = 8\\text{ kbytes/s}$, packets are generated only when speaking in $20\\text{ ms}$ chunks ($160\\text{ bytes}$), prepended with an application header and placed in a UDP or TCP segment."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente à perda de pacotes e à tolerância a perdas em VoIP sobre o serviço IP best-effort, qual é a distinção correta entre perda na rede e perda por atraso?",
+        "en": "Regarding packet loss and loss tolerance in VoIP over IP's best-effort service, what is the accurate distinction between network loss and delay loss?"
+      },
+      "options": {
+        "pt": [
+          "A perda na rede ocorre quando o recetor descarta pacotes fora de ordem no buffer de aplicação; a perda por atraso acontece quando um router descarta datagramas por congestionamento, tolerando-se até 50% de perda.",
+          "A perda na rede e a perda por atraso correspondem ambas à queda de pacotes em routers congestionados; como a voz tolera apenas 0% a 0,1% de perdas, qualquer pacote atrasado é retransmitido por TCP.",
+          "A perda na rede resulta do transbordo de buffers nos routers por congestionamento e a perda por atraso ocorre quando o datagrama chega tarde demais para a reprodução (um pacote atrasado é perdido), tolerando-se entre 1% e 10% conforme codificação e ocultação.",
+          "A perda por atraso acontece apenas quando o atraso fim-a-fim excede 150 ms devido ao jitter do servidor; a perda na rede é recuperada automaticamente pelo serviço IP best-effort até um limite fixo de 1% a 10%."
+        ],
+        "en": [
+          "Network loss occurs when the receiver discards out-of-order packets from its application buffer; delay loss happens when congested routers drop datagrams, with up to 50% loss tolerated.",
+          "Network loss and delay loss both refer to router queue drops under congestion; since voice tolerates only 0% to 0.1% loss, every delayed packet is recovered through TCP retransmission.",
+          "Network loss occurs when datagrams are dropped by overflowing router buffers due to congestion, while delay loss occurs when a packet arrives too late for playout (a late packet is a lost packet); 1%–10% loss can be tolerated depending on encoding and concealment.",
+          "Delay loss occurs only when end-to-end delay exceeds 150 ms due to server jitter; network loss is automatically repaired by IP best-effort delivery up to a fixed threshold of 1% to 10%."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Por o IP oferecer serviço best-effort: (1) a *perda na rede* (network loss) resulta do descarte de datagramas IP por transbordo de buffers em routers congestionados; (2) a *perda por atraso* (delay loss) ocorre quando o datagrama chega demasiado tarde para o instante de reprodução (tipicamente máximo tolerável de 300 ms — um pacote atrasado equivale a um pacote perdido). Conforme o codec e a ocultação de perdas, taxas de perda entre 1% e 10% são toleráveis.",
+        "en": "Under IP best-effort service: *network loss* happens when IP datagrams are dropped due to router buffer overflow under congestion, whereas *delay loss* happens when a datagram arrives too late for playout (typical max tolerable delay 300 ms — 'a late packet is a lost packet'). Depending on voice encoding and loss concealment, 1% to 10% packet loss ratios can be tolerated."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Num esquema VoIP com atraso de reprodução fixo $q$, um bloco gerado com timestamp $t$ é reproduzido em $t+q$. Num gráfico de número de pacotes versus tempo, o primeiro pacote chega ao recetor no instante $r$, e comparam-se duas escalas de reprodução lineares paralelas com início nos instantes $p$ e $p'$ ($p' > p$), sendo que na escala $p-r$ um pacote da curva irregular de chegada fica à direita do seu instante agendado, enquanto na escala $p'-r$ todas as chegadas ocorrem antes ou no instante agendado.",
+        "en": "In a VoIP scheme with fixed playout delay $q$, a chunk generated with timestamp $t$ is scheduled for playout at $t+q$. On a packets-versus-time plot, the first packet arrives at time $r$, and two parallel linear playout schedules starting at $p$ and $p'$ ($p' > p$) are compared: under schedule $p-r$ one packet's arrival falls to the right of its scheduled playout instant, whereas under schedule $p'-r$ all packets arrive on or before their scheduled playout instants."
+      },
+      "question": {
+        "pt": "Como se interpretam o critério de perda de pacotes e o compromisso entre as escalas de reprodução $p - r$ e $p' - r$?",
+        "en": "How are the packet-loss criterion and the trade-off between playout schedules $p - r$ and $p' - r$ interpreted?"
+      },
+      "options": {
+        "pt": [
+          "Um pacote que chegue após $t+q$ é atrasado no relógio local mas reproduzido na mesma; a escala $p-r$ tem menor perda e a escala $p'-r$ tem melhor interatividade por ter maior atraso.",
+          "Um pacote que chegue após $t+q$ chega tarde demais para reprodução e é considerado perdido; a escala $p-r$ oferece menor atraso interativo mas sofre perda onde a curva de receção fica à direita da escala, enquanto $p'-r$ evita perdas à custa de maior atraso.",
+          "Um pacote só é considerado perdido se chegar antes de $t+q$; na escala $p'-r$ os pacotes chegam todos à direita da linha de reprodução, produzindo mais perdas mas melhor experiência interativa.",
+          "A escolha de $q$ não altera o rácio de perdas porque o buffer reproduz cada pacote assim que chega em $r$; a diferença entre $p$ e $p'$ corresponde apenas ao intervalo de 20 ms entre pacotes consecutivos."
+        ],
+        "en": [
+          "A packet arriving after $t+q$ shifts the local clock forward without loss; schedule $p-r$ achieves lower loss while schedule $p'-r$ yields better interactivity because of its larger initial delay.",
+          "A packet arriving after $t+q$ arrives too late for playout and is treated as lost; schedule $p-r$ yields lower interactive delay but suffers loss where reception falls to the right of the schedule, whereas $p'-r$ eliminates loss at the cost of higher delay.",
+          "A packet is treated as lost only if it arrives before $t+q$; under schedule $p'-r$, all received packets lie to the right of the playout line, creating more losses alongside superior interactivity.",
+          "Changing $q$ does not affect packet loss because the client plays each packet immediately at reception $r$; the difference between $p$ and $p'$ merely represents the 20 ms generation spacing."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Um bloco com timestamp $t$ que chegue após $t+q$ chega tarde demais para a reprodução e é considerado perdido. Um $q$ grande reduz a perda de pacotes, enquanto um $q$ pequeno melhora a interatividade. Com o agendamento $p-r$, um pacote cuja receção ocorre à direita do seu marcador na escala sofre perda («loss»); atrasando o início para $p'$ ($p'-r$), todos os pacotes chegam antes ou no momento agendado (sem perdas), mas com maior atraso interativo.",
+        "en": "Any chunk arriving after $t+q$ is too late for playout and considered lost. Larger $q$ reduces late loss, whereas smaller $q$ improves interactivity. Under schedule $p-r$, a packet whose reception staircase lies to the right of its scheduled marker suffers 'loss'; shifting the schedule later to $p'-r$ ensures all packets arrive on or before their playout times (no loss) at the cost of higher interactive delay."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Num recetor VoIP com atraso de reprodução adaptativo, utilizam-se as estimativas EWMA com $\\alpha = 0{,}1$, $\\beta = 0{,}1$ e $K = 4$:\n$$d_i = (1-\\alpha)d_{i-1} + \\alpha(r_i - t_i), \\qquad v_i = (1-\\beta)v_{i-1} + \\beta|r_i - t_i - d_i|$$\n$$\\text{playout-time}_i = t_i + d_i + K v_i$$\nAntes da chegada do pacote $i$ (que inicia um novo talk spurt), tinha-se $d_{i-1} = 140\\text{ ms}$ e $v_{i-1} = 20\\text{ ms}$. O pacote $i$ foi gerado em $t_i = 1000\\text{ ms}$ e recebido em $r_i = 1180\\text{ ms}$.",
+        "en": "In a VoIP receiver using adaptive playout delay, EWMA estimates are updated with $\\alpha = 0.1$, $\\beta = 0.1$, and $K = 4$:\n$$d_i = (1-\\alpha)d_{i-1} + \\alpha(r_i - t_i), \\qquad v_i = (1-\\beta)v_{i-1} + \\beta|r_i - t_i - d_i|$$\n$$\\text{playout-time}_i = t_i + d_i + K v_i$$\nPrior to packet $i$ (which begins a new talk spurt), $d_{i-1} = 140\\text{ ms}$ and $v_{i-1} = 20\\text{ ms}$. Packet $i$ has timestamp $t_i = 1000\\text{ ms}$ and is received at $r_i = 1180\\text{ ms}$."
+      },
+      "question": {
+        "pt": "Quais são os valores atualizados de $d_i$, $v_i$ e do instante de reprodução $\\text{playout-time}_i$ do primeiro pacote desse talk spurt?",
+        "en": "What are the updated values of $d_i$, $v_i$, and the scheduled playout instant $\\text{playout-time}_i$ for the first packet of this talk spurt?"
+      },
+      "options": {
+        "pt": [
+          "$d_i = 144\\text{ ms}$, $v_i = 22{,}0\\text{ ms}$ e $\\text{playout-time}_i = 1232{,}0\\text{ ms}$.",
+          "$d_i = 176\\text{ ms}$, $v_i = 18{,}4\\text{ ms}$ e $\\text{playout-time}_i = 1249{,}6\\text{ ms}$.",
+          "$d_i = 144\\text{ ms}$, $v_i = 21{,}6\\text{ ms}$ e $\\text{playout-time}_i = 1165{,}6\\text{ ms}$.",
+          "$d_i = 144\\text{ ms}$, $v_i = 21{,}6\\text{ ms}$ e $\\text{playout-time}_i = 1230{,}4\\text{ ms}$."
+        ],
+        "en": [
+          "$d_i = 144\\text{ ms}$, $v_i = 22.0\\text{ ms}$, and $\\text{playout-time}_i = 1232.0\\text{ ms}$.",
+          "$d_i = 176\\text{ ms}$, $v_i = 18.4\\text{ ms}$, and $\\text{playout-time}_i = 1249.6\\text{ ms}$.",
+          "$d_i = 144\\text{ ms}$, $v_i = 21.6\\text{ ms}$, and $\\text{playout-time}_i = 1165.6\\text{ ms}$.",
+          "$d_i = 144\\text{ ms}$, $v_i = 21.6\\text{ ms}$, and $\\text{playout-time}_i = 1230.4\\text{ ms}$."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Calculando passo a passo: o atraso medido é $r_i - t_i = 1180 - 1000 = 180\\text{ ms}$. Logo, $d_i = 0{,}9(140) + 0{,}1(180) = 126 + 18 = 144\\text{ ms}$. Usando o novo $d_i$, $|r_i - t_i - d_i| = |180 - 144| = 36\\text{ ms}$, pelo que $v_i = 0{,}9(20) + 0{,}1(36) = 18 + 3{,}6 = 21{,}6\\text{ ms}$. Finalmente, $\\text{playout-time}_i = t_i + d_i + K v_i = 1000 + 144 + 4(21{,}6) = 1230{,}4\\text{ ms}$. (Os distratores refletem o uso de $d_{i-1}$ no cálculo de $v_i$, a troca de $\\alpha$ por $1-\\alpha$ e a omissão do fator $K=4$.)",
+        "en": "Step by step: measured delay is $r_i - t_i = 1180 - 1000 = 180\\text{ ms}$. Thus $d_i = 0.9(140) + 0.1(180) = 126 + 18 = 144\\text{ ms}$. Using the updated $d_i$, $|r_i - t_i - d_i| = |180 - 144| = 36\\text{ ms}$, so $v_i = 0.9(20) + 0.1(36) = 18 + 3.6 = 21.6\\text{ ms}$. Finally, $\\text{playout-time}_i = t_i + d_i + K v_i = 1000 + 144 + 4(21.6) = 1230.4\\text{ ms}$. (Distractors reflect using $d_{i-1}$ inside $v_i$, swapping $\\alpha$ with $1-\\alpha$, and omitting $K=4$.)"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No algoritmo de atraso de reprodução adaptativo para VoIP, em que momentos são calculadas as estimativas $d_i$ e $v_i$, e em que momentos se ajusta efetivamente o atraso de reprodução?",
+        "en": "In the VoIP adaptive playout delay algorithm, when are the estimates $d_i$ and $v_i$ computed, and when is the playout delay actually adjusted?"
+      },
+      "options": {
+        "pt": [
+          "As estimativas $d_i$ e $v_i$ são calculadas para cada pacote recebido, mas o atraso de reprodução é ajustado apenas no início de cada talk spurt, comprimindo ou alongando os silêncios.",
+          "As estimativas $d_i$ e $v_i$ são calculadas apenas no primeiro pacote de cada talk spurt, e o atraso é reajustado continuamente a cada 20 ms durante toda a fala ativa.",
+          "As estimativas $d_i$ e $v_i$ são calculadas para cada pacote recebido, alterando dinamicamente o ritmo de reprodução entre 10 ms e 30 ms dentro de um mesmo talk spurt.",
+          "As estimativas $d_i$ e $v_i$ são calculadas apenas quando há perda de pacotes na rede, ajustando o atraso de reprodução no meio dos talk spurts para compensar o jitter."
+        ],
+        "en": [
+          "Estimates $d_i$ and $v_i$ are computed for every received packet, but the playout delay is adjusted only at the start of each talk spurt, compressing or elongating silent periods.",
+          "Estimates $d_i$ and $v_i$ are computed only on the first packet of each talk spurt, while the playout schedule is continuously shifted every 20 ms during active speech.",
+          "Estimates $d_i$ and $v_i$ are computed for every received packet, dynamically varying the chunk playback cadence between 10 ms and 30 ms within the same talk spurt.",
+          "Estimates $d_i$ and $v_i$ are computed only when packet loss is detected in the network, shifting the playout schedule in the middle of talk spurts to absorb jitter."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "No ajuste adaptativo, as estimativas $d_i$ e $v_i$ são calculadas para todos os pacotes recebidos, mas o atraso de reprodução só é atualizado no início de cada talk spurt. Os restantes blocos do mesmo talk spurt continuam a ser reproduzidos periodicamente a cada 20 ms, sendo apenas os períodos de silêncio comprimidos ou alongados de forma pouco percetível ao ouvinte.",
+        "en": "In adaptive playout adjustment, $d_i$ and $v_i$ are computed for every received packet, but used only at the start of each talk spurt. Remaining chunks within a talk spurt continue to be played out periodically every 20 ms, while silent intervals are slightly compressed or elongated."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num fluxo VoIP com blocos de 20 ms enviados apenas durante talk spurts, como é que o recetor identifica com rigor que um pacote recebido é o primeiro de um novo talk spurt quando pode ocorrer perda de pacotes na rede?",
+        "en": "In a VoIP stream with 20 ms chunks sent only during talk spurts, how does the receiver reliably determine that an arriving packet is the first packet of a new talk spurt when network packet loss may occur?"
+      },
+      "options": {
+        "pt": [
+          "Basta verificar se a diferença entre timestamps sucessivos é superior a 20 ms, porque pacotes perdidos não provocam descontinuidades no campo de timestamp.",
+          "Basta verificar se existe um salto no número de sequência sem alteração no timestamp, uma vez que os números de sequência param durante o silêncio.",
+          "Deve verificar simultaneamente os timestamps e os números de sequência: a diferença de timestamps tem de ser superior a 20 ms e os números de sequência não podem apresentar lacunas.",
+          "Deve verificar se a diferença de timestamps é exatamente igual a 20 ms e se o número de sequência aumentou mais de uma unidade, distinguindo assim silêncio de perda."
+        ],
+        "en": [
+          "Checking only whether successive timestamps differ by more than 20 ms suffices, because lost packets do not create discontinuities in the timestamp sequence.",
+          "Checking only for a jump in sequence numbers with an unchanged timestamp suffices, because sequence numbers pause incrementing during silent periods.",
+          "It must inspect both timestamps and sequence numbers: successive timestamps must differ by more than 20 ms AND sequence numbers must have no gaps.",
+          "It must verify that successive timestamps differ by exactly 20 ms while the sequence number increments by more than one, separating silence from packet loss."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Sem perdas, basta detetar uma diferença de timestamps $> 20\\text{ ms}$. Contudo, quando há possibilidade de perdas, uma diferença $> 20\\text{ ms}$ pode resultar apenas da perda de pacotes dentro do mesmo talk spurt. Como o emissor incrementa o número de sequência em +1 apenas por cada pacote enviado durante talk spurts, a ausência de lacunas nos números de sequência combinada com uma diferença de timestamps $> 20\\text{ ms}$ confirma um novo talk spurt.",
+        "en": "If no loss occurs, a timestamp difference $> 20\\text{ ms}$ suffices. When loss is possible, however, a timestamp gap $> 20\\text{ ms}$ could simply indicate dropped packets inside the same talk spurt. Checking that successive timestamps differ by $> 20\\text{ ms}$ AND sequence numbers have no gaps proves that no packets were lost in between and a new talk spurt began."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Em aplicações VoIP interativas, a retransmissão baseada em ACK/NAK é preferível ao Forward Error Correction (FEC) porque cada pedido de retransmissão demora menos de 20 ms a completar, eliminando a necessidade de transmitir bits redundantes.",
+        "en": "In interactive VoIP applications, ACK/NAK-based retransmission is preferred over Forward Error Correction (FEC) because each retransmission completes in under 20 ms, avoiding the need to send redundant bits."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O desafio em VoIP interativo é o pequeno atraso tolerável entre a transmissão original e a reprodução: cada troca ACK/NAK demora aproximadamente um RTT completo, o que frequentemente excede o instante de reprodução. Por isso recorre-se a técnicas sem retransmissão como FEC ou interleaving para recuperar ou ocultar perdas.",
+        "en": "False. Interactive VoIP has a small tolerable delay between original transmission and playout: each ACK/NAK exchange takes roughly one full RTT, making retransmission too slow in most cases. Therefore, FEC and interleaving are used to recover or conceal losses without retransmission."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num esquema FEC simples baseado em XOR, gera-se 1 bloco redundante por cada grupo de $n$ blocos originais (por exemplo, $n = 4$). Qual é a sobrecarga de largura de banda, a capacidade de recuperação e o custo principal deste método?",
+        "en": "In a simple XOR-based FEC scheme, 1 redundant chunk is generated for every group of $n$ original chunks (for example, $n = 4$). What are the bandwidth overhead, recovery capability, and main cost of this method?"
+      },
+      "options": {
+        "pt": [
+          "Envia $n$ blocos no total (sobrecarga nula), recupera até $n/2$ perdas consecutivas e não acrescenta qualquer atraso de reprodução no recetor.",
+          "Envia $n+1$ blocos (aumento de largura de banda de $1/n$, ou seja $25\\%$ para $n=4$), reconstrói os $n$ blocos se se perder no máximo 1 dos $n+1$ blocos, mas aumenta o atraso de reprodução.",
+          "Envia $n+1$ blocos (aumento de largura de banda de $1/(n+1)$, ou seja $20\\%$ para $n=4$), reconstrói até 2 blocos perdidos por grupo e reduz o atraso de reprodução para metade.",
+          "Envia $2n$ blocos (aumento de largura de banda de $100\\%$), reconstrói qualquer combinação de perdas no grupo de $n+1$ blocos e elimina a necessidade de buffering no recetor."
+        ],
+        "en": [
+          "It sends $n$ chunks total (zero overhead), recovers up to $n/2$ consecutive losses per group, and adds no extra playout delay at the receiver.",
+          "It sends $n+1$ chunks (a bandwidth increase of factor $1/n$, i.e., $25\\%$ for $n=4$), reconstructs all $n$ chunks if at most 1 of the $n+1$ chunks is lost, and increases playout delay.",
+          "It sends $n+1$ chunks (a bandwidth increase of factor $1/(n+1)$, i.e., $20\\%$ for $n=4$), recovers up to 2 lost chunks per group, and cuts receiver playout delay in half.",
+          "It sends $2n$ chunks (a $100\\%$ bandwidth increase), reconstructs any loss pattern within the $n+1$ chunk group, and removes the need for receiver playout buffering."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em FEC simples por XOR, para cada grupo de $n$ blocos cria-se 1 bloco redundante e enviam-se $n+1$ blocos, aumentando a largura de banda num fator de $1/n$ (para $n=4$, $1/4 = 25\\%$). É possível reconstruir os $n$ blocos originais se no máximo 1 bloco dos $n+1$ se perder, mas exige esperar pelos restantes blocos do grupo, aumentando o atraso de reprodução (playout delay).",
+        "en": "In simple XOR FEC, XORing every group of $n$ original chunks produces 1 redundant chunk so $n+1$ chunks are sent, increasing bandwidth by a factor of $1/n$ (for $n=4$, $25\\%$). The receiver can reconstruct all $n$ original chunks if at most one of the $n+1$ chunks is lost, at the cost of increased playout delay."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No esquema FEC com piggybacking de fluxo de menor qualidade, como funciona a ocultação de perdas quando se combina PCM a 64 kbps com GSM a 13 kbps?",
+        "en": "In the 'piggyback lower quality stream' FEC scheme, how does loss concealment operate when combining 64 kbps PCM with 13 kbps GSM?"
+      },
+      "options": {
+        "pt": [
+          "O emissor anexa a cópia XOR do grupo anterior em cada pacote, exigindo que o recetor espere por todos os pacotes futuros antes de reproduzir perdas isoladas.",
+          "O emissor divide cada bloco PCM em quatro unidades GSM de 5 ms e baralha-as por pacotes diferentes, ocultando perdas isoladas com 0% de largura de banda extra.",
+          "O emissor transmite apenas o fluxo GSM a 13 kbps durante os talk spurts e reserva o fluxo PCM a 64 kbps como cópia para retransmissões após perda detetada.",
+          "Cada pacote transporta o bloco PCM nominal $n$ e uma versão de baixa taxa (GSM) do bloco $(n-1)$, ocultando perdas não consecutivas; anexando também $(n-1)$ e $(n-2)$ toleram-se duas perdas seguidas."
+        ],
+        "en": [
+          "The sender attaches an XOR parity of the prior group to each packet, forcing the receiver to wait for the entire future group before concealing single losses.",
+          "The sender splits each PCM chunk into four 5 ms GSM units and spreads them across distinct packets, concealing isolated losses with 0% extra bandwidth overhead.",
+          "The sender transmits only the 13 kbps GSM stream during talk spurts and reserves the 64 kbps PCM encoding as a backup for retransmissions after loss occurs.",
+          "Each packet carries nominal PCM chunk $n$ plus a low-rate (GSM) copy of chunk $(n-1)$, concealing non-consecutive loss; also appending $(n-1)$ and $(n-2)$ handles two consecutive losses."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Neste esquema FEC, cada pacote transporta o bloco nominal (ex.: PCM 64 kbps) e, em piggyback, a versão de menor débito (ex.: GSM 13 kbps) do bloco anterior $(n-1)$. Se o pacote 3 se perder, o pacote 4 traz a versão reduzida do bloco 3, permitindo ocultar perdas não consecutivas. Generalizando, anexar também o $(n-1)$-ésimo e o $(n-2)$-ésimo blocos de baixo débito permite recuperar até duas perdas consecutivas.",
+        "en": "In this FEC scheme, each packet carries the nominal high-rate chunk (e.g., 64 kbps PCM) plus a piggybacked low-rate chunk (e.g., 13 kbps GSM) of chunk $(n-1)$. If packet 3 is lost, packet 4 delivers a low-rate version of chunk 3, concealing non-consecutive losses. Generalising by appending both the $(n-1)$st and $(n-2)$nd low-rate chunks tolerates two consecutive losses."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é o princípio de funcionamento e o compromisso fundamental do interleaving para ocultação de perdas em VoIP?",
+        "en": "What are the operating principle and the fundamental trade-off of interleaving for packet loss concealment in VoIP?"
+      },
+      "options": {
+        "pt": [
+          "Divide cada bloco de 20 ms em unidades menores (ex.: quatro de 5 ms) e envia em cada pacote uma unidade de blocos distintos: tem 0% de sobrecarga de débito, mas aumenta a latência e o atraso de reprodução.",
+          "Divide cada bloco de 20 ms em unidades menores de 5 ms enviadas repetidamente em pacotes adjacentes: duplica a largura de banda consumida, mas elimina totalmente qualquer atraso de reprodução.",
+          "Agrupa quatro blocos completos de 20 ms num único pacote UDP de 80 ms com soma XOR: acrescenta 25% de sobrecarga de largura de banda, mas reduz a latência fim-a-fim em comparação com pacotes de 20 ms.",
+          "Envia unidades de 5 ms apenas quando o atraso medido excede 150 ms: não acrescenta latência ao recetor, mas exige uma sobrecarga de 13 kbps idêntica à do GSM em piggyback."
+        ],
+        "en": [
+          "It splits each 20 ms chunk into smaller units (e.g., four 5 ms units) and places one unit from different chunks in each packet: zero bandwidth overhead, at the cost of higher latency and playout delay.",
+          "It splits each 20 ms chunk into 5 ms units transmitted twice across adjacent packets: doubles consumed bandwidth, while completely eliminating receiver playout delay.",
+          "It bundles four full 20 ms chunks into one 80 ms UDP packet with an XOR sum: adds 25% bandwidth overhead, while reducing end-to-end latency compared to 20 ms packets.",
+          "It transmits 5 ms units only when measured delay exceeds 150 ms: adds no receiver latency, while requiring a 13 kbps bandwidth overhead identical to GSM piggybacking."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "No interleaving, cada bloco de 20 ms é partido em unidades menores (ex.: quatro de 5 ms). Cada pacote transporta uma unidade de cada um de 4 blocos diferentes (ex.: `[1,5,9,13]`). Se um pacote se perder (ex.: `[3,7,11,15]`), falta apenas 1 pequena unidade de 5 ms em cada bloco original, facilmente disfarçada. Não introduz qualquer sobrecarga de redundância, mas obriga a esperar pelos pacotes intercalados, aumentando a latência e o atraso de reprodução.",
+        "en": "In interleaving, each 20 ms audio chunk is divided into smaller units (e.g., four 5 ms units). Each packet carries one unit from different chunks (e.g., `[1,5,9,13]`). Losing one packet (e.g., `[3,7,11,15]`) leaves most of every original chunk intact (only a 5 ms gap each). Interleaving adds zero redundancy overhead, but increases latency and playout delay."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Considere um fluxo VoIP a 64 kbps (blocos de 20 ms) sujeito a jitter e perdas ocasionais na rede. Explique **(a)** como o algoritmo de atraso adaptativo deteta o início de um *talk spurt* mesmo quando existem perdas, e **(b)** compare as implicações de largura de banda, atraso de reprodução e padrão de perdas suportado ao optar entre **XOR FEC ($n=4$)**, **Piggybacking (PCM 64k + GSM 13k)** e **Interleaving (unidades de 5 ms)**.",
+        "en": "Consider a 64 kbps VoIP stream (20 ms chunks) experiencing network jitter and occasional packet loss. Explain **(a)** how the adaptive playout algorithm detects the start of a *talk spurt* even when packet loss occurs, and **(b)** compare the bandwidth overhead, playout-delay impact, and supported loss patterns when choosing among **XOR FEC ($n=4$)**, **Piggybacking (64k PCM + 13k GSM)**, and **Interleaving (5 ms units)**."
+      },
+      "solution": {
+        "pt": "**(a) Deteção de *talk spurt* com possíveis perdas:**\n- Se não houver perdas, basta detetar uma diferença entre timestamps sucessivos $> 20\\text{ ms}$.\n- Havendo perdas possíveis, um salto de timestamp $> 20\\text{ ms}$ pode resultar apenas de pacotes perdidos dentro do mesmo *talk spurt*. Logo, o recetor tem de verificar **ambas** as condições: diferença de timestamps $> 20\\text{ ms}$ **e** números de sequência sem lacunas (já que o emissor só incrementa a sequência nos pacotes efetivamente enviados durante os *talk spurts*).\n\n**(b) Comparação dos três esquemas de recuperação/ocultação:**\n1. **Simple XOR FEC ($n=4$):** Envia $n+1=5$ blocos $\\Rightarrow$ sobrecarga de largura de banda $1/n = 25\\%$. Reconstrói fielmente **no máximo 1 perda** num grupo de 5, mas **aumenta o atraso de reprodução** porque o recetor tem de aguardar pelo grupo completo para fazer XOR.\n2. **Piggybacking (PCM 64k + GSM 13k):** Sobrecarga fixa de $\\approx 13\\text{ kbps}$ ($\\approx 20{,}3\\%$ sobre 64 kbps). Oculta **perdas não consecutivas** (ou 2 consecutivas se anexar $(n-1)$ e $(n-2)$), reconstruindo com qualidade reduzida (GSM) e exigindo esperar apenas pelo pacote seguinte (menor atraso extra que grupos XOR grandes).\n3. **Interleaving (4 unidades de 5 ms):** **0% de sobrecarga de largura de banda**, dispersando uma perda de pacote em pequenas falhas de 5 ms em 4 blocos distintos; contudo, **aumenta significativamente a latência e o atraso de reprodução**, podendo aproximar-se do limiar interativo mau ($> 300\\text{ ms}$).",
+        "en": "**(a) Talkspurt detection under potential packet loss:**\n- Without loss, a successive timestamp difference $> 20\\text{ ms}$ suffices.\n- With potential packet loss, a $> 20\\text{ ms}$ timestamp jump could simply mean packets were dropped inside an ongoing talk spurt. Therefore, the receiver checks **both**: successive timestamp difference $> 20\\text{ ms}$ **and** sequence numbers with **no gaps** (since sequence numbers increment only for transmitted talk-spurt packets).\n\n**(b) Trade-off comparison across the three mechanisms:**\n1. **Simple XOR FEC ($n=4$):** Sends $n+1=5$ chunks $\\Rightarrow$ $1/n = 25\\%$ bandwidth overhead. Exactly reconstructs **at most 1 lost chunk** out of 5, at the cost of **higher playout delay** waiting for the whole group.\n2. **Piggybacking (64k PCM + 13k GSM):** Adds $\\approx 13\\text{ kbps}$ ($\\approx 20.3\\%$) bandwidth overhead. Conceals **non-consecutive losses** (or 2 consecutive losses if appending $(n-1)$ and $(n-2)$) using lower-quality GSM audio, requiring less extra group buffering than large XOR blocks.\n3. **Interleaving (four 5 ms units):** **0% bandwidth overhead**, turning one lost packet into minor 5 ms gaps across 4 separate chunks; however, it **increases latency and playout delay**, which must remain bounded against the VoIP interactivity limits ($<150\\text{ ms}$ good, $>300\\text{ ms}$ bad)."
+      },
+      "explanation": {
+        "pt": "Relaciona a deteção robusta de *talk spurts* com os compromissos fundamentais entre débito adicional, padrão de perdas tolerado e atraso interativo em VoIP.",
+        "en": "Links loss-resilient talkspurt detection with the fundamental VoIP trade-offs among bandwidth overhead, tolerable loss patterns, and interactive playout delay."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Na arquitetura P2P clássica do Skype, um cliente liga-se à rede contactando um Supernode (SN) cujo endereço IP mantém em cache através de TCP, autentica-se com utilizador e palavra-passe junto do servidor de login centralizado do Skype e obtém o endereço IP do destinatário através do overlay de SNs (ou da buddy list) para iniciar a chamada diretamente.",
+        "en": "In Skype's classic P2P architecture, a client joins the network by contacting a cached Supernode (SN) IP address over TCP, logs in (username/password) to a centralised Skype login server, and obtains the callee's IP address from the SN overlay (or buddy list) to initiate the call directly."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. A operação de um Skype Client (SC) segue estes quatro passos: (1) contacto via TCP com um SN cujo IP está em cache, (2) autenticação no servidor centralizado de login, (3) descoberta do IP do destinatário via rede overlay de SNs (ou lista de contactos/buddy list) e (4) iniciação direta da chamada (quando não há bloqueio por NAT).",
+        "en": "True. Skype Client (SC) operation follows those exact four steps: (1) join via TCP to a cached SN, (2) log in to the centralised Skype login server, (3) resolve the callee's IP via the SN overlay (or buddy list), and (4) initiate the call directly to the callee when NAT traversal is not required."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique qual é o problema colocado pelos NATs numa chamada VoIP P2P no Skype entre a Alice e o Bob quando ambos estão atrás de NATs, e descreva passo a passo a solução de *relay* utilizada através de Supernodes (SN) para estabelecer a comunicação bidirecional.",
+        "en": "Explain the problem posed by NATs in a Skype P2P VoIP call when both Alice and Bob reside behind NATs, and describe step-by-step the Supernode (SN) *relay* solution used to achieve bidirectional communication."
+      },
+      "solution": {
+        "pt": "**Problema dos NATs:**\n- Um NAT impede que um *peer* exterior inicie diretamente uma ligação para um *peer* situado no interior da rede privada; apenas o *peer* interno consegue iniciar ligações para o exterior. Como tanto a Alice como o Bob estão atrás de NATs, nenhum dos dois consegue iniciar uma ligação direta até ao outro.\n\n**Solução por *Relay* através de Supernodes (SN):**\n1. Tanto a Alice como o Bob iniciam previamente (de dentro para fora) e mantêm uma ligação aberta com os respetivos Supernodes (`Alice's SN` e `Bob's SN`).\n2. A Alice sinaliza ao seu SN (`Alice's SN`) que pretende ligar ao Bob.\n3. O `Alice's SN` estabelece ligação ao `Bob's SN` através da rede overlay.\n4. O `Bob's SN` encaminha a comunicação para o Bob utilizando a ligação previamente aberta pelo próprio Bob para o seu SN.\n5. O fluxo bidirecional fica assim estabelecido através do caminho: `Alice <-> Alice's SN <-> Bob's SN <-> Bob`.",
+        "en": "**The NAT Problem:**\n- A NAT prevents an outside peer from initiating a connection to an inside peer; only the inside peer can initiate outbound connections. When both Alice and Bob are behind NATs, neither can initiate a direct inbound connection to the other.\n\n**Supernode (SN) Relay Solution:**\n1. Both Alice and Bob proactively initiate (outbound) and maintain open connections to their respective Supernodes (`Alice's SN` and `Bob's SN`).\n2. Alice signals her SN (`Alice's SN`) to connect to Bob.\n3. `Alice's SN` connects across the overlay to `Bob's SN`.\n4. `Bob's SN` reaches Bob over the open connection that Bob originally initiated to his SN.\n5. Bidirectional communication therefore flows as: `Alice <-> Alice's SN <-> Bob's SN <-> Bob`."
+      },
+      "explanation": {
+        "pt": "A assimetria dos NATs (que bloqueiam ligações iniciadas de fora para dentro) é contornada usando *peers* como *relays*, mantendo sessões abertas iniciadas pelos próprios clientes internos para os seus Supernodes.",
+        "en": "NAT asymmetry (blocking externally initiated inbound connections) is bypassed by using Supernode peers as relays, leveraging outbound-initiated connections kept open from each inside client to its Supernode."
+      }
+    }
+  ]
+}

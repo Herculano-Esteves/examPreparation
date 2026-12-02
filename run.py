@@ -219,7 +219,7 @@ def build_exams_json(silent=False):
                             types_counts[t] = types_counts.get(t, 0) + 1
                         
                         question_types = sorted(list(types_counts.keys()))
-                        loaded_exams.append({
+                        exam_entry = {
                             "id": exam_id,
                             "title": title,
                             "description": description,
@@ -228,7 +228,12 @@ def build_exams_json(silent=False):
                             "question_types": question_types,
                             "types_count": types_counts,
                             "path": f"exames/{cadeira_id}/{filename}"
-                        })
+                        }
+                        created_at = data.get('createdAt', data.get('created_at'))
+                        if isinstance(created_at, str) and created_at.strip():
+                            exam_entry["createdAt"] = created_at.strip()
+
+                        loaded_exams.append(exam_entry)
                 except Exception as e:
                     logging.exception(f"Erro ao processar ficheiro {filename}: {e}")
 

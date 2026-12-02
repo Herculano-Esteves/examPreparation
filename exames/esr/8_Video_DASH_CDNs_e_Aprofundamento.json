@@ -1,0 +1,554 @@
+{
+  "title": {
+    "pt": "Exame 8 — Vídeo Streaming, MPEG-DASH, CDNs e Redes Overlay OTT",
+    "en": "Exam 8 — Video Streaming, MPEG-DASH, CDNs, and OTT Overlay Networks"
+  },
+  "description": {
+    "pt": "EXAME TEMÁTICO DE STREAMING E CDNs | 22 questões (15 escolha múltipla, 4 V/F, 3 desenvolvimento) | Exame autónomo sobre codificação de vídeo espacial/temporal, CBR/VBR, MPEG-DASH, limitações de mega-servidor, CDNs Enter Deep vs Bring Home, desafios OTT, redirecionamento DNS autoritativo, arquitetura Netflix, síntese HTTP/2 vs HTTP/3 e RTP unicast vs multicast, e redes overlay OTT aplicacionais.",
+    "en": "STREAMING & CDNs THEMATIC EXAM | 22 questions (15 multiple choice, 4 T/F, 3 written) | Self-contained exam covering spatial/temporal video coding, CBR/VBR, MPEG-DASH, mega-server limits, Enter Deep vs Bring Home CDNs, OTT challenges, authoritative DNS redirection, Netflix architecture, HTTP/2 vs HTTP/3 and RTP unicast vs multicast synthesis, and application-layer OTT overlay networks."
+  },
+  "createdAt": "2026-11-21",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na codificação de vídeo digital, qual é a distinção correta entre redundância espacial e redundância temporal?",
+        "en": "In digital video coding, what is the accurate distinction between spatial redundancy and temporal redundancy?"
+      },
+      "options": {
+        "pt": [
+          "A codificação espacial envia apenas as diferenças entre o fotograma $i$ e o fotograma $i+1$, enquanto a codificação temporal envia os pares `(cor, N)` dentro de um único fotograma.",
+          "A codificação espacial reduz bits dentro do mesmo fotograma (ex.: enviar cor roxa e contagem $N$), enquanto a codificação temporal envia apenas as diferenças entre o fotograma $i$ e o $i+1$.",
+          "A codificação espacial comprime apenas a banda sonora associada a cada imagem, enquanto a codificação temporal ajusta a taxa de fotogramas de 24 fps para 60 fps em cenas rápidas.",
+          "A codificação espacial envia a matriz completa de píxeis em cada segundo sem repetição, enquanto a codificação temporal replica integralmente os fotogramas anteriores quando há congestão."
+        ],
+        "en": [
+          "Spatial coding transmits only the differences between frame $i$ and frame $i+1$, whereas temporal coding transmits `(colour, N)` pairs within a single isolated frame.",
+          "Spatial coding reduces bits within a single image (e.g., sending colour purple and count $N$), whereas temporal coding sends only differences from frame $i$ to frame $i+1$.",
+          "Spatial coding compresses solely the audio waveform aligned with each frame, whereas temporal coding adjusts frame display rate between 24 fps and 60 fps during fast motion.",
+          "Spatial coding transmits the complete raw pixel matrix for every displayed frame, whereas temporal coding duplicates preceding frames without compression during network congestion."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Um vídeo é uma sequência de imagens exibida a taxa constante (ex.: 24 imagens/s). A codificação espacial atua **dentro de uma mesma imagem** (intra-frame): em vez de enviar $N$ valores idênticos de roxo para o céu, envia apenas a cor e o número de repetições $N$. A codificação temporal atua **entre imagens consecutivas** (inter-frame): em vez de reenviar o fotograma $i+1$ completo, envia apenas as diferenças face ao fotograma $i$.",
+        "en": "Video is a sequence of frames displayed at a constant rate (e.g., 24 images/s). Spatial coding operates **within an image** (intra-frame): instead of sending $N$ identical purple values, it sends only the colour value and repetition count $N$. Temporal coding operates **across frames** (inter-frame): instead of sending full frame $i+1$, it sends only differences from frame $i$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente a CBR (Constant Bit Rate), VBR (Variable Bit Rate) e aos débitos típicos das normas MPEG, qual afirmação está correta?",
+        "en": "Regarding CBR (Constant Bit Rate), VBR (Variable Bit Rate), and typical MPEG bitrates, which statement is correct?"
+      },
+      "options": {
+        "pt": [
+          "No CBR a taxa varia dinamicamente conforme a codificação espacial/temporal; MPEG-1 opera tipicamente entre 3–6 Mbps, MPEG-2 a 1,5 Mbps e MPEG-4 entre 64 kbps e 12 Mbps.",
+          "No VBR a taxa de codificação mantém-se estritamente fixa em cenas estáticas ou rápidas; MPEG-1 opera a 64 kbps–12 Mbps, MPEG-2 a 1,5 Mbps e MPEG-4 entre 3–6 Mbps.",
+          "No CBR e no VBR a taxa de saída é idêntica por definição de rede; a família MPEG varia apenas a resolução de áudio entre 1,5 Mbps (DVD), 3–6 Mbps (CD-ROM) e 12 Mbps (telégrafo).",
+          "No CBR a taxa de codificação é fixa e no VBR varia consoante a codificação espacial e temporal; os exemplos típicos são MPEG-1 (1,5 Mbps), MPEG-2 (3–6 Mbps) e MPEG-4 (64 kbps–12 Mbps)."
+        ],
+        "en": [
+          "In CBR the bit rate fluctuates with spatial/temporal coding complexity; typical rates are MPEG-1 (3–6 Mbps), MPEG-2 (1.5 Mbps), and MPEG-4 (64 kbps to 12 Mbps).",
+          "In VBR the encoding bit rate stays strictly fixed across static and dynamic scenes; typical rates are MPEG-1 (64 kbps–12 Mbps), MPEG-2 (1.5 Mbps), and MPEG-4 (3–6 Mbps).",
+          "In both CBR and VBR the output bit rate remains constant over time; MPEG generations differ only in audio rates across CD-ROM (3–6 Mbps), DVD (1.5 Mbps), and Internet (12 Mbps).",
+          "In CBR the encoding bit rate is fixed while in VBR it changes with spatial and temporal coding; typical examples are MPEG-1 (1.5 Mbps), MPEG-2 (3–6 Mbps), and MPEG-4 (64 kbps–12 Mbps)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "CBR mantém uma taxa de codificação fixa, enquanto VBR altera a taxa de codificação à medida que varia a compressão espacial e temporal. Os débitos típicos de referência são: MPEG-1 (CD-ROM) 1,5 Mbps; MPEG-2 (DVD) 3–6 Mbps; e MPEG-4 (usado na Internet) 64 kbps a 12 Mbps.",
+        "en": "CBR maintains a fixed encoding bit rate, whereas VBR varies the encoding rate as spatial and temporal coding amounts change. Reference typical bitrates are: MPEG-1 (CD-ROM) 1.5 Mbps, MPEG-2 (DVD) 3–6 Mbps, and MPEG-4 (Internet) 64 kbps to 12 Mbps."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No streaming de vídeo armazenado sobre a Internet, a largura de banda entre o servidor e o cliente varia ao longo do tempo devido a níveis variáveis de congestão (na rede doméstica, rede de acesso, núcleo ou servidor), provocando perda de pacotes e atraso que degradam ou atrasam a reprodução.",
+        "en": "When streaming stored video over the Internet, server-to-client bandwidth varies over time with changing congestion levels (across the home, access network, core, or video server), causing packet loss and delay that delay playout or degrade video quality."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Estes são os dois desafios centrais do streaming de vídeo armazenado sobre a Internet: variação temporal da largura de banda por congestão em qualquer ponto do percurso e impacto de perdas/atrasos no playout e na qualidade visual.",
+        "en": "True. These are the two primary challenges of stored video streaming over the Internet: time-varying server-to-client bandwidth from congestion across home, access, core, or server, and packet loss/delay causing delayed playout or poor video quality."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No funcionamento do MPEG-DASH (Dynamic Adaptive Streaming over HTTP), que preparação efetua o servidor antes de disponibilizar o vídeo aos clientes?",
+        "en": "In MPEG-DASH (Dynamic Adaptive Streaming over HTTP) operation, what preparation does the server perform before serving video to clients?"
+      },
+      "options": {
+        "pt": [
+          "Divide o ficheiro de vídeo em múltiplos segmentos (chunks), codifica e armazena cada chunk a diferentes taxas (bitrates) e disponibiliza um ficheiro manifest (MPD) com os respetivos URLs.",
+          "Mantém um único ficheiro contínuo numa taxa máxima fixa e transcodifica cada pacote IP em tempo real nos routers do núcleo conforme a leitura do buffer do cliente.",
+          "Divide o vídeo em blocos de 256 KB não codificados, regista cada cliente num tracker central e entrega-lhe apenas a lista de vizinhos para troca direta de segmentos.",
+          "Comprime todos os fotogramas numa única ligação UDP multicast e envia um ficheiro SDP para forçar todos os clientes a reproduzirem exatamente à mesma taxa."
+        ],
+        "en": [
+          "It divides the video file into multiple chunks, stores each chunk encoded at different bitrates, and provides a manifest file (MPD) listing the URLs for those chunks.",
+          "It keeps one monolithic unsegmented file at peak bitrate and transcodes IP packets inside core routers in real time based on client buffer feedback.",
+          "It splits the video into raw 256 KB blocks, registers each client at a central tracker, and returns only a list of peer neighbours to exchange segments directly.",
+          "It streams all video frames over a single UDP multicast session and distributes an SDP file to lock every client onto one identical playback bitrate."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Num servidor MPEG-DASH, o vídeo é dividido em múltiplos chunks, cada chunk é codificado e armazenado em várias taxas/resoluções (por exemplo, 500 kbps, 1000 kbps e 2000 kbps) e é publicado um ficheiro manifest (MPD) com os URLs para as diferentes versões. As outras opções descrevem transcodificação inexistente no núcleo, BitTorrent (256 KB/tracker) e RTP multicast/SDP.",
+        "en": "An MPEG-DASH server splits the video into chunks, encodes and stores each chunk at multiple bitrates (e.g., 500 kbps, 1000 kbps, and 2000 kbps), and publishes an MPD manifest file listing URLs for each chunk/rate. The distractors mix in non-existent core transcoding, BitTorrent (256 KB/tracker), and RTP multicast/SDP."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No MPEG-DASH, a 'inteligência' de adaptação reside do lado do cliente. Quais são exatamente as três decisões tomadas autonomamente pelo cliente?",
+        "en": "In MPEG-DASH, adaptation 'intelligence' resides at the client. What are the exact three decisions made autonomously by the client?"
+      },
+      "options": {
+        "pt": [
+          "Quando atualizar as tabelas de routing IP do núcleo, qual o protocolo de transporte (TCP ou UDP) a usar por pacote e onde replicar pacotes multicast nos switches.",
+          "Quando solicitar a recodificação do vídeo original no servidor, qual o tamanho dos blocos em bytes a segmentar no manifesto e onde armazenar cópias para outros utilizadores.",
+          "Quando pedir um chunk (evitando esvaziamento ou transbordo do buffer), que taxa de codificação pedir (consoante a largura de banda) e onde pedir (servidor próximo ou com maior banda).",
+          "Quando encerrar a ligação TLS do servidor de origem, qual a porta de destino TCP a atribuir ao servidor HTTP e onde publicar a lista atualizada de URLs no manifesto."
+        ],
+        "en": [
+          "When to update core IP routing tables, which transport protocol (TCP or UDP) to toggle per packet, and where intermediate switches should replicate multicast frames.",
+          "When to trigger server-side video re-encoding, what byte size to assign to segments inside the manifest, and where to cache content copies for neighbouring users.",
+          "When to request a chunk (preventing buffer starvation or overflow), what encoding rate to request (matching available bandwidth), and where to request it (nearby/high-bandwidth server).",
+          "When to terminate the origin server's TLS session, which TCP destination port to bind on the HTTP server, and where to publish updated segment URLs in the manifest."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O cliente DASH toma autonomamente três decisões: (1) *when* — quando pedir o próximo chunk para evitar *buffer starvation* (esvaziamento/rebuffering) ou *overflow*; (2) *what* — que taxa de codificação pedir (maior qualidade quando há mais largura de banda disponível); (3) *where* — a que servidor/URL pedir (próximo do cliente ou com elevada largura de banda disponível).",
+        "en": "A DASH client autonomously makes three decisions: (1) *when* to request a chunk (so buffer starvation or overflow does not occur), (2) *what* encoding rate to request (higher quality when more bandwidth is available), and (3) *where* to request the chunk (a URL server close to the client or with high available bandwidth)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um leitor MPEG-DASH com representações disponíveis de 500 kbps, 1000 kbps e 2000 kbps a reproduzir a representação de 2000 kbps com um buffer de reprodução de 8–10 s preenchido, quando a largura de banda disponível desce subitamente para 800 kbps.",
+        "en": "Consider an MPEG-DASH player with available representations at 500 kbps, 1000 kbps, and 2000 kbps playing the 2000 kbps stream with a filled 8–10 s playback buffer when available bandwidth suddenly drops to 800 kbps."
+      },
+      "question": {
+        "pt": "Qual é o comportamento esperado do cliente DASH logo após a queda de largura de banda?",
+        "en": "What is the expected DASH client behaviour immediately following the bandwidth drop?"
+      },
+      "options": {
+        "pt": [
+          "O vídeo interrompe-se no milissegundo exato da queda porque o cliente descarta o buffer local e exige reenvio imediato de todos os chunks anteriores a 500 kbps.",
+          "O buffer absorve inicialmente a perturbação enquanto o cliente mede o novo débito; ao pedir os chunks seguintes no manifest, seleciona uma taxa sustentável abaixo de 800 kbps.",
+          "O servidor deteta automaticamente a queda na rede de acesso através do manifesto e reduz o bitrate do chunk que já estava a meio da transmissão TCP.",
+          "O cliente mantém pedidos a 2000 kbps até ao fim do vídeo porque a taxa nominal do ficheiro MPD coincide com o débito instantâneo medido na ligação."
+        ],
+        "en": [
+          "Playback freezes at the exact millisecond of the drop because the client flushes its local buffer and re-fetches all previously buffered chunks at 500 kbps.",
+          "The buffer initially absorbs the disruption while the client estimates reduced throughput; for subsequent chunk requests, it selects a lower sustainable bitrate under 800 kbps.",
+          "The server detects the access-link drop via the manifest and downscales the bitrate of the in-flight chunk already being transmitted over the TCP pipe.",
+          "The client keeps requesting 2000 kbps through the end of playback because a representation's nominal MPD bitrate equals the exact instantaneous network throughput."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "No DASH, o cliente mede periodicamente a largura de banda e pede um chunk de cada vez. Quando a largura de banda cai para 800 kbps, a mudança de representação não é instantânea porque o buffer existente de 8–10 s sustenta a reprodução e o algoritmo de adaptação só ajusta a taxa nos pedidos de chunks seguintes (escolhendo 500 kbps, a maior taxa sustentável abaixo de 800 kbps, para evitar starvation). Além disso, o débito observado na rede inclui sobrecarga protocolar HTTP/TCP e não coincide exatamente com o bitrate nominal.",
+        "en": "In DASH, the client periodically measures throughput and requests one chunk at a time. When bandwidth drops to 800 kbps, representation switching is not instantaneous because the 8–10 s buffer sustains playback while adaptation acts at chunk boundaries, stepping down to the highest sustainable rate under 800 kbps (500 kbps) to prevent buffer starvation."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No MPEG-DASH, é o servidor de streaming que empurra (push) continuamente os segmentos de vídeo ao ritmo imposto por temporizadores internos do servidor, cabendo ao cliente apenas descodificar a taxa escolhida pelo servidor.",
+        "en": "In MPEG-DASH, the streaming server continuously pushes video chunks at intervals dictated by server-side timers, leaving the client solely responsible for decoding whichever bitrate the server selected."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. No DASH, o controlo e a 'inteligência' residem no cliente: é o cliente quem consulta o manifest (MPD) e pede (pull via HTTP) um chunk de cada vez, decidindo *quando*, *que taxa* e *de onde* pedir.",
+        "en": "False. In DASH, intelligence resides at the client: the client consults the MPD manifest and pulls one chunk at a time over HTTP, deciding *when*, *what encoding rate*, and *where* to request it."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque é que a abordagem de um único 'mega-servidor' centralizado falha ao tentar transmitir vídeo armazenado para centenas de milhares de utilizadores simultâneos?",
+        "en": "Why does a single centralised 'mega-server' approach fail when streaming stored video to hundreds of thousands of simultaneous users?"
+      },
+      "options": {
+        "pt": [
+          "Porque impede os clientes de interpretarem ficheiros manifest MPD em HTTP/1.1 e força todas as sessões a utilizarem codificação CBR de 1,5 Mbps.",
+          "Porque obriga os routers do núcleo a executar código aplicacional de vídeo em cada salto, violando a separação de camadas do protocolo TCP/UDP.",
+          "Porque cria um ponto único de falha, um ponto de congestão de rede, percursos longos para clientes distantes e o envio repetido de múltiplas cópias do mesmo vídeo na ligação de saída.",
+          "Porque os sistemas operativos dos clientes limitam o tamanho do buffer de receção TCP a um único segmento quando a distância ultrapassa três saltos IP."
+        ],
+        "en": [
+          "Because it prevents clients from parsing MPD manifest files over HTTP/1.1 and forces every session onto a fixed 1.5 Mbps CBR encoding rate.",
+          "Because it forces core network routers to execute user-level video transcoding software at every hop, breaking transport-layer protocol boundaries.",
+          "Because it creates a single point of failure, a network congestion hotspot, long paths to distant clients, and repeated transmission of identical video copies over the outgoing link.",
+          "Because client operating systems restrict TCP receive buffers to a single segment whenever end-to-end path distance exceeds three IP hops."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Um único mega-servidor não escala por quatro razões fundamentais: (1) ponto único de falha (single point of failure), (2) ponto de congestão de rede, (3) percurso longo até clientes geograficamente distantes e (4) transmissão repetida de múltiplas cópias idênticas do mesmo vídeo através da sua ligação de saída.",
+        "en": "A single mega-server fails to scale due to four fundamental bottlenecks: (1) single point of failure, (2) point of network congestion, (3) long paths to distant clients, and (4) multiple copies of the same video transmitted repeatedly over the server's outgoing link."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente às duas filosofias de posicionamento de servidores em Content Distribution Networks (CDNs), qual é a comparação rigorosa entre *Enter Deep* e *Bring Home*?",
+        "en": "Regarding the two CDN server placement philosophies, what is the accurate comparison between *Enter Deep* and *Bring Home*?"
+      },
+      "options": {
+        "pt": [
+          "*Enter Deep* (ex.: Akamai, ~325 000 servidores) coloca servidores dentro de muitas redes de acesso, ficando tipicamente a um salto dos utilizadores; *Bring Home* (ex.: Limelight/Edgio) usa dezenas de clusters maiores em POPs próximos (fora) das redes de acesso.",
+          "*Enter Deep* (ex.: Limelight/Edgio) concentra dezenas de clusters gigantes apenas em IXPs centrais longe dos utilizadores; *Bring Home* (ex.: Akamai) instala centenas de milhares de nós diretamente dentro dos switches domésticos dos clientes.",
+          "*Enter Deep* armazena apenas ficheiros manifest MPD em centros de dados centrais sem guardar segmentos de vídeo; *Bring Home* distribui transmissões em direto via multicast IP em redes de acesso residenciais.",
+          "*Enter Deep* reduz o número de localizações físicas para simplificar a gestão de cache em apenas 10 pontos globais; *Bring Home* maximiza a dispersão instalando servidores em mais de 135 países dentro dos ISPs de acesso."
+        ],
+        "en": [
+          "*Enter Deep* (e.g., Akamai, ~325,000 servers) pushes CDN servers deep inside many access networks, tentatively a single hop from users; *Bring Home* (e.g., Limelight/Edgio) deploys tens of larger clusters in POPs near, rather than inside, access networks.",
+          "*Enter Deep* (e.g., Limelight/Edgio) concentrates tens of massive clusters solely at central IXPs far from users; *Bring Home* (e.g., Akamai) embeds hundreds of thousands of nodes directly inside residential home switches.",
+          "*Enter Deep* caches only MPD manifest files in central data centers without storing video chunks; *Bring Home* delivers live broadcasts using native IP multicast inside residential access ISPs.",
+          "*Enter Deep* minimises cluster count to roughly 10 global locations to simplify cache management; *Bring Home* maximises geographic spread by embedding servers across >135 countries inside access ISPs."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Na arquitetura de CDNs: *Enter Deep* empurra servidores para dentro de muitas redes de acesso, muito perto dos utilizadores (tentativa de um único salto; ex.: Akamai com ~325 000 servidores em >135 países). *Bring Home* implanta um número menor (dezenas) de clusters maiores em POPs próximos (mas fora) das redes de acesso (ex.: Limelight/Edgio).",
+        "en": "In CDN deployment: *Enter Deep* pushes CDN servers deep into many access networks, close to users (tentative single hop; used by Akamai with ~325,000 servers across >135 countries). *Bring Home* deploys a smaller number (tens) of larger clusters in POPs near (but not within) access networks (used by Limelight/Edgio)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No contexto de distribuição Over-the-Top (OTT) sobre uma infraestrutura IP que oferece 'comunicação host-host como serviço', quais são os três desafios centrais enfrentados perante uma Internet congestionada?",
+        "en": "In Over-the-Top (OTT) distribution running above 'Internet host-host communication as a service', what are the three core challenges under network congestion?"
+      },
+      "options": {
+        "pt": [
+          "Alterar o protocolo de encaminhamento BGP nos routers de trânsito, substituir cabeçalhos IPv4 por etiquetas MPLS e forçar portas UDP reservadas nos clientes.",
+          "Garantir endereços IP estáticos permanentes para cada assinante doméstico, executar transcodificação nos switches de acesso e desligar o controlo de congestão TCP.",
+          "Impor multicast IP nativo em todos os ISPs comerciais, eliminar ficheiros manifest MPD nos servidores de origem e fixar a taxa CBR máxima em todos os terminais.",
+          "Decidir de que nó CDN obter o conteúdo, modelar/gerir o comportamento do visualizador perante congestão e decidir que conteúdo colocar em cada nó CDN e a que taxa."
+        ],
+        "en": [
+          "Modifying BGP routing policies inside transit routers, replacing IPv4 headers with MPLS labels, and enforcing reserved UDP port numbers on residential clients.",
+          "Assigning permanent static IP addresses to every home subscriber, executing transcoding inside access switches, and disabling TCP congestion control.",
+          "Mandating native IP multicast across all commercial ISPs, eliminating MPD manifest files on origin servers, and locking all playback terminals to maximum CBR.",
+          "Determining from which CDN node to retrieve content, handling viewer behaviour in the presence of congestion, and deciding what content to place in which CDN node and at what rate."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Os serviços OTT enfrentam três problemas centrais sobre uma Internet congestionada: (1) de que nó CDN obter o conteúdo, (2) qual o comportamento do visualizador/cliente na presença de congestão (ex.: adaptar taxa ou mudar de réplica) e (3) que conteúdo colocar em cada nó CDN e a que taxa.",
+        "en": "OTT services operating over a congested Internet must address three core challenges: (1) from which CDN node to retrieve content, (2) viewer behaviour in the presence of congestion, and (3) what content to place in which CDN node and at what rate."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique de forma integrada: (1) como o MPEG-DASH divide responsabilidades entre servidor e cliente (incluindo o papel do MPD e as 3 decisões do cliente) e porque é que o buffer de reprodução impede falhas imediatas quando a banda disponível cai; e (2) como as CDNs complementam o DASH superando as limitações de um mega-servidor através das abordagens *Enter Deep* e *Bring Home*.",
+        "en": "Explain in an integrated manner: (1) how MPEG-DASH splits responsibilities between server and client (including the MPD and the client's 3 decisions) and why the playback buffer prevents immediate stalls when available bandwidth drops; and (2) how CDNs complement DASH to overcome mega-server bottlenecks via the *Enter Deep* and *Bring Home* strategies."
+      },
+      "solution": {
+        "pt": "RESPOSTA-MODELO:\n\n**1. MPEG-DASH (Servidor, Cliente e Buffer):**\n- **Servidor:** Segmenta o vídeo em múltiplos chunks, codifica e armazena cada chunk em diferentes taxas/resoluções e fornece um ficheiro manifest (MPD) com os URLs correspondentes.\n- **Cliente (inteligência na extremidade):** Mede periodicamente a largura de banda disponível e pede um chunk de cada vez via HTTP, tomando 3 decisões: (i) *quando* pedir (evitando *buffer starvation* ou *overflow*), (ii) *que taxa* pedir (máxima taxa sustentável pela banda atual) e (iii) *onde* pedir (servidor/URL próximo ou com maior banda).\n- **Papel do buffer:** Quando a banda desce subitamente, os segmentos já armazenados no buffer sustentam a reprodução contínua; isto dá tempo ao cliente para reestimar o débito e baixar a taxa nos chunks seguintes sem interrupção imediata (embora um esgotamento prolongado cause rebuffering).\n\n**2. CDNs vs Mega-Servidor (*Enter Deep* vs *Bring Home*):**\n- Um único mega-servidor sofre de ponto único de falha, congestão concentrada, latência elevada para utilizadores distantes e envio repetido de cópias na sua ligação de saída.\n- As CDNs replicam os chunks em múltiplos servidores geograficamente distribuídos, suportando naturalmente a decisão *where* do DASH (e mudança de nó se um caminho congestionar):\n  - **Enter Deep (ex.: Akamai):** Instala centenas de milhares de servidores (~325 000 em >135 países) dentro de muitas redes de acesso, ficando a cerca de um salto do utilizador (menor latência, maior complexidade de gestão).\n  - **Bring Home (ex.: Limelight/Edgio):** Implanta um número menor (dezenas) de clusters maiores em POPs próximos das redes de acesso (não dentro delas), equilibrando proximidade com menor custo operacional de manutenção.\n\n**CRITÉRIOS DE CORREÇÃO — 20 pontos:**\n- Preparação do servidor DASH (chunks, multi-taxa, MPD): 4 pontos.\n- As 3 decisões do cliente (*when*, *what*, *where*) e medição de banda: 5 pontos.\n- Função do buffer durante quedas de largura de banda: 3 pontos.\n- Os 4 problemas do mega-servidor: 3 pontos.\n- Comparação rigorosa entre *Enter Deep* e *Bring Home* e sinergia com DASH: 5 pontos.",
+        "en": "MODEL ANSWER:\n\n**1. MPEG-DASH (Server, Client, and Buffer):**\n- **Server:** Splits video into chunks, encodes/stores each chunk at multiple bitrates, and serves an MPD manifest mapping URLs to representations.\n- **Client (edge intelligence):** Periodically estimates server-to-client bandwidth and pulls one chunk at a time over HTTP, making 3 decisions: (i) *when* to request (avoiding buffer starvation or overflow), (ii) *what* encoding rate to request (highest sustainable rate), and (iii) *where* to request (nearby or high-bandwidth server URL).\n- **Buffer cushioning:** When available bandwidth suddenly drops, already-buffered chunks sustain smooth playout while the client updates its throughput estimate and steps down bitrate on subsequent chunk requests, avoiding instant stalls.\n\n**2. CDNs vs Mega-Server (*Enter Deep* vs *Bring Home*):**\n- A single mega-server suffers from a single point of failure, network congestion hotspot, long paths to distant clients, and transmitting repeated copies over its outgoing link.\n- CDNs store replicas across distributed sites, directly enabling DASH's *where* decision and failover when a path congests:\n  - **Enter Deep (e.g., Akamai):** Pushes ~325,000 servers across >135 countries deep inside access ISPs (tentative single hop to users, minimal latency, higher management footprint).\n  - **Bring Home (e.g., Limelight/Edgio):** Places tens of larger clusters in POPs near—but outside—access networks, trading one extra hop range for simpler cluster management.\n\n**GRADING CRITERIA — 20 points:**\n- DASH server-side chunking, multi-rate encoding, and MPD: 4 points.\n- Client's 3 decisions (*when*, *what*, *where*) and bandwidth probing: 5 points.\n- Buffer role under sudden bandwidth drops: 3 points.\n- Four mega-server limitations: 3 points.\n- Contrasting *Enter Deep* vs *Bring Home* and CDN-DASH synergy: 5 points."
+      },
+      "explanation": {
+        "pt": "Integra a divisão cliente-servidor e o papel do buffer no MPEG-DASH com as estratégias de implantação de CDNs.",
+        "en": "Integrates MPEG-DASH client-server split and buffer buffering with CDN deployment strategies."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analise o processo de acesso a conteúdo numa CDN: o cliente Bob pretende ver o vídeo referenciado em `http://netcinema.com/6Y7B23V`, o qual está armazenado na CDN `KingCDN` em `http://KingCDN.com/NetC6y&B23V`, envolvendo o DNS local de Bob e os servidores DNS autoritativos da `netcinema` e da `KingCDN`.",
+        "en": "Analyse a CDN content access trace: client Bob requests the video referenced at `http://netcinema.com/6Y7B23V`, which is hosted by `KingCDN` at `http://KingCDN.com/NetC6y&B23V`, involving Bob's local DNS and the authoritative DNS servers of `netcinema` and `KingCDN`."
+      },
+      "question": {
+        "pt": "Qual sequência descreve exatamente os 6 passos de redirecionamento DNS autoritativo e obtenção do vídeo?",
+        "en": "Which sequence accurately traces the exact 6 steps of authoritative DNS redirection and video retrieval?"
+      },
+      "options": {
+        "pt": [
+          "(1) Bob obtém URL da `netcinema.com`; (2) `KingCDN` devolve o endereço IP de `netcinema.com`; (3) o DNS local de Bob reencaminha vídeo UDP; (4–5) o servidor web da `netcinema` resolve o DNS local; (6) Bob pede o vídeo diretamente ao servidor web da `netcinema`.",
+          "(1) Bob obtém URL `netcinema.com/6Y7B23V` da página web; (2) resolve via DNS local; (3) DNS autoritativo da `netcinema` devolve URL `KingCDN.com/NetC6y&B23V`; (4–5) DNS local resolve via DNS autoritativo da `KingCDN`, obtendo IP do servidor CDN; (6) Bob pede vídeo via HTTP ao servidor `KingCDN`.",
+          "(1) Bob contacta diretamente o DNS autoritativo da `KingCDN`; (2) recebe o endereço IP do servidor de origem `netcinema.com`; (3) descarrega o ficheiro completo da `netcinema`; (4–5) envia o ficheiro para o servidor `KingCDN`; (6) reproduz localmente via RTP.",
+          "(1) Bob pede o vídeo por HTTP ao DNS local; (2) o DNS local devolve imediatamente o IP do nó `KingCDN` sem consultar a `netcinema`; (3) o servidor `KingCDN` consulta `netcinema`; (4–5) `netcinema` envia o vídeo ao DNS de Bob; (6) o DNS retransmite para Bob."
+        ],
+        "en": [
+          "(1) Bob retrieves the URL from `netcinema.com`; (2) `KingCDN` returns `netcinema.com`'s IP address; (3) Bob's local DNS streams UDP packets; (4–5) `netcinema`'s web server queries local DNS; (6) Bob fetches the video directly from `netcinema`'s web server.",
+          "(1) Bob gets URL `netcinema.com/6Y7B23V` from the web page; (2) resolves via local DNS; (3) `netcinema`'s authoritative DNS returns URL `KingCDN.com/NetC6y&B23V`; (4–5) local DNS resolves via `KingCDN`'s authoritative DNS, getting the CDN server IP; (6) Bob requests video via HTTP from the `KingCDN` server.",
+          "(1) Bob queries `KingCDN`'s authoritative DNS directly; (2) obtains the origin IP of `netcinema.com`; (3) downloads the full video from `netcinema`; (4–5) uploads chunks to `KingCDN`; (6) plays the stream locally using RTP.",
+          "(1) Bob sends an HTTP GET to his local DNS server; (2) local DNS immediately returns a `KingCDN` server IP without contacting `netcinema`; (3) `KingCDN` queries `netcinema`; (4–5) `netcinema` streams to Bob's DNS; (6) local DNS forwards video to Bob."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A sequência padrão de redirecionamento DNS numa CDN é: (1) Bob obtém o URL `http://netcinema.com/6Y7B23V` na página da NetCinema; (2) o cliente pede ao DNS local de Bob para resolver o URL; (3) o DNS autoritativo da NetCinema devolve o URL da CDN (`http://KingCDN.com/NetC6y&B23V`); (4–5) o DNS local resolve esse domínio junto do DNS autoritativo da KingCDN, que devolve o endereço IP do servidor KingCDN com o vídeo; (6) Bob pede e recebe o vídeo via HTTP desse servidor KingCDN.",
+        "en": "The 6-step CDN DNS redirection flow is: (1) Bob gets `http://netcinema.com/6Y7B23V` from the web page; (2) Bob's client resolves it via Bob's local DNS; (3) `netcinema`'s authoritative DNS returns `http://KingCDN.com/NetC6y&B23V`; (4–5) local DNS resolves that name via `KingCDN`'s authoritative DNS, which returns the IP of the `KingCDN` server holding the video; (6) Bob requests and streams the video via HTTP from that `KingCDN` server."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num fluxo de redirecionamento DNS entre fornecedor de conteúdo (`netcinema`) e CDN (`KingCDN`), o DNS autoritativo da `netcinema` não devolve diretamente o endereço IP do servidor CDN de conteúdo; em vez disso, redireciona a resolução para `KingCDN.com`, permitindo que o DNS autoritativo da `KingCDN` selecione o IP do servidor CDN adequado.",
+        "en": "In a DNS redirection flow between a content provider (`netcinema`) and a CDN (`KingCDN`), `netcinema`'s authoritative DNS does not directly return the IP address of the CDN content server; instead, it returns the `KingCDN.com` reference so that `KingCDN`'s authoritative DNS can select the appropriate CDN server IP."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. É precisamente esta delegação em dois passos que permite à CDN gerir dinamicamente a seleção do servidor mais próximo ou menos congestionado sem que o fornecedor de conteúdo original (`netcinema`) tenha de manter estado em tempo real sobre os nós da CDN.",
+        "en": "True. This two-step delegation lets the CDN dynamically select the optimal edge server IP via its own authoritative DNS without requiring the content provider (`netcinema`) to track real-time CDN node load or topology."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a arquitetura típica da plataforma Netflix em quatro passos, envolvendo três componentes: os servidores de registo e contabilidade da Netflix, a infraestrutura da Amazon Cloud e os servidores CDN distribuídos.",
+        "en": "Consider the Netflix streaming architecture across four steps, involving three components: Netflix registration and accounting servers, Amazon Cloud infrastructure, and distributed CDN servers."
+      },
+      "question": {
+        "pt": "Qual papel desempenha cada componente nos quatro passos do funcionamento do serviço?",
+        "en": "What role does each component perform across the four operational steps?"
+      },
+      "options": {
+        "pt": [
+          "Os servidores de registo/contabilidade da Netflix codificam os filmes em múltiplas versões e fazem streaming DASH; a Amazon Cloud gere apenas a faturação do cliente; a CDN apenas autentica a conta.",
+          "A Amazon Cloud responde diretamente aos pedidos de navegação do utilizador e devolve o ficheiro manifest; os servidores de registo da Netflix armazenam as réplicas locais de vídeo nos ISPs de acesso.",
+          "Os servidores de registo/contabilidade da Netflix gerem a conta, navegação e entrega do ficheiro manifest (passos 1–3); a Amazon Cloud codifica e carrega múltiplas versões para as CDNs; o servidor CDN selecionado entrega o streaming DASH (passo 4).",
+          "O cliente do Bob descarrega o vídeo completo da Amazon Cloud antes de iniciar a reprodução; os servidores CDN servem apenas como trackers P2P para ligar o Bob a outros assinantes próximos."
+        ],
+        "en": [
+          "Netflix registration/accounting servers encode movies into multiple versions and deliver DASH streams; Amazon Cloud handles billing alone; CDN servers perform user login.",
+          "Amazon Cloud directly serves Bob's browsing requests and returns the MPD manifest; Netflix registration/accounting servers store distributed video chunk replicas inside access ISPs.",
+          "Netflix registration/accounting servers handle account management, browsing, and returning the manifest (Steps 1–3); Amazon Cloud uploads multi-version video copies to CDNs; the selected CDN server delivers DASH streaming (Step 4).",
+          "Bob's client downloads the full movie from Amazon Cloud prior to playback; distributed CDN servers act strictly as P2P trackers connecting nearby Netflix subscribers."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A arquitetura do Netflix separa claramente três planos: (1) servidores de registo e contabilidade da Netflix para gestão de conta (passo 1), navegação de vídeo (passo 2) e devolução do ficheiro manifest (passo 3); (2) Amazon Cloud que cria e carrega cópias de múltiplas versões do vídeo para os servidores CDN; e (3) o servidor CDN selecionado que efetua o *DASH streaming* diretamente para o cliente do Bob (passo 4).",
+        "en": "Netflix's architecture clearly separates three roles: (1) Netflix registration and accounting servers handle Step 1 (manage account), Step 2 (browse video), and Step 3 (return manifest file); (2) Amazon Cloud produces and uploads copies of multiple video versions to distributed CDN servers; and (3) the selected CDN server performs Step 4 (*DASH streaming*) directly to Bob."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Comparando as pilhas HTTP/2 sobre TLS/TCP versus HTTP/3 sobre QUIC/UDP e a escalabilidade de transmissão RTP unicast versus multicast IP para $N$ clientes recebendo um fluxo de débito $R$, qual é a conclusão arquitetural mais rigorosa?",
+        "en": "Comparing HTTP/2 over TLS/TCP versus HTTP/3 over QUIC/UDP and the traffic scaling of RTP unicast versus IP multicast for $N$ clients receiving a stream of rate $R$, which architectural conclusion is most rigorous?"
+      },
+      "options": {
+        "pt": [
+          "HTTP/3/QUIC assenta sobre UDP (ALPN `h3`) evitando o handshake TCP de HTTP/2/TLS/TCP (ALPN `h2`); enquanto em RTP o unicast escala como $B_{server} \\approx N\\times R$ e o multicast IP reduz para $B_{server} \\approx R$, a falta de multicast IP global motiva CDNs/overlays na camada aplicacional.",
+          "HTTP/3/QUIC corre sobre TCP na camada de ligação para eliminar totalmente as perdas de pacotes sem retransmissões; enquanto o RTP multicast exige que o servidor gere $N$ fluxos independentes de taxa $R$ até cada cliente.",
+          "HTTP/2 dispensa TLS na camada de aplicação porque o TCP já encripta os cabeçalhos HTTP na rede; por outro lado, o multicast IP é universalmente suportado por todos os ISPs públicos, tornando desnecessário o uso de CDNs.",
+          "HTTP/3 utiliza sessões RTP/SDP para descarregar segmentos DASH sem controlo de congestão; além disso, o unicast e o multicast geram exatamente a mesma carga $N\\times R$ na ligação partilhada entre routers."
+        ],
+        "en": [
+          "HTTP/3/QUIC runs over UDP (ALPN `h3`), avoiding HTTP/2/TLS/TCP connection setup (ALPN `h2`); while RTP unicast scales as $B_{server} \\approx N\\times R$ versus IP multicast $B_{server} \\approx R$, the lack of ubiquitous global IP multicast motivates application-layer CDNs and overlays.",
+          "HTTP/3/QUIC runs over TCP at the data-link layer to eliminate packet loss without retransmissions; meanwhile, IP multicast forces the origin server to generate $N$ independent streams of rate $R$ toward every receiver.",
+          "HTTP/2 omits application-layer TLS because standard TCP natively encrypts HTTP payloads in transit; conversely, native IP multicast is universally enabled across all public ISPs, rendering CDNs unnecessary.",
+          "HTTP/3 relies on RTP/SDP sessions to fetch DASH chunks without congestion control; moreover, unicast and IP multicast impose the exact same $N\\times R$ traffic load across shared inter-router links."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "HTTP/2 assenta sobre TLS e TCP (negociado via ALPN `h2`), enquanto HTTP/3 assenta sobre QUIC e UDP (ALPN `h3`), evitando o estabelecimento TCP separado. Já na entrega para múltiplos recetores simultâneos, o unicast impõe carga de saída $B_{server} \\approx N \\times R$, enquanto o multicast IP transmite apenas uma cópia ($B_{server} \\approx R$) nas ligações partilhadas; como o multicast IP fim-a-fim não está disponível globalmente na Internet pública, recorre-se a CDNs e redes overlay aplicacionais.",
+        "en": "HTTP/2 runs over TLS and TCP (negotiated via ALPN `h2`), whereas HTTP/3 runs over QUIC and UDP (ALPN `h3`), avoiding separate TCP connection setup. For concurrent multi-receiver delivery, unicast scales server output as $B_{server} \\approx N \\times R$, whereas IP multicast sends a single stream ($B_{server} \\approx R$) across shared links; because end-to-end IP multicast is not globally available across the public Internet, services rely on application-layer CDNs and overlays."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um serviço Over-the-Top (OTT) com rede overlay aplicacional constituída pelos nós overlay `O1..O11` a correr sobre uma rede IP de suporte (underlay) `n1..n23`, onde por exemplo a ligação virtual `O3-O5` atravessa os saltos físicos/IP `n9 <-> n5 <-> n2`.",
+        "en": "Consider an Over-the-Top (OTT) service using an application-layer overlay network of nodes `O1..O11` running atop an IP underlay network `n1..n23`, where for instance virtual link `O3-O5` traverses underlay hops `n9 <-> n5 <-> n2`."
+      },
+      "question": {
+        "pt": "Qual afirmação caracteriza corretamente a relação entre camada overlay e camada underlay numa rede real?",
+        "en": "Which statement accurately characterises the relationship between the overlay and underlay layers in a real network?"
+      },
+      "options": {
+        "pt": [
+          "Cada nó overlay corresponde um-para-um a cada router e switch do núcleo IP, substituindo o encaminhamento IP por túneis de camada física dedicados.",
+          "As ligações virtuais entre nós overlay são ligações físicas diretas em fibra ótica, dispensando protocolos de transporte TCP ou UDP na rede de suporte.",
+          "Numa rede real é obrigatório instalar aplicações overlay nos switches e routers do núcleo para que a camada de aplicação controle diretamente as tabelas MAC.",
+          "O overlay tem muito menos nós e ligações que o underlay, as suas ligações virtuais são conexões TCP/UDP multi-salto no underlay, e em redes reais os nós overlay devem correr em sistemas finais."
+        ],
+        "en": [
+          "Each overlay node maps one-to-one onto every core IP router and switch, replacing IP packet forwarding with dedicated physical-layer circuits.",
+          "Virtual overlay links are direct optical fibre links between peers, eliminating the need for TCP or UDP transport protocols across the underlay.",
+          "In production networks, overlay software must run inside core switches and routers so the application layer can directly rewrite hardware MAC tables.",
+          "The overlay has far fewer nodes and links than the underlay, its virtual links are multi-hop TCP/UDP connections over the underlay, and in real networks overlay nodes should run on end systems."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Uma rede overlay tem muito menos nós e ligações que o underlay (um mapeamento 1:1 não é desejável). As ligações virtuais (ex.: `O3-O5`) são conexões de transporte TCP ou UDP que atravessam múltiplos saltos IP (`n9-n5-n2`). Numa rede real, switches e routers do núcleo são equipamentos dedicados que não executam aplicações genéricas de utilizador (princípio fim-a-fim), devendo os nós overlay correr apenas em sistemas finais.",
+        "en": "An overlay network has far fewer nodes and links than the IP underlay (a 1:1 mapping is undesirable). Virtual links (e.g., `O3-O5`) are TCP/UDP transport connections traversing multiple underlay IP hops (`n9-n5-n2`). In real networks, dedicated switches and core routers do not run user applications (end-to-end principle), so overlay nodes should run on end systems."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quando um novo nó de uma rede overlay OTT inicia execução, como constrói e mantém a sua vizinhança na topologia overlay?",
+        "en": "When a new OTT overlay node starts running, how does it build and maintain its neighbourhood in the overlay topology?"
+      },
+      "options": {
+        "pt": [
+          "Envia um pacote ARP em broadcast global para descobrir automaticamente todos os routers do núcleo e desliga-se após receber o primeiro segmento.",
+          "Conhece pelo menos um nó ou um nó predeterminado (bootstrapper, como o servidor de streaming) para se registar e obter uma lista de $X$ vizinhos, mantendo ligações ativas.",
+          "Consulta o servidor DNS autoritativo da CDN para obter uma única rota estática definitiva até ao cliente mais distante, sem manter ligações de vizinhança.",
+          "Aguarda passivamente sem enviar mensagens até que todos os outros $N$ clientes completem o ficheiro antes de abrir qualquer socket TCP ou UDP."
+        ],
+        "en": [
+          "It broadcasts a global ARP probe across the Internet to discover every core router and closes its transport socket immediately after the first segment.",
+          "It contacts at least one known node or predetermined bootstrapper (such as the streaming server) to register and obtain a list of $X$ neighbours, keeping active transport links.",
+          "It queries solely the CDN's authoritative DNS server for one permanent static route to the farthest viewer without maintaining neighbour connections.",
+          "It remains completely passive without sending packets until all $N$ other clients finish downloading before opening any TCP or UDP socket."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Ao arrancar, um nó overlay precisa de conhecer pelo menos outro nó (seja por configuração manual de vizinhos, seja contactando um nó bem conhecido/bootstrapper, como o servidor de streaming). Este contacto serve para se registar e obter uma lista de $X$ vizinhos com os quais estabelece e mantém conexões de transporte ativas e monitorizadas.",
+        "en": "Upon startup, an overlay node must know at least one peer (via manually configured neighbours or a well-known bootstrapper such as the streaming server). It registers to announce itself and receive $X$ neighbours, maintaining active, monitored transport connections with them."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na construção dinâmica de rotas num overlay OTT por anúncios periódicos do servidor de streaming, como se garante a **inundação controlada** (controlled flooding) sem ciclos infinitos?",
+        "en": "During dynamic overlay route construction via periodic streaming-server announcements, how is **controlled flooding** enforced to avoid infinite loops?"
+      },
+      "options": {
+        "pt": [
+          "Cada nó duplica todas as mensagens recebidas de volta para o nó remetente para confirmar a receção e reinicia a métrica a zero antes de reenviar.",
+          "O servidor de streaming envia uma ligação TCP separada para cada salto underlay e proíbe os nós intermédios de atualizarem qualquer campo de custo.",
+          "Cada nó reencaminha cada mensagem de anúncio apenas uma vez aos restantes vizinhos, evita devolvê-la pela ligação de entrada e atualiza a métrica (ex.: +1 salto) antes de reenviar.",
+          "Os nós descartam automaticamente qualquer anúncio cujo valor de métrica aumente, aceitando apenas pacotes enviados diretamente pelo servidor em salto único."
+        ],
+        "en": [
+          "Each node echoes every received announcement back along the incoming link to acknowledge receipt and resets the path metric to zero before forwarding.",
+          "The streaming server opens an individual TCP circuit per underlay hop and forbids intermediate overlay nodes from modifying any metric value.",
+          "Each node forwards a given announcement message only once to its neighbours, avoids sending it back on the incoming connection, and updates the metric (e.g., +1 hop) prior to forwarding.",
+          "Nodes automatically discard any announcement whose metric increments, accepting only packets transmitted directly by the streaming server over a single hop."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na construção de rotas iniciada pelo servidor, este envia periodicamente mensagens de controlo com identificação do servidor/fluxo e valor da métrica; cada nó atualiza a tabela de rotas e pratica **inundação controlada**: reenvia cada mensagem apenas uma vez, evita devolvê-la pela ligação de onde a recebeu e atualiza a métrica (ex.: somando +1 salto ou atraso) antes de reenviar.",
+        "en": "In server-initiated route construction, the server sends periodic control announcements carrying server/flow ID and metric; each node updates its route table and performs **controlled flooding** — forwarding each message only once, never sending it back over the incoming connection, and updating the metric (e.g., adding +1 hop) before forwarding."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere uma rede overlay OTT em que o servidor `S1` está ligado ao nó overlay `O1`, `O1` liga-se a `O2`, e `O2` serve de ponto de ramificação para os clientes `C1` (via `O3 -> O4`) e `C2` (via `O7 -> O8`). A tabela de rotas em `O2` regista: `{ Fluxo: F, Origem: O1, Métrica: 1, Destinos: O7, O3, Estado: ativa }`.",
+        "en": "Consider an OTT overlay network where streaming server `S1` is attached to overlay node `O1`, `O1` connects to `O2`, and `O2` acts as a branching relay for clients `C1` (via `O3 -> O4`) and `C2` (via `O7 -> O8`). The route table at `O2` stores: `{ Flow: F, Origin: O1, Metric: 1, Destinations: O7, O3, State: active }`."
+      },
+      "question": {
+        "pt": "Qual é o efeito arquitetural desta entrada na tabela de rotas de `O2` sobre o tráfego da ligação `O1-O2`?",
+        "en": "What is the architectural effect of this route table entry at `O2` on traffic over link `O1-O2`?"
+      },
+      "options": {
+        "pt": [
+          "`O2` recebe uma única cópia do fluxo `F` vinda de `O1` pela ligação `O1-O2` e replica os pacotes para `O7` e `O3`, evitando tráfego duplicado na ligação partilhada `O1-O2`.",
+          "`O2` solicita duas cópias independentes a `O1` sobre a ligação `O1-O2` — uma etiquetada para `O3` e outra para `O7` — duplicando a largura de banda consumida no acesso.",
+          "`O2` ignora a origem `O1` e devolve os pacotes recebidos para todos os seus vizinhos em simultâneo, mantendo o estado como ativo mesmo antes de existirem clientes interessados.",
+          "`O2` reescreve o endereço IP físico dos routers underlay `n14` e `n9` para forçar o hardware da camada de rede a executar multicast IP nativo sem suporte aplicacional."
+        ],
+        "en": [
+          "`O2` receives a single copy of flow `F` from `O1` over link `O1-O2` and replicates packets toward `O7` and `O3`, eliminating duplicate traffic on shared link `O1-O2`.",
+          "`O2` requests two separate copies of flow `F` from `O1` over link `O1-O2` — one tagged for `O3` and one for `O7` — doubling bandwidth consumption on the server link.",
+          "`O2` ignores the `Origin: O1` field and floods incoming video data to every neighbour simultaneously, keeping the route active even when zero clients have subscribed.",
+          "`O2` rewrites the physical IP routing tables inside underlay routers `n14` and `n9` to force network-layer hardware into native IP multicast without application logic."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Sem multicast aplicacional no overlay, `S1` (`O1`) teria de enviar fluxos independentes para `C1` e `C2`, fazendo passar dados redundantes por `O1-O2`. Com a entrada `{ Fluxo: F, Origem: O1, Métrica: 1, Destinos: O7, O3, Estado: ativa }`, o fluxo atravessa `O1-O2` apenas uma vez e é replicado em `O2` para as ligações de saída `O2-O7` e `O2-O3`.",
+        "en": "Without overlay multicast, `S1` (`O1`) would send redundant streams to `C1` and `C2` across `O1-O2`. With `{ Flow: F, Origin: O1, Metric: 1, Destinations: O7, O3, State: active }`, packets traverse `O1-O2` once and are replicated by `O2` onto outgoing links `O2-O7` and `O2-O3`."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Na estratégia de construção de rotas por iniciativa do servidor num overlay OTT, assim que um nó recebe o anúncio periódico do servidor, a rota fica imediatamente ativa e começa a encaminhar dados de vídeo mesmo que nenhum cliente tenha pedido ativação.",
+        "en": "Under the server-initiated overlay route construction strategy in an OTT network, as soon as an intermediate node receives the server's periodic announcement, the route immediately enters the active state and forwards video traffic even before any client requests activation."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. As entradas criadas pelos anúncios periódicos do servidor ficam inicialmente **inativas**. Só passam a ativas quando um cliente deseja receber a stream e envia uma mensagem de ativação pelo percurso inverso (seguindo o campo `Origem` em cada nó). Sem clientes interessados, não circula tráfego de vídeo.",
+        "en": "False. Route entries created by server announcements remain **inactive** initially. They are activated only when a client decides to receive the stream and sends an activation request upstream along each node's `Origin` field. With no active clients, no video traffic flows."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare detalhadamente dois casos de estudo de entrega de vídeo na Web: (1) trace passo a passo os 6 eventos do pedido do cliente Bob a `http://netcinema.com/6Y7B23V` quando o vídeo está alojado na CDN `KingCDN` em `http://KingCDN.com/NetC6y&B23V`, explicando o papel dos dois servidores DNS autoritativos; e (2) descreva a arquitetura de três componentes da plataforma Netflix (servidores de registo/contabilidade da Netflix, Amazon Cloud e servidores CDN distribuídos) nos passos 1 a 4.",
+        "en": "Compare in detail two real-world Web video delivery case studies: (1) trace step-by-step all 6 events of client Bob's request to `http://netcinema.com/6Y7B23V` when the video is hosted by `KingCDN` at `http://KingCDN.com/NetC6y&B23V`, explaining why two authoritative DNS systems are involved; and (2) describe the three-component Netflix streaming architecture (Netflix registration/accounting servers, Amazon Cloud, and distributed CDN servers) across Steps 1 to 4."
+      },
+      "solution": {
+        "pt": "RESPOSTA-MODELO:\n\n**1. Fluxo NetCinema / KingCDN (6 passos):**\n- **Passo 1:** O cliente Bob obtém o URL do vídeo (`http://netcinema.com/6Y7B23V`) na página web da `netcinema.com`.\n- **Passo 2:** O cliente tenta resolver `http://netcinema.com/6Y7B23V` através do servidor DNS local do Bob.\n- **Passo 3:** O DNS autoritativo da `netcinema` devolve um redirecionamento/URL na CDN: `http://KingCDN.com/NetC6y&B23V` (não devolve diretamente o IP de conteúdo).\n- **Passos 4 e 5:** O DNS local do Bob resolve `http://KingCDN.com/NetC6y&B23V` junto do **DNS autoritativo da KingCDN**, que escolhe o nó adequado e devolve o endereço IP do servidor `KingCDN` que aloja o vídeo.\n- **Passo 6:** Bob envia o pedido HTTP diretamente ao endereço IP do servidor `KingCDN` e recebe o vídeo em streaming.\n- *Papel dos dois DNS autoritativos:* O DNS da `netcinema` delega a entrega para o domínio da CDN, permitindo ao DNS autoritativo da `KingCDN` selecionar dinamicamente o servidor CDN mais próximo ou menos congestionado para a localização do Bob.\n\n**2. Arquitetura Netflix (4 passos):**\n- **Servidores de registo e contabilidade da Netflix (plano de controlo/gestão):**\n  - *Passo 1:* Bob gere a sua conta Netflix.\n  - *Passo 2:* Bob navega no catálogo de vídeos Netflix.\n  - *Passo 3:* É devolvido ao cliente o ficheiro **manifest** para o vídeo solicitado.\n- **Amazon Cloud (preparação/ingestão):** Codifica e carrega cópias de **múltiplas versões** (taxas) do vídeo para os servidores CDN distribuídos.\n- **Servidores CDN distribuídos (plano de dados):**\n  - *Passo 4:* O servidor CDN selecionado entrega diretamente o **streaming DASH** ao cliente do Bob, com base no manifest obtido no passo 3.\n\n**CRITÉRIOS DE CORREÇÃO — 20 pontos:**\n- Passos 1–6 corretos do fluxo NetCinema/KingCDN: 7 pontos.\n- Explicação da função da delegação entre DNS autoritativo da NetCinema e DNS autoritativo da KingCDN: 4 pontos.\n- Identificação dos 3 componentes Netflix (registo/contabilidade, Amazon Cloud, CDN) e respetivos passos 1–4: 6 pontos.\n- Síntese da separação entre plano de controlo/manifesto, ingestão multi-versão e entrega DASH: 3 pontos.",
+        "en": "MODEL ANSWER:\n\n**1. NetCinema / KingCDN Trace (6 steps):**\n- **Step 1:** Bob's client obtains the video URL (`http://netcinema.com/6Y7B23V`) from `netcinema.com`'s web page.\n- **Step 2:** Bob's client sends a DNS resolution request for `netcinema.com/6Y7B23V` via Bob's local DNS server.\n- **Step 3:** `netcinema`'s authoritative DNS returns the CDN URL `http://KingCDN.com/NetC6y&B23V` (instead of a content IP).\n- **Steps 4 & 5:** Bob's local DNS resolves `KingCDN.com/NetC6y&B23V` via **`KingCDN`'s authoritative DNS**, which returns the IP address of the `KingCDN` server storing the video.\n- **Step 6:** Bob requests the video from the `KingCDN` server and streams it over HTTP.\n- *Role of two authoritative DNS systems:* `netcinema`'s DNS delegates delivery to the CDN domain, enabling `KingCDN`'s authoritative DNS to dynamically select the closest or least congested edge server for Bob.\n\n**2. Netflix Architecture (4 steps):**\n- **Netflix registration & accounting servers (control plane):**\n  - *Step 1:* Bob manages his Netflix account.\n  - *Step 2:* Bob browses Netflix video catalog.\n  - *Step 3:* The manifest file for the requested video is returned to Bob's client.\n- **Amazon Cloud (encoding & distribution):** Uploads copies of **multiple versions** of videos to distributed CDN servers.\n- **Distributed CDN servers (data plane):**\n  - *Step 4:* The selected CDN server delivers **DASH streaming** directly to Bob's client using the manifest from Step 3.\n\n**GRADING CRITERIA — 20 points:**\n- Accurate 6-step NetCinema/KingCDN trace: 7 points.\n- Explaining delegation between `netcinema` authoritative DNS and `KingCDN` authoritative DNS: 4 points.\n- Identifying all 3 Netflix components (registration/accounting, Amazon Cloud, CDN) and Steps 1–4: 6 points.\n- Explaining separation of control/manifest, multi-version cloud ingestion, and DASH edge streaming: 3 points."
+      },
+      "explanation": {
+        "pt": "Avalia o domínio do redirecionamento DNS autoritativo em CDNs e da separação de planos numa plataforma de streaming à escala global.",
+        "en": "Assesses mastery of CDN authoritative DNS redirection and control/data plane separation in large-scale streaming."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Considere um serviço multimédia Over-the-Top (OTT) com rede overlay aplicacional constituída pelos nós `O1..O11` sobre uma rede IP underlay `n1..n23`. O servidor `S1` corre em `O1` (ligado a `O2`), o nó `O2` ramifica-se para os clientes `C1` (via `O3 -> O4`), `C2` (via `O7 -> O8`) e para `O5` (servindo `C4` e `C5`), e existem ligações virtuais entre pares de vizinhos como `O3-O5` suportada pelos saltos underlay `n9 <-> n5 <-> n2`.",
+        "en": "Consider an Over-the-Top (OTT) multimedia service using an application-layer overlay network of nodes `O1..O11` atop an IP underlay `n1..n23`. Server `S1` runs on `O1` (connected to `O2`), `O2` branches toward clients `C1` (via `O3 -> O4`), `C2` (via `O7 -> O8`), and toward `O5` (serving `C4` and `C5`), with neighbour virtual links such as `O3-O5` mapped over underlay hops `n9 <-> n5 <-> n2`."
+      },
+      "question": {
+        "pt": "Explique: (1) como o overlay (`O1..O11`) se mapeia sobre a rede IP underlay (`n1..n23`) e porque em redes reais os nós overlay devem correr em sistemas finais e não em routers do núcleo; (2) como funcionam o bootstrapper, a inundação controlada e a ativação de rotas para construir entradas `{ Fluxo, Origem, Métrica, Destinos, Estado }`; e (3) como o encaminhamento no nó `O2` evita tráfego duplicado em `O1-O2` e supera a solução ingénua de 5 ligações unicast diretas ao servidor `S1`.",
+        "en": "Explain: (1) how the overlay (`O1..O11`) maps onto the IP underlay (`n1..n23`) and why real deployments place overlay nodes on end systems rather than core routers; (2) how bootstrapping, controlled flooding, and route activation build `{ Flow, Origin, Metric, Destinations, State }` tables; and (3) how forwarding at `O2` eliminates duplicate traffic on `O1-O2` compared to naïve 5 direct unicast connections to `S1`."
+      },
+      "solution": {
+        "pt": "RESPOSTA-MODELO:\n\n**1. Relação Overlay vs Underlay e Princípio Fim-a-Fim:**\n- Os nós overlay (`O1..O11`) são aplicações em execução sobre máquinas da rede IP de suporte (`n1..n23`), com muito menos nós e ligações do que o underlay.\n- Cada ligação virtual (ex.: `O3-O5`) é na realidade uma conexão de transporte (TCP ou UDP) que atravessa múltiplos saltos físicos/IP do underlay (ex.: `n9 <-> n5 <-> n2`).\n- **Sistemas finais vs núcleo:** Em redes reais, switches e routers são dispositivos dedicados que não correm aplicações genéricas de utilizador (princípio fim-a-fim); assim, os nós overlay devem residir apenas em sistemas finais.\n\n**2. Bootstrapper, Inundação Controlada e Ativação de Rotas:**\n- **Arranque (bootstrapper):** Ao iniciar, um nó contacta um nó conhecido/bootstrapper (por ex., o servidor de streaming) para se registar e receber uma lista de $X$ vizinhos, mantendo conexões ativas e monitorizadas.\n- **Inundação controlada:** O servidor envia anúncios periódicos com ID do fluxo e métrica (saltos ou atraso). Cada nó reenvia cada anúncio apenas uma vez, nunca o devolvendo pela ligação de entrada e atualizando a métrica antes de reenviar — evitando ciclos infinitos.\n- **Tabela por fluxo e ativação:** As entradas `{ Fluxo, Origem, Métrica, Destinos, Estado }` começam **inativas**. Quando um cliente pretende a stream, envia uma mensagem de ativação seguindo o campo `Origem` no percurso inverso até ao servidor (ou a um nó já ativo), mudando o estado para **ativa** apenas nos ramos necessários.\n\n**3. Eliminação de Tráfego Duplicado e Escalabilidade (`O2`):**\n- Na abordagem ingénua, `S1` (`O1`) teria de abrir 5 fluxos unicast independentes para os 5 clientes (`C1..C5`), saturando a ligação de saída do servidor e links partilhados.\n- Com multicast aplicacional no overlay, `O2` possui a entrada `{ Fluxo: F, Origem: O1, Métrica: 1, Destinos: O7, O3, Estado: ativa }`: recebe **uma única cópia** do fluxo pela ligação partilhada `O1-O2` e replica-a apenas nos pontos de ramificação (`O2-O3` para `C1` e `O2-O7` para `C2`), poupando largura de banda no servidor e contornando limitações de multicast IP nativo na Internet pública.\n\n**CRITÉRIOS DE CORREÇÃO — 20 pontos:**\n- Mapeamento overlay/underlay (`O3-O5` sobre `n9-n5-n2` via TCP/UDP) e justificação de sistemas finais: 5 pontos.\n- Papel do bootstrapper e manutenção de vizinhos: 3 pontos.\n- Inundação controlada (regras anti-ciclo e atualização de métrica) + ativação por `Origem`: 6 pontos.\n- Análise da tabela de `O2` (`O1-O2` sem duplicação para `O3`/`O7`) vs solução ingénua de 5 fluxos unicast: 6 pontos.",
+        "en": "MODEL ANSWER:\n\n**1. Overlay vs Underlay Mapping and End-System Placement:**\n- Overlay nodes (`O1..O11`) are user-space applications running atop selected underlay hosts (`n1..n23`), forming a much sparser graph than the IP underlay.\n- Each virtual overlay link (e.g., `O3-O5`) is a TCP or UDP transport connection traversing multiple underlay IP hops (e.g., `n9 <-> n5 <-> n2`).\n- **End systems vs core:** In real networks, routers and switches are dedicated forwarding appliances that do not run generic user applications (end-to-end principle), so overlay nodes should be deployed only on end systems.\n\n**2. Bootstrapping, Controlled Flooding, and Route Activation:**\n- **Bootstrapping:** A joining node contacts a well-known bootstrapper (e.g., streaming server) to announce itself and receive $X$ neighbours, maintaining active monitored transport links.\n- **Controlled flooding:** The server sends periodic route announcements carrying flow ID and metric (hop count or delay). Each node forwards each message only once, never sends it back on the incoming connection, and increments/updates the metric before forwarding — preventing loops.\n- **Per-flow tables & activation:** Entries `{ Flow, Origin, Metric, Destinations, State }` start **inactive**. When a client wants the stream, it sends an activation message upstream along each node's `Origin` field, transitioning only required branches to **active**.\n\n**3. Eliminating Duplicate Traffic (`O2`) vs Naïve Unicast:**\n- Without an overlay, `S1` (`O1`) must open 5 separate unicast streams to `C1..C5`, saturating server uplink and shared paths.\n- With `{ Flow: F, Origin: O1, Metric: 1, Destinations: O7, O3, State: active }`, `O2` receives **a single copy** over `O1-O2` and replicates downstream to `O3` (`C1`) and `O7` (`C2`), cutting duplicate link traffic while operating purely at the application layer without native Internet IP multicast.\n\n**GRADING CRITERIA — 20 points:**\n- Overlay-underlay mapping (`O3-O5` over `n9-n5-n2` via TCP/UDP) and end-system rationale: 5 points.\n- Bootstrapper and neighbour maintenance: 3 points.\n- Controlled flooding (loop prevention + metric update) and upstream `Origin` activation: 6 points.\n- `O2` branching replication analysis (`O1-O2` deduplication to `O3`/`O7`) vs naïve 5-unicast: 6 points."
+      },
+      "explanation": {
+        "pt": "Liga o princípio fim-a-fim e os desafios de escalabilidade OTT ao funcionamento completo de uma rede overlay multicast aplicacional.",
+        "en": "Connects the end-to-end principle and OTT scalability challenges to a complete application-layer multicast overlay design."
+      }
+    }
+  ]
+}
