@@ -1,0 +1,769 @@
+{
+  "title": {
+    "pt": "Exame 1 — Fundamentos de Machine Learning, Conceitos e Preparação de Dados",
+    "en": "Exam 1 — Machine Learning Foundations, Concepts and Data Preparation"
+  },
+  "description": {
+    "pt": "Exame teórico progressivo sobre fundamentos de Machine Learning e ciência dos dados: distinção entre dados, informação e conhecimento, programação tradicional versus aprendizagem automática, paradigmas de aprendizagem (Supervisionada, Não-supervisionada e por Reforço), metodologias (CRISP-DM e SEMMA), qualidade e exploração de dados, Feature Scaling, deteção de Outliers, Feature Selection (Filter, Wrapper e Embedded), Missing Values, discretização nominal (Label, One-Hot e Binary Encoding), Binning e Feature Engineering.",
+    "en": "Progressive theoretical exam covering Machine Learning and data science foundations: data vs information vs knowledge, traditional programming vs Machine Learning, learning paradigms (Supervised, Unsupervised, and Reinforcement Learning), methodologies (CRISP-DM and SEMMA), data quality and exploration, Feature Scaling, Outlier detection, Feature Selection (Filter, Wrapper, and Embedded), Missing Values treatment, nominal encoding (Label, One-Hot, and Binary Encoding), Binning, and Feature Engineering."
+  },
+  "createdAt": "2026-12-05",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num ecossistema digital que produz milhões de registos diários, qual é a distinção fundamental entre dados em bruto, informação e conhecimento para a tomada de decisão?",
+        "en": "In a digital ecosystem generating millions of daily records, what is the fundamental distinction between raw data, information, and knowledge for decision-making?"
+      },
+      "options": {
+        "pt": [
+          "Os dados representam modelos preditivos prontos, a informação equivale a ficheiros comprimidos e o conhecimento designa métricas de hardware.",
+          "Os dados são observações brutas isoladas, a informação resulta da sua organização contextualizada e o conhecimento corresponde a padrões acionáveis.",
+          "Os dados exigem interpretação humana direta, a informação exclui qualquer estrutura tabular e o conhecimento restringe-se a regras estáticas manuais.",
+          "Os dados surgem de sensores físicos brutos, a informação provém de tabelas relacionais simples e o conhecimento dispensa validação empírica."
+        ],
+        "en": [
+          "Data consists of ready-made predictive models, information equals compressed files, and knowledge refers to hardware performance metrics.",
+          "Data consists of isolated raw observations, information arises from contextualised organisation, and knowledge represents actionable patterns.",
+          "Data requires direct human interpretation, information excludes any tabular structure, and knowledge is restricted to static manual rules.",
+          "Data originates from raw physical sensors, information comes from simple relational tables, and knowledge requires no empirical validation."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A hierarquia clássico-conceptual distingue **dados** (factos e medições em bruto, ainda sem interpretação), **informação** (dados estruturados, filtrados ou contextualizados que respondem a perguntas descritivas) e **conhecimento** (regras, relações e modelos extraídos que permitem prever ou decidir). Em contextos de *Big Data* e *Information Overload*, a automatização torna-se indispensável porque existem padrões que só emergem em grande escala.",
+        "en": "The conceptual hierarchy distinguishes **data** (raw facts and measurements without interpretation), **information** (structured, filtered, or contextualised data answering descriptive questions), and **knowledge** (extracted rules, relationships, and models enabling prediction or decision-making). In *Big Data* and *Information Overload* contexts, automation is essential because certain patterns only emerge at large scale."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em que difere fundamentalmente o fluxo da Aprendizagem Automática (*Machine Learning*) em comparação com o paradigma da programação tradicional?",
+        "en": "How does the workflow of Machine Learning fundamentally differ from the traditional programming paradigm?"
+      },
+      "options": {
+        "pt": [
+          "A programação tradicional dispensa entrada de dados durante a execução, enquanto o Machine Learning substitui o código por bases de dados estáticas.",
+          "A programação tradicional infere regras estatísticas a partir de amostras, enquanto o Machine Learning executa apenas instruções determinísticas.",
+          "A programação tradicional recebe dados e regras codificadas para gerar resultados, enquanto o Machine Learning infere um modelo a partir de dados.",
+          "A programação tradicional aprende pesos adaptativos por tentativa e erro, enquanto o Machine Learning codifica manualmente cada ramo lógico."
+        ],
+        "en": [
+          "Traditional programming requires no input data at runtime, whereas Machine Learning replaces executable code with static database tables.",
+          "Traditional programming infers statistical rules from samples, whereas Machine Learning executes only deterministic hand-written instructions.",
+          "Traditional programming combines data and coded rules to produce results, whereas Machine Learning infers a model directly from data.",
+          "Traditional programming learns adaptive weights through trial and error, whereas Machine Learning manually hard-codes every logical branch."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na **programação tradicional**, um humano escreve explicitamente o programa (regras) que processa os dados para produzir resultados. Em **Machine Learning**, fornecemos dados (e, no caso supervisionado, os resultados esperados) ao algoritmo de aprendizagem para construir automaticamente um **modelo**; posteriormente, esse modelo recebe novos dados e gera previsões.\n\n```mermaid\nflowchart LR\n    subgraph TP[\"Programação Tradicional\"]\n        direction LR\n        D1[\"Dados\"] --> P[\"Programa (Regras Manuais)\"] --> R1[\"Resultados\"]\n    end\n    subgraph ML[\"Machine Learning (Treino e Inferência)\"]\n        direction LR\n        D2[\"Dados + Resultados\"] --> A[\"Algoritmo ML\"] --> M[\"Modelo\"]\n        D3[\"Novos Dados\"] --> M --> R2[\"Previsões\"]\n    end\n```",
+        "en": "In **traditional programming**, a human explicitly writes the program (rules) that processes data to produce results. In **Machine Learning**, data (and expected results in supervised settings) are fed into a learning algorithm to induce a **model**; afterwards, that model takes new unseen data to generate predictions.\n\n```mermaid\nflowchart LR\n    subgraph TP[\"Traditional Programming\"]\n        direction LR\n        D1[\"Data\"] --> P[\"Program (Manual Rules)\"] --> R1[\"Results\"]\n    end\n    subgraph ML[\"Machine Learning (Training & Inference)\"]\n        direction LR\n        D2[\"Data + Results\"] --> A[\"ML Algorithm\"] --> M[\"Model\"]\n        D3[\"New Data\"] --> M --> R2[\"Predictions\"]\n    end\n```"
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Segundo a formulação clássica de Tom Mitchell, um sistema computacional exibe aprendizagem quando o seu desempenho numa tarefa melhora automaticamente com a experiência acumulada.",
+        "en": "According to Tom Mitchell's classical definition, a computer system exhibits learning when its performance on a task automatically improves with accumulated experience."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Tom Mitchell definiu a aprendizagem automática formalmente através da tripla $(T, P, E)$: um programa aprende com a experiência $E$ relativamente a uma classe de tarefas $T$ e a uma medida de desempenho $P$ se o seu desempenho em $T$, medido por $P$, melhorar com a experiência $E$.",
+        "en": "**True.** Tom Mitchell formally defined machine learning via the triple $(T, P, E)$: a computer program learns from experience $E$ with respect to some class of tasks $T$ and performance measure $P$ if its performance at tasks in $T$, as measured by $P$, improves with experience $E$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Embora as fronteiras não sejam universalmente consensuais, como se distinguem tipicamente os focos principais de *Machine Learning* e *Data Science*?",
+        "en": "Although boundaries lack universal consensus, how do the primary focuses of Machine Learning and Data Science typically differ?"
+      },
+      "options": {
+        "pt": [
+          "Data Science investiga dados para extrair conhecimento em relatórios e apresentações, enquanto Machine Learning produz artefactos de software preditivos.",
+          "Data Science implementa algoritmos de redes neuronais profundas, enquanto Machine Learning redige sobretudo sumários executivos visuais.",
+          "Data Science restringe-se à limpeza manual de folhas de cálculo, enquanto Machine Learning evita usar dados históricos durante a fase de treino.",
+          "Data Science elimina qualquer componente teórica de estatística, enquanto Machine Learning proíbe a implementação de modelos em produção."
+        ],
+        "en": [
+          "Data Science investigates data to extract insights for reports and presentations, whereas Machine Learning builds predictive software artefacts.",
+          "Data Science primarily implements deep neural networks, whereas Machine Learning focuses on drafting visual executive summaries for management.",
+          "Data Science is confined to manual spreadsheet cleaning, whereas Machine Learning avoids using historical data during the training phase.",
+          "Data Science eliminates any statistical theory component, whereas Machine Learning prohibits deploying trained models into production."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Na prática profissional e académica, a **Ciência dos Dados (*Data Science*)** concentra-se na metodologia de investigação sobre dados, análise exploratória, teoria subjacente e extração de significado, tendo como produto final típico relatórios e apresentações de apoio à decisão. Já a **Aprendizagem Automática (*Machine Learning*)** foca-se nas ferramentas e técnicas para construir modelos que aprendem sem programação explícita, entregando tipicamente artefactos de software preditivos.",
+        "en": "In practice, **Data Science** focuses on scientific investigation of data, exploratory analysis, underlying theory, and extracting meaning, typically producing presentations and reports. **Machine Learning** focuses on tools and techniques for constructing models that learn without explicit programming, typically delivering predictive software artefacts."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é o principal compromisso entre Aprendizagem Simbólica e Aprendizagem Não-Simbólica em sistemas de alto risco, como diagnóstico médico ou condução autónoma?",
+        "en": "What is the key trade-off between Symbolic Learning and Non-Symbolic Learning in high-risk domains such as medical diagnosis or autonomous driving?"
+      },
+      "options": {
+        "pt": [
+          "A aprendizagem simbólica ignora qualquer conhecimento prévio, enquanto a não-simbólica proíbe ajustar pesos numéricos durante a otimização.",
+          "A aprendizagem simbólica produz modelos totalmente opacos, enquanto a não-simbólica garante justificações lógicas legíveis em cada passo.",
+          "A aprendizagem simbólica exige milhões de GPUs para treinar, enquanto a não-simbólica opera apenas sobre tabelas lógicas proposicionais.",
+          "A aprendizagem simbólica exige codificação difícil de regras manuais, enquanto a não-simbólica dificulta explicar como a decisão foi alcançada."
+        ],
+        "en": [
+          "Symbolic learning ignores all prior domain knowledge, whereas non-symbolic learning forbids adjusting numerical weights during optimisation.",
+          "Symbolic learning produces completely opaque models, whereas non-symbolic learning guarantees human-readable logical proofs at every step.",
+          "Symbolic learning requires massive GPU clusters to train, whereas non-symbolic learning operates strictly on propositional logic tables.",
+          "Symbolic learning relies on hard manual rule encoding, whereas non-symbolic learning makes it difficult to explain how decisions were reached."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na **Aprendizagem Simbólica**, os passos baseiam-se em representações legíveis por humanos usando lógica e procura: o raciocínio é facilmente explicável, mas codificar manualmente regras e conhecimento escala mal. Na **Aprendizagem Não-Simbólica** (como certas arquiteturas de *Deep Learning*), o modelo aprende representações numéricas eficazes diretamente dos dados, mas a falta de transparência (*black box*) constitui uma limitação crítica em decisões de alto risco.",
+        "en": "In **Symbolic Learning**, reasoning uses human-readable representations, logic, and search: decisions are easy to explain, yet manually encoding rules and knowledge is difficult. In **Non-Symbolic Learning** (such as many *Deep Learning* architectures), models learn numerical representations directly from data, but opacity makes it hard to audit decisions in high-risk applications."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O que distingue formalmente os conjuntos de treino utilizados em Aprendizagem Supervisionada e em Aprendizagem Não-Supervisionada?",
+        "en": "What formally distinguishes the training datasets used in Supervised Learning versus Unsupervised Learning?"
+      },
+      "options": {
+        "pt": [
+          "Na supervisionada apenas se fornecem entradas $x$ sem saída definida, enquanto na não-supervisionada um oráculo corrige todas as previsões.",
+          "Na supervisionada existem pares entrada-alvo $(x, y)$ para aprender $y = f(x)$, enquanto na não-supervisionada existem apenas entradas $x$ sem rótulos.",
+          "Na supervisionada todas as variáveis de entrada têm de ser categóricas, enquanto na não-supervisionada apenas se aceitam séries temporais contínuas.",
+          "Na supervisionada o algoritmo descobre grupos latentes sem objetivo definido, enquanto na não-supervisionada o modelo minimiza erros face a $y$."
+        ],
+        "en": [
+          "Supervised learning provides only unlabelled inputs $x$, whereas unsupervised learning relies on an external oracle correcting every prediction.",
+          "Supervised learning provides input-target pairs $(x, y)$ to learn $y = f(x)$, whereas unsupervised learning provides only inputs $x$ without labels.",
+          "Supervised learning restricts input features to categorical values, whereas unsupervised learning accepts continuous time series.",
+          "Supervised learning discovers latent groups without a target goal, whereas unsupervised learning minimises prediction error against known $y$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em **Aprendizagem Supervisionada**, cada exemplo de treino inclui as variáveis de entrada $x$ e o resultado pretendido $y$, permitindo aprender uma função de mapeamento $y = f(x)$. Em **Aprendizagem Não-Supervisionada**, não existem valores-alvo $y$; o objetivo é modelar a estrutura interna, padrões latentes ou a distribuição dos próprios dados $x$.",
+        "en": "In **Supervised Learning**, each training observation pairs input features $x$ with a known target value $y$, enabling the algorithm to learn a mapping $y = f(x)$. In **Unsupervised Learning**, target labels $y$ are absent; the goal is to model the underlying structure, latent groupings, or probability distribution of $x$."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A Aprendizagem por Reforço (*Reinforcement Learning*) equivale à Aprendizagem Supervisionada porque recebe em cada passo o rótulo exato da ação ótima fornecido por um supervisor externo.",
+        "en": "Reinforcement Learning is equivalent to Supervised Learning because an external supervisor provides the exact optimal action label at every time step."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Em *Reinforcement Learning* não existe um supervisor que forneça os rótulos exatos dos resultados pretendidos (como na aprendizagem supervisionada), nem há ausência total de feedback (como na não-supervisionada). O agente aprende através de sinais escalares de **recompensa ou penalização** gerados após avaliar o impacto das suas próprias ações no ambiente.",
+        "en": "**False.** In *Reinforcement Learning*, there is no supervisor supplying exact target labels (unlike Supervised Learning), nor a complete absence of outcome feedback (unlike Unsupervised Learning). Instead, an agent learns via scalar **reward or penalty** signals evaluating how good or bad its produced actions were."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Dentro da Aprendizagem Supervisionada, qual dos cenários seguintes corresponde respetivamente a um problema de **Classificação** e a um problema de **Regressão**?",
+        "en": "Within Supervised Learning, which pair of scenarios corresponds respectively to a **Classification** problem and a **Regression** problem?"
+      },
+      "options": {
+        "pt": [
+          "Segmentação de clientes sem rótulos e redução de dimensionalidade de imagens.",
+          "Previsão da temperatura diária e estimativa da esperança média de vida.",
+          "Deteção de fraude bancária e previsão do preço de venda de um imóvel.",
+          "Navegação autónoma de um robô por recompensas e jogo estratégico em tempo real."
+        ],
+        "en": [
+          "Unlabelled customer segmentation and dimensionality reduction of image vectors.",
+          "Forecasting daily ambient temperature and estimating average life expectancy.",
+          "Bank fraud detection and predicting the selling price of a residential property.",
+          "Autonomous robot navigation via rewards and real-time strategic gameplay."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na **Classificação**, a variável-alvo $y$ assume valores discretos ou categorias (ex.: fraude vs. legítima, diagnóstico médico, fidelização). Na **Regressão**, a variável-alvo $y$ é contínua (ex.: preço de imóvel, temperatura, esperança média de vida). Segmentação e redução são não-supervisionadas, enquanto navegação por recompensas e jogos baseados em tentativa-e-erro pertencem tipicamente ao *Reinforcement Learning*.",
+        "en": "In **Classification**, the target variable $y$ is discrete/categorical (e.g., fraud vs legitimate, medical diagnosis). In **Regression**, the target variable $y$ is continuous (e.g., property price, temperature, life expectancy). Unlabelled segmentation and dimensionality reduction are unsupervised, while reward-based navigation and gameplay typically fall under *Reinforcement Learning*."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num projeto sem variável-alvo $y$, pretende-se simultaneamente descobrir grupos naturais de clientes com hábitos semelhantes e identificar pares de produtos frequentemente comprados em conjunto. Que duas categorias não-supervisionadas correspondem a estes objetivos?",
+        "en": "In a project without a target variable $y$, the goal is both to discover natural customer groups with similar habits and to identify product pairs frequently bought together. Which two unsupervised categories match these goals?"
+      },
+      "options": {
+        "pt": [
+          "Classificação multiclasse para segmentar clientes e Interpolação linear para ligar transações históricas.",
+          "Regressão para agrupar perfis contínuos e Classificação binária para prever a probabilidade de compra conjunta.",
+          "Redução de dimensionalidade para rotular classes e Aprendizagem por Reforço para penalizar cestos vazios.",
+          "Clustering (segmentação) para formar grupos coerentes e Associação para extrair regras entre comportamentos coocorrentes."
+        ],
+        "en": [
+          "Multiclass Classification to segment customers and linear Interpolation to link historical transaction logs.",
+          "Regression to group continuous profiles and binary Classification to predict the probability of joint purchases.",
+          "Dimensionality reduction to assign class labels and Reinforcement Learning to penalise empty shopping baskets.",
+          "Clustering (segmentation) to form coherent groups and Association to discover rules linking co-occurring behaviours."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A Aprendizagem Não-Supervisionada divide-se tipicamente em três grandes famílias: **Clustering** (organizar registos em grupos coerentes por similaridade), **Redução de Dimensionalidade** (comprimir ou decompor o espaço de atributos preservando estrutura) e **Associação** (identificar regras de coocorrência, como clientes que compram produtos biológicos raramente comprarem charcutaria).",
+        "en": "Unsupervised Learning is typically divided into three main categories: **Clustering** (organising observations into coherent groups), **Dimensionality Reduction** (compressing or decomposing features into fewer components), and **Association** (extracting rules linking co-occurring behaviours, such as customers buying organic goods rarely buying processed meats)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No contexto de *Reinforcement Learning*, qual é a diferença concetual entre os métodos **Q-Learning** e **SARSA** ao atualizar os valores das ações?",
+        "en": "In Reinforcement Learning, what is the conceptual difference between **Q-Learning** and **SARSA** when updating action values?"
+      },
+      "options": {
+        "pt": [
+          "O Q-Learning assume que seguirá a política ótima futura na atualização, enquanto o SARSA considera a política de controlo efetivamente seguida.",
+          "O Q-Learning requer exemplos rotulados por um supervisor humano, enquanto o SARSA descarta completamente sinais numéricos de recompensa.",
+          "O Q-Learning funciona em regressão contínua estacionária, enquanto o SARSA aplica-se diretamente a agrupamento não-supervisionado.",
+          "O Q-Learning atualiza pesos apenas após o término de toda a época histórica, enquanto o SARSA proíbe qualquer exploração do ambiente."
+        ],
+        "en": [
+          "Q-Learning assumes an optimal future policy during updates, whereas SARSA updates values using the actual control policy being followed.",
+          "Q-Learning requires human-labelled supervised examples, whereas SARSA discards scalar reward signals throughout the learning episode.",
+          "Q-Learning operates on stationary continuous regression, whereas SARSA applies directly to unsupervised cluster formation.",
+          "Q-Learning updates weights only after an entire historical epoch finishes, whereas SARSA strictly prohibits exploring the environment."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Ambos são métodos baseados em sinais de recompensa/penalização, mas **Q-Learning** é *off-policy*: assume que, a partir do próximo estado, será seguida a ação ótima (maximizadora), independentemente da ação exploratória escolhida no momento. Já o **SARSA** é *on-policy*: avalia e atualiza o valor das ações considerando a própria política de controlo que o agente está efetivamente a executar (incluindo decisões exploratórias).",
+        "en": "Both methods learn from reward/penalty feedback, yet **Q-Learning** is *off-policy*: it updates action values assuming the optimal greedy policy will be followed from the next state onwards. **SARSA** is *on-policy*: it updates action values according to the actual control policy currently being executed by the agent (including exploratory moves)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque se adotam metodologias estruturadas como **CRISP-DM** ou **SEMMA** (*Sample, Explore, Modify, Model, Assess*) em projetos de extração de conhecimento?",
+        "en": "Why are structured methodologies such as **CRISP-DM** or **SEMMA** (*Sample, Explore, Modify, Model, Assess*) adopted in knowledge extraction projects?"
+      },
+      "options": {
+        "pt": [
+          "Forçam uma execução estritamente linear sem retornos entre fases, impedindo ajustes após avaliar o desempenho do modelo.",
+          "Eliminam a necessidade de compreender o domínio de negócio e substituem integralmente a validação de qualidade dos dados.",
+          "Garantem replicabilidade, apoiam o planeamento e incentivam ciclos iterativos entre compreensão, preparação, modelação e avaliação.",
+          "Restringem a escolha algorítmica a árvores de decisão simples para evitar qualquer preparação prévia das variáveis de entrada."
+        ],
+        "en": [
+          "They enforce a strictly linear execution without feedback loops, preventing adjustments after evaluating model performance.",
+          "They eliminate the need to understand the business domain and completely replace data quality assessment steps.",
+          "They ensure replicability, support project planning, and promote iterative cycles across understanding, preparation, modelling, and evaluation.",
+          "They restrict algorithm choices to simple decision trees so that prior input feature preparation becomes unnecessary."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Metodologias como **CRISP-DM** (*Business Understanding, Data Understanding, Data Preparation, Modeling, Evaluation, Deployment*) e **SEMMA** (*Sample, Explore, Modify, Model, Assess*) permitem replicar projetos, estruturar a gestão e incentivar boas práticas. Crucialmente, são processos **iterativos com ciclos de retorno**: problemas descobertos na modelação ou avaliação levam frequentemente a regressar à exploração ou preparação dos dados.",
+        "en": "Methodologies such as **CRISP-DM** (*Business Understanding, Data Understanding, Data Preparation, Modeling, Evaluation, Deployment*) and **SEMMA** (*Sample, Explore, Modify, Model, Assess*) enable project replicability, management, and best practices. Crucially, they are **iterative with feedback loops**: findings during modelling or evaluation frequently send teams back to data understanding or preparation."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Em projetos reais de Ciência dos Dados e Aprendizagem Automática, a limpeza e preparação de dados consomem tipicamente uma fração mínima de tempo comparativamente ao treino de algoritmos.",
+        "en": "In real-world Data Science and Machine Learning projects, data cleaning and preparation typically consume only a negligible fraction of project time compared to training algorithms."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Estudos da área mostram consistentemente que a limpeza, organização e preparação dos dados constituem a tarefa mais demorada (e frequentemente considerada menos agradável) do ciclo de vida, ocupando a maior fatia do esforço total antes de os modelos poderem aprender com qualidade.",
+        "en": "**False.** Industry surveys consistently show that cleaning, organising, and preparing data is the single most time-consuming (and often least enjoyed) part of the pipeline, occupying the majority of total project effort before models can be trained effectively."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Durante a Segunda Guerra Mundial, observou-se que os aviões que regressavam de combate apresentavam mais furos de bala nas pontas das asas e na fuselagem central, e quase nenhuns nos motores. Porque recomendou Abraham Wald reforçar os **motores** em vez das asas?",
+        "en": "During WWII, returning aircraft showed heavy bullet damage on wingtips and central fuselage, and almost none on the engines. Why did Abraham Wald recommend adding armour to the **engines** instead of the wings?"
+      },
+      "options": {
+        "pt": [
+          "As asas eram irrelevantes para a sustentação aerodinâmica, pelo que quaisquer impactos nessas zonas constituíam apenas ruído aleatório.",
+          "Os dados sofriam de viés de sobrevivência: os aviões atingidos nos motores não regressavam para integrar a amostra observada.",
+          "A amostra continha registos duplicados dos mesmos voos, inflacionando artificialmente a contagem de danos nas asas e fuselagem.",
+          "O peso da blindagem nos motores reduzia a variância estatística dos sensores de altitude durante manobras evasivas."
+        ],
+        "en": [
+          "The wings were irrelevant to aerodynamic lift, meaning bullet holes in those regions represented pure random measurement noise.",
+          "The data suffered from survivorship bias: aircraft struck in the engines did not return to be included in the observed sample.",
+          "The dataset contained duplicated records of identical flights, artificially inflating damage counts along the wings and fuselage.",
+          "Adding armour to the engines reduced statistical variance in altitude sensor readings during evasive combat manoeuvres."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Este exemplo clássico ilustra o **viés de sobrevivência (*survivorship bias*)** na qualidade de dados: analisar apenas os casos que sobreviveram ao processo de seleção cria uma falsa imagem da realidade. Os aviões com impactos nas asas conseguiam regressar, ao passo que os atingidos nos motores eram abatidos e ficavam ausentes do conjunto de dados (*missing observations* críticas).",
+        "en": "This classic example illustrates **survivorship bias** in data quality: analysing only the instances that survived a selection process distorts reality. Planes hit in the wings could still fly home, whereas planes hit in the engines crashed and were systematically missing from the observed dataset."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num conjunto de dados recolhido por sensores industriais, observam-se: (I) valores corrompidos por interferência elétrica ligeira e (II) uma medição isolada dez vezes superior ao máximo físico possível do equipamento. Como se classificam respetivamente (I) e (II)?",
+        "en": "In a dataset collected from industrial sensors, an analyst observes: (I) values slightly distorted by electrical interference and (II) an isolated reading ten times higher than the equipment's physical maximum. How are (I) and (II) classified respectively?"
+      },
+      "options": {
+        "pt": [
+          "(I) Discretização por *Binning* e (II) Padronização Z-score aplicada antes da recolha experimental.",
+          "(I) Registo duplicado por fusão de tabelas e (II) Valor ausente (*Missing Value*) por falha de privacidade.",
+          "(I) Atributo nominal não ordenado e (II) Variável dependente contínua com distribuição estritamente uniforme.",
+          "(I) Ruído (*Noise*) por distorção do sinal original e (II) *Outlier* por desvio extremo face às restantes observações."
+        ],
+        "en": [
+          "(I) Binning discretisation and (II) Z-score standardisation applied prior to experimental data acquisition.",
+          "(I) Duplicated record from table merging and (II) Missing Value caused by sensitive data redaction.",
+          "(I) Unordered nominal attribute and (II) Continuous dependent target variable following a uniform distribution.",
+          "(I) Noise caused by distortion of original readings and (II) Outlier deviating drastically from other observations."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "**Ruído (*Noise*)** corresponde a modificações ou distorções nos registos originais causadas por limitações tecnológicas, erros de sensor ou erro humano. Um **Outlier** é um ponto de dados que difere significativamente das restantes observações. Já *Missing Values* são campos indisponíveis e registos duplicados resultam de entradas repetidas ou oriundas de múltiplas fontes.",
+        "en": "**Noise** refers to modifications or distortions of original records due to technological limits, sensor inaccuracies, or human error. An **Outlier** is an observation differing significantly from the rest of the data. By contrast, missing values are unavailable fields and duplicated records stem from repeated entries across sources."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare a **programação tradicional** com os três principais paradigmas de **Machine Learning** (Supervisionado, Não-supervisionado e por Reforço) quanto às entradas fornecidas, ao mecanismo de aprendizagem e ao resultado produzido. Justifique ainda por que razão metodologias iterativas como o **CRISP-DM** são essenciais na condução destes projetos.",
+        "en": "Compare **traditional programming** with the three main **Machine Learning** paradigms (Supervised, Unsupervised, and Reinforcement Learning) regarding inputs provided, learning mechanism, and output produced. Also explain why iterative methodologies such as **CRISP-DM** are essential in managing these projects."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Programação Tradicional vs. Machine Learning:**\n   - Na programação tradicional, um programador codifica manualmente regras explícitas (`Programa`) que recebem `Dados` e produzem `Resultados`.\n   - Em *Machine Learning*, os algoritmos são orientados aos dados: induzem automaticamente um `Modelo` a partir de exemplos, o qual é depois aplicado a novos dados para gerar previsões.\n\n```mermaid\nflowchart LR\n    subgraph Tradicional[\"Programação Tradicional\"]\n        D1[\"Dados\"] --> P[\"Regras Manuais\"] --> R1[\"Resultados\"]\n    end\n    subgraph ML[\"Machine Learning\"]\n        D2[\"Dados (+ Alvos/Sinais)\"] --> Alg[\"Algoritmo\"] --> Mod[\"Modelo\"]\n        New[\"Novos Dados\"] --> Mod --> Pred[\"Previsões\"]\n    end\n```\n\n2. **Três Paradigmas de ML:**\n   - **Aprendizagem Supervisionada:** recebe pares $(x, y)$ com entradas e rótulos/valores esperados para aprender $y = f(x)$ (Classificação se $y$ é discreto; Regressão se $y$ é contínuo).\n   - **Aprendizagem Não-Supervisionada:** recebe apenas $x$ sem variável-alvo $y$, visando modelar estrutura ou distribuição latente (*Clustering*, Redução de Dimensionalidade, Associação).\n   - **Aprendizagem por Reforço:** não possui supervisor nem rótulos $y$, mas recebe sinais de recompensa/penalização que avaliam quão boas ou más foram as ações produzidas (ex.: Q-Learning, SARSA).\n3. **Papel do CRISP-DM:**\n   - Garante replicabilidade, gestão estruturada e boas práticas (Compreensão do Negócio $\\rightarrow$ Compreensão dos Dados $\\rightarrow$ Preparação $\\rightarrow$ Modelação $\\rightarrow$ Avaliação $\\rightarrow$ Implementação), incorporando **ciclos iterativos de retorno** quando a avaliação revela problemas de qualidade ou formulação nos dados.",
+        "en": "**Model answer and marking criteria:**\n1. **Traditional Programming vs Machine Learning:**\n   - In traditional programming, explicit human-written rules (`Program`) process `Data` to produce `Results`.\n   - In Machine Learning, data-driven algorithms induce a `Model` from examples, which subsequently processes unseen data to output predictions.\n\n```mermaid\nflowchart LR\n    subgraph Traditional[\"Traditional Programming\"]\n        D1[\"Data\"] --> P[\"Manual Rules\"] --> R1[\"Results\"]\n    end\n    subgraph ML[\"Machine Learning\"]\n        D2[\"Data (+ Labels/Signals)\"] --> Alg[\"Algorithm\"] --> Mod[\"Model\"]\n        New[\"New Data\"] --> Mod --> Pred[\"Predictions\"]\n    end\n```\n\n2. **Three ML Paradigms:**\n   - **Supervised Learning:** trained on input-target pairs $(x, y)$ to learn $y = f(x)$ (Classification for discrete targets; Regression for continuous targets).\n   - **Unsupervised Learning:** trained solely on unlabelled inputs $x$ to discover latent structure or distribution (Clustering, Dimensionality Reduction, Association).\n   - **Reinforcement Learning:** lacks target labels $y$ from a supervisor, relying instead on scalar reward/penalty signals evaluating the quality of actions taken (e.g., Q-Learning, SARSA).\n3. **Role of CRISP-DM:**\n   - Provides replicability, planning, and best practices (Business Understanding $\\rightarrow$ Data Understanding $\\rightarrow$ Data Preparation $\\rightarrow$ Modelling $\\rightarrow$ Evaluation $\\rightarrow$ Deployment), explicitly supporting **iterative feedback loops** whenever evaluation uncovers data or framing deficiencies."
+      },
+      "explanation": {
+        "pt": "Uma resposta completa deve distinguir claramente o papel das regras manuais versus indução baseada em dados, caracterizar $(x, y)$, apenas $x$, e sinais de recompensa/penalização, e destacar a natureza iterativa (não estritamente linear) de metodologias como o CRISP-DM.",
+        "en": "A complete answer must clearly contrast hand-coded rules against data-driven induction, distinguish $(x, y)$, unlabelled $x$, and reward/penalty feedback, and highlight the iterative (non-linear) feedback nature of methodologies like CRISP-DM."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num conjunto tabular de preparação para modelação preditiva, tem-se: `CódigoPostal` (etiquetas sem ordem numérica), `Escolaridade` (Básico < Secundário < Superior), `RendimentoAnual` (em euros) e `Aprovado` (alvo a prever). Como se classificam estas componentes?",
+        "en": "In a tabular dataset prepared for predictive modelling, we have: `PostalCode` (labels with no numeric order), `EducationLevel` (Primary < Secondary < Tertiary), `AnnualIncome` (in euros), and `Approved` (target to predict). How are these components classified?"
+      },
+      "options": {
+        "pt": [
+          "Os três primeiros compõem o vetor de entrada $X$ (nominal, ordinal e numérico contínuo) e `Aprovado` é a variável dependente $y$.",
+          "Todos os quatro atributos pertencem à matriz dependente $y$, sendo `RendimentoAnual` o único atributo nominal categórico.",
+          "`CódigoPostal` é numérico contínuo por usar dígitos, `Escolaridade` é nominal sem ordem e `Aprovado` compõe o vetor independente $X$.",
+          "Os três primeiros formam dados puramente não estruturados e `Aprovado` representa um atributo contínuo de dispersão."
+        ],
+        "en": [
+          "The first three form the independent input vector $X$ (nominal, ordinal, and continuous numeric) while `Approved` is the dependent target $y$.",
+          "All four attributes belong to the dependent matrix $y$, with `AnnualIncome` serving as the only nominal categorical feature.",
+          "`PostalCode` is continuous numeric because it uses digits, `EducationLevel` is unordered nominal, and `Approved` belongs to input vector $X$.",
+          "The first three constitute purely unstructured data while `Approved` represents a continuous statistical dispersion feature."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Em dados tabulares (estruturados), as colunas preditoras formam o vetor/matriz de entrada $X$ (**variáveis independentes**) e a coluna a prever forma o alvo/classe $y$ (**variável dependente**). Dentro de $X$, `CódigoPostal` identifica categorias sem ordem aritmética (**nominal**), `Escolaridade` possui hierarquia natural (**ordinal**) e `RendimentoAnual` é **numérico contínuo**. Dados de texto livre, áudio ou imagem seriam não estruturados (ou híbridos quando combinados com metadados tabulares).",
+        "en": "In structured tabular data, predictor columns form the input vector/matrix $X$ (**independent variables**) and the predicted column forms the target/class $y$ (**dependent variable**). Within $X$, `PostalCode` represents unordered labels (**nominal**), `EducationLevel` has an inherent ranking (**ordinal**), and `AnnualIncome` is **continuous numeric**. Free text, audio, or images would be unstructured (or hybrid when combined with tabular fields)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Durante a fase de Exploração de Dados, que ferramentas estatísticas são mais adequadas para avaliar respetivamente: (1) a dependência entre duas variáveis **categóricas** e (2) a associação linear entre pares de variáveis **numéricas** (incluindo com o alvo)?",
+        "en": "During Data Exploration, which statistical tools are best suited to evaluate respectively: (1) dependence between two **categorical** variables and (2) linear association across pairs of **numeric** variables (including with the target)?"
+      },
+      "options": {
+        "pt": [
+          "(1) Matriz de correlação de Pearson e (2) histograma de frequências nominais com moda.",
+          "(1) Tabela de contingência com teste do qui-quadrado ($\\chi^2$) e (2) matriz de correlação.",
+          "(1) Intervalo interquartil (IQR) isolado e (2) teste do qui-quadrado sobre valores contínuos.",
+          "(1) Padronização Z-score e (2) diagramas de Venn para junções relacionais entre tabelas."
+        ],
+        "en": [
+          "(1) Pearson correlation matrix and (2) nominal frequency histogram with mode.",
+          "(1) Contingency table with chi-square ($\\chi^2$) test and (2) correlation matrix.",
+          "(1) Isolated interquartile range (IQR) and (2) chi-square test over raw continuous numbers.",
+          "(1) Z-score standardisation and (2) Venn diagrams for relational table join operations."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Para variáveis **categóricas**, as tabelas de contingência cruzam frequências observadas e o **teste de associação do qui-quadrado ($\\chi^2$)** avalia se os valores de uma categoria dependem dos da outra. Para variáveis **numéricas**, a **matriz de correlação** mede associações lineares (positivas ou negativas) tanto entre atributos independentes (detetando redundância) como entre estes e a variável dependente.",
+        "en": "For **categorical** variables, contingency tables cross-tabulate observed frequencies and the **chi-square ($\\chi^2$) test of association** tests whether one variable depends on another. For **numeric** variables, a **correlation matrix** quantifies linear associations (positive or negative) both among input features (spotting redundancy) and with the target variable."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque é que o **Feature Scaling** (escalamento de atributos) é crítico antes de aplicar algoritmos baseados em métricas de distância, como a distância euclidiana?",
+        "en": "Why is **Feature Scaling** critical before applying algorithms that rely on distance metrics, such as Euclidean distance?"
+      },
+      "options": {
+        "pt": [
+          "Sem escalamento, a distância euclidiana torna-se indefinida quando existem valores inteiros positivos de ordens próximas nos dados.",
+          "Sem escalamento, todas as variáveis categóricas nominais convertem-se automaticamente em valores reais negativos infinitos.",
+          "Sem escalamento, um atributo com amplitude numérica muito superior domina o cálculo da distância, anulando a contribuição dos restantes.",
+          "Sem escalamento, o conjunto de dados perde instantaneamente metade das observações durante o cálculo da matriz de correlação."
+        ],
+        "en": [
+          "Without scaling, Euclidean distance becomes undefined whenever positive integer values of similar magnitude appear in the input matrix.",
+          "Without scaling, all nominal categorical variables automatically convert into infinite negative real values during model training.",
+          "Without scaling, a feature with a much wider numeric range dominates the distance calculation, drowning out the contribution of other features.",
+          "Without scaling, the dataset immediately loses half of its observations while computing the initial correlation matrix."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Se um atributo variar entre $[0, 1]$ (ex.: taxa de juro) e outro variar entre $[10\\,000, 100\\,000]$ (ex.: salário anual), a diferença quadrática na distância euclidiana será esmagadoramente governada pelo salário. Normalizar ou padronizar coloca os atributos em escalas comparáveis para que cada variável contribua proporcionalmente.",
+        "en": "If one feature spans $[0, 1]$ (e.g., interest rate) and another spans $[10\\,000, 100\\,000]$ (e.g., annual salary), squared differences in Euclidean distance will be overwhelmingly governed by salary. Normalising or standardising puts features on comparable scales so each contributes proportionately."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A normalização *Min-Max* transforma todas as observações de um atributo numérico para um intervalo limitado (tipicamente $[0, 1]$) sem exigir que os dados sigam uma distribuição gaussiana.",
+        "en": "Min-Max normalisation rescales all observations of a numeric feature into a bounded interval (typically $[0, 1]$) without requiring the data to follow a Gaussian distribution."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** A fórmula $z = \\frac{x - \\min(x)}{\\max(x) - \\min(x)}(b - a) + a$ projeta linearmente qualquer distribuição para $[a, b]$ (por omissão $[0, 1]$), sendo particularmente usada quando não se assume uma distribuição gaussiana bem comportada.",
+        "en": "**True.** The formula $z = \\frac{x - \\min(x)}{\\max(x) - \\min(x)}(b - a) + a$ linearly maps any distribution onto $[a, b]$ (default $[0, 1]$), making it suitable when observations do not follow a well-behaved Gaussian distribution."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a amostra numérica de um atributo $X = [2, 4, 4, 4, 5, 5, 7, 9]$, cuja média é $\\mu = 5$ e cujo desvio-padrão populacional é $\\sigma = 2$.",
+        "en": "Consider the numeric feature sample $X = [2, 4, 4, 4, 5, 5, 7, 9]$, whose mean is $\\mu = 5$ and population standard deviation is $\\sigma = 2$."
+      },
+      "question": {
+        "pt": "Qual é o par de valores transformados para a observação $x_i = 7$ aplicando, respetivamente, **Normalização Min-Max** no intervalo $[0, 1]$ e **Padronização Z-score**?",
+        "en": "What is the pair of transformed values for observation $x_i = 7$ obtained by applying **Min-Max Normalisation** onto $[0, 1]$ and **Z-score Standardisation**, respectively?"
+      },
+      "options": {
+        "pt": [
+          "Min-Max $\\approx 0{,}714$ e Z-score $= 0{,}5$.",
+          "Min-Max $\\approx 0{,}778$ e Z-score $= 2{,}0$.",
+          "Min-Max $\\approx 0{,}286$ e Z-score $= 1{,}0$.",
+          "Min-Max $\\approx 0{,}714$ e Z-score $= 1{,}0$."
+        ],
+        "en": [
+          "Min-Max $\\approx 0.714$ and Z-score $= 0.5$.",
+          "Min-Max $\\approx 0.778$ and Z-score $= 2.0$.",
+          "Min-Max $\\approx 0.286$ and Z-score $= 1.0$.",
+          "Min-Max $\\approx 0.714$ and Z-score $= 1.0$."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Aplicando as definições diretamente:\n- **Normalização Min-Max** em $[0, 1]$: $\\min(X)=2$, $\\max(X)=9$, logo $z_{\\text{minmax}} = \\frac{7 - 2}{9 - 2} = \\frac{5}{7} \\approx 0{,}714$ (note que $\\frac{7}{9}\\approx 0{,}778$ é um erro comum por esquecer de subtrair $\\min(X)$).\n- **Padronização Z-score**: $z = \\frac{x_i - \\mu}{\\sigma} = \\frac{7 - 5}{2} = 1{,}0$.",
+        "en": "Applying the formulas directly:\n- **Min-Max Normalisation** onto $[0, 1]$: $\\min(X)=2$, $\\max(X)=9$, so $z_{\\text{minmax}} = \\frac{7 - 2}{9 - 2} = \\frac{5}{7} \\approx 0.714$ (note that $\\frac{7}{9}\\approx 0.778$ is a common trap from forgetting to subtract $\\min(X)$).\n- **Z-score Standardisation**: $z = \\frac{x_i - \\mu}{\\sigma} = \\frac{7 - 5}{2} = 1.0$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente à deteção e ao tratamento de **Outliers**, qual das afirmações descreve corretamente as estratégias disponíveis e o dilema associado?",
+        "en": "Regarding **Outlier** detection and treatment, which statement accurately describes the available strategies and the associated dilemma?"
+      },
+      "options": {
+        "pt": [
+          "Podem detetar-se por estatística (Z-score, Box Plots), conhecimento de domínio ou modelos; limitá-los (*cap*) preserva o tamanho mas altera a distribuição.",
+          "Detetam-se apenas por inspeção visual em histogramas; removê-los (*drop*) preserva integralmente todas as observações originais no conjunto.",
+          "Detetam-se por regras de domínio ou Z-score; limitá-los (*cap*) elimina registos da tabela mas mantém intacta a variância original exata.",
+          "Detetam-se por modelos supervisionados rotulados; mantê-los sem tratamento estabiliza significativamente as estimativas baseadas em média."
+        ],
+        "en": [
+          "They can be detected via statistics (Z-score, Box Plots), domain knowledge, or models; capping preserves dataset size but alters the distribution.",
+          "They are detected via visual inspection of histograms; dropping them preserves all original sample observations intact in the table.",
+          "They are detected via domain rules or Z-score; capping removes rows from the dataset while preserving the exact original sample variance.",
+          "They are detected using labelled supervised models; leaving them untreated stabilises the estimates of mean-based metrics."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Existem três grandes abordagens para detetar *outliers*: **estatística** (Z-score, Box Plots/IQR), **baseada em conhecimento de domínio** (ex.: excluir salários mensais acima de 1 milhão de euros) e **baseada em modelos** (One-Class SVM, Isolation Forest, Clustering). No tratamento, surge o dilema **Drop vs. Cap**: remover (*drop*) reduz a dimensão da amostra, enquanto limitar ao limiar (*cap*) conserva o número de registos mas distorce a forma real da distribuição.",
+        "en": "There are three main outlier detection strategies: **statistical** (Z-score, Box Plots/IQR), **knowledge-based** (domain bounds, e.g. excluding monthly salaries above 1M €), and **model-based** (One-Class SVM, Isolation Forest, Clustering). Treatment faces the **Drop vs Cap dilemma**: dropping shrinks dataset size, whereas capping preserves sample count at the cost of altering the data distribution."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Optar por limitar valores extremos (*capping*) em vez de eliminar os registos (*dropping*) preserva o tamanho da amostra sem causar qualquer alteração na distribuição estatística dos dados.",
+        "en": "Choosing to cap extreme outlier values instead of dropping those records preserves dataset size without causing any change to the statistical distribution of the data."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Embora o *capping* evite perder linhas de dados (preservando o tamanho da amostra), acumular valores extremos nos limites definidos altera a forma real da distribuição, a variância e os quantis da variável.",
+        "en": "**False.** Although capping avoids discarding rows (preserving dataset size), clamping extreme observations onto boundary thresholds alters the true shape, variance, and tails of the data distribution."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na fase de **Feature Selection** baseada em heurísticas estatísticas (*Filter*), qual dos seguintes critérios justifica corretamente a remoção de um atributo?",
+        "en": "In **Feature Selection** based on statistical filter heuristics, which of the following criteria correctly justifies removing a feature?"
+      },
+      "options": {
+        "pt": [
+          "Correlação elevada com a variável-alvo $y$, baixo número de valores nulos e elevada dependência estatística no teste do qui-quadrado.",
+          "Percentagem de valores ausentes acima de um limiar, desvio-padrão muito baixo, forte assimetria ou correlação muito elevada com outro atributo.",
+          "Variância equilibrada entre categorias, ausência de registos duplicados e distribuição aproximadamente simétrica em torno da média.",
+          "Desvio-padrão elevado após padronização Z-score e independência total face às restantes variáveis preditoras de entrada $X$."
+        ],
+        "en": [
+          "Strong correlation with the target variable $y$, low missingness rate, and high statistical dependence under the chi-square test.",
+          "Missing value percentage above a threshold, very low standard deviation, severe skewness, or very high correlation with another feature.",
+          "Balanced variance across categories, absence of duplicated rows, and an approximately symmetric distribution around the sample mean.",
+          "High standard deviation after Z-score standardisation and complete independence from all other input predictor features in $X$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Remover atributos irrelevantes ou redundantes reduz o *Overfitting* (menos decisões baseadas em ruído), diminui a complexidade/tempo de treino e pode melhorar a exatidão. Critérios típicos de filtragem (*Filter*) incluem: excesso de *missing values*, baixo desvio-padrão (atributo quase constante), forte assimetria (*skewed*), ou correlação elevada entre pares de atributos (redundância). Pelo contrário, forte correlação ou dependência $\\chi^2$ com o alvo $y$ indica relevância preditiva!",
+        "en": "Removing irrelevant or redundant features reduces *Overfitting* (fewer noise-driven splits), lowers model complexity/training time, and can improve accuracy. Typical filter criteria for removal include excessive missing values, very low standard deviation (near-constant feature), severe skewness, or high inter-feature correlation (redundancy). Conversely, strong correlation or $\\chi^2$ dependence with the target $y$ indicates predictive usefulness!"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em redução de dimensionalidade, o que caracteriza a **Análise de Componentes Principais (PCA)** face aos métodos que apenas selecionam um subconjunto dos atributos originais?",
+        "en": "In dimensionality reduction, what characterises **Principal Component Analysis (PCA)** compared to methods that simply select a subset of original features?"
+      },
+      "options": {
+        "pt": [
+          "O PCA funciona apenas como método supervisionado que descarta componentes sem variância utilizando diretamente os rótulos $y$ do alvo.",
+          "O PCA elimina colunas categóricas nominais sem combinar atributos numéricos, mantendo intactos todos os eixos originais.",
+          "O PCA projeta os dados num número menor de componentes combinados tentando preservar o máximo de informação, sendo muito usado para visualização.",
+          "O PCA escolhe um subconjunto ótimo de colunas originais treinando repetidamente classificadores por procura sequencial progressiva."
+        ],
+        "en": [
+          "PCA operates strictly as a supervised selector that discards zero-variance components by directly inspecting target class labels $y$.",
+          "PCA drops nominal categorical columns without combining numeric features, leaving all original coordinate axes completely unchanged.",
+          "PCA projects data onto fewer combined components while aiming to retain maximal information, and is widely used to visualise high-dimensional data.",
+          "PCA picks an optimal subset of original columns by repeatedly training classifiers through sequential forward search iterations."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Enquanto a seleção de atributos (*Feature Selection*) escolhe um subconjunto das colunas originais, o **PCA** transforma o espaço original num novo conjunto reduzido de componentes principais (extração/projeção), reduzindo a dimensão sem perder demasiada informação e permitindo visualizar dados de alta dimensionalidade em 2D ou 3D.",
+        "en": "Whereas *Feature Selection* picks a subset of original columns, **PCA** transforms the feature space into fewer principal components (feature extraction/projection), lowering dimensionality without losing too much information and making high-dimensional data easy to visualise."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como operam os métodos **Wrapper** na seleção de atributos (como *Sequential Forward Selection* e *Sequential Backward Selection*)?",
+        "en": "How do **Wrapper** methods operate in feature selection (such as *Sequential Forward Selection* and *Sequential Backward Selection*)?"
+      },
+      "options": {
+        "pt": [
+          "Adicionam termos de penalização direta aos pesos dentro da função de custo para anular coeficientes irrelevantes numa única passagem de treino.",
+          "Calculam apenas estatísticas univariadas independentes do modelo (como variância ou qui-quadrado) antes de iniciar qualquer fase de treino.",
+          "Executam uma transformação ortogonal não supervisionada das variáveis para reduzir o espaço dimensional sem treinar classificadores.",
+          "Tratam a escolha de atributos como um problema de procura, avaliando e comparando diferentes subconjuntos através do desempenho real de um algoritmo ML."
+        ],
+        "en": [
+          "They add direct penalty terms to weights inside the objective function to zero out irrelevant coefficients within a single training pass.",
+          "They compute model-independent univariate statistics (such as variance or chi-square) prior to initiating any model training phase.",
+          "They perform an unsupervised orthogonal transformation of variables to compress dimensionality without training any classifier.",
+          "They frame feature selection as a search problem, evaluating and comparing candidate subsets using the actual performance of an ML algorithm."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Os métodos **Wrapper** envolvem um algoritmo de ML no ciclo de procura: na **Sequential Forward Selection (SFS)** começa-se com o conjunto vazio $\\emptyset$ e adiciona-se iterativamente o atributo que mais melhora o desempenho do classificador; na **Sequential Backward Selection (SBS)** parte-se de todos os atributos e remove-se iterativamente o que menos prejudica (ou mais melhora) o modelo.\n\n```mermaid\nflowchart TD\n    subgraph SFS[\"Sequential Forward Selection\"]\n        S0[\"Conjunto Vazio\"] --> S1[\"Testa +1 atributo via ML\"] --> S2[\"Mantém melhor conjunto e repete\"]\n    end\n    subgraph SBS[\"Sequential Backward Selection\"]\n        B0[\"Todos os Atributos\"] --> B1[\"Testa -1 atributo via ML\"] --> B2[\"Remove menos útil e repete\"]\n    end\n```",
+        "en": "**Wrapper** methods wrap an ML algorithm inside the feature-search loop: **Sequential Forward Selection (SFS)** starts from $\\emptyset$ and greedily adds whichever feature improves classifier performance most; **Sequential Backward Selection (SBS)** starts with all features and greedily removes whichever feature hurts performance least (or helps most).\n\n```mermaid\nflowchart TD\n    subgraph SFS[\"Sequential Forward Selection\"]\n        S0[\"Empty Set\"] --> S1[\"Evaluate +1 feature via ML\"] --> S2[\"Keep best subset & repeat\"]\n    end\n    subgraph SBS[\"Sequential Backward Selection\"]\n        B0[\"All Features\"] --> B1[\"Evaluate -1 feature via ML\"] --> B2[\"Drop least useful & repeat\"]\n    end\n```"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O que distingue os métodos **Embedded** de seleção de atributos — ilustrados pela regularização em regressão **Lasso** — relativamente aos métodos *Filter* e *Wrapper*?",
+        "en": "What distinguishes **Embedded** feature selection methods — illustrated by **Lasso** regularisation — from *Filter* and *Wrapper* methods?"
+      },
+      "options": {
+        "pt": [
+          "A seleção ocorre antes de qualquer modelo ser escolhido, recorrendo unicamente a matrizes de correlação e limiares fixos de valores nulos.",
+          "A seleção ocorre de forma integrada durante o próprio treino do modelo, restringindo e encolhendo coeficientes de atributos irrelevantes para zero.",
+          "A seleção exige treinar milhares de modelos independentes em força bruta para comparar todos os subconjuntos possíveis após a inferência.",
+          "A seleção converte variáveis contínuas em intervalos discretos manualmente para eliminar a necessidade de ajustar pesos durante o treino."
+        ],
+        "en": [
+          "Selection happens prior to choosing a model, relying on correlation matrices and fixed missing-value thresholds.",
+          "Selection happens built directly into model training by constraining and shrinking coefficients of unimportant features toward zero.",
+          "Selection requires brute-force training of thousands of independent models to compare every possible subset after inference completes.",
+          "Selection manually converts continuous variables into discrete bins so that adjusting numerical weights during training becomes unnecessary."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Os **Embedded Methods** incorporam a seleção de atributos na própria arquitetura e otimização do algoritmo. Na regularização **Lasso**, os coeficientes são constrangidos/encolhidos em direção a zero: se o peso associado a um atributo ficar igual a zero, esse atributo não contribui para as previsões e é efetivamente eliminado pelo próprio processo de aprendizagem.",
+        "en": "**Embedded Methods** integrate feature selection directly into the algorithm's training mechanism. In **Lasso** regularisation, parameter estimates are constrained and shrunk toward zero: whenever a feature's weight becomes zero, it carries zero importance and is automatically discarded during training."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare as três famílias de seleção de atributos — **Filter**, **Wrapper** (*Sequential Forward/Backward Selection*) e **Embedded** — relativamente ao acoplamento ao modelo preditivo, ao custo computacional e à capacidade de capturar interações entre atributos. Inclua um diagrama estrutural do funcionamento de *Forward* vs. *Backward Selection*.",
+        "en": "Compare the three families of feature selection — **Filter**, **Wrapper** (*Sequential Forward/Backward Selection*), and **Embedded** — in terms of coupling with the predictive model, computational cost, and ability to capture feature interactions. Include a structural diagram contrasting *Forward* vs *Backward Selection*."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Filter Methods:**\n   - *Mecanismo:* avaliam propriedades intrínsecas dos dados (percentagem de *missing values*, desvio-padrão, assimetria, teste $\\chi^2$, correlação) independentemente de qualquer classificador.\n   - *Prós/Contras:* custo computacional muito baixo e boa escalabilidade, mas ignoram o algoritmo final e podem falhar interações multivariadas entre atributos.\n2. **Wrapper Methods (SFS / SBS):**\n   - *Mecanismo:* formulam a seleção como procura de subconjuntos avaliada diretamente pelo desempenho do modelo ML.\n   - *Prós/Contras:* capturam interações específicas para o modelo escolhido, mas têm custo computacional elevado por treinarem repetidamente o modelo.\n\n```mermaid\nflowchart LR\n    subgraph Forward[\"Sequential Forward Selection (SFS)\"]\n        direction LR\n        F0[\"{}\"] --> F1[\"{f_best1}\"] --> F2[\"{f_best1, f_best2}\"] --> Fk[\"Subconjunto K\"]\n    end\n    subgraph Backward[\"Sequential Backward Selection (SBS)\"]\n        direction LR\n        B0[\"Todas as features\"] --> B1[\"Remove pior f_worst1\"] --> B2[\"Remove pior f_worst2\"] --> Bk[\"Subconjunto K\"]\n    end\n```\n\n3. **Embedded Methods:**\n   - *Mecanismo:* a seleção faz parte do próprio treino (ex.: regularização *Lasso* que encolhe pesos irrelevantes para zero, ou critérios internos de divisão).\n   - *Prós/Contras:* integram-se no modelo com custo muito inferior ao dos *Wrappers*, mantendo sensibilidade à utilidade real das variáveis.",
+        "en": "**Model answer and marking criteria:**\n1. **Filter Methods:**\n   - *Mechanism:* evaluate intrinsic statistical data properties (missingness rate, standard deviation, skewness, $\\chi^2$ test, correlation) independently of any classifier.\n   - *Trade-offs:* very low computational cost and high scalability, but ignore the target model's inductive bias and can miss multivariate feature interactions.\n2. **Wrapper Methods (SFS / SBS):**\n   - *Mechanism:* treat subset selection as a search problem scored directly by the predictive model's performance.\n   - *Trade-offs:* tailor subsets to the exact model and capture interactions, at the expense of high computational cost from repeated model training.\n\n```mermaid\nflowchart LR\n    subgraph Forward[\"Sequential Forward Selection (SFS)\"]\n        direction LR\n        F0[\"{}\"] --> F1[\"{f_best1}\"] --> F2[\"{f_best1, f_best2}\"] --> Fk[\"Subset K\"]\n    end\n    subgraph Backward[\"Sequential Backward Selection (SBS)\"]\n        direction LR\n        B0[\"All features\"] --> B1[\"Drop worst f_worst1\"] --> B2[\"Drop worst f_worst2\"] --> Bk[\"Subset K\"]\n    end\n```\n\n3. **Embedded Methods:**\n   - *Mechanism:* feature selection is built directly into training (e.g., *Lasso* regularisation shrinking irrelevant feature weights to zero).\n   - *Trade-offs:* account for model structure at a fraction of *Wrapper* computational cost."
+      },
+      "explanation": {
+        "pt": "Avalie se a resposta contrasta claramente: independência do modelo nos *Filters*, ciclo de procura + treino repetido nos *Wrappers* (SFS crescente vs. SBS decrescente) e regularização/pesos nulos integrados nos *Embedded*.",
+        "en": "Check that the response clearly contrasts model-independence in *Filters*, search-plus-retraining loops in *Wrappers* (bottom-up SFS vs top-down SBS), and integrated weight shrinkage in *Embedded* methods."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa série temporal de temperatura horária, faltam 3 leituras consecutivas às 14h, 15h e 16h; já numa outra coluna de questionário opcional, 85% das linhas estão vazias. Que estratégias de tratamento de **Missing Values** são mais adequadas respetivamente?",
+        "en": "In an hourly temperature time series, 3 consecutive readings are missing at 14:00, 15:00, and 16:00; meanwhile, in an optional survey column, 85% of entries are blank. Which **Missing Values** strategies are most appropriate respectively?"
+      },
+      "options": {
+        "pt": [
+          "Interpolação na série temporal para aproveitar a continuidade local e remoção da coluna de questionário devido à ausência massiva.",
+          "Remoção integral de todas as linhas da série temporal e imputação pela média global na coluna com 85% de ausências.",
+          "Imputação pela média anual na série temporal e criação de máscara constante igual a zero para substituir todas as temperaturas.",
+          "Substituição por valores aleatórios na série temporal e aplicação de *One-Hot Encoding* direto sobre os 85% de células vazias."
+        ],
+        "en": [
+          "Interpolation for the time series to leverage local temporal continuity, and removing the survey column due to overwhelming missingness.",
+          "Dropping all rows around the time-series gap and imputing the global arithmetic mean into the column with 85% missing entries.",
+          "Global annual mean imputation for the time series and replacing every temperature reading with a constant zero mask column.",
+          "Random value substitution in the time series and direct *One-Hot Encoding* applied across the 85% blank survey cells."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Antes de decidir como tratar *Missing Values*, analisa-se o número e a percentagem de valores em falta por atributo. Em séries ordenadas/temporais com lacunas curtas, a **interpolação** estima suavemente os valores entre vizinhos adjacentes; quando uma coluna tem uma percentagem muito elevada de ausências (ex.: 85%), imputar pela média fabricaria quase todos os dados artificialmente, sendo preferível **remover** o atributo. Outras estratégias incluem **média/mediana** (para lacunas numéricas pequenas) ou **máscara (*Mask*)** quando o próprio facto de estar ausente transporta informação útil.",
+        "en": "Before choosing a *Missing Values* treatment, one first analyses the count and percentage missing per feature. In ordered time series with short gaps, **interpolation** exploits local continuity; when a feature has massive missingness (e.g., 85%), mean imputation would fabricate most values, making **removal** preferable. Other strategies include **mean/median** imputation (for modest numeric gaps) and **masking** when missingness itself is informative."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Aplicar *Label Encoding* (0, 1, 2, ...) a categorias nominais sem ordem natural, como géneros cinematográficos (`Adventure`, `Comedy`, `Drama`), pode induzir modelos baseados em distância ou regressão linear a assumir uma relação ordinal artificial entre as categorias.",
+        "en": "Applying *Label Encoding* (0, 1, 2, ...) to unordered nominal categories such as movie genres (`Adventure`, `Comedy`, `Drama`) can mislead distance-based or linear models into assuming an artificial ordinal relationship among categories."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Os números inteiros atribuídos pelo *Label Encoding* ($0 < 1 < 2$) possuem ordem e distância aritmética intrínsecas (como se `Drama = 2` estivesse mais próximo de `Comedy = 1` do que de `Adventure = 0`, ou fosse a sua soma). Modelos matemáticos podem interpretar erroneamente essa relação ordinal inexistente.",
+        "en": "**True.** Integer codes assigned by *Label Encoding* ($0 < 1 < 2$) possess natural ordering and arithmetic distance (implying `Drama = 2` is closer to `Comedy = 1` than to `Adventure = 0`). Machine learning models may erroneously learn from this spurious ordinal structure."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um atributo nominal `Cidade` possui **5.000 categorias distintas** sem relação de ordem. Qual é o problema prático de aplicar *One-Hot Encoding* puro e que alternativa mitiga essa explosão dimensional sem introduzir uma única coluna inteira linear?",
+        "en": "A nominal feature `City` contains **5,000 distinct unordered categories**. What is the practical drawback of pure *One-Hot Encoding*, and which alternative mitigates this dimensional explosion without collapsing everything into a single linear integer column?"
+      },
+      "options": {
+        "pt": [
+          "O One-Hot Encoding perde toda a informação das categorias raras; a padronização Z-score sobre texto resolve diretamente a cardinalidade.",
+          "O One-Hot Encoding impõe ordem numérica estrita de 0 a 4999; o Label Encoding elimina completamente qualquer relação ordinal entre cidades.",
+          "O One-Hot Encoding cria 5.000 colunas esparsas (explosão dimensional); o Binary Encoding codifica os índices em bits reduzindo drasticamente as colunas.",
+          "O One-Hot Encoding funciona apenas para atributos contínuos gaussianos; o Binning agrupa as 5.000 cadeias de texto por ordem alfabética."
+        ],
+        "en": [
+          "One-Hot Encoding discards all rare category labels; applying Z-score standardisation directly to strings resolves high cardinality.",
+          "One-Hot Encoding imposes a strict numerical order from 0 to 4999; Label Encoding eliminates every ordinal assumption among cities.",
+          "One-Hot Encoding creates 5,000 sparse columns (dimensionality explosion); Binary Encoding represents category codes in binary bits using far fewer columns.",
+          "One-Hot Encoding applies to Gaussian continuous variables; Binning groups the 5,000 text strings evenly by alphabetical order."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **One-Hot Encoding** resolve a falsa ordenação do *Label Encoding* ao criar uma coluna binária por categoria (`[1,0,0]`, `[0,1,0]`, `[0,0,1]`), mas quando a cardinalidade é muito alta (ex.: 5.000 cidades) gera milhares de colunas esparsas, aumentando memória, latência e risco de *Overfitting*. O **Binary Encoding** converte cada código inteiro em representação binária distribuída por $\\lceil \\log_2(K) \\rceil$ colunas (13 colunas para 5.000 cidades), equilibrando compacidade e separabilidade.",
+        "en": "**One-Hot Encoding** avoids the false ordering of *Label Encoding* by creating one binary indicator column per category, but under high cardinality (e.g., 5,000 cities) it causes a severe dimensionality explosion with sparse columns. **Binary Encoding** converts integer IDs into binary digits across roughly $\\lceil \\log_2(K) \\rceil$ columns (13 columns for 5,000 cities), curbing dimensionality while avoiding a single linear rank."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique o compromisso fundamental da técnica de **Binning / Discretization** (agrupamento de variáveis numéricas em intervalos) quanto à robustez face ao *Overfitting* e à perda de informação. De seguida, dê um exemplo completo de **Feature Engineering** temporal mostrando pelo menos cinco novos atributos úteis extraíveis do registo de criação `2021-10-29 16:30`.",
+        "en": "Explain the fundamental trade-off of **Binning / Discretisation** (grouping continuous numeric data into intervals) regarding robustness against *Overfitting* versus information loss. Then provide a concrete temporal **Feature Engineering** example showing at least five useful features extractable from the timestamp `2021-10-29 16:30`."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Binning / Discretization (Compromisso Robustez vs. Informação):**\n   - *Definição:* consiste em agrupar valores numéricos contínuos em intervalos discretos (*bins*, ex.: faixas etárias `[0-18], [19-35], ...`).\n   - *Vantagem:* suaviza pequenas variações e ruído local, tornando o modelo mais robusto e ajudando a prevenir **Overfitting**.\n   - *Penalização:* sempre que se discretiza uma variável contínua **sacrifica-se informação** (perde-se a resolução fina dentro de cada intervalo), o que pode penalizar o desempenho preditivo quando diferenças subtis importam.\n2. **Feature Engineering a partir de `2021-10-29 16:30`:**\n   - *Objetivo:* criar novos atributos derivados de variáveis em bruto para melhorar a capacidade preditiva dos modelos.\n   - *Atributos extraíveis:*\n     1. **Ano** (`2021`), **Mês** (`10`), **Dia do mês** (`29`);\n     2. **Hora** (`16`) e **Minutos** (`30`);\n     3. **Dia da semana** (sexta-feira);\n     4. **Indicador de fim de semana** (`Is Weekend?` = Não);\n     5. **Indicador de feriado** (`Is Holiday?` = Não, consoante o calendário aplicável).",
+        "en": "**Model answer and marking criteria:**\n1. **Binning / Discretisation (Robustness vs Information Loss Trade-off):**\n   - *Definition:* grouping continuous numeric observations into discrete intervals (*bins*, e.g., age brackets).\n   - *Benefit:* dampens minor local fluctuations and noise, making the model more robust and helping prevent **Overfitting**.\n   - *Cost:* every time continuous values are binned, **information is sacrificed** (fine-grained distinctions within each bin are lost), which can penalise model performance when subtle differences matter.\n2. **Feature Engineering from `2021-10-29 16:30`:**\n   - *Goal:* craft new informative features from raw fields to improve ML model performance.\n   - *Derived features:*\n     1. **Year** (`2021`), **Month** (`10`), **Day** (`29`);\n     2. **Hour** (`16`) and **Minutes** (`30`);\n     3. **Day of week** (Friday);\n     4. **Is Weekend?** (`No`);\n     5. **Is Holiday?** (`No`, depending on the regional calendar)."
+      },
+      "explanation": {
+        "pt": "O *Binning* troca resolução numérica por maior estabilidade contra ruído (*Overfitting*), enquanto o *Feature Engineering* transforma carimbos temporais opacos em sinais periódicos e comportamentais diretamente exploráveis pelos algoritmos.",
+        "en": "*Binning* trades numeric resolution for greater noise robustness against *Overfitting*, whereas *Feature Engineering* turns opaque timestamps into periodic and behavioural signals directly exploitable by algorithms."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Considere uma tabela para previsão do valor de encomendas (*Regressão*) contendo: `HoraPedido` (timestamp), `CategoriaProduto` (8 categorias nominais), `CodigoArmazem` (1.200 códigos nominais), `DistanciaEntregaKm` (numérico contínuo com alguns *outliers* extremos e 4% de valores em falta) e `TaxaServico` (constante igual a 2,50€ em 99,9% das linhas). Descreva e justifique um plano completo de preparação dos dados antes de treinar um modelo baseado em distâncias.",
+        "en": "Consider a dataset for order value prediction (*Regression*) containing: `OrderTimestamp` (timestamp), `ProductCategory` (8 nominal classes), `WarehouseCode` (1,200 nominal codes), `DeliveryDistanceKm` (continuous numeric with extreme *outliers* and 4% missing values), and `ServiceFee` (constant 2.50€ in 99.9% of rows). Outline and justify a complete data preparation pipeline prior to training a distance-based model."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Seleção / Limpeza Inicial (`ServiceFee`):** remover `ServiceFee` porque possui desvio-padrão quase nulo (praticamente constante, sem poder discriminativo) e verificar eventuais registos duplicados.\n2. **Feature Engineering (`OrderTimestamp`):** extrair atributos temporais úteis (mês, dia da semana, hora, `is_weekend`, `is_holiday`) antes de descartar a cadeia bruta.\n3. **Tratamento de Missing Values e Outliers (`DeliveryDistanceKm`):**\n   - Avaliar se os *outliers* são erros de sensor/registo (remover ou aplicar *capping*, ponderando o impacto na distribuição).\n   - Imputar os 4% de valores em falta (usando a **mediana** se houver assimetria/outliers residuais, ou **média** após tratamento; opcionalmente adicionar uma máscara binária se a ausência for informativa).\n4. **Codificação Nominal (`ProductCategory` vs. `WarehouseCode`):**\n   - Aplicar **One-Hot Encoding** em `ProductCategory` (baixa cardinalidade: 8 colunas, evitando ordenação falsa do *Label Encoding*).\n   - Aplicar **Binary Encoding** (ou seleção/redução) em `WarehouseCode` (1.200 categorias causariam explosão dimensional com *One-Hot*).\n5. **Feature Scaling (obrigatório para modelos baseados em distâncias):**\n   - Aplicar **Min-Max Normalization** ou **Z-score Standardization** às variáveis numéricas (e escalar coerentemente) para impedir que atributos de maior amplitude dominem o cálculo de distância.\n   - *Boa prática:* estimar parâmetros de imputação e escalamento apenas nos dados de treino.",
+        "en": "**Model answer and marking criteria:**\n1. **Initial Filtering (`ServiceFee`):** drop `ServiceFee` due to near-zero standard deviation (virtually constant, carrying negligible predictive signal) and check for duplicated records.\n2. **Feature Engineering (`OrderTimestamp`):** extract temporal features (month, day of week, hour, `is_weekend`, `is_holiday`) before dropping the raw timestamp string.\n3. **Missing Values & Outliers (`DeliveryDistanceKm`):**\n   - Inspect extreme outliers via Box Plots/Z-score or domain limits (decide between dropping invalid records or capping while acknowledging distribution effects).\n   - Impute the 4% missing values (preferring **median** under skew/residual outliers, or mean if clean; optionally add a missingness mask if absence is informative).\n4. **Nominal Encoding (`ProductCategory` vs `WarehouseCode`):**\n   - Apply **One-Hot Encoding** to `ProductCategory` (low cardinality of 8 avoids the spurious ordinal ranking of *Label Encoding*).\n   - Apply **Binary Encoding** to `WarehouseCode` (1,200 categories would trigger severe dimensionality explosion under *One-Hot*).\n5. **Feature Scaling (mandatory for distance-based models):**\n   - Apply **Min-Max Normalisation** or **Z-score Standardisation** so wide-range features do not dominate Euclidean distances.\n   - *Crucial safeguard:* fit imputation statistics and scaling parameters strictly on training data to avoid leakage."
+      },
+      "explanation": {
+        "pt": "Este cenário integra todas as etapas de preparação avançada: filtragem por baixa variância, *Feature Engineering* temporal, tratamento articulado de *Outliers* e *Missing Values*, escolha diferenciada entre *One-Hot* e *Binary Encoding* consoante a cardinalidade, e *Feature Scaling* final.",
+        "en": "This end-to-end scenario integrates every advanced preparation stage: low-variance filtering, temporal *Feature Engineering*, coordinated *Outlier* and *Missing Value* handling, cardinality-aware *One-Hot* vs *Binary Encoding*, and final *Feature Scaling*."
+      }
+    }
+  ]
+}

@@ -132,6 +132,7 @@ static/js/
 │   └── questionResults.js   # Results calculation, score breakdown, finish transition
 ├── questionTypes.js         # Per-type logic (escolha_multipla, boolean, escrita)
 ├── renderer.js              # Markdown-like rendering, code syntax styling, math display
+├── diagrams.js              # Lazy-loaded offline Mermaid diagram & Chart.js plot renderer
 │
 ├── examBuilder.js           # Interactive exam builder coordinator and façade
 ├── builder/                 # Modular exam builder sub-features

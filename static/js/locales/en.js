@@ -327,5 +327,11 @@ export const en = {
         btn_confirm_delete_cadeira: 'Delete Subject',
         modal_delete_exam_title: 'Delete Exam',
         modal_delete_exam_desc: 'Are you sure you want to delete the exam <strong class="danger-item-highlight">{title}</strong>? This action cannot be undone.',
-        btn_confirm_delete_exam: 'Delete Exam'
+        btn_confirm_delete_exam: 'Delete Exam',
+
+        // Diagrams & Charts (Mermaid & Chart.js)
+        diagram_loading: 'Rendering diagram...',
+        diagram_render_error: 'Unable to render diagram. Showing source definition.',
+        diagram_chart_aria: 'Question illustrative chart',
+        diagram_mermaid_aria: 'Question illustrative diagram'
 };

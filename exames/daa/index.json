@@ -1,158 +1,254 @@
 [
   {
-    "id": "1_Fundamentos_DataScience_e_Estatistica",
+    "id": "1_Fundamentos_ML_Conceitos_e_Preparacao_Dados",
     "title": {
-      "en": "Exam 1: Foundations of Data Science and Descriptive Statistics",
-      "pt": "Exame 1: Fundamentos de Ciência de Dados e Estatística Descritiva"
+      "pt": "Exame 1 — Fundamentos de Machine Learning, Conceitos e Preparação de Dados",
+      "en": "Exam 1 — Machine Learning Foundations, Concepts and Data Preparation"
     },
     "description": {
-      "en": "Comprehensive theoretical and applied exam on data science foundations, data taxonomy (numerical continuous/discrete, categorical, ordinal), measures of central tendency (mean, median, mode), dispersion and variability (variance, standard deviation, empirical rule), probability distributions (PDF vs PMF), percentiles, IQR, outlier detection, covariance, and Pearson correlation versus causation.",
-      "pt": "Exame teórico e aplicado abrangente sobre os fundamentos de ciência de dados, taxonomia de tipos de dados (numéricos contínuos/discretos, categóricos, ordinais), medidas de tendência central (média, mediana, moda), dispersão e variabilidade (variância, desvio-padrão, regra empírica), distribuições de probabilidade (PDF vs PMF), percentis, amplitude interquartil (IQR), deteção de anomalias (outliers), covariância e correlação linear de Pearson vs causalidade."
+      "pt": "Exame teórico progressivo sobre fundamentos de Machine Learning e ciência dos dados: distinção entre dados, informação e conhecimento, programação tradicional versus aprendizagem automática, paradigmas de aprendizagem (Supervisionada, Não-supervisionada e por Reforço), metodologias (CRISP-DM e SEMMA), qualidade e exploração de dados, Feature Scaling, deteção de Outliers, Feature Selection (Filter, Wrapper e Embedded), Missing Values, discretização nominal (Label, One-Hot e Binary Encoding), Binning e Feature Engineering.",
+      "en": "Progressive theoretical exam covering Machine Learning and data science foundations: data vs information vs knowledge, traditional programming vs Machine Learning, learning paradigms (Supervised, Unsupervised, and Reinforcement Learning), methodologies (CRISP-DM and SEMMA), data quality and exploration, Feature Scaling, Outlier detection, Feature Selection (Filter, Wrapper, and Embedded), Missing Values treatment, nominal encoding (Label, One-Hot, and Binary Encoding), Binning, and Feature Engineering."
     },
     "languages": [
-      "en",
-      "pt"
+      "pt",
+      "en"
     ],
-    "questions_count": 13,
+    "questions_count": 32,
     "question_types": [
       "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 10,
-      "boolean": 2,
-      "written": 1
+      "multiple_choice": 22,
+      "boolean": 6,
+      "written": 4
     },
-    "path": "exames/daa/1_Fundamentos_DataScience_e_Estatistica.json"
+    "path": "exames/daa/1_Fundamentos_ML_Conceitos_e_Preparacao_Dados.json",
+    "createdAt": "2026-12-05"
   },
   {
-    "id": "2_Conceitos_Fundamentais_ML_e_Paradigmas",
+    "id": "2_Metricas_Qualidade_Validacao_e_Bias_Variance",
     "title": {
-      "en": "Exam 2: Core Machine Learning Concepts and Learning Paradigms",
-      "pt": "Exame 2: Conceitos Fundamentais de Machine Learning e Paradigmas de Aprendizagem"
+      "pt": "Exame 2 — Métricas de Qualidade, Validação de Modelos e Bias-Variance",
+      "en": "Exam 2 — Quality Metrics, Model Validation and Bias-Variance"
     },
     "description": {
-      "en": "Comprehensive theoretical exam covering formal definitions of Machine Learning (Tom Mitchell, AAAI), traditional programming versus machine learning paradigms, taxonomy of learning systems (supervised, unsupervised, reinforcement), core model families (linear, decision trees, neural networks, ensembles, natural computation), the DIKW hierarchy, data formats, and the CRISP-DM / KDD knowledge extraction lifecycle.",
-      "pt": "Exame teórico aprofundado sobre as definições formais de Aprendizagem Automática (Tom Mitchell, AAAI), a transição paradigmática entre programação tradicional e aprendizagem automática, a taxonomia dos sistemas de aprendizagem (supervisionada, não-supervisionada, por reforço), as grandes famílias de modelos (lineares, árvores de decisão, redes neuronais artificiais, ensembles, computação natural), a pirâmide DIKW, formatos de dados e os ciclos de vida CRISP-DM e KDD."
+      "pt": "Exame teórico progressivo sobre avaliação e validação de modelos de Machine Learning: adequação das métricas ao tipo de tarefa, Matriz de Confusão, Accuracy e o paradoxo em classes desbalanceadas, Precision, Recall (Sensitivity), Specificity, F1 e F_beta, curvas ROC e AUC, métricas de regressão (MAE, MSE, RMSE e R²), Hold-out, K-Fold Cross-Validation, Leave-One-Out, Stratified K-Fold, Data Leakage e compromisso Bias-Variance.",
+      "en": "Progressive theoretical exam on Machine Learning model evaluation and validation: task-dependent metrics, Confusion Matrix, Accuracy and the imbalanced-class trap, Precision, Recall (Sensitivity), Specificity, F1 and F_beta scores, ROC curves and AUC, regression metrics (MAE, MSE, RMSE, and R²), Hold-out, K-Fold Cross-Validation, Leave-One-Out, Stratified K-Fold, Data Leakage, and the Bias-Variance Trade-off."
     },
     "languages": [
-      "en",
-      "pt"
+      "pt",
+      "en"
     ],
-    "questions_count": 10,
+    "questions_count": 32,
     "question_types": [
       "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 8,
-      "boolean": 1,
-      "written": 1
+      "multiple_choice": 22,
+      "boolean": 6,
+      "written": 4
     },
-    "path": "exames/daa/2_Conceitos_Fundamentais_ML_e_Paradigmas.json"
+    "path": "exames/daa/2_Metricas_Qualidade_Validacao_e_Bias_Variance.json",
+    "createdAt": "2026-12-05"
   },
   {
-    "id": "3_Arvores_Decisao_Classificacao_Regressao",
+    "id": "3_Regressao_Linear_Logistica_e_Otimizacao",
     "title": {
-      "en": "Exam 3: Decision Trees - Classification and Regression",
-      "pt": "Exame 3: Árvores de Decisão - Classificação e Regressão"
+      "pt": "Exame 3 — Regressão Linear, Regressão Logística e Otimização",
+      "en": "Exam 3 — Linear Regression, Logistic Regression, and Optimisation"
     },
     "description": {
-      "en": "Comprehensive theoretical and algorithmic exam on Decision Trees (DTs): topological architecture (root, internal decision nodes, branches, leaf nodes), orthogonal feature space partitioning, Decision Tree Classifier versus Regressor, splitting criteria (Gini Impurity, Shannon Entropy, Information Gain, Variance Reduction/MSE, MAE), scikit-learn specifics and handling of categorical data, hyperparameter regularization (max_depth, min_samples_split, min_samples_leaf, max_features), pre-pruning versus cost-complexity post-pruning, and the bias-variance tradeoff.",
-      "pt": "Exame teórico e algorítmico aprofundado sobre Árvores de Decisão: arquitetura topológica (raiz, nós internos de decisão, ramos, folhas terminais), particionamento geométrico ortogonal do espaço de atributos, Classificador vs Regressor em Árvores, critérios de divisão de nós (Impureza de Gini, Entropia de Shannon, Ganho de Informação, Redução de Variância/MSE, MAE), particularidades do scikit-learn no tratamento de variáveis categóricas, hiperparâmetros de regularização e combate ao sobreajuste (max_depth, min_samples_split, min_samples_leaf, max_features), pré-poda vs pós-poda e o dilema viés-variância."
+      "pt": "Exame teórico bilingue dedicado aos modelos lineares supervisionados e respetivos métodos de otimização. Abrange linearidade nos parâmetros, regressão linear simples e múltipla, função de custo MSE, método analítico dos mínimos quadrados versus Gradient Descent, impacto do Learning Rate, superfícies de erro convexas e não convexas, escalamento de atributos, regressão polinomial, regularização Ridge (L2) e Lasso (L1), função Sigmoid, função de erro Cross-Entropy / Log-Loss e classificação multiclasse One-vs-Rest.",
+      "en": "Bilingual theoretical exam covering supervised linear models and their optimisation methods. Addresses linearity in parameters, simple and multiple linear regression, MSE cost function, analytical least squares versus Gradient Descent, Learning Rate behaviour, convex versus non-convex error surfaces, feature scaling, polynomial regression, Ridge (L2) and Lasso (L1) regularisation, the Sigmoid function, Cross-Entropy / Log-Loss, and One-vs-Rest multiclass classification."
     },
     "languages": [
-      "en",
-      "pt"
+      "pt",
+      "en"
     ],
-    "questions_count": 10,
+    "questions_count": 34,
     "question_types": [
       "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 8,
-      "boolean": 1,
-      "written": 1
+      "multiple_choice": 24,
+      "boolean": 6,
+      "written": 4
     },
-    "path": "exames/daa/3_Arvores_Decisao_Classificacao_Regressao.json"
+    "path": "exames/daa/3_Regressao_Linear_Logistica_e_Otimizacao.json",
+    "createdAt": "2026-12-05"
   },
   {
-    "id": "4_Metricas_Qualidade_Classificacao_e_Regressao",
+    "id": "4_Arvores_de_Decisao_e_Pruning",
     "title": {
-      "en": "Exam 4: Model Quality Metrics - Classification and Regression",
-      "pt": "Exame 4: Métricas de Qualidade de Modelos - Classificação e Regressão"
+      "pt": "Exame 4 — Árvores de Decisão, Impureza, Regressão e Pruning",
+      "en": "Exam 4 — Decision Trees, Impurity Metrics, Regression, and Pruning"
     },
     "description": {
-      "en": "Extensive, highly rigorous theoretical exam on performance evaluation metrics: Confusion Matrix components (TP, TN, FP - Type I error, FN - Type II error), the Accuracy Paradox under severe class imbalance, Precision, Recall/Sensitivity, Specificity, harmonic derivation of the F1-Score, the F-beta generalized metric and beta parameter weighting, ROC curve dynamics, AUC geometric and probabilistic interpretation, multiclass averaging strategies (macro vs micro vs weighted), and regression metrics (MAE, MSE, RMSE) including error distribution analysis and outlier sensitivity.",
-      "pt": "Exame teórico aprofundado e altamente rigoroso sobre métricas de avaliação de desempenho: componentes formais da Matriz de Confusão (TP, TN, FP - Erro Tipo I, FN - Erro Tipo II), o Paradoxo da Acurácia sob desequilíbrio severo de classes, Precisão, Sensibilidade/Recall, Especificidade, dedução matemática do F1-Score, métrica generalizada F-beta e ponderação pelo parâmetro beta, dinâmica da curva ROC, interpretação geométrica e probabilística da AUC, agregação multi-classe (macro vs micro vs ponderada) e métricas de regressão (MAE, MSE, RMSE) com análise de sensibilidade a desvios extremos."
+      "pt": "Exame teórico bilingue sobre Árvores de Decisão em aprendizagem supervisionada. Cobre a anatomia das árvores (raiz, nós internos, ramos e folhas), Classification Trees com métricas de impureza (Gini Impurity, Entropy e Information Gain), cálculos passo a passo para atributos categóricos e contínuos, algoritmos clássicos (ID3, C4.5, J48, CART e CHAID), Regression Trees (minimização de SSE, médias nas folhas, critério de paragem e múltiplos atributos), Overfitting em árvores profundas, Pre-pruning vs. Post-pruning (Cost-Complexity Pruning) e compromissos práticos.",
+      "en": "Bilingual theoretical exam on supervised Decision Trees. Covers tree anatomy (root, internal nodes, branches, and leaves), Classification Trees and impurity metrics (Gini Impurity, Entropy, and Information Gain), worked calculations for categorical and continuous attributes, classic algorithms (ID3, C4.5, J48, CART, and CHAID), Regression Trees (SSE minimisation, leaf averages, stopping criteria, and multiple attributes), Overfitting in deep trees, Pre-pruning vs. Post-pruning (Cost-Complexity Pruning), and practical strengths and weaknesses."
     },
     "languages": [
-      "en",
-      "pt"
+      "pt",
+      "en"
     ],
-    "questions_count": 10,
+    "questions_count": 30,
     "question_types": [
+      "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 9,
-      "written": 1
+      "multiple_choice": 21,
+      "boolean": 5,
+      "written": 4
     },
-    "path": "exames/daa/4_Metricas_Qualidade_Classificacao_e_Regressao.json"
+    "path": "exames/daa/4_Arvores_de_Decisao_e_Pruning.json",
+    "createdAt": "2026-12-05"
   },
   {
-    "id": "5_Validacao_Modelos_e_Afinacao_Hiperparametros",
+    "id": "5_Ensemble_Learning_Bagging_Boosting_Stacking",
     "title": {
-      "en": "Exam 5: Model Validation, Cross-Validation, and Hyperparameter Tuning",
-      "pt": "Exame 5: Validação de Modelos, Validação Cruzada e Afinação de Hiperparâmetros"
+      "pt": "Exame 5 - Ensemble Learning: Voting, Bagging, Boosting e Stacking",
+      "en": "Exam 5 - Ensemble Learning: Voting, Bagging, Boosting and Stacking"
     },
     "description": {
-      "en": "Comprehensive theoretical and applied exam covering model validation methodologies: the danger of training set evaluation, Hold-out validation and the critical role of random_state, k-Fold Cross-Validation algorithmic mechanics, fold count selection tradeoffs (k=10 rule of thumb), Leave-One-Out Cross-Validation (LOOCV), Stratified k-Fold under class imbalance, Data Leakage prevention during preprocessing, and systematic hyperparameter optimization using GridSearchCV and RandomizedSearchCV.",
-      "pt": "Exame teórico e aplicado aprofundado sobre metodologias de validação de modelos: os perigos da avaliação sobre os dados de treino, validação por partição Hold-out e o papel fulcral do random_state, mecânica algorítmica da validação cruzada k-Fold, compromissos na seleção do número de dobras (regra heurística k=10), Leave-One-Out Cross-Validation (LOOCV), Stratified k-Fold em cenários de desbalanceamento, prevenção de fuga de informação (Data Leakage) no pré-processamento e otimização sistemática de hiperparâmetros com GridSearchCV e RandomizedSearchCV."
+      "pt": "Exame teórico progressivo sobre métodos de Ensemble Learning: motivação e diversidade, agregação por Voting e Averaging, Bagging e erro Out-of-Bag (OOB), Random Forest, Boosting sequencial (AdaBoost, Gradient Boosting e XGBoost), Stacking, Blending e compromissos entre Bias, Variance, custo e interpretabilidade.",
+      "en": "Progressive theoretical exam on Ensemble Learning methods: motivation and diversity, Voting and Averaging aggregation, Bagging and Out-of-Bag (OOB) error, Random Forest, sequential Boosting (AdaBoost, Gradient Boosting and XGBoost), Stacking, Blending and trade-offs across Bias, Variance, cost and interpretability."
     },
     "languages": [
-      "en",
-      "pt"
+      "pt",
+      "en"
     ],
-    "questions_count": 9,
+    "questions_count": 30,
     "question_types": [
+      "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 8,
-      "written": 1
+      "multiple_choice": 21,
+      "boolean": 5,
+      "written": 4
     },
-    "path": "exames/daa/5_Validacao_Modelos_e_Afinacao_Hiperparametros.json"
+    "path": "exames/daa/5_Ensemble_Learning_Bagging_Boosting_Stacking.json",
+    "createdAt": "2026-12-05"
   },
   {
-    "id": "6_Pratica_Laboratorial_Python_Sklearn_Telecom_Churn",
+    "id": "6_Redes_Neuronais_Artificiais_e_Deep_Learning",
     "title": {
-      "en": "Exam 6: Practical Laboratory - Python, Scikit-Learn, and Telecom Churn Case Study",
-      "pt": "Exame 6: Prática Laboratorial - Python, Scikit-Learn e Caso de Estudo de Churn"
+      "pt": "Exame 6 - Redes Neuronais Artificiais e Fundamentos de Deep Learning",
+      "en": "Exam 6 - Artificial Neural Networks and Deep Learning Foundations"
     },
     "description": {
-      "en": "Hands-on, applied practical exam based on the DAA laboratory sheets: Python virtual environments (Miniconda vs venv, CLI package lifecycle), data science software stack (NumPy, Pandas, Matplotlib, Seaborn, Scikit-learn, JupyterLab), Pandas dataset merging by composite primary keys ('Area Code' + 'Phone'), categorical type transformations, scikit-learn DecisionTreeClassifier training pipelines, feature/target matrix partitioning, manual and automated cross-validation loops, and critical business analysis of the Telecommunications Churn confusion matrix.",
-      "pt": "Exame prático de cariz laboratorial e aplicado com base nos guiões práticos de DAA: gestão de ambientes virtuais em Python (Miniconda vs venv, comandos de ciclo de vida), ecossistema científico (NumPy, Pandas, Matplotlib, Seaborn, Scikit-learn, JupyterLab), fusão relacional de DataFrames com Pandas via chaves compostas ('Area Code' + 'Phone'), conversão de tipos de atributos, pipeline de treino com DecisionTreeClassifier, partição de matrizes de features e target, loops manuais e automatizados de validação cruzada e análise crítica e económica da matriz de confusão no problema de Churn de Telecomunicações."
+      "pt": "Exame teórico progressivo sobre Redes Neuronais Artificiais (ANNs) e Deep Learning: analogia biológica, Perceptron, funções de ativação, matrizes de pesos, separabilidade linear e problema XOR/XNOR, Softmax, Forward e Backpropagation, topologia, diagnóstico das 7 curvas de aprendizagem, Tensores e Tabular Foundation Models (PFNs).",
+      "en": "Progressive theoretical exam on Artificial Neural Networks (ANNs) and Deep Learning: biological analogy, Perceptron, activation functions, weight matrices, linear separability and the XOR/XNOR problem, Softmax, Forward and Backpropagation, topology design, diagnosing all 7 learning curves, Tensors and Tabular Foundation Models (PFNs)."
     },
     "languages": [
-      "en",
-      "pt"
+      "pt",
+      "en"
     ],
-    "questions_count": 9,
+    "questions_count": 40,
     "question_types": [
+      "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 8,
-      "written": 1
+      "multiple_choice": 28,
+      "boolean": 7,
+      "written": 5
     },
-    "path": "exames/daa/6_Pratica_Laboratorial_Python_Sklearn_Telecom_Churn.json"
+    "path": "exames/daa/6_Redes_Neuronais_Artificiais_e_Deep_Learning.json",
+    "createdAt": "2026-12-05"
+  },
+  {
+    "id": "7_Support_Vector_Machines_e_SVR",
+    "title": {
+      "pt": "Exame 7 — Support Vector Machines (SVM) e Support Vector Regression (SVR)",
+      "en": "Exam 7 — Support Vector Machines (SVM) and Support Vector Regression (SVR)"
+    },
+    "description": {
+      "pt": "Exame teórico aprofundado sobre Support Vector Machines (SVM) e Support Vector Regression (SVR): aproximação de funções sob ruído e equilíbrio entre erro de treino e capacidade, hiperplanos separadores e Support Vectors, maximização da margem, Hinge Loss, Hard Margin vs Soft Margin e parâmetro de regularização C, Kernel Trick (Linear, Polinomial, RBF e Sigmoid), efeito do hiperparâmetro Gamma, estratégias multiclasse (One-vs-Rest vs One-vs-One), forças e limitações, e regressão com tubo ε-insensível.",
+      "en": "Comprehensive theoretical exam on Support Vector Machines (SVM) and Support Vector Regression (SVR): function approximation under noise and balancing training error versus model capacity, separating hyperplanes and Support Vectors, margin maximization, Hinge Loss, Hard Margin versus Soft Margin and regularization parameter C, the Kernel Trick (Linear, Polynomial, RBF, and Sigmoid), Gamma hyperparameter dynamics, multiclass decomposition (One-vs-Rest versus One-vs-One), strengths and weaknesses, and ε-insensitive tube regression."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 34,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 24,
+      "boolean": 6,
+      "written": 4
+    },
+    "path": "exames/daa/7_Support_Vector_Machines_e_SVR.json",
+    "createdAt": "2026-12-05"
+  },
+  {
+    "id": "8_Unsupervised_Learning_DimRed_Anomalias_Clustering",
+    "title": {
+      "pt": "Exame 8 — Aprendizagem Não-Supervisionada, Redução de Dimensionalidade, Anomalias e Clustering",
+      "en": "Exam 8 — Unsupervised Learning, Dimensionality Reduction, Anomaly Detection, and Clustering"
+    },
+    "description": {
+      "pt": "Exame teórico abrangente sobre Aprendizagem Não-Supervisionada cobrindo as três tarefas principais: Redução de Dimensionalidade (PCA e suas variantes, Manifold Learning com LLE, Isomap e t-SNE, Autoencoders, escalamento obrigatório e seleção de algoritmos), Deteção de Anomalias (anomalias pontuais/contextuais/coletivas, método estatístico de Tukey/IQR com cálculos passo a passo, LOF, MCD, Isolation Forest e One-Class SVM) e Clustering (K-Means e método Elbow, Hierarchical Clustering com Dendrogramas e métodos de Linkage, Spectral Clustering, DBSCAN com pontos Core/Border/Noise, Affinity Propagation, Mean Shift, BIRCH e seleção comparativa de algoritmos).",
+      "en": "Comprehensive theoretical exam on Unsupervised Learning covering all three core tasks: Dimensionality Reduction (PCA and its variants, Manifold Learning with LLE, Isomap, and t-SNE, Autoencoders, mandatory feature scaling, and algorithm selection), Anomaly Detection (point/contextual/collective anomalies, worked statistical Tukey/IQR fence calculations, LOF, MCD, Isolation Forest, and One-Class SVM), and Clustering (K-Means and the Elbow Method, Hierarchical Clustering with Dendrograms and Linkage criteria, Spectral Clustering, DBSCAN with Core/Border/Noise point classification, Affinity Propagation, Mean Shift, BIRCH, and comparative algorithm selection)."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 38,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 26,
+      "boolean": 7,
+      "written": 5
+    },
+    "path": "exames/daa/8_Unsupervised_Learning_DimRed_Anomalias_Clustering.json",
+    "createdAt": "2026-12-05"
+  },
+  {
+    "id": "9_Reinforcement_Learning_QLearning_SARSA",
+    "title": {
+      "pt": "Exame 9: Reinforcement Learning — MDP, Q-Learning, SARSA e Deep Q-Learning",
+      "en": "Exam 9: Reinforcement Learning — MDP, Q-Learning, SARSA, and Deep Q-Learning"
+    },
+    "description": {
+      "pt": "Exame 100% teórico dedicado à aprendizagem por reforço (Reinforcement Learning): contraste entre paradigmas (Supervisionado, Não-supervisionado e Reforço), características essenciais (tentativa e erro, recompensa atrasada), aplicabilidade e limites, formalismo MDP (Agent, Environment, State, Action, Reward, Policy, V(s) vs Q(s,a)), Model-Free vs Model-Based, retorno exponencialmente descontado, dilema Exploration vs Exploitation (Greedy vs ε-greedy), Q-Table, Q-Learning (off-policy) passo a passo no problema das 5 salas + exterior (0..5) com convergência e normalização, SARSA (on-policy) e comparação arquitetural com Deep Q-Learning.",
+      "en": "100% theoretical exam dedicated to Reinforcement Learning: paradigm comparison (Supervised, Unsupervised, and Reinforcement), essential characteristics (trial-and-error, delayed reward), applicability and limitations, MDP formalism (Agent, Environment, State, Action, Reward, Policy, V(s) vs Q(s,a)), Model-Free vs Model-Based, exponentially discounted return, Exploration vs Exploitation trade-off (Greedy vs ε-greedy), Q-Table, step-by-step Q-Learning (off-policy) on the 5-room + outside (0..5) problem with convergence and normalisation, SARSA (on-policy), and architectural comparison with Deep Q-Learning."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 30,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 21,
+      "boolean": 5,
+      "written": 4
+    },
+    "path": "exames/daa/9_Reinforcement_Learning_QLearning_SARSA.json",
+    "createdAt": "2026-12-05"
   }
 ]

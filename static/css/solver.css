@@ -730,3 +730,69 @@
     font-weight: 700;
 }
 
+/* --------------------------------------------------------------------------
+   13. Embedded Diagrams & Charts (Self-Hosted Mermaid & Chart.js)
+   -------------------------------------------------------------------------- */
+.diagram-card {
+    margin: 0.9rem 0;
+    padding: 0.95rem 1rem;
+    background: rgba(15, 15, 19, 0.85);
+    border: 1px solid var(--card-border);
+    border-radius: var(--border-radius-sm);
+    overflow: hidden;
+}
+
+.diagram-status {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 0.45rem;
+}
+
+.diagram-card.is-rendered .diagram-status,
+.diagram-card.is-rendered .diagram-fallback-code,
+.diagram-card:not(.is-error) .diagram-fallback-code {
+    display: none;
+}
+
+.diagram-card.is-error .diagram-status {
+    color: var(--warning-text);
+}
+
+.diagram-card.is-error .diagram-fallback-code {
+    display: block;
+    margin: 0;
+    padding: 0.75rem;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: var(--border-radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    overflow-x: auto;
+    white-space: pre;
+}
+
+.diagram-visual {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.diagram-mermaid-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.diagram-mermaid-visual svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+.diagram-chart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 270px;
+}
+
+

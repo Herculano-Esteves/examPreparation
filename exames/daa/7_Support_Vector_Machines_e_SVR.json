@@ -1,0 +1,821 @@
+{
+  "title": {
+    "pt": "Exame 7 — Support Vector Machines (SVM) e Support Vector Regression (SVR)",
+    "en": "Exam 7 — Support Vector Machines (SVM) and Support Vector Regression (SVR)"
+  },
+  "description": {
+    "pt": "Exame teórico aprofundado sobre Support Vector Machines (SVM) e Support Vector Regression (SVR): aproximação de funções sob ruído e equilíbrio entre erro de treino e capacidade, hiperplanos separadores e Support Vectors, maximização da margem, Hinge Loss, Hard Margin vs Soft Margin e parâmetro de regularização C, Kernel Trick (Linear, Polinomial, RBF e Sigmoid), efeito do hiperparâmetro Gamma, estratégias multiclasse (One-vs-Rest vs One-vs-One), forças e limitações, e regressão com tubo ε-insensível.",
+    "en": "Comprehensive theoretical exam on Support Vector Machines (SVM) and Support Vector Regression (SVR): function approximation under noise and balancing training error versus model capacity, separating hyperplanes and Support Vectors, margin maximization, Hinge Loss, Hard Margin versus Soft Margin and regularization parameter C, the Kernel Trick (Linear, Polynomial, RBF, and Sigmoid), Gamma hyperparameter dynamics, multiclass decomposition (One-vs-Rest versus One-vs-One), strengths and weaknesses, and ε-insensitive tube regression."
+  },
+  "createdAt": "2026-12-05",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere três modelos ajustados a um conjunto de treino ruidoso gerado a partir de uma tendência parabólica subjacente $y = x^2 + \\varepsilon$:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"-4\", \"-3\", \"-2\", \"-1\", \"0\", \"1\", \"2\", \"3\", \"4\"],\n    \"datasets\": [\n      {\n        \"label\": \"Dados observados (com ruído)\",\n        \"data\": [18, 7, 6, 0, 2, 1, 5, 11, 14],\n        \"borderColor\": \"#38bdf8\",\n        \"backgroundColor\": \"#38bdf8\",\n        \"showLine\": false,\n        \"pointRadius\": 5\n      },\n      {\n        \"label\": \"Modelo A (Linear)\",\n        \"data\": [7.5, 7.4, 7.3, 7.2, 7.1, 7.0, 6.9, 6.8, 6.7],\n        \"borderColor\": \"#f59e0b\",\n        \"tension\": 0\n      },\n      {\n        \"label\": \"Modelo B (Quadrático)\",\n        \"data\": [16.5, 9.2, 4.1, 1.1, 0.3, 1.2, 4.3, 9.4, 16.7],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.3\n      },\n      {\n        \"label\": \"Modelo C (Polinómio de grau 8)\",\n        \"data\": [18, 7, 6, 0, 2, 1, 5, 11, 14],\n        \"borderColor\": \"#f43f5e\",\n        \"tension\": 0.45\n      }\n    ]\n  },\n  \"options\": {\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"x\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"y\" }, \"min\": -2, \"max\": 20 }\n    }\n  }\n}\n```",
+        "en": "Consider three models fitted to a noisy training dataset generated from an underlying parabolic relationship $y = x^2 + \\varepsilon$:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"-4\", \"-3\", \"-2\", \"-1\", \"0\", \"1\", \"2\", \"3\", \"4\"],\n    \"datasets\": [\n      {\n        \"label\": \"Observed data (with noise)\",\n        \"data\": [18, 7, 6, 0, 2, 1, 5, 11, 14],\n        \"borderColor\": \"#38bdf8\",\n        \"backgroundColor\": \"#38bdf8\",\n        \"showLine\": false,\n        \"pointRadius\": 5\n      },\n      {\n        \"label\": \"Model A (Linear)\",\n        \"data\": [7.5, 7.4, 7.3, 7.2, 7.1, 7.0, 6.9, 6.8, 6.7],\n        \"borderColor\": \"#f59e0b\",\n        \"tension\": 0\n      },\n      {\n        \"label\": \"Model B (Quadratic)\",\n        \"data\": [16.5, 9.2, 4.1, 1.1, 0.3, 1.2, 4.3, 9.4, 16.7],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.3\n      },\n      {\n        \"label\": \"Model C (Degree-8 polynomial)\",\n        \"data\": [18, 7, 6, 0, 2, 1, 5, 11, 14],\n        \"borderColor\": \"#f43f5e\",\n        \"tension\": 0.45\n      }\n    ]\n  },\n  \"options\": {\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"x\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"y\" }, \"min\": -2, \"max\": 20 }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Qual dos modelos ilustra o perigo de seguir cegamente a minimização do erro empírico (Empirical Risk Minimization) em dados com ruído, e porquê?",
+        "en": "Which model illustrates the danger of blindly following Empirical Risk Minimization on noisy data, and why?"
+      },
+      "options": {
+        "pt": [
+          "O Modelo C, porque atinge erro nulo no treino ao interpolar as oscilações do ruído, sofrendo de Overfitting em novos dados.",
+          "O Modelo A, porque ignora completamente a curvatura parabólica dos dados e produz um erro elevado no treino por Underfitting.",
+          "O Modelo B, porque mantém algum erro residual nos pontos de treino em vez de passar exatamente por todas as amostras observadas.",
+          "O Modelo A, porque possui capacidade excessiva para dados unidimensionais e oscila fortemente entre pontos adjacentes."
+        ],
+        "en": [
+          "Model C, because it achieves zero training error by interpolating noise fluctuations, suffering from Overfitting on unseen data.",
+          "Model A, because it ignores the parabolic curvature of the data and produces high training error due to Underfitting.",
+          "Model B, because it retains some residual training loss rather than passing exactly through every observed sample.",
+          "Model A, because it has excessive capacity for one-dimensional data and oscillates wildly between adjacent points."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O Modelo C obtém erro zero no conjunto de treino ao passar exatamente por todos os pontos, mas captura o ruído aleatório e oscila severamente entre amostras (Overfitting), falhando na generalização. O Modelo A sofre de Underfitting (capacidade insuficiente), enquanto o Modelo B equilibra erro de treino e capacidade ao capturar a parábola suave.",
+        "en": "Model C achieves zero training error by passing through every point, but it memorizes random noise and oscillates severely between samples (Overfitting), generalizing poorly. Model A suffers from Underfitting (insufficient capacity), whereas Model B balances training error and capacity by capturing the smooth parabola."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Para generalizar bem em dados reais com ruído, um algoritmo de aprendizagem deve equilibrar o erro no conjunto de treino e a capacidade da função: funções demasiado simples não capturam o padrão, enquanto funções demasiado complexas provocam Overfitting.",
+        "en": "To generalize well on noisy real-world data, a learning algorithm must balance training error and function capacity: overly simple functions fail to capture the pattern, while overly complex functions cause Overfitting."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Minimizar apenas o erro empírico conduz ao Overfitting, e restringir em excesso a capacidade do modelo conduz ao Underfitting; a boa generalização exige equilibrar ambos.",
+        "en": "True. Minimizing empirical training error alone leads to Overfitting, while restricting model capacity too severely leads to Underfitting; strong generalization requires balancing both."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em que difere a abordagem concetual de uma Support Vector Machine (SVM) face a muitos algoritmos de classificação supervisionada tradicionais?",
+        "en": "How does the conceptual approach of a Support Vector Machine (SVM) differ from many traditional supervised classification algorithms?"
+      },
+      "options": {
+        "pt": [
+          "Em vez de construir um hiperplano num espaço de atributos, a SVM ordena as amostras por variância média e divide o conjunto por mediana.",
+          "Em vez de usar dados rotulados durante o treino, a SVM agrupa instâncias por densidade espacial e atribui rótulos apenas na fase de inferência.",
+          "Em vez de aprender as características médias que distinguem cada classe no interior, a SVM foca-se nos exemplos mais semelhantes entre classes na fronteira (Support Vectors).",
+          "Em vez de avaliar a proximidade entre classes opostas, a SVM maximiza a distância interna entre pontos pertencentes à mesma classe."
+        ],
+        "en": [
+          "Instead of constructing a hyperplane in feature space, an SVM ranks samples by mean variance and splits the dataset at the median.",
+          "Instead of using labelled data during training, an SVM groups instances by spatial density and assigns labels only at inference time.",
+          "Instead of learning representative interior prototypes that differentiate classes, an SVM focuses on the most similar boundary examples between classes (Support Vectors).",
+          "Instead of evaluating proximity between opposing classes, an SVM maximizes the internal distance among points belonging to the same class."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Enquanto muitos classificadores aprendem perfis representativos típicos de cada classe (diferenças médias), a SVM procura os exemplos mais próximos e parecidos entre classes opostas — os Support Vectors — para definir a fronteira ótima de separação.",
+        "en": "While many classifiers learn typical representative profiles of each class (average differences), an SVM identifies the closest, most similar examples across opposing classes — the Support Vectors — to anchor the optimal separating boundary."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num problema de classificação binária com 3 atributos de entrada ($x_1, x_2, x_3$), qual é a geometria do hiperplano separador linear num espaço $\\mathbb{R}^n$ genérico e neste caso específico?",
+        "en": "In a binary classification problem with 3 input features ($x_1, x_2, x_3$), what is the geometry of the linear separating hyperplane in a general $\\mathbb{R}^n$ space and in this specific case?"
+      },
+      "options": {
+        "pt": [
+          "Um hiperplano num espaço $n$-dimensional tem dimensão $n$; com 3 atributos de entrada, a fronteira de decisão é um volume tridimensional fechado.",
+          "Um hiperplano num espaço $n$-dimensional tem dimensão $n - 1$; com 3 atributos de entrada, a fronteira de decisão é um plano bidimensional.",
+          "Um hiperplano num espaço $n$-dimensional tem dimensão $1$; com 3 atributos de entrada, a fronteira de decisão é uma reta unidimensional.",
+          "Um hiperplano num espaço $n$-dimensional tem dimensão $n - 2$; com 3 atributos de entrada, a fronteira de decisão é uma reta unidimensional."
+        ],
+        "en": [
+          "A hyperplane in an $n$-dimensional space has dimension $n$; with 3 input features, the decision boundary is a closed three-dimensional volume.",
+          "A hyperplane in an $n$-dimensional space has dimension $n - 1$; with 3 input features, the decision boundary is a two-dimensional plane.",
+          "A hyperplane in an $n$-dimensional space has dimension $1$; with 3 input features, the decision boundary is a one-dimensional line.",
+          "A hyperplane in an $n$-dimensional space has dimension $n - 2$; with 3 input features, the decision boundary is a one-dimensional line."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Num espaço de atributos de dimensão $n$, um hiperplano separador é um subespaço afim de dimensão $n-1$: com 2 atributos é uma reta (1D), com 3 atributos é um plano (2D), e para $n > 3$ torna-se difícil de visualizar diretamente.",
+        "en": "In an $n$-dimensional feature space, a separating hyperplane is an $(n-1)$-dimensional affine boundary: with 2 features it is a 1D line, with 3 features it is a 2D plane, and for $n > 3$ it becomes difficult to visualize directly."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa SVM linear com margem máxima, o que são exatamente os Support Vectors e qual é a sua propriedade determinante sobre o modelo treinado?",
+        "en": "In a maximum-margin linear SVM, what exactly are Support Vectors and what is their defining property regarding the trained model?"
+      },
+      "options": {
+        "pt": [
+          "São os centroides geométricos de cada classe; alterar qualquer ponto fora da região central modifica imediatamente a inclinação do hiperplano.",
+          "São todos os pontos corretamente classificados longe da fronteira; a sua remoção reduz a largura da margem para metade no espaço de treino.",
+          "São os atributos com maior variância após normalização; determinam quantas dimensões são mantidas antes de ajustar o hiperplano separador.",
+          "São os vetores de treino que tocam as linhas da margem (ou violam a margem); apenas eles determinam a posição e orientação do hiperplano."
+        ],
+        "en": [
+          "They are the geometric centroids of each class; moving any point outside the central region immediately changes the hyperplane slope.",
+          "They are all correctly classified points far from the boundary; removing them halves the margin width in the training space.",
+          "They are the features with highest variance after scaling; they determine how many dimensions are kept before fitting the separating hyperplane.",
+          "They are the training vectors touching the margin boundaries (or violating the margin); they alone determine the hyperplane position and orientation."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Os Support Vectors são as amostras críticas situadas sobre as linhas paralelas que delimitam a margem máxima (ou dentro/do lado errado dela em Soft Margin). Pontos bem afastados da fronteira têm multiplicadores nulos e não influenciam o hiperplano.",
+        "en": "Support Vectors are the critical samples lying on the parallel margin boundary lines (or inside/across the margin in Soft Margin SVM). Points safely beyond the margin have zero weight and do not affect the hyperplane."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Se removermos do conjunto de treino uma amostra que está corretamente classificada e situada bem para além da margem (não sendo Support Vector), o hiperplano ótimo encontrado pela SVM altera-se significativamente.",
+        "en": "If we remove from the training set a correctly classified sample located strictly beyond the margin (not a Support Vector), the optimal hyperplane found by the SVM changes significantly."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Como apenas os Support Vectors sustentam as fronteiras da margem, eliminar amostras não-suporte que se encontram estritamente fora da margem deixa o hiperplano separador exatamente inalterado.",
+        "en": "False. Because only Support Vectors anchor the margin boundaries, removing non-support samples that lie strictly outside the margin leaves the optimal separating hyperplane unchanged."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Entre infinitos hiperplanos capazes de separar perfeitamente duas classes linearmente separáveis, por que razão a SVM escolhe o hiperplano com margem máxima e equidistante de ambas as classes?",
+        "en": "Among infinitely many hyperplanes capable of perfectly separating two linearly separable classes, why does an SVM select the hyperplane with the widest margin equidistant from both classes?"
+      },
+      "options": {
+        "pt": [
+          "Porque uma margem equidistante força todos os pontos de treino a tornarem-se Support Vectors, eliminando a necessidade de validar em dados de teste.",
+          "Porque uma margem estreita e deslocada para uma das classes reduz o custo computacional durante a classificação em produção.",
+          "Porque uma margem larga e equidistante maximiza a folga de segurança até aos pontos mais próximos, reduzindo o risco de erro em novos exemplos perto da fronteira.",
+          "Porque uma margem máxima garante erro de treino inferior ao de qualquer outra reta, mesmo quando as duas classes já estão 100% separadas."
+        ],
+        "en": [
+          "Because an equidistant margin forces every training point to become a Support Vector, eliminating the need for test validation.",
+          "Because a narrow margin shifted toward one class reduces computational cost during classification in production.",
+          "Because a wide, equidistant margin maximizes the safety buffer to the nearest points, reducing misclassification risk on unseen samples near the boundary.",
+          "Because a maximum margin guarantees lower training error than any other separating line, even when both classes are already 100% separated."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Todos os hiperplanos separadores atingem zero erros de treino num conjunto linearmente separável, mas uma margem estreita próxima de uma classe ('bad margin') falha facilmente perante pequenas perturbações em teste. Maximizar a margem equidistante ('good margin') otimiza a capacidade de generalização.",
+        "en": "Every separating hyperplane achieves zero training error on a linearly separable dataset, yet a narrow margin close to one class ('bad margin') is brittle to small test perturbations. Maximizing an equidistant margin ('good margin') improves generalization."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Numa SVM binária com rótulos $y_i \\in \\{-1, +1\\}$ e pontuação bruta $f(x_i)$, a função de perda utilizada é a **Hinge Loss**:\n$$\\text{HingeLoss}(y_i, f(x_i)) = \\max\\bigl(0,\\; 1 - y_i f(x_i)\\bigr)$$",
+        "en": "In a binary SVM with labels $y_i \\in \\{-1, +1\\}$ and raw decision score $f(x_i)$, training uses the **Hinge Loss**:\n$$\\text{HingeLoss}(y_i, f(x_i)) = \\max\\bigl(0,\\; 1 - y_i f(x_i)\\bigr)$$"
+      },
+      "question": {
+        "pt": "Qual dos seguintes cenários descreve corretamente o regime em que a amostra contribui com penalização estritamente positiva ($\\text{Loss} > 0$) apesar de estar do lado certo da fronteira de decisão?",
+        "en": "Which scenario correctly describes the regime where a sample incurs a strictly positive penalty ($\\text{Loss} > 0$) even though it lies on the correct side of the decision boundary?"
+      },
+      "options": {
+        "pt": [
+          "Quando $0 < y_i f(x_i) < 1$, pois o ponto está corretamente classificado mas situa-se dentro da margem de segurança.",
+          "Quando $y_i f(x_i) \\ge 1$, pois o ponto está bem afastado da fronteira e recebe uma penalização residual por excesso de confiança.",
+          "Quando $y_i f(x_i) < 0$, pois o ponto foi colocado no lado errado do hiperplano separador embora permaneça dentro da margem.",
+          "Quando $y_i f(x_i) = 1$, pois o ponto encontra-se exatamente sobre o hiperplano separador central onde a perda é máxima."
+        ],
+        "en": [
+          "When $0 < y_i f(x_i) < 1$, because the point is correctly classified yet lies inside the safety margin.",
+          "When $y_i f(x_i) \\ge 1$, because the point is far from the boundary and receives a residual penalty for overconfidence.",
+          "When $y_i f(x_i) < 0$, because the point fell on the wrong side of the separating hyperplane while remaining inside the margin.",
+          "When $y_i f(x_i) = 1$, because the point lies directly on the central separating hyperplane where loss peaks."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Se $y_i f(x_i) \\ge 1$, a perda é $0$ (fora da margem e correto). Se $0 < y_i f(x_i) < 1$, o sinal de $f(x_i)$ concorda com $y_i$ (classificação correta), mas o ponto está dentro da margem e sofre perda $1 - y_i f(x_i) > 0$. Se $y_i f(x_i) < 0$, há erro de classificação com perda $> 1$.",
+        "en": "If $y_i f(x_i) \\ge 1$, loss is $0$ (correct and outside the margin). If $0 < y_i f(x_i) < 1$, $f(x_i)$ has the same sign as $y_i$ (correctly classified), yet the point lies inside the margin and incurs $1 - y_i f(x_i) > 0$. If $y_i f(x_i) < 0$, the point is misclassified with loss $> 1$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere três amostras avaliadas por uma SVM binária com $\\text{HingeLoss}(y_i, f(x_i)) = \\max(0, 1 - y_i f(x_i))$:\n- Amostra A: $y_A = +1,\\; f(x_A) = +1.4$\n- Amostra B: $y_B = +1,\\; f(x_B) = +0.3$\n- Amostra C: $y_C = -1,\\; f(x_C) = +0.6$",
+        "en": "Consider three samples evaluated by a binary SVM using $\\text{HingeLoss}(y_i, f(x_i)) = \\max(0, 1 - y_i f(x_i))$:\n- Sample A: $y_A = +1,\\; f(x_A) = +1.4$\n- Sample B: $y_B = +1,\\; f(x_B) = +0.3$\n- Sample C: $y_C = -1,\\; f(x_C) = +0.6$"
+      },
+      "question": {
+        "pt": "Quais são as perdas individuais $(L_A, L_B, L_C)$ e a soma total da Hinge Loss para estas três amostras?",
+        "en": "What are the individual Hinge Losses $(L_A, L_B, L_C)$ and the total Hinge Loss across these three samples?"
+      },
+      "options": {
+        "pt": [
+          "$L_A = 0.4$, $L_B = 0.7$ e $L_C = 0.4$; soma total igual a $1.5$.",
+          "$L_A = 0$, $L_B = 0.7$ e $L_C = 0.6$; soma total igual a $1.3$.",
+          "$L_A = 0$, $L_B = 0.3$ e $L_C = 1.6$; soma total igual a $1.9$.",
+          "$L_A = 0$, $L_B = 0.7$ e $L_C = 1.6$; soma total igual a $2.3$."
+        ],
+        "en": [
+          "$L_A = 0.4$, $L_B = 0.7$, and $L_C = 0.4$; total sum equals $1.5$.",
+          "$L_A = 0$, $L_B = 0.7$, and $L_C = 0.6$; total sum equals $1.3$.",
+          "$L_A = 0$, $L_B = 0.3$, and $L_C = 1.6$; total sum equals $1.9$.",
+          "$L_A = 0$, $L_B = 0.7$, and $L_C = 1.6$; total sum equals $2.3$."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Calculando termo a termo: $L_A = \\max(0, 1 - (1)(1.4)) = \\max(0, -0.4) = 0$; $L_B = \\max(0, 1 - (1)(0.3)) = 0.7$ (dentro da margem); $L_C = \\max(0, 1 - (-1)(0.6)) = \\max(0, 1.6) = 1.6$ (mal classificada). A soma total é $0 + 0.7 + 1.6 = 2.3$.",
+        "en": "Computing term by term: $L_A = \\max(0, 1 - (1)(1.4)) = \\max(0, -0.4) = 0$; $L_B = \\max(0, 1 - (1)(0.3)) = 0.7$ (inside the margin); $L_C = \\max(0, 1 - (-1)(0.6)) = \\max(0, 1.6) = 1.6$ (misclassified). The total sum is $0 + 0.7 + 1.6 = 2.3$."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Na Hinge Loss, uma amostra com $0 < y_i f(x_i) < 1$ foi atribuída à classe errada pelo hiperplano separador, sendo por isso fortemente penalizada.",
+        "en": "In Hinge Loss, a sample satisfying $0 < y_i f(x_i) < 1$ has been assigned to the wrong class by the separating hyperplane, and is heavily penalized for misclassifying it."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Como $y_i f(x_i) > 0$, o sinal da previsão $f(x_i)$ coincide com o rótulo $y_i$, logo a amostra está corretamente classificada; a penalização ($0 < 1 - y_i f(x_i) < 1$) ocorre apenas porque ela invadiu a margem de segurança.",
+        "en": "False. Because $y_i f(x_i) > 0$, the predicted score $f(x_i)$ shares the same sign as the true label $y_i$, meaning the sample is correctly classified; the penalty ($0 < 1 - y_i f(x_i) < 1$) arises solely because it lies inside the margin."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a limitação estrutural de uma SVM de margem rígida (Hard Margin) face a uma SVM de margem suave (Soft Margin) em dados reais?",
+        "en": "What is the structural limitation of a Hard Margin SVM compared to a Soft Margin SVM on real-world datasets?"
+      },
+      "options": {
+        "pt": [
+          "A Hard Margin não consegue utilizar Support Vectors na função de decisão, obrigando a guardar todas as amostras de treino em memória.",
+          "A Hard Margin exige separação perfeita sem qualquer violação, tornando-se inviável quando há sobreposição de classes e hipersensível a outliers isolados.",
+          "A Hard Margin ignora sistematicamente a distância dos pontos ao hiperplano, produzindo margens mais largas do que a Soft Margin quando existem outliers.",
+          "A Hard Margin aplica-se apenas a problemas com mais de duas classes, não existindo formulação matemática definida para classificação binária."
+        ],
+        "en": [
+          "Hard Margin cannot use Support Vectors in the decision function, forcing the model to retain all training samples in memory.",
+          "Hard Margin demands zero margin violations, making it infeasible when classes overlap and hypersensitive to isolated outliers.",
+          "Hard Margin systematically ignores point distances to the hyperplane, producing wider margins than Soft Margin when outliers are present.",
+          "Hard Margin applies only to problems with more than two classes, having no defined mathematical formulation for binary classification."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A Hard Margin proíbe quaisquer pontos dentro da margem ou mal classificados: se houver um único outlier ou ruído de sobreposição, ou não existe solução separável ou o hiperplano inclina-se drasticamente. A Soft Margin introduz tolerância controlada a violações da margem.",
+        "en": "Hard Margin forbids any point inside or across the margin: a single outlier or noisy overlap either renders the problem infeasible or severely skews the hyperplane. Soft Margin introduces controlled tolerance for margin violations."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como atua o hiperparâmetro de regularização $C$ numa Soft Margin SVM sobre a largura da margem e os erros de classificação no treino?",
+        "en": "How does the regularization hyperparameter $C$ in a Soft Margin SVM control margin width and training classification errors?"
+      },
+      "options": {
+        "pt": [
+          "Um valor baixo de $C$ penaliza severamente cada erro de treino, forçando uma margem estreita; um valor alto de $C$ favorece uma margem larga.",
+          "Um valor baixo de $C$ favorece uma margem larga tolerando algumas violações; um valor alto de $C$ penaliza fortemente erros e estreita a margem.",
+          "Um valor alto de $C$ aumenta o raio de influência gaussiano dos pontos distantes, suavizando a fronteira mesmo quando há sobreposição severa.",
+          "O parâmetro $C$ altera apenas o número de classificadores binários usados em problemas multiclasse, mantendo a largura da margem constante."
+        ],
+        "en": [
+          "A low $C$ heavily penalizes every training error, forcing a narrow margin; a high $C$ favors a wide margin with greater tolerance.",
+          "A low $C$ favors a wider margin by tolerating some violations; a high $C$ strongly penalizes violations and yields a narrower margin.",
+          "A high $C$ expands the Gaussian influence radius of distant points, smoothing the boundary even under severe class overlap.",
+          "Parameter $C$ changes only the number of binary classifiers used in multiclass tasks while keeping the margin width constant."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "$C$ pondera a penalização das violações da margem face à maximização da margem. Com $C$ baixo (regularização forte), o otimizador aceita alguns pontos dentro ou além da margem para obter uma margem larga e estável. Com $C$ alto (regularização fraca), tenta classificar tudo corretamente à custa de uma margem estreita.",
+        "en": "$C$ weights the penalty of margin violations against margin maximization. With low $C$ (strong regularization), the optimizer accepts some violations to achieve a wide, stable margin. With high $C$ (weak regularization), it strives to classify every training point correctly at the cost of a narrow margin."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere um conjunto de treino quase linearmente separável que contém um único outlier da classe azul situado profundamente no território da classe vermelha. O que acontece ao passar de $C = 1$ para $C = 10000$?",
+        "en": "Consider a nearly linearly separable training set containing a single blue outlier located deep inside the red class territory. What happens when increasing $C$ from $1$ to $10000$?"
+      },
+      "options": {
+        "pt": [
+          "Com $C = 1$ o modelo inclina fortemente o hiperplano para incluir o outlier; com $C = 10000$ o modelo ignora o outlier para preservar a margem larga.",
+          "Com $C = 1$ o modelo ignora a maioria dos pontos normais; com $C = 10000$ a fronteira torna-se mais linear e menos sensível ao ruído.",
+          "Com $C = 1$ e $C = 10000$ a fronteira permanece idêntica porque o parâmetro $C$ só tem efeito quando o kernel utilizado é estritamente linear.",
+          "Com $C = 1$ o modelo tolera o outlier mantendo uma fronteira estável; com $C = 10000$ deforma ou estreita a fronteira para o classificar, arriscando Overfitting."
+        ],
+        "en": [
+          "At $C = 1$ the model strongly tilts the hyperplane to capture the outlier; at $C = 10000$ it ignores the outlier to preserve a wide margin.",
+          "At $C = 1$ the model ignores most regular points; at $C = 10000$ the boundary becomes straighter and less sensitive to noise.",
+          "At both $C = 1$ and $C = 10000$ the boundary stays identical because parameter $C$ only takes effect when a linear kernel is used.",
+          "At $C = 1$ the model tolerates the outlier and keeps a stable boundary; at $C = 10000$ it bends or narrows the boundary to fit it, risking Overfitting."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Um $C$ moderado ou baixo ($C=1$) trata o outlier isolado como uma violação aceitável, preservando uma boa generalização. Um $C$ muito elevado ($C=10000$) aplica um custo enorme a esse único erro e distorce o hiperplano/fronteira para o englobar, gerando Overfitting.",
+        "en": "A moderate or low $C$ ($C=1$) treats the isolated outlier as an acceptable violation, preserving generalization. A very large $C$ ($C=10000$) imposes a massive penalty on that single error and bends the decision boundary around it, causing Overfitting."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique de forma integrada o papel dos **Support Vectors**, o princípio da **maximização da margem** e o impacto do parâmetro de regularização **$C$** no compromisso entre *Underfitting* e *Overfitting* numa SVM.",
+        "en": "Provide an integrated explanation of the role of **Support Vectors**, the principle of **margin maximization**, and how the regularization parameter **$C$** mediates the trade-off between *Underfitting* and *Overfitting* in an SVM."
+      },
+      "solution": {
+        "pt": "**1. Support Vectors:**\n- São as instâncias de treino mais próximas entre classes opostas, situadas sobre as linhas da margem (ou dentro/do lado errado dela em *Soft Margin*).\n- São as únicas amostras com peso não nulo na definição do hiperplano separador; pontos bem afastados fora da margem não alteram a fronteira.\n\n**2. Maximização da Margem:**\n- A margem é a largura da faixa livre entre os *Support Vectors* das duas classes e o hiperplano separador.\n- Entre múltiplos hiperplanos que separam os dados de treino, a SVM escolhe o hiperplano equidistante com **margem máxima**, pois maximiza a folga face a perturbações em novos exemplos e melhora a generalização.\n\n**3. Parâmetro de Regularização $C$ (*Soft Margin*):**\n- Controla a penalização das violações da margem na *Hinge Loss*.\n- **$C$ baixo (regularização forte):** tolera violações da margem ou erros pontuais (ex.: *outliers*) para manter uma margem mais larga e suave; reduz o *Overfitting*, mas valores extremamente baixos podem levar a *Underfitting*.\n- **$C$ alto (regularização fraca):** penaliza severamente qualquer violação, estreitando a margem ou dobrando a fronteira para classificar corretamente todos os pontos de treino; reduz o erro empírico mas aumenta fortemente o risco de *Overfitting*.",
+        "en": "**1. Support Vectors:**\n- These are the closest training instances between opposing classes, lying directly on the margin boundaries (or inside/beyond them in a *Soft Margin* SVM).\n- Only these vectors have non-zero influence on the separating hyperplane; distant points safely outside the margin can be removed without changing the boundary.\n\n**2. Margin Maximization:**\n- The margin is the width of the separation corridor between the opposing classes' *Support Vectors* and the decision hyperplane.\n- Among infinitely many separating hyperplanes, an SVM selects the equidistant **maximum-margin** hyperplane to maximize tolerance to unseen perturbations and improve generalization.\n\n**3. Regularization Parameter $C$ (*Soft Margin*):**\n- $C$ controls how heavily margin violations in the *Hinge Loss* are penalized.\n- **Low $C$ (strong regularization):** tolerates margin violations or isolated outliers to obtain a wider, smoother margin; mitigates *Overfitting*, though extreme values risk *Underfitting*.\n- **High $C$ (weak regularization):** severely penalizes every violation, narrowing the margin or bending the boundary to fit every training point; drives down training error but sharply increases *Overfitting* risk."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere dados 2D dispostos em dois anéis concêntricos no plano $(x, y)$, onde a classe interna satisfaz $x^2 + y^2 < r_1^2$ e a classe externa satisfaz $x^2 + y^2 > r_2^2$ ($r_2 > r_1$). Aplica-se uma transformação para 3D adicionando a coordenada $z = x^2 + y^2$:\n\n```mermaid\nflowchart LR\n    A[\"2D (x, y): Anéis concêntricos não separáveis por reta\"] --> B[\"Transformação implícita: z = x^2 + y^2\"]\n    B --> C[\"3D (x, y, z): Plano horizontal z = c separa as classes\"]\n    C --> D[\"Projeção de volta a 2D: Fronteira circular\"]\n```",
+        "en": "Consider 2D data arranged in two concentric rings in the $(x, y)$ plane, where the inner class satisfies $x^2 + y^2 < r_1^2$ and the outer class satisfies $x^2 + y^2 > r_2^2$ ($r_2 > r_1$). A mapping to 3D adds the coordinate $z = x^2 + y^2$:\n\n```mermaid\nflowchart LR\n    A[\"2D (x, y): Concentric rings not linearly separable\"] --> B[\"Implicit mapping: z = x^2 + y^2\"]\n    B --> C[\"3D (x, y, z): Horizontal plane z = c separates classes\"]\n    C --> D[\"Projection back to 2D: Circular boundary\"]\n```"
+      },
+      "question": {
+        "pt": "O que permite este mapeamento ao classificador SVM relativamente à separabilidade dos dados?",
+        "en": "What does this mapping enable for the SVM classifier regarding data separability?"
+      },
+      "options": {
+        "pt": [
+          "Torna o problema linearmente separável por um plano no espaço 3D projetado, o que corresponde a uma fronteira não linear circular no espaço 2D original.",
+          "Elimina a necessidade de Support Vectors ao converter todos os pontos das duas classes para valores positivos idênticos no novo eixo vertical.",
+          "Reduz a dimensionalidade do problema de 2D para 1D antes da otimização, substituindo completamente o uso de produtos internos pelo cálculo da média.",
+          "Garante que qualquer conjunto de dados ruidoso com classes sobrepostas fica separável com margem rígida e erro nulo apenas aplicando um kernel linear."
+        ],
+        "en": [
+          "It makes the classes linearly separable by a plane in the lifted 3D space, which projects back to a non-linear circular decision boundary in the original 2D space.",
+          "It removes the need for Support Vectors by converting all samples from both classes into identical positive values along the new vertical axis.",
+          "It reduces the problem dimensionality from 2D to 1D prior to optimization, replacing dot products entirely with class-mean subtraction.",
+          "It ensures that any noisy dataset with overlapping classes becomes Hard-Margin separable with zero error using a linear kernel."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "No plano original $(x, y)$, nenhuma reta separa os dois círculos concêntricos. Ao projetar para $(x, y, x^2+y^2)$, a classe interior fica a baixa altitude $z$ e a exterior a alta altitude $z$, permitindo um hiperplano linear $z = c$ em $\\mathbb{R}^3$ cuja interseção com o espaço original é o círculo $x^2 + y^2 = c$.",
+        "en": "In the original $(x, y)$ plane, no straight line separates the concentric rings. Lifting points to $(x, y, x^2+y^2)$ places the inner class at low $z$ and the outer class at high $z$, enabling a linear plane $z = c$ in $\\mathbb{R}^3$ whose footprint in 2D is the circle $x^2 + y^2 = c$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em que consiste exatamente a vantagem computacional conhecida como **Kernel Trick** nas SVMs?",
+        "en": "What exactly is the computational advantage known as the **Kernel Trick** in SVMs?"
+      },
+      "options": {
+        "pt": [
+          "Treinar primeiro uma rede neuronal profunda para gerar novas variáveis e só depois ajustar um hiperplano linear sobre essas ativações finais.",
+          "Remover os atributos não lineares do conjunto de treino através de PCA para que a SVM trabalhe num espaço de menor dimensão.",
+          "Avaliar diretamente produtos internos $\\langle \\phi(x), \\phi(x') \\rangle$ através de uma função $K(x, x')$ no espaço original, evitando calcular explicitamente as coordenadas $\\phi(x)$.",
+          "Substituir a otimização da margem máxima por uma pesquisa aleatória de hiperplanos curvos diretamente sobre os rótulos de classe observados."
+        ],
+        "en": [
+          "Training a deep neural network first to synthesize new features and then fitting a linear hyperplane over those final activations.",
+          "Discarding non-linear attributes from the training set via PCA so that the SVM operates inside a lower-dimensional subspace.",
+          "Directly evaluating inner products $\\langle \\phi(x), \\phi(x') \\rangle$ via a function $K(x, x')$ in the original space, avoiding explicit computation of $\\phi(x)$ coordinates.",
+          "Replacing maximum-margin optimization with a randomized search over curved hyperplanes directly on the observed class labels."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Como a formulação dual da SVM depende apenas de produtos internos entre pares de pontos, uma função kernel válida $K(x, x') = \\langle \\phi(x), \\phi(x') \\rangle$ calcula a similaridade no espaço transformado de alta (ou até infinita, como no RBF) dimensão sem nunca construir explicitamente os vetores $\\phi(x)$.",
+        "en": "Because the dual SVM formulation relies only on pairwise dot products, a valid kernel function $K(x, x') = \\langle \\phi(x), \\phi(x') \\rangle$ computes similarities in the high-dimensional (or even infinite-dimensional, as in RBF) space without ever explicitly materializing $\\phi(x)$."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Graças ao Kernel Trick, uma SVM consegue operar implicitamente num espaço de dimensão muito elevada (ou infinita) calculando apenas $K(x, x')$ no espaço de entrada, sem precisar de transformar e armazenar explicitamente todas as coordenadas $\\phi(x)$.",
+        "en": "Thanks to the Kernel Trick, an SVM can implicitly operate in a very high-dimensional (or infinite-dimensional) space by computing only $K(x, x')$ in input space, without explicitly transforming and storing every $\\phi(x)$ coordinate."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Esse é precisamente o propósito do Kernel Trick: obter fronteiras lineares num espaço de alta dimensão (que correspondem a fronteiras não lineares no espaço original) com custo proporcional aos pares no espaço original.",
+        "en": "True. That is the exact purpose of the Kernel Trick: achieving linear separation in a high-dimensional feature space (corresponding to non-linear boundaries in input space) while computing similarities solely via $K(x, x')$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes associações entre o nome do Kernel e a respetiva expressão matemática $K(x, x')$ está integralmente correta?",
+        "en": "Which of the following pairings between Kernel name and mathematical expression $K(x, x')$ is completely accurate?"
+      },
+      "options": {
+        "pt": [
+          "Linear: $\\exp(-\\gamma \\|x - x'\\|^2)$; RBF Gaussiano: $x \\cdot x'$; Polinomial: $\\tanh(k x^T x' - \\delta)$; Sigmoidal: $(x^T x' + c)^d$.",
+          "Linear: $(x^T x' + c)^d$; RBF Gaussiano: $\\tanh(k x^T x' - \\delta)$; Polinomial: $x \\cdot x'$; Sigmoidal: $\\exp(-\\gamma \\|x - x'\\|^2)$.",
+          "Linear: $x \\cdot x'$; RBF Gaussiano: $(x^T x' + c)^d$; Polinomial: $\\exp(-\\gamma \\|x - x'\\|^2)$ com $\\gamma = 2\\sigma^2$; Sigmoidal: $\\tanh(k x^T x' - \\delta)$.",
+          "Linear: $x \\cdot x'$; RBF Gaussiano: $\\exp(-\\gamma \\|x - x'\\|^2)$ com $\\gamma = \\frac{1}{2\\sigma^2}$; Polinomial: $(x^T x' + c)^d$; Sigmoidal: $\\tanh(k x^T x' - \\delta)$."
+        ],
+        "en": [
+          "Linear: $\\exp(-\\gamma \\|x - x'\\|^2)$; Gaussian RBF: $x \\cdot x'$; Polynomial: $\\tanh(k x^T x' - \\delta)$; Sigmoidal: $(x^T x' + c)^d$.",
+          "Linear: $(x^T x' + c)^d$; Gaussian RBF: $\\tanh(k x^T x' - \\delta)$; Polynomial: $x \\cdot x'$; Sigmoidal: $\\exp(-\\gamma \\|x - x'\\|^2)$.",
+          "Linear: $x \\cdot x'$; Gaussian RBF: $(x^T x' + c)^d$; Polynomial: $\\exp(-\\gamma \\|x - x'\\|^2)$ with $\\gamma = 2\\sigma^2$; Sigmoidal: $\\tanh(k x^T x' - \\delta)$.",
+          "Linear: $x \\cdot x'$; Gaussian RBF: $\\exp(-\\gamma \\|x - x'\\|^2)$ with $\\gamma = \\frac{1}{2\\sigma^2}$; Polynomial: $(x^T x' + c)^d$; Sigmoidal: $\\tanh(k x^T x' - \\delta)$."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "As quatro funções kernel padrão são: Linear $K(x, x') = x \\cdot x'$, RBF Gaussiano $K(x, x') = \\exp(-\\gamma \\|x - x'\\|^2)$ com $\\gamma = \\frac{1}{2\\sigma^2}$, Polinomial $K(x, x') = (x^T x' + c)^d$ e Sigmoidal $K(x, x') = \\tanh(k x^T x' - \\delta)$.",
+        "en": "The four standard kernel functions are: Linear $K(x, x') = x \\cdot x'$, Gaussian RBF $K(x, x') = \\exp(-\\gamma \\|x - x'\\|^2)$ where $\\gamma = \\frac{1}{2\\sigma^2}$, Polynomial $K(x, x') = (x^T x' + c)^d$, and Sigmoidal $K(x, x') = \\tanh(k x^T x' - \\delta)$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao usar um Kernel Polinomial $K(x, x') = (x^T x' + c)^d$, qual é o efeito de aumentar progressivamente o grau $d$ (ex.: de $d = 1$ para $d = 5$ ou $d = 6$), e quando se deve preferir o Kernel Linear ao Kernel RBF?",
+        "en": "When using a Polynomial Kernel $K(x, x') = (x^T x' + c)^d$, what is the effect of progressively increasing the degree $d$ (e.g., from $d = 1$ to $d = 5$ or $d = 6$), and when should a Linear Kernel be preferred over RBF?"
+      },
+      "options": {
+        "pt": [
+          "Graus $d$ elevados tornam a fronteira cada vez mais reta e rígida; o Kernel Linear é preferível quando as classes formam anéis concêntricos não lineares.",
+          "Graus $d$ elevados aumentam a flexibilidade e curvatura da fronteira (risco de Overfitting); o Kernel Linear é preferível quando os dados são linearmente separáveis ou há muitíssimos atributos.",
+          "Graus $d$ elevados reduzem a capacidade do modelo para uma função constante ($d = 0$); o Kernel RBF só funciona quando o número de amostras excede o de atributos.",
+          "Graus $d$ iguais a $1$ produzem fronteiras circulares fechadas; o Kernel Linear e o Kernel RBF produzem exatamente o mesmo hiperplano após escalamento."
+        ],
+        "en": [
+          "Higher degrees $d$ make the decision boundary progressively straighter and stiffer; the Linear Kernel is preferable when classes form non-linear concentric rings.",
+          "Higher degrees $d$ increase boundary flexibility and curvature (Overfitting risk); the Linear Kernel is preferable when data are linearly separable or very high-dimensional.",
+          "Higher degrees $d$ shrink model capacity toward a constant function ($d = 0$); the RBF Kernel works only when sample count exceeds feature count.",
+          "Degree $d = 1$ typically produces closed circular boundaries; Linear and RBF Kernels produce the exact same hyperplane after feature scaling."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Com $d = 1$ o kernel polinomial comporta-se linearmente; à medida que $d$ cresce ($3, 4, 5, 6$), a fronteira ganha curvaturas cada vez mais complexas e risco de Overfitting. Quando os dados já são linearmente separáveis (ou possuem dimensão muito elevada), o Kernel Linear é mais rápido, mais simples e menos propenso a sobreajustamento do que o RBF.",
+        "en": "With $d = 1$ the polynomial kernel behaves linearly; as $d$ grows ($3, 4, 5, 6$), the decision boundary acquires higher curvature and Overfitting risk. When data are already linearly separable (or very high-dimensional), the Linear Kernel is faster, simpler, and less prone to overfitting than RBF."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa SVM com Kernel RBF $K(x, x') = \\exp(-\\gamma \\|x - x'\\|^2)$, onde $\\gamma = \\frac{1}{2\\sigma^2}$, como varia o alcance da influência dos pontos de treino consoante o valor de $\\gamma$?",
+        "en": "In an SVM with an RBF Kernel $K(x, x') = \\exp(-\\gamma \\|x - x'\\|^2)$, where $\\gamma = \\frac{1}{2\\sigma^2}$, how does the reach of training points' influence vary with $\\gamma$?"
+      },
+      "options": {
+        "pt": [
+          "Com $\\gamma$ alto, o desvio-padrão $\\sigma$ aumenta proporcionalmente, alargando o raio da gaussiana centrada em cada Support Vector.",
+          "Com $\\gamma$ baixo, cada ponto influencia apenas uma vizinhança minúscula criando ilhas isoladas; com $\\gamma$ alto, pontos muito distantes impõem uma fronteira quase plana.",
+          "Com $\\gamma$ baixo, pontos distantes do hiperplano também pesam no cálculo (influência ampla e fronteira suave); com $\\gamma$ alto, apenas pontos muito próximos dominam (influência local).",
+          "O parâmetro $\\gamma$ define apenas a largura da margem rígida, não tendo relação com a distância euclidiana $\\|x - x'\\|^2$ entre pares de amostras."
+        ],
+        "en": [
+          "With high $\\gamma$, the standard deviation $\\sigma$ grows proportionally, widening the Gaussian radius centered at each Support Vector.",
+          "With low $\\gamma$, each point influences only a tiny neighborhood creating isolated islands; with high $\\gamma$, distant points impose an almost flat boundary.",
+          "With low $\\gamma$, points far from the boundary also weigh in (wide influence, smooth boundary); with high $\\gamma$, only very close points dominate (narrow local influence).",
+          "Parameter $\\gamma$ controls Hard Margin width directly and has no relationship with the Euclidean distance $\\|x - x'\\|^2$ between sample pairs."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Como $\\gamma = \\frac{1}{2\\sigma^2}$, $\\gamma$ é inversamente proporcional à variância $\\sigma^2$. Assim, $\\gamma$ baixo implica $\\sigma$ grande (gaussiana larga: pontos afastados influenciam a fronteira, suavizando-a), enquanto $\\gamma$ alto implica $\\sigma$ pequeno (gaussiana estreita: apenas vizinhos imediatos contam).",
+        "en": "Since $\\gamma = \\frac{1}{2\\sigma^2}$, $\\gamma$ is inversely proportional to variance $\\sigma^2$. Hence, low $\\gamma$ yields a large $\\sigma$ (wide Gaussian: distant points weigh into a smoother boundary), whereas high $\\gamma$ yields a small $\\sigma$ (narrow Gaussian: only immediate neighbors contribute)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao ajustar uma SVM RBF no conjunto de treino, observa $100\\%$ de exatidão no treino com pequenas 'ilhas' fechadas em torno de amostras individuais e fraco desempenho em validação. Que combinação de hiperparâmetros explica tipicamente este diagnóstico?",
+        "en": "When fitting an RBF SVM, you observe $100\\%$ training accuracy with tight closed 'islands' wrapped around individual training points and poor validation accuracy. Which hyperparameter combination typically explains this diagnosis?"
+      },
+      "options": {
+        "pt": [
+          "$C$ elevado combinado com $\\gamma$ muito alto (ex.: $\\gamma = 100$), provocando Overfitting ao ajustar fronteiras locais sinuosas em torno de cada ponto.",
+          "$C$ muito baixo combinado com $\\gamma$ muito baixo, provocando Underfitting severo devido à suavização excessiva da fronteira.",
+          "$C$ muito baixo combinado com um Kernel Linear, reduzindo demasiado a capacidade do modelo em dados não separáveis.",
+          "$C$ moderado com $\\gamma = 0.001$, fazendo com que pontos longínquos anulem completamente a influência dos Support Vectors próximos."
+        ],
+        "en": [
+          "High $C$ combined with very high $\\gamma$ (e.g., $\\gamma = 100$), causing Overfitting by sculpting tight, wiggly local boundaries around individual points.",
+          "Very low $C$ combined with very low $\\gamma$, causing severe Underfitting due to excessive boundary smoothing.",
+          "Very low $C$ combined with a Linear Kernel, overly restricting model capacity on non-linearly separable data.",
+          "Moderate $C$ with $\\gamma = 0.001$, causing distant points to cancel out the influence of nearby Support Vectors."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Um $\\gamma$ muito elevado restringe a influência de cada Support Vector a uma vizinhança minúscula (criando 'ilhas' em volta de pontos de treino), e um $C$ alto penaliza qualquer erro de treino, acentuando o Overfitting. Valores extremos demasiado baixos de $C$ e $\\gamma$ causariam o oposto (Underfitting).",
+        "en": "A very high $\\gamma$ restricts each Support Vector's reach to a tiny local neighborhood (forming 'islands' around training samples), and a high $C$ enforces strict training accuracy, strongly driving Overfitting. Extremely low $C$ and $\\gamma$ produce the opposite regime (Underfitting)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa SVM com Kernel RBF, diminuir o valor de $\\gamma$ reduz a variância $\\sigma^2$ da função gaussiana, tornando o raio de influência de cada Support Vector cada vez mais estreito e local.",
+        "en": "In an RBF-kernel SVM, decreasing $\\gamma$ reduces the variance $\\sigma^2$ of the Gaussian function, making each Support Vector's influence radius progressively narrower and more local."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Como $\\gamma = \\frac{1}{2\\sigma^2}$, diminuir $\\gamma$ aumenta $\\sigma^2$, alargando o alcance da gaussiana e tornando a fronteira de decisão mais suave e global.",
+        "en": "False. Because $\\gamma = \\frac{1}{2\\sigma^2}$, decreasing $\\gamma$ increases $\\sigma^2$, widening the Gaussian reach and producing a smoother, more global decision boundary."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique como o **Kernel Trick** resolve dados não linearmente separáveis usando o exemplo dos anéis concêntricos em 2D projetados via $z = x^2 + y^2$, e contraste a forma como os hiperparâmetros **$C$** e **$\\gamma$** moldam independentemente a fronteira de uma SVM com Kernel RBF.",
+        "en": "Explain how the **Kernel Trick** handles non-linearly separable data using the example of 2D concentric rings mapped via $z = x^2 + y^2$, and contrast how hyperparameters **$C$** and **$\\gamma$** independently shape the decision boundary of an RBF-kernel SVM."
+      },
+      "solution": {
+        "pt": "**1. O Kernel Trick (Anéis Concêntricos):**\n- Em $\\mathbb{R}^2$, anéis concêntricos não podem ser separados por uma reta. Ao mapear $(x, y) \\mapsto (x, y, z)$ com $z = x^2 + y^2$, as amostras do anel interior ficam com valores baixos de $z$ e as do exterior com valores elevados, permitindo separá-las linearmente por um plano horizontal $z = c$ em $\\mathbb{R}^3$ (que corresponde a uma fronteira circular em 2D).\n- O **Kernel Trick** permite calcular diretamente o produto interno no espaço de maior dimensão através de $K(x, x') = \\langle \\phi(x), \\phi(x') \\rangle$ sem ter de materializar explicitamente as coordenadas $\\phi(x)$.\n\n**2. Papel independente de $C$ e $\\gamma$ no Kernel RBF:**\n- **$C$ (Regularização / Penalização de erros):** controla o equilíbrio entre largura da margem e violações de margem. $C$ baixo tolera erros/outliers para manter margem larga; $C$ alto penaliza fortemente violações, estreitando a margem para acertar nos pontos de treino.\n- **$\\gamma$ (Alcance da Gaussiana, $\\gamma = \\frac{1}{2\\sigma^2}$):** controla a escala espacial de influência de cada amostra. $\\gamma$ baixo produz influência ampla (pontos distantes contam, fronteira suave, risco de *Underfitting* se extremo); $\\gamma$ alto produz influência estritamente local (ilhas sinuosas em torno de pontos próximos, risco elevado de *Overfitting*).",
+        "en": "**1. The Kernel Trick (Concentric Rings):**\n- In $\\mathbb{R}^2$, concentric rings cannot be separated by any straight line. Lifting $(x, y) \\mapsto (x, y, z)$ with $z = x^2 + y^2$ places the inner ring at low $z$ and the outer ring at high $z$, enabling linear separation by a horizontal plane $z = c$ in $\\mathbb{R}^3$ (which corresponds to a circular boundary back in 2D).\n- The **Kernel Trick** evaluates dot products in the higher-dimensional space directly via $K(x, x') = \\langle \\phi(x), \\phi(x') \\rangle$ without explicitly computing or storing transformed coordinates $\\phi(x)$.\n\n**2. Independent roles of $C$ and $\\gamma$ in RBF SVM:**\n- **$C$ (Regularization / Margin Violation Penalty):** balances margin width against training errors. Low $C$ tolerates margin violations/outliers for a wider margin; high $C$ heavily penalizes errors, narrowing and bending the margin.\n- **$\\gamma$ (Gaussian Reach, $\\gamma = \\frac{1}{2\\sigma^2}$):** controls how far a single training example's influence reaches. Low $\\gamma$ gives wide influence (distant points weigh in, smooth boundary, *Underfitting* risk if extreme); high $\\gamma$ gives narrow local influence (tight, wiggly islands around nearby points, high *Overfitting* risk)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como funciona a estratégia multiclasse **One-vs-Rest (OvR / OvA)** aplicada a um classificador binário SVM com $K$ classes distintas?",
+        "en": "How does the **One-vs-Rest (OvR / OvA)** multiclass strategy adapt a binary SVM classifier to a task with $K$ distinct classes?"
+      },
+      "options": {
+        "pt": [
+          "Treina exatamente $K$ classificadores binários, onde cada classificador distingue uma classe específica $c_i$ contra todas as restantes $K - 1$ classes agrupadas.",
+          "Treina $K(K - 1)/2$ classificadores binários independentes, comparando cada par possível de classes sem envolver as restantes.",
+          "Treina um único hiperplano linear que divide o espaço em $K$ fatias paralelas equidistantes simultaneamente numa única passagem.",
+          "Treina $K - 1$ classificadores em cascata sequencial, descartando em cada etapa metade dos Support Vectors das classes anteriores."
+        ],
+        "en": [
+          "It trains exactly $K$ binary classifiers, where each classifier separates one target class $c_i$ against all remaining $K - 1$ classes pooled together.",
+          "It trains $K(K - 1)/2$ independent binary classifiers, comparing every possible pair of classes without involving the others.",
+          "It trains a single linear hyperplane that partitions the feature space into $K$ parallel equidistant slices simultaneously in one pass.",
+          "It trains $K - 1$ sequential cascade classifiers, discarding half of the previous classes' Support Vectors at each step."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Na abordagem One-vs-Rest (por exemplo, para Setosa, Versicolor e Virginica), treinam-se $K = 3$ modelos: Setosa vs [Versicolor, Virginica], Versicolor vs [Setosa, Virginica] e Virginica vs [Setosa, Versicolor]. Na predição, escolhe-se a classe cujo classificador gera a pontuação de decisão mais elevada.",
+        "en": "In One-vs-Rest (e.g., for Setosa, Versicolor, and Virginica), $K = 3$ binary models are trained: Setosa vs [Versicolor, Virginica], Versicolor vs [Setosa, Virginica], and Virginica vs [Setosa, Versicolor]. Prediction assigns the class with the highest decision score."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num problema multiclasse com $K = 6$ classes distintas, quantos classificadores binários são treinados usando a estratégia **One-vs-One (OvO)** versus a estratégia **One-vs-Rest (OvR)**?",
+        "en": "In a multiclass classification problem with $K = 6$ distinct classes, how many binary classifiers are trained under the **One-vs-One (OvO)** strategy versus **One-vs-Rest (OvR)**?"
+      },
+      "options": {
+        "pt": [
+          "OvO treina $12$ classificadores e OvR treina $6$ classificadores.",
+          "OvO treina $30$ classificadores e OvR treina $5$ classificadores.",
+          "OvO treina $6$ classificadores e OvR treina $15$ classificadores.",
+          "OvO treina $15$ classificadores e OvR treina $6$ classificadores."
+        ],
+        "en": [
+          "OvO trains $12$ classifiers and OvR trains $6$ classifiers.",
+          "OvO trains $30$ classifiers and OvR trains $5$ classifiers.",
+          "OvO trains $6$ classifiers and OvR trains $15$ classifiers.",
+          "OvO trains $15$ classifiers and OvR trains $6$ classifiers."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A fórmula do número de classificadores em One-vs-One é $\\frac{K(K-1)}{2}$: para $K = 6$, obtêm-se $\\frac{6 \\times 5}{2} = 15$ classificadores (um por cada par distinto de classes). Já One-vs-Rest treina exatamente $K = 6$ classificadores.",
+        "en": "The formula for the number of One-vs-One classifiers is $\\frac{K(K-1)}{2}$: for $K = 6$, this yields $\\frac{6 \\times 5}{2} = 15$ classifiers (one per unordered class pair). One-vs-Rest trains exactly $K = 6$ classifiers."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é o principal compromisso estrutural ao comparar **One-vs-One (OvO)** com **One-vs-Rest (OvR)** para SVMs?",
+        "en": "What is the primary structural trade-off when comparing **One-vs-One (OvO)** against **One-vs-Rest (OvR)** for SVMs?"
+      },
+      "options": {
+        "pt": [
+          "OvO utiliza menos classificadores binários que OvR para qualquer $K > 3$, enquanto OvR exige treinar um modelo separado para cada amostra.",
+          "OvO treina $\\frac{K(K-1)}{2}$ modelos cada um apenas com os dados de duas classes (subproblemas menores e mais equilibrados), enquanto OvR treina $K$ modelos sobre todo o dataset.",
+          "OvO elimina a necessidade de otimizar a margem máxima por usar árvores binárias, enquanto OvR força todos os hiperplanos a passarem pela origem.",
+          "OvR garante subproblemas binários perfeitamente balanceados entre classes, enquanto OvO sofre de forte desequilíbrio por juntar $K - 1$ classes num único lado."
+        ],
+        "en": [
+          "OvO uses fewer binary classifiers than OvR for any $K > 3$, whereas OvR requires training a separate model for every individual sample.",
+          "OvO trains $\\frac{K(K-1)}{2}$ models each on only two classes' data (smaller, more balanced subproblems), whereas OvR trains $K$ models on the full dataset.",
+          "OvO eliminates maximum-margin optimization by building binary trees, whereas OvR forces every hyperplane to pass through the origin.",
+          "OvR guarantees perfectly balanced binary subproblems across classes, whereas OvO suffers severe imbalance by pooling $K - 1$ classes together."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Como o treino de uma SVM cresce superlinearmente com o número de amostras $N$, treinar $K(K-1)/2$ classificadores em pequenos pares de classes (OvO) é muitas vezes mais rápido do que treinar $K$ classificadores no dataset inteiro (OvR), evitando ainda o desequilíbrio de 1 classe contra $K-1$.",
+        "en": "Because SVM training time scales superlinearly with sample count $N$, training $K(K-1)/2$ classifiers on small two-class subsets (OvO) is often faster than training $K$ classifiers on all $N$ points (OvR), while also avoiding 1-vs-$(K-1)$ class imbalance."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Por que razão as SVMs são consideradas particularmente eficazes em domínios como dados médicos ou financeiros com elevada dimensionalidade, e eficientes em memória na fase de predição?",
+        "en": "Why are SVMs considered particularly effective in high-dimensional domains such as medical or financial datasets, and memory-efficient at prediction time?"
+      },
+      "options": {
+        "pt": [
+          "Convertem todos os atributos contínuos em variáveis binárias discretas e calculam a média aritmética de todas as instâncias durante cada inferência.",
+          "Descartam automaticamente todas as variáveis correlacionadas antes do treino e comprimem a matriz inteira de treino numa árvore de profundidade fixa.",
+          "Funcionam bem mesmo quando o número de atributos supera o de amostras ($d > n$) e a função de decisão armazena apenas o subconjunto dos Support Vectors.",
+          "Treinam em tempo linear $O(n)$ independentemente do número de amostras e dispensam qualquer ajuste de regularização quando $d > n$."
+        ],
+        "en": [
+          "They convert all continuous features into discrete binary flags and recompute the arithmetic mean of all training instances during each inference.",
+          "They automatically discard all correlated variables prior to training and compress the entire training matrix into a fixed-depth decision tree.",
+          "They remain effective even when feature count exceeds sample count ($d > n$), and the decision function stores only the subset of Support Vectors.",
+          "They train in linear time $O(n)$ regardless of sample count and require zero regularization tuning whenever $d > n$."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Duas grandes forças das SVMs são a capacidade de operar eficazmente em espaços com muitos atributos (incluindo $d > n$ com regularização adequada) e a eficiência de memória na função de decisão, que depende unicamente dos Support Vectors e não de todo o conjunto de treino.",
+        "en": "Two core strengths of SVMs are strong effectiveness in high-dimensional spaces (even when $d > n$, given proper regularization) and memory efficiency in the decision function, which stores and evaluates only the Support Vectors rather than the entire dataset."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes afirmações identifica corretamente duas limitações importantes das Support Vector Machines em classificação?",
+        "en": "Which statement accurately identifies two major weaknesses of Support Vector Machines in classification?"
+      },
+      "options": {
+        "pt": [
+          "Só aceitam kernels predefinidos fixos sem permitir kernels personalizados, e não conseguem lidar com mais do que dois atributos numéricos em simultâneo.",
+          "Têm baixa exigência computacional no treino de milhões de registos, mas consomem memória proibitiva na predição por guardarem todas as amostras.",
+          "Apresentam elevado tempo de treino em conjuntos de dados com muitas amostras ($N$ grande) e exigem cuidado crítico contra Overfitting quando $d \\gg n$.",
+          "Produzem probabilidades calibradas diretamente a partir da distância ao hiperplano, mas falham quando as classes são linearmente separáveis."
+        ],
+        "en": [
+          "They accept only fixed built-in kernels without supporting custom kernels, and cannot process more than two numerical features at once.",
+          "They have low training cost on millions of records, yet consume prohibitive prediction memory by storing every training instance.",
+          "They suffer from high training time on large sample sets (large $N$) and require careful tuning against Overfitting when $d \\gg n$.",
+          "They directly output calibrated probabilities from hyperplane distance, yet fail whenever classes are linearly separable."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "As SVMs funcionam melhor em conjuntos pequenos/médios porque o tempo de treino escala mal com $N$ elevado; além disso, quando o número de atributos supera largamente o de amostras ($d \\gg n$), a escolha do kernel e de $C$ é crucial para evitar Overfitting.",
+        "en": "SVMs work best on small-to-medium sample sizes because training complexity scales poorly for large $N$; additionally, when features vastly outnumber samples ($d \\gg n$), careful kernel and regularization choice is critical to avoid Overfitting."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "As Support Vector Machines não fornecem diretamente estimativas calibradas de probabilidade de classe; quando necessárias, essas probabilidades têm de ser obtidas através de métodos adicionais dispendiosos como validação cruzada $n$-fold.",
+        "en": "Support Vector Machines do not directly provide calibrated class probability estimates; when required, those probabilities must be estimated via expensive additional procedures such as $n$-fold cross-validation."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. A saída nativa de uma SVM é uma pontuação geométrica face à margem/hiperplano, não uma probabilidade posterior; obter probabilidades implica calibração adicional (como Platt scaling via validação cruzada $n$-fold).",
+        "en": "True. An SVM natively outputs a geometric decision score relative to the hyperplane/margin rather than a posterior probability; obtaining probabilities requires extra calibration (such as $n$-fold cross-validation)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque é essencial aplicar **Feature Scaling** (padronização ou normalização) aos atributos antes de treinar uma SVM, especialmente com Kernel RBF ou Polinomial?",
+        "en": "Why is it essential to apply **Feature Scaling** (standardization or normalization) to input attributes before training an SVM, especially with an RBF or Polynomial Kernel?"
+      },
+      "options": {
+        "pt": [
+          "Porque sem escalamento a Hinge Loss gera valores negativos para pontos mal classificados, impedindo a convergência de qualquer kernel linear.",
+          "Porque a SVM maximiza a margem usando distâncias euclidianas ($\\|x - x'\\|^2$); atributos com escalas muito maiores dominam a geometria da margem e o kernel.",
+          "Porque o algoritmo de treino da SVM só aceita valores estritamente inteiros entre $0$ e $1$ para definir o número de classificadores OvO.",
+          "Porque o escalamento transforma automaticamente qualquer conjunto não separável num problema linearmente separável sem precisar do Kernel Trick."
+        ],
+        "en": [
+          "Because without scaling the Hinge Loss becomes negative on misclassified points, preventing convergence even for a linear kernel.",
+          "Because SVMs maximize margin using Euclidean distances ($\\|x - x'\\|^2$); features on much larger numerical scales dominate both margin geometry and kernel values.",
+          "Because the SVM training algorithm requires integer inputs between $0$ and $1$ to determine the count of OvO classifiers.",
+          "Because feature scaling automatically converts any non-separable dataset into a linearly separable one without needing the Kernel Trick."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Tanto a largura geométrica da margem ($\\|w\\|$) como a distância $\\|x - x'\\|^2$ no kernel RBF (e produtos internos no Polinomial/Linear) dependem diretamente das escalas dos atributos. Sem escalamento, variáveis de grande magnitude dominam completamente o hiperplano.",
+        "en": "Both the geometric margin width and the pairwise distance $\\|x - x'\\|^2$ in RBF (as well as dot products in Polynomial/Linear kernels) depend directly on feature magnitudes. Without scaling, large-scale features dominate the hyperplane."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é o objetivo central da **Support Vector Regression (SVR)** face à SVM de classificação?",
+        "en": "What is the core objective of **Support Vector Regression (SVR)** compared to SVM classification?"
+      },
+      "options": {
+        "pt": [
+          "Descartar automaticamente todas as amostras que caiam fora do intervalo interquartil antes de ajustar uma média constante.",
+          "Separar os valores contínuos alvo em dois grupos binários distintos, maximizando a distância vazia entre valores altos e valores baixos.",
+          "Garantir erro nulo em todos os pontos do conjunto de treino através da interpolação exata por um polinómio de grau máximo.",
+          "Encontrar o hiperplano de melhor ajuste acompanhado de um tubo de margem $\\epsilon$ que englobe o maior número possível de pontos dentro da tolerância."
+        ],
+        "en": [
+          "To automatically discard every sample falling outside the interquartile range before fitting a constant sample mean.",
+          "To split continuous target values into two distinct binary groups, maximizing the empty gap between high and low target values.",
+          "To enforce zero error on every training sample through exact interpolation using a maximum-degree polynomial.",
+          "To find the best-fit hyperplane surrounded by an $\\epsilon$-margin tube that encloses the maximum number of data points within tolerance."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Enquanto a SVM de classificação maximiza a margem vazia entre classes, a SVR inverte a perspetiva geométrica para regressão: procura ajustar um hiperplano com um tubo $[f(x) - \\epsilon, f(x) + \\epsilon]$ que contenha o máximo de amostras possível dentro dessa margem de tolerância.",
+        "en": "While classification SVM maximizes an empty margin between classes, SVR flips the geometric objective for regression: it fits a hyperplane surrounded by a tube $[f(x) - \\epsilon, f(x) + \\epsilon]$ aiming to enclose as many points as possible within that tolerance margin."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na **Support Vector Regression (SVR)** com tubo $\\epsilon$-insensível $[f(x) - \\epsilon,\\; f(x) + \\epsilon]$, quais são os pontos penalizados na função de perda e quais determinam a solução como Support Vectors?",
+        "en": "In **Support Vector Regression (SVR)** with an $\\epsilon$-insensitive tube $[f(x) - \\epsilon,\\; f(x) + \\epsilon]$, which points incur a loss penalty and act as Support Vectors?"
+      },
+      "options": {
+        "pt": [
+          "Os pontos dentro do tubo ($|y_i - f(x_i)| \\le \\epsilon$) têm perda zero; apenas os desvios na fronteira ou fora do tubo são penalizados e suportam o modelo.",
+          "Todos os pontos dentro e fora do tubo contribuem igualmente para o erro quadrático médio, não existindo o conceito de Support Vectors na SVR.",
+          "Apenas os pontos situados estritamente no interior do tubo ($|y_i - f(x_i)| < \\epsilon$) são penalizados e atuam como Support Vectors.",
+          "Apenas o ponto com menor erro absoluto atua como Support Vector, enquanto desvios fora do tubo $\\epsilon$ são ignorados pelo otimizador."
+        ],
+        "en": [
+          "Points inside the tube ($|y_i - f(x_i)| \\le \\epsilon$) incur zero loss; only errors on or outside the tube are penalized and form Support Vectors.",
+          "All points inside and outside the tube contribute equally to mean squared error, so Support Vectors do not exist in SVR.",
+          "Only points lying inside the tube ($|y_i - f(x_i)| < \\epsilon$) are penalized and act as Support Vectors.",
+          "Only the single point with smallest absolute error acts as a Support Vector, while deviations outside the $\\epsilon$-tube are ignored."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A perda $\\epsilon$-insensível vale $0$ sempre que $|y_i - f(x_i)| \\le \\epsilon$ (dentro do tubo). Apenas os pontos que tocam ou ultrapassam as paredes do tubo ($|y_i - f(x_i)| \\ge \\epsilon$) sofrem penalização linear (controlada por $C$) e definem os Support Vectors.",
+        "en": "The $\\epsilon$-insensitive loss is $0$ whenever $|y_i - f(x_i)| \\le \\epsilon$ (inside the tube). Only samples touching or lying outside the tube walls ($|y_i - f(x_i)| \\ge \\epsilon$) incur penalty (scaled by $C$) and serve as Support Vectors."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare a **SVM de Classificação** com a **Support Vector Regression (SVR)** relativamente ao objetivo geométrico da margem, à função de perda (e respetiva zona de erro nulo), à robustez face a *outliers* e às principais limitações da SVR.",
+        "en": "Compare **SVM Classification** and **Support Vector Regression (SVR)** regarding the geometric role of the margin, the loss function (and zero-loss zone), robustness to outliers, and the main weaknesses of SVR."
+      },
+      "solution": {
+        "pt": "**1. Objetivo Geométrico da Margem:**\n- **SVM Classificação:** procura um hiperplano que separe classes distintas com a **maior margem vazia possível** entre elas.\n- **SVR:** ajusta uma função contínua rodeada por um **tubo de margem $\\epsilon$** ($[f(x)-\\epsilon, f(x)+\\epsilon]$), procurando conter o máximo número de pontos dentro do tubo.\n\n**2. Função de Perda e Zona de Erro Nulo:**\n- **SVM:** usa *Hinge Loss* $\\max(0, 1 - y_i f(x_i))$; perda nula quando $y_i f(x_i) \\ge 1$ (corretamente classificado e fora da margem).\n- **SVR:** usa perda $\\epsilon$-insensível $\\max(0, |y_i - f(x_i)| - \\epsilon)$; perda nula para qualquer ponto dentro do tubo ($|y_i - f(x_i)| \\le \\epsilon$), penalizando apenas desvios exteriores.\n\n**3. Forças da SVR:**\n- Robusta a *outliers* (penalização linear controlada por $C$, não quadrática), fácil de atualizar, excelente capacidade de generalização e implementação simples.\n\n**4. Limitações da SVR:**\n- Não é adequada para conjuntos de dados muito grandes (elevado custo de treino); pode ter fraco desempenho quando o número de atributos excede o de amostras de treino ou quando os dados apresentam muito ruído/sobreposição nos valores-alvo.",
+        "en": "**1. Geometric Role of the Margin:**\n- **SVM Classification:** seeks a hyperplane separating distinct classes with the **widest possible empty margin** between them.\n- **SVR:** fits a continuous prediction function surrounded by an **$\\epsilon$-margin tube** ($[f(x)-\\epsilon, f(x)+\\epsilon]$), aiming to enclose as many points as possible inside the tube.\n\n**2. Loss Function & Zero-Loss Region:**\n- **SVM:** uses *Hinge Loss* $\\max(0, 1 - y_i f(x_i))$; zero loss when $y_i f(x_i) \\ge 1$ (correctly classified outside the margin).\n- **SVR:** uses $\\epsilon$-insensitive loss $\\max(0, |y_i - f(x_i)| - \\epsilon)$; zero loss for points inside the tube ($|y_i - f(x_i)| \\le \\epsilon$), penalizing only errors outside the tube.\n\n**3. SVR Strengths:**\n- Robust to outliers (linear rather than squared error penalty above $\\epsilon$, bounded via $C$), easily updated decision model, and strong generalization.\n\n**4. SVR Weaknesses:**\n- Unsuitable for very large datasets due to training complexity; underperforms when features outnumber training samples in regression or when target data contain heavy noise/overlap."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Avalie criticamente dois cenários distintos para aplicação de SVM:\n- **Cenário A:** Dados biomédicos de expressão genética com $150$ doentes e $12\\,000$ atributos ($d \\gg n$), com $4$ subtipos clínicos.\n- **Cenário B:** Dados industriais com $1\\,200\\,000$ registos, $12$ atributos em escalas muito díspares e necessidade de estimar probabilidades calibradas em tempo real.\n\nPara cada cenário, justifique a adequação da SVM, o pré-processamento obrigatório, a escolha de kernel/hiperparâmetros e a estratégia multiclasse/probabilística.",
+        "en": "Critically evaluate two distinct scenarios for applying an SVM:\n- **Scenario A:** Biomedical gene-expression dataset with $150$ patients and $12\\,000$ features ($d \\gg n$), across $4$ clinical subtypes.\n- **Scenario B:** Industrial dataset with $1\\,200\\,000$ records, $12$ features on wildly different scales, requiring calibrated probability estimates.\n\nFor each scenario, justify SVM suitability, mandatory preprocessing, kernel/hyperparameter choices, and multiclass/probability handling."
+      },
+      "solution": {
+        "pt": "**Cenário A (Biomédico, $n=150$, $d=12\\,000$, $4$ classes):**\n- **Adequação:** A SVM é altamente eficaz quando $d > n$ e $n$ é pequeno, sendo ainda eficiente em memória por depender só dos *Support Vectors*.\n- **Pré-processamento:** Aplicar *Feature Scaling* (padronização) obrigatório para equilibrar escalas.\n- **Kernel e Regularização:** Preferir **Kernel Linear** (menos propenso a *Overfitting* em dimensões elevadíssimas) e afinar cuidadosamente $C$ (tendente a baixo/moderado) para evitar *Overfitting* num regime $d \\gg n$.\n- **Multiclasse:** Com $K=4$ classes, **OvR** treina $4$ modelos e **OvO** treina $\\frac{4 \\times 3}{2} = 6$ modelos (ambos muito viáveis dado $n=150$).\n\n**Cenário B (Industrial, $N=1.2\\times 10^6$, $d=12$, probabilidades):**\n- **Adequação:** A SVM padrão **não é recomendada**, pois o tempo de treino escala mal para conjuntos com milhões de amostras e o modelo não produz probabilidades calibradas nativamente (exigiria validação cruzada $n$-fold dispendiosa).\n- **Pré-processamento (caso fosse testada numa amostra):** *Feature Scaling* estritamente obrigatório devido às escalas díspares que distorceriam distâncias $\\|x - x'\\|^2$ num kernel RBF.\n- **Alternativa prática:** Reduzir o conjunto ou optar por modelos escaláveis que gerem probabilidades diretamente.",
+        "en": "**Scenario A (Biomedical, $n=150$, $d=12\\,000$, $4$ classes):**\n- **Suitability:** SVM is well-suited when $d > n$ and $n$ is small, remaining memory-efficient because predictions rely only on *Support Vectors*.\n- **Preprocessing:** Mandatory *Feature Scaling* (standardization) to balance feature magnitudes.\n- **Kernel & Regularization:** Prefer a **Linear Kernel** (far less prone to *Overfitting* in ultra-high dimensions than high-$\\gamma$ RBF) and carefully tune $C$ (avoiding overly large $C$) because $d \\gg n$ makes *Overfitting* the primary risk.\n- **Multiclass:** With $K=4$ classes, **OvR** trains $4$ classifiers and **OvO** trains $\\frac{4 \\times 3}{2} = 6$ classifiers (both fast given $n=150$).\n\n**Scenario B (Industrial, $N=1.2\\times 10^6$, $d=12$, probabilities):**\n- **Suitability:** Standard SVM is **not suitable** because training time scales poorly on huge sample sets, and SVMs do not natively provide calibrated probabilities (requiring expensive $n$-fold cross-validation).\n- **Preprocessing (if prototyped on a subset):** Mandatory *Feature Scaling* so large-magnitude attributes do not dominate $\\|x - x'\\|^2$ in RBF or margin geometry.\n- **Practical conclusion:** Either subsample heavily or choose an algorithm designed for large-$N$ scalability and direct probability output."
+      }
+    }
+  ]
+}

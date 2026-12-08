@@ -51,6 +51,18 @@ Para proporcionar uma experiência de estudo fluida, acessível, esteticamente r
 - **Ficheiros:** `static/vendor/katex/`
 - **Utilização no projeto:** Motor ultra-rápido de renderização matemática em LaTeX/KaTeX no cliente para expressões em perguntas, respostas e justificações técnicas (ex.: `$inline$` e `$$display$$`).
 
+### [Mermaid 11.17.2](https://mermaid.js.org/)
+- **Autor / Mantenedor:** Knut Sveidqvist e comunidade Mermaid (`Copyright (c) 2014 - 2022 Knut Sveidqvist`)
+- **Licença:** [MIT License](static/vendor/mermaid/LICENSE)
+- **Ficheiros:** `static/vendor/mermaid/mermaid.min.js`
+- **Utilização no projeto:** Renderização local e *lazy-loaded* (em `securityLevel: 'strict'`) de grafos, topologias de rede, árvores de encaminhamento e diagramas de sequência através de blocos ```` ```mermaid ```` nos enunciados e explicações.
+
+### [Chart.js 4.6.2](https://www.chartjs.org/)
+- **Autor / Mantenedor:** Chart.js Contributors (`Copyright (c) 2014-2024 Chart.js Contributors`)
+- **Licença:** [MIT License](static/vendor/chartjs/LICENSE.md)
+- **Ficheiros:** `static/vendor/chartjs/chart.umd.min.js`
+- **Utilização no projeto:** Renderização local e *lazy-loaded* de gráficos cartesianos, séries temporais e curvas em escada (ex.: gráficos de dados acumulados e débito) a partir de definições JSON sanitizadas em blocos ```` ```chart ````.
+
 ---
 
 ## 4. Arquitetura e Componentes Próprios (In-House Built)

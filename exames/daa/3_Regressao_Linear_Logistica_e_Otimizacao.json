@@ -1,0 +1,841 @@
+{
+  "title": {
+    "pt": "Exame 3 — Regressão Linear, Regressão Logística e Otimização",
+    "en": "Exam 3 — Linear Regression, Logistic Regression, and Optimisation"
+  },
+  "description": {
+    "pt": "Exame teórico bilingue dedicado aos modelos lineares supervisionados e respetivos métodos de otimização. Abrange linearidade nos parâmetros, regressão linear simples e múltipla, função de custo MSE, método analítico dos mínimos quadrados versus Gradient Descent, impacto do Learning Rate, superfícies de erro convexas e não convexas, escalamento de atributos, regressão polinomial, regularização Ridge (L2) e Lasso (L1), função Sigmoid, função de erro Cross-Entropy / Log-Loss e classificação multiclasse One-vs-Rest.",
+    "en": "Bilingual theoretical exam covering supervised linear models and their optimisation methods. Addresses linearity in parameters, simple and multiple linear regression, MSE cost function, analytical least squares versus Gradient Descent, Learning Rate behaviour, convex versus non-convex error surfaces, feature scaling, polynomial regression, Ridge (L2) and Lasso (L1) regularisation, the Sigmoid function, Cross-Entropy / Log-Loss, and One-vs-Rest multiclass classification."
+  },
+  "createdAt": "2026-12-05",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um modelo matemático $f$ diz-se linear quando satisfaz as propriedades de aditividade $f(x + y) = f(x) + f(y)$ e homogeneidade $f(ax) = a f(x)$. Qual é a principal limitação estrutural de um classificador ou regressor puramente linear face a padrões como a função lógica XOR?",
+        "en": "A mathematical model $f$ is linear when it satisfies additivity $f(x + y) = f(x) + f(y)$ and homogeneity $f(ax) = a f(x)$. What is the primary structural limitation of a purely linear classifier or regressor when confronted with patterns such as the XOR logic problem?"
+      },
+      "options": {
+        "pt": [
+          "Uma única fronteira linear ou reta de ajuste não consegue separar classes nem modelar relações intrinsecamente não lineares no espaço original.",
+          "A homogeneidade impede o modelo linear de aceitar variáveis de entrada contínuas, restringindo a sua aplicação a atributos binários discretos.",
+          "Os modelos lineares exigem que todas as variáveis independentes sejam estritamente positivas para que a função de custo possa ser minimizada.",
+          "A aditividade obriga o modelo a atribuir exatamente o mesmo coeficiente numérico a todas as variáveis de entrada durante o processo de treino."
+        ],
+        "en": [
+          "A single linear boundary or straight regression line cannot separate classes or fit intrinsically non-linear relationships in the original input space.",
+          "Homogeneity prevents linear models from accepting continuous input features, restricting their applicability to discrete binary attributes.",
+          "Linear models require all independent input variables to be positive before any error or cost function can be minimised during training.",
+          "Additivity forces the model to assign the exact same numerical coefficient weight to every input feature throughout the parameter fitting process."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Modelos puramente lineares definem hiperplanos de decisão ou retas/planos de ajuste no espaço original de atributos. Problemas não lineares como o XOR (onde os pontos positivos e negativos estão dispostos em diagonais opostas) não são linearmente separáveis sem transformações de atributos ou modelos não lineares.",
+        "en": "Purely linear models produce hyperplanes for classification or straight lines/planes for regression in the original feature space. Non-linear problems such as XOR (where positive and negative examples lie on opposite diagonals) are not linearly separable without feature transformations or non-linear models."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A expressão $\\hat{y} = \\theta_0 + \\theta_1 x + \\theta_2 x^2$ continua a ser classificada como um modelo de regressão linear do ponto de vista da estimação de parâmetros, porque é linear nos parâmetros desconhecidos $\\theta_0, \\theta_1, \\theta_2$.",
+        "en": "The expression $\\hat{y} = \\theta_0 + \\theta_1 x + \\theta_2 x^2$ is still classified as a linear regression model from a parameter-estimation standpoint because it is linear in the unknown parameters $\\theta_0, \\theta_1, \\theta_2$."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Em regressão linear, a linearidade refere-se aos coeficientes $\\theta_j$ (os parâmetros do modelo), e não necessariamente às variáveis de entrada. Ao tratar $x^2$ como uma nova coluna de entrada $x_2 = x^2$, o modelo mantém a forma $\\theta^T x$, podendo ser ajustado pelos mesmos métodos lineares.",
+        "en": "True. In linear regression, linearity refers to the parameters $\\theta_j$ rather than the raw input features. By treating $x^2$ as an engineered feature $x_2 = x^2$, the model retains the linear form $\\theta^T x$ and can be fitted using the exact same estimation methods."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num modelo de Regressão Linear Múltipla $\\hat{y}^{(i)} = \\theta_0 + \\sum_{j=1}^{n} \\theta_j x_j^{(i)}$ com $n \\ge 2$ atributos de entrada e observações reais $y^{(i)}$, qual é a interpretação correta dos parâmetros $\\theta_j$ ($j \\ge 1$) e do resíduo $\\varepsilon_i = y^{(i)} - \\hat{y}^{(i)}$?",
+        "en": "In a Multiple Linear Regression model $\\hat{y}^{(i)} = \\theta_0 + \\sum_{j=1}^{n} \\theta_j x_j^{(i)}$ with $n \\ge 2$ input attributes and actual target values $y^{(i)}$, what is the correct interpretation of the parameters $\\theta_j$ ($j \\ge 1$) and the residual $\\varepsilon_i = y^{(i)} - \\hat{y}^{(i)}$?"
+      },
+      "options": {
+        "pt": [
+          "Cada $\\theta_j$ indica a probabilidade condicional de a variável $x_j$ ser relevante, enquanto $\\varepsilon_i$ mede o erro acumulado de todas as iterações.",
+          "Cada $\\theta_j$ traduz o contributo independente da variável $x_j$ na previsão, e $\\varepsilon_i$ mede o desvio vertical entre o valor real e o previsto.",
+          "Cada $\\theta_j$ representa a variância amostral da variável $x_j$ no conjunto de treino, e $\\varepsilon_i$ corresponde à distância horizontal até à origem.",
+          "Cada $\\theta_j$ corresponde ao valor mínimo possível do atributo $x_j$, enquanto $\\varepsilon_i$ mede a correlação cruzada entre pares de variáveis."
+        ],
+        "en": [
+          "Each $\\theta_j$ indicates the conditional probability that attribute $x_j$ is informative, while $\\varepsilon_i$ captures the cumulative training error across iterations.",
+          "Each $\\theta_j$ reflects the independent contribution of attribute $x_j$ to the predicted output, and $\\varepsilon_i$ measures the vertical gap between actual and predicted values.",
+          "Each $\\theta_j$ represents the sample variance of attribute $x_j$ in the training set, and $\\varepsilon_i$ corresponds to the horizontal distance measured from the origin.",
+          "Each $\\theta_j$ corresponds to the minimum observed value of attribute $x_j$, while $\\varepsilon_i$ quantifies the pairwise cross-correlation among input features."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na regressão linear múltipla, os atributos $x_1, \\dots, x_n$ são combinados linearmente, refletindo cada coeficiente $\\theta_j$ o contributo independente do respetivo atributo (mantendo os restantes constantes). $\\theta_0$ é a interceção na origem e $\\varepsilon_i = y^{(i)} - \\hat{y}^{(i)}$ é o erro vertical (resíduo) da i-ésima observação.",
+        "en": "In multiple linear regression, the attributes $x_1, \\dots, x_n$ are combined linearly, where each $\\theta_j$ reflects the independent contribution of attribute $x_j$ (holding the other attributes fixed). $\\theta_0$ is the intercept and $\\varepsilon_i = y^{(i)} - \\hat{y}^{(i)}$ is the vertical residual for the $i$-th observation."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "A função de custo habitual na Regressão Linear é $J(\\theta) = \\frac{1}{2m} \\sum_{i=1}^{m} \\left(h_\\theta(x^{(i)}) - y^{(i)}\\right)^2$, onde $m$ é o número de exemplos. Qual é a razão matemática da elevação dos erros ao quadrado e da inclusão do fator $\\frac{1}{2m}$?",
+        "en": "The standard cost function in Linear Regression is $J(\\theta) = \\frac{1}{2m} \\sum_{i=1}^{m} \\left(h_\\theta(x^{(i)}) - y^{(i)}\\right)^2$, where $m$ is the number of instances. What is the mathematical purpose of squaring the errors and including the $\\frac{1}{2m}$ factor?"
+      },
+      "options": {
+        "pt": [
+          "Penaliza igualmente todos os erros independentemente da magnitude do desvio, enquanto $\\frac{1}{2m}$ elimina automaticamente atributos altamente colineares.",
+          "Garante que a função de custo assume valores estritamente entre $0$ e $1$, enquanto $\\frac{1}{2m}$ converte os erros contínuos em probabilidades de classe.",
+          "Evita o cancelamento entre desvios positivos e negativos mantendo diferenciabilidade, enquanto $\\frac{1}{2m}$ calcula a média e simplifica o fator $2$ na derivada.",
+          "Transforma uma superfície de erro não convexa num problema discreto combinatório, enquanto $\\frac{1}{2m}$ substitui a necessidade de inverter matrizes."
+        ],
+        "en": [
+          "Squaring penalises every residual identically regardless of error magnitude, and $\\frac{1}{2m}$ automatically eliminates strongly collinear input features from the fit.",
+          "Squaring guarantees that the cost function remains bounded between $0$ and $1$, and $\\frac{1}{2m}$ converts continuous regression residuals into class probabilities.",
+          "Squaring prevents positive and negative errors from cancelling while preserving differentiability, and $\\frac{1}{2m}$ averages over $m$ examples while cancelling the factor $2$ upon differentiation.",
+          "Squaring turns a non-convex error surface into a discrete combinatorial task, and $\\frac{1}{2m}$ removes the need to solve matrix systems analytically."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Elevar ao quadrado garante termos não negativos, penaliza desvios grandes mais severamente e torna $J(\\theta)$ suave e diferenciável em todo o domínio (ao contrário do valor absoluto em $0$). A divisão por $m$ normaliza pelo tamanho da amostra e o fator $\\frac{1}{2}$ cancela o expoente $2$ ao derivar.",
+        "en": "Squaring ensures non-negative error terms, penalises large residuals more heavily, and keeps $J(\\theta)$ smooth and differentiable everywhere (unlike the absolute value at zero). Dividing by $m$ averages across the dataset, and the $\\frac{1}{2}$ factor cleanly cancels the $2$ produced when taking derivatives."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere o modelo linear simples $h_\\theta(x) = 1 + 1\\cdot x$ avaliado num conjunto de $m = 4$ observações $(x^{(i)}, y^{(i)})$:\n\n| $i$ | $x^{(i)}$ | $y^{(i)}$ |\n|---|---|---|\n| $1$ | $1$ | $2$ |\n| $2$ | $2$ | $3$ |\n| $3$ | $3$ | $5$ |\n| $4$ | $4$ | $6$ |",
+        "en": "Consider the simple linear model $h_\\theta(x) = 1 + 1\\cdot x$ evaluated on a dataset of $m = 4$ observations $(x^{(i)}, y^{(i)})$:\n\n| $i$ | $x^{(i)}$ | $y^{(i)}$ |\n|---|---|---|\n| $1$ | $1$ | $2$ |\n| $2$ | $2$ | $3$ |\n| $3$ | $3$ | $5$ |\n| $4$ | $4$ | $6$ |"
+      },
+      "question": {
+        "pt": "Qual é o valor exato da função de custo $J(\\theta) = \\frac{1}{2m} \\sum_{i=1}^{m} \\left(h_\\theta(x^{(i)}) - y^{(i)}\\right)^2$ para estes parâmetros?",
+        "en": "What is the exact value of the cost function $J(\\theta) = \\frac{1}{2m} \\sum_{i=1}^{m} \\left(h_\\theta(x^{(i)}) - y^{(i)}\\right)^2$ for these parameters?"
+      },
+      "options": {
+        "pt": [
+          "$J(\\theta) = 0{,}50$",
+          "$J(\\theta) = 2{,}00$",
+          "$J(\\theta) = 1{,}00$",
+          "$J(\\theta) = 0{,}25$"
+        ],
+        "en": [
+          "$J(\\theta) = 0.50$",
+          "$J(\\theta) = 2.00$",
+          "$J(\\theta) = 1.00$",
+          "$J(\\theta) = 0.25$"
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "As previsões são $\\hat{y} = [2, 3, 4, 5]$, originando erros $(h_\\theta(x^{(i)}) - y^{(i)}) = [0, 0, -1, -1]$. A soma dos erros quadráticos é $0^2 + 0^2 + (-1)^2 + (-1)^2 = 2$. Dividindo por $2m = 8$, obtém-se $J(\\theta) = \\frac{2}{8} = 0{,}25$. (O valor $0{,}50$ resultaria de esquecer o fator $\\frac{1}{2}$; $2{,}00$ corresponde à soma dos quadrados sem dividir por $2m$).",
+        "en": "The predictions are $\\hat{y} = [2, 3, 4, 5]$, giving residuals $(h_\\theta(x^{(i)}) - y^{(i)}) = [0, 0, -1, -1]$. The sum of squared errors is $0^2 + 0^2 + (-1)^2 + (-1)^2 = 2$. Dividing by $2m = 8$ yields $J(\\theta) = \\frac{2}{8} = 0.25$. ($0.50$ would result from omitting the $\\frac{1}{2}$ factor; $2.00$ is the raw sum of squared errors)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na resolução analítica dos Mínimos Quadrados (Equação Normal) para Regressão Linear, resolve-se o sistema $\\frac{\\partial J(\\theta)}{\\partial \\theta_j} = 0$ obtendo $\\theta = (X^T X)^{-1} X^T y$. Por que razão a matriz de entrada $X$ deve incluir uma primeira coluna composta exclusivamente por valores $1$?",
+        "en": "In the analytical Least Squares (Normal Equation) solution for Linear Regression, solving $\\frac{\\partial J(\\theta)}{\\partial \\theta_j} = 0$ yields $\\theta = (X^T X)^{-1} X^T y$. Why must the design matrix $X$ include a leading column filled exclusively with $1$s?"
+      },
+      "options": {
+        "pt": [
+          "Para representar o termo constante $x_0^{(i)} = 1$ associado ao parâmetro de interceção $\\theta_0$ na multiplicação matricial $X\\theta$.",
+          "Para impedir que a matriz $X^T X$ seja quadrada e simétrica, permitindo calcular diretamente a sua inversa multiplicativa.",
+          "Para garantir que todas as colunas de atributos possuem exatamente a mesma média e variância unitária antes de inverter $X^T X$.",
+          "Para converter o problema de regressão contínua numa classificação binária em que a classe positiva corresponde ao valor $1$."
+        ],
+        "en": [
+          "To represent the dummy constant feature $x_0^{(i)} = 1$ multiplying the intercept parameter $\\theta_0$ inside the matrix product $X\\theta$.",
+          "To prevent the matrix $X^T X$ from becoming square and symmetric so that its multiplicative inverse can be computed directly.",
+          "To guarantee that every feature column shares the exact same zero mean and unit variance before inverting the product $X^T X$.",
+          "To convert the continuous regression problem into binary classification where the positive target class is encoded as the integer $1$."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A previsão $\\hat{y}^{(i)} = \\theta_0 + \\theta_1 x_1^{(i)} + \\dots + \\theta_n x_n^{(i)}$ escreve-se de forma compacta como $\\theta_0 x_0^{(i)} + \\sum_{j=1}^n \\theta_j x_j^{(i)} = X\\theta$ definindo $x_0^{(i)} = 1$ para todas as linhas. Sem essa coluna de $1$s, a reta ou hiperplano ficaria forçado a passar pela origem ($\\theta_0 = 0$).",
+        "en": "The prediction $\\hat{y}^{(i)} = \\theta_0 + \\theta_1 x_1^{(i)} + \\dots + \\theta_n x_n^{(i)}$ is written compactly as $\\theta_0 x_0^{(i)} + \\sum_{j=1}^n \\theta_j x_j^{(i)} = X\\theta$ by setting $x_0^{(i)} = 1$ for every row. Without that column of ones, the fitted line or hyperplane would be forced through the origin ($\\theta_0 = 0$)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Quando $X^T X$ é invertível, o método analítico dos Mínimos Quadrados determina diretamente o mínimo global exato de $J(\\theta)$ para Regressão Linear sem exigir afinação de uma taxa de aprendizagem $\\alpha$ nem iterações de treino.",
+        "en": "When $X^T X$ is invertible, the analytical Least Squares method directly finds the exact global minimum of $J(\\theta)$ for Linear Regression without requiring tuning of a learning rate $\\alpha$ or training iterations."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. A Equação Normal $\\theta = (X^T X)^{-1} X^T y$ resolve algebricamente $\\nabla J(\\theta) = 0$ num único passo fechado, não tendo hiperparâmetros iterativos como $\\alpha$ nem risco de divergir por passos mal calibrados.",
+        "en": "True. The Normal Equation $\\theta = (X^T X)^{-1} X^T y$ solves $\\nabla J(\\theta) = 0$ algebraically in one closed-form step, requiring no iterative hyperparameters such as $\\alpha$ and carrying no risk of step-size divergence."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Apesar de garantir a solução ótima na Regressão Linear, em que cenário computacional o método analítico dos Mínimos Quadrados se torna lento e impraticável em comparação com métodos iterativos baseados em gradiente?",
+        "en": "Despite guaranteeing the optimal solution for Linear Regression, in which computational regime does the analytical Least Squares method become slow and intractable compared to iterative gradient-based methods?"
+      },
+      "options": {
+        "pt": [
+          "Quando existem muitos exemplos de treino ($m$ muito grande) e poucos atributos ($n$ pequeno), pois a soma matricial $X^T y$ cresce exponencialmente com $m$.",
+          "Quando o número de atributos $n$ é muito elevado (por exemplo, $n > 10^5$), devido ao custo de calcular a inversa de uma matriz quadrada $n \\times n$.",
+          "Quando os dados contêm atributos contínuos com valores decimais negativos, porque a inversa de $X^T X$ só está definida para matrizes positivas.",
+          "Quando o problema possui exatamente um único atributo independente ($n = 1$), pois o sistema linear torna-se subdeterminado e sem solução única."
+        ],
+        "en": [
+          "When there are very many training examples (large $m$) and few attributes (small $n$), because computing the product $X^T y$ scales exponentially with $m$.",
+          "When the number of attributes $n$ is very large (for instance, $n > 10^5$), due to the computational cost of inverting an $n \\times n$ square matrix.",
+          "Whenever the dataset contains continuous features with negative decimal values, because the matrix inverse of $X^T X$ is only defined for positive matrices.",
+          "When the problem has exactly a single independent attribute ($n = 1$), because the linear system becomes underdetermined without a unique solution."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A matriz $X^T X$ tem dimensão $n \\times n$ (independente do número de instâncias $m$, no que toca à inversão). Inverter uma matriz $n \\times n$ custa aproximadamente $O(n^3)$, tornando-se computacionalmente intratável quando $n$ ultrapassa dezenas ou centenas de milhares de atributos ($n > 10^5$).",
+        "en": "The matrix $X^T X$ has dimensions $n \\times n$ (its inversion cost depends on the number of features $n$, not on the number of rows $m$). Inverting an $n \\times n$ matrix takes roughly $O(n^3)$ operations, which becomes computationally intractable when $n$ grows very large (e.g., $n > 10^5$)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No algoritmo iterativo de Gradient Descent, a regra de atualização para cada parâmetro $\\theta_j$ é $\\theta_j := \\theta_j - \\alpha \\frac{\\partial}{\\partial \\theta_j} J(\\theta)$. Qual é a condição fundamental sobre a função de custo e o requisito operacional de atualização em cada iteração?",
+        "en": "In the iterative Gradient Descent algorithm, the update rule for each parameter $\\theta_j$ is $\\theta_j := \\theta_j - \\alpha \\frac{\\partial}{\\partial \\theta_j} J(\\theta)$. What is the fundamental requirement on the cost function and the operational rule for updating parameters in each iteration?"
+      },
+      "options": {
+        "pt": [
+          "A função de custo $J(\\theta)$ deve ser limitada ao intervalo $[0, 1]$ e apenas o parâmetro associado ao maior atributo deve ser ajustado por iteração.",
+          "A função de custo $J(\\theta)$ deve ser descontínua nos mínimos locais e os parâmetros devem ser atualizados sequencialmente recalculando $h_\\theta$ após cada $\\theta_j$.",
+          "A função de custo $J(\\theta)$ deve ser diferenciável e os parâmetros $\\theta_0, \\dots, \\theta_n$ devem ser atualizados em simultâneo usando o mesmo vetor $\\theta$ anterior.",
+          "A função de custo $J(\\theta)$ exige o cálculo prévio da matriz inversa $(X^T X)^{-1}$ para inicializar o passo $\\alpha$ antes de iniciar as atualizações sequenciais."
+        ],
+        "en": [
+          "The cost function $J(\\theta)$ must be bounded within $[0, 1]$, and only the parameter corresponding to the largest-magnitude feature is adjusted per step.",
+          "The cost function $J(\\theta)$ must be discontinuous at local minima, and parameters must be updated sequentially by recomputing $h_\\theta$ after each $\\theta_j$.",
+          "The cost function $J(\\theta)$ must be differentiable, and all parameters $\\theta_0, \\dots, \\theta_n$ must be updated simultaneously using the same prior $\\theta$ vector.",
+          "The cost function $J(\\theta)$ requires precomputing the matrix inverse $(X^T X)^{-1}$ to initialise the step size $\\alpha$ before sequential parameter updates begin."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O Gradient Descent exige que $J(\\theta)$ seja diferenciável para obter as derivadas parciais $\\frac{\\partial J}{\\partial \\theta_j}$. Todos os $\\theta_j$ devem ser atualizados simultaneamente (calculando todas as derivadas parciais com o $\\theta$ atual antes de sobrescrever qualquer elemento); quando todas as derivadas atingem $0$, atingiu-se um ponto estacionário/mínimo.",
+        "en": "Gradient Descent requires $J(\\theta)$ to be differentiable so that partial derivatives $\\frac{\\partial J}{\\partial \\theta_j}$ can be evaluated. All $\\theta_j$ must be updated simultaneously (computing every partial derivative using the current $\\theta$ before overwriting any entry); zero partial derivatives indicate reaching a minimum/stationary point."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um modelo linear simples $h_\\theta(x) = \\theta_0 + \\theta_1 x$ inicializado com $\\theta_0 = 0$ e $\\theta_1 = 0$, treinado por Gradient Descent sobre $m = 2$ pontos: $(x^{(1)}=1, y^{(1)}=2)$ e $(x^{(2)}=2, y^{(2)}=4)$, utilizando a função de custo $J(\\theta) = \\frac{1}{2m}\\sum_{i=1}^m (h_\\theta(x^{(i)}) - y^{(i)})^2$ e Learning Rate $\\alpha = 0{,}1$.",
+        "en": "Consider a simple linear model $h_\\theta(x) = \\theta_0 + \\theta_1 x$ initialised at $\\theta_0 = 0$ and $\\theta_1 = 0$, trained via Gradient Descent on $m = 2$ points: $(x^{(1)}=1, y^{(1)}=2)$ and $(x^{(2)}=2, y^{(2)}=4)$, using cost function $J(\\theta) = \\frac{1}{2m}\\sum_{i=1}^m (h_\\theta(x^{(i)}) - y^{(i)})^2$ and Learning Rate $\\alpha = 0.1$."
+      },
+      "question": {
+        "pt": "Quais são os novos valores de $(\\theta_0, \\theta_1)$ após exatamente uma iteração de atualização simultânea de Gradient Descent?",
+        "en": "What are the updated parameter values $(\\theta_0, \\theta_1)$ after exactly one simultaneous Gradient Descent iteration?"
+      },
+      "options": {
+        "pt": [
+          "$\\theta_0 = -0{,}30$ e $\\theta_1 = -0{,}50$",
+          "$\\theta_0 = 0{,}60$ e $\\theta_1 = 1{,}00$",
+          "$\\theta_0 = 0{,}20$ e $\\theta_1 = 0{,}40$",
+          "$\\theta_0 = 0{,}30$ e $\\theta_1 = 0{,}50$"
+        ],
+        "en": [
+          "$\\theta_0 = -0.30$ and $\\theta_1 = -0.50$",
+          "$\\theta_0 = 0.60$ and $\\theta_1 = 1.00$",
+          "$\\theta_0 = 0.20$ and $\\theta_1 = 0.40$",
+          "$\\theta_0 = 0.30$ and $\\theta_1 = 0.50$"
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Com $\\theta = (0,0)$, $h_\\theta(x)=0$ para ambos os pontos, logo os erros são $(0-2)=-2$ e $(0-4)=-4$.\n- $\\frac{\\partial J}{\\partial \\theta_0} = \\frac{1}{2}((-2) + (-4)) = -3 \\implies \\theta_0 := 0 - 0{,}1(-3) = 0{,}30$.\n- $\\frac{\\partial J}{\\partial \\theta_1} = \\frac{1}{2}((-2)\\cdot 1 + (-4)\\cdot 2) = -5 \\implies \\theta_1 := 0 - 0{,}1(-5) = 0{,}50$.",
+        "en": "With $\\theta = (0,0)$, $h_\\theta(x)=0$ for both examples, so residuals are $(0-2)=-2$ and $(0-4)=-4$.\n- $\\frac{\\partial J}{\\partial \\theta_0} = \\frac{1}{2}((-2) + (-4)) = -3 \\implies \\theta_0 := 0 - 0.1(-3) = 0.30$.\n- $\\frac{\\partial J}{\\partial \\theta_1} = \\frac{1}{2}((-2)\\cdot 1 + (-4)\\cdot 2) = -5 \\implies \\theta_1 := 0 - 0.1(-5) = 0.50$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "O gráfico abaixo mostra a evolução da função de custo $J(\\theta)$ ao longo de 8 iterações de Gradient Descent para três valores distintos do Learning Rate $\\alpha$ (Curva A em azul, Curva B em verde e Curva C em vermelho) aplicados ao mesmo modelo de regressão linear.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"0\", \"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\"],\n    \"datasets\": [\n      {\n        \"label\": \"Curva A\",\n        \"data\": [10.0, 9.2, 8.5, 7.9, 7.3, 6.8, 6.3, 5.9, 5.5],\n        \"borderColor\": \"#3b82f6\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Curva B\",\n        \"data\": [10.0, 4.8, 2.3, 1.1, 0.55, 0.28, 0.15, 0.09, 0.07],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Curva C\",\n        \"data\": [10.0, 12.5, 16.0, 21.0, 28.0, 37.5, 50.0, 66.0, 86.0],\n        \"borderColor\": \"#ef4444\",\n        \"tension\": 0.2\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"Evolucao do Custo J(theta) por Iteracao para 3 Learning Rates\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Iteracao\"\n        }\n      },\n      \"y\": {\n        \"min\": 0,\n        \"max\": 90,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Custo J(theta)\"\n        }\n      }\n    }\n  }\n}\n```",
+        "en": "The chart below shows the evolution of the cost function $J(\\theta)$ over 8 Gradient Descent iterations for three distinct values of the Learning Rate $\\alpha$ (Curve A in blue, Curve B in green, and Curve C in red) on the same linear regression task.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"0\", \"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\"],\n    \"datasets\": [\n      {\n        \"label\": \"Curve A\",\n        \"data\": [10.0, 9.2, 8.5, 7.9, 7.3, 6.8, 6.3, 5.9, 5.5],\n        \"borderColor\": \"#3b82f6\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Curve B\",\n        \"data\": [10.0, 4.8, 2.3, 1.1, 0.55, 0.28, 0.15, 0.09, 0.07],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Curve C\",\n        \"data\": [10.0, 12.5, 16.0, 21.0, 28.0, 37.5, 50.0, 66.0, 86.0],\n        \"borderColor\": \"#ef4444\",\n        \"tension\": 0.2\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"Cost J(theta) Evolution per Iteration for 3 Learning Rates\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Iteration\"\n        }\n      },\n      \"y\": {\n        \"min\": 0,\n        \"max\": 90,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Cost J(theta)\"\n        }\n      }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Qual correspondência identifica corretamente os Learning Rates $\\alpha = 0{,}02$, $\\alpha = 0{,}10$ e $\\alpha = 0{,}50$ e o fenómeno associado a cada curva?",
+        "en": "Which mapping correctly identifies the Learning Rates $\\alpha = 0.02$, $\\alpha = 0.10$, and $\\alpha = 0.50$ along with the behaviour exhibited by each curve?"
+      },
+      "options": {
+        "pt": [
+          "Curva A: $\\alpha=0{,}02$ (convergência segura mas lenta); Curva B: $\\alpha=0{,}10$ (convergência rápida); Curva C: $\\alpha=0{,}50$ (ultrapassagem e divergência).",
+          "Curva A: $\\alpha=0{,}10$ (estável); Curva B: $\\alpha=0{,}50$ (convergência rápida sem risco); Curva C: $\\alpha=0{,}02$ (preso em máximo local).",
+          "Curva A: $\\alpha=0{,}02$ (convergência muito lenta); Curva B: $\\alpha=0{,}50$ (ótimo global imediato); Curva C: $\\alpha=0{,}10$ (oscilação suave).",
+          "Curva A: $\\alpha=0{,}50$ (convergência lenta); Curva B: $\\alpha=0{,}10$ (estável); Curva C: $\\alpha=0{,}02$ (divergência por passos mínimos)."
+        ],
+        "en": [
+          "Curve A: $\\alpha=0.02$ (safe but slow convergence); Curve B: $\\alpha=0.10$ (fast convergence); Curve C: $\\alpha=0.50$ (overshooting and divergence).",
+          "Curve A: $\\alpha=0.10$ (stable); Curve B: $\\alpha=0.50$ (fast descent without risk); Curve C: $\\alpha=0.02$ (trapped at a local maximum).",
+          "Curve A: $\\alpha=0.02$ (very slow descent); Curve B: $\\alpha=0.50$ (immediate global optimum); Curve C: $\\alpha=0.10$ (smooth oscillation).",
+          "Curve A: $\\alpha=0.50$ (slow descent); Curve B: $\\alpha=0.10$ (stable); Curve C: $\\alpha=0.02$ (divergence caused by tiny updates)."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A Curva A desce de forma monótona mas lenta (de 10 para 5,5), típica de um $\\alpha$ baixo ($0{,}02$). A Curva B converge rapidamente para próximo de zero, correspondendo a um $\\alpha$ bem calibrado ($0{,}10$). A Curva C cresce continuamente em direção a $+\\infty$ porque um $\\alpha$ demasiado alto ($0{,}50$) faz o gradiente saltar para o lado oposto do vale a uma altura superior, provocando divergência.",
+        "en": "Curve A decreases monotonically yet slowly (from 10 to 5.5), typical of a small $\\alpha$ ($0.02$). Curve B converges rapidly toward zero, matching a well-tuned $\\alpha$ ($0.10$). Curve C climbs steadily upward because an excessively large $\\alpha$ ($0.50$) overshoots the valley minimum onto a steeper point on the opposite wall, causing divergence."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Em superfícies convexas, valores mais baixos de Learning Rate ($\\alpha$) oferecem maior garantia de convergência (embora exijam mais iterações), enquanto valores mais elevados aceleram o progresso mas acarretam risco de divergência.",
+        "en": "On convex cost surfaces, smaller Learning Rate ($\\alpha$) values provide stronger guarantees of convergence (at the cost of more iterations), whereas larger values speed up progress while carrying a risk of divergence."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O Learning Rate controla o tamanho do passo na direção oposta ao gradiente. Passos pequenos mantêm o trajeto estável em direção ao mínimo à custa de velocidade; passos demasiado grandes podem ultrapassar o mínimo e afastar-se dele.",
+        "en": "True. The Learning Rate scales the step taken opposite to the gradient. Small steps remain stable toward the minimum at the expense of runtime; overly large steps can overshoot the minimum and diverge."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao visualizar a função de custo MSE da Regressão Linear em função dos parâmetros $(\\theta_0, \\theta_1)$, esta assume a forma de uma taça convexa tridimensional. Que implicação direta tem essa geometria convexa para a otimização comparativamente a modelos com superfícies não convexas?",
+        "en": "When visualising the Linear Regression MSE cost function across parameters $(\\theta_0, \\theta_1)$, it forms a three-dimensional convex bowl. What direct implication does this convex geometry have for optimisation compared to models with non-convex error surfaces?"
+      },
+      "options": {
+        "pt": [
+          "Impede que o Gradient Descent utilize valores iniciais aleatórios para $\\theta$, exigindo que todos os parâmetros comecem estritamente em zero absoluto.",
+          "Garante que existe um único mínimo global sem mínimos locais, ao passo que superfícies não convexas podem prender o Gradient Descent num mínimo local subótimo.",
+          "Assegura que qualquer taxa de aprendizagem $\\alpha > 1$ converge em duas iterações, enquanto em superfícies não convexas o erro oscila infinitamente.",
+          "Indica que o número de mínimos globais distintos cresce linearmente com o número de atributos $n$, exigindo múltiplas execuções com sementes diferentes."
+        ],
+        "en": [
+          "It prevents Gradient Descent from starting at random initial parameter values $\\theta$, requiring every coefficient to be initialised at zero.",
+          "It guarantees a single global minimum with no local minima traps, whereas non-convex surfaces can trap Gradient Descent inside suboptimal local minima.",
+          "It ensures that any learning rate $\\alpha > 1$ converges in two iterations, whereas on non-convex surfaces the error oscillates indefinitely.",
+          "It implies that the count of distinct global minima grows linearly with the feature count $n$, demanding multiple runs with different random seeds."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Uma função convexa em forma de taça tem apenas um mínimo global: qualquer ponto onde o gradiente se anule é o ótimo global. Em modelos não lineares ou superfícies não convexas, existem múltiplos mínimos locais e pontos de sela onde $\\nabla J = 0$ sem corresponder ao mínimo global, motivando otimizadores mais avançados.",
+        "en": "A bowl-shaped convex function possesses a single global minimum: any point with zero gradient is the global optimum. On non-convex surfaces, multiple local minima and saddle points exist where $\\nabla J = 0$ without reaching the global optimum, motivating more advanced optimisation strategies."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a seguinte comparação de desempenho computacional para o treino de regressão linear em conjuntos de dados de grande escala ($m$ = número de instâncias, $n$ = número de atributos):\n\n- **Mínimos Quadrados (Analítico):** Rápido para muitos $m$; Lento para muitos $n$.\n- **Batch Gradient Descent** (todo o conjunto por iteração): Lento para muitos $m$; Rápido para muitos $n$.\n- **Stochastic Gradient Descent — SGD** (uma instância por passo): Rápido para muitos $m$; Rápido para muitos $n$.\n- **Mini-Batch Gradient Descent** (subconjunto aleatório por passo): Rápido para muitos $m$; Rápido para muitos $n$.",
+        "en": "Consider the following computational scalability profile for fitting linear regression on large-scale datasets ($m$ = number of instances, $n$ = number of attributes):\n\n- **Least Squares (Analytical):** Fast for large $m$; Slow for large $n$.\n- **Batch Gradient Descent** (full dataset per iteration): Slow for large $m$; Fast for large $n$.\n- **Stochastic Gradient Descent — SGD** (one instance per step): Fast for large $m$; Fast for large $n$.\n- **Mini-Batch Gradient Descent** (random subset per step): Fast for large $m$; Fast for large $n$."
+      },
+      "question": {
+        "pt": "Porque é que o Batch Gradient Descent é lento quando $m$ é muito elevado, e como se distingue a trajetória do SGD face a métodos avançados sem derivadas (como otimizadores tipo `fmin`)?",
+        "en": "Why is Batch Gradient Descent slow when $m$ is very large, and how does the optimisation trajectory of SGD contrast with advanced derivative-free or quasi-Newton methods (such as `fmin`-style optimisers)?"
+      },
+      "options": {
+        "pt": [
+          "O Batch GD calcula derivadas de segunda ordem sobre toda a matriz $n \\times n$, enquanto o SGD segue uma trajetória perfeitamente retilínea e sem ruído até ao ótimo.",
+          "O Batch GD descarta metade das instâncias em cada época para poupar memória; o SGD obtém normalmente menor erro final do que o método analítico exato.",
+          "O Batch GD percorre todos os $m$ exemplos em cada passo único de atualização; o SGD aproxima o gradiente por exemplo (trajetória ruidosa) e métodos avançados aceleram a convergência dispensando afinação manual de $\\alpha$ ou até derivadas.",
+          "O Batch GD requer que os dados estejam ordenados pelo atributo alvo $y$; o SGD exige a inversão explícita da matriz $X^T X$ antes de atualizar qualquer parâmetro."
+        ],
+        "en": [
+          "Batch GD computes second-order derivatives across the entire $n \\times n$ matrix, whereas SGD follows a perfectly straight, noiseless trajectory to the optimum.",
+          "Batch GD randomly discards half the instances on every epoch to save memory; SGD achieves a lower final training error than the exact analytical solution.",
+          "Batch GD scans all $m$ instances per single update step; SGD estimates the gradient from one sample (noisy path), while advanced optimisers speed up convergence without manual $\\alpha$ tuning or even explicit derivatives.",
+          "Batch GD requires sorting the dataset by the target variable $y$; SGD requires explicitly inverting the matrix $X^T X$ prior to updating any parameter weight."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O Batch GD soma os gradientes sobre todos os $m$ registos para efetuar apenas uma atualização, o que se torna lento quando $m$ é enorme. O SGD atualiza após cada exemplo (rápido mas ruidoso em torno do mínimo) e o Mini-Batch equilibra ambos. Quando o Gradient Descent tradicional é demasiado lento, recorre-se a otimizadores numéricos avançados (alguns dos quais nem sequer necessitam de derivadas analíticas fornecidas pelo utilizador).",
+        "en": "Batch GD sums gradients across all $m$ training instances just to perform a single parameter update, making each iteration costly for massive $m$. SGD updates per example (fast but noisy near the minimum) and Mini-Batch balances both. When standard Gradient Descent converges too slowly, advanced numerical optimisers (some requiring no explicit derivatives) are used instead."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "O gráfico abaixo compara a evolução da precisão de validação ao longo das épocas de treino utilizando Gradient Descent num conjunto de dados com atributos de escalas muito díspares (ex.: idade em $[18, 80]$ e rendimento anual em $[10\\,000, 200\\,000]$), com e sem transformações prévias de escalamento.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"0\", \"10\", \"20\", \"30\", \"40\", \"50\", \"60\", \"70\", \"80\"],\n    \"datasets\": [\n      {\n        \"label\": \"Sem Normalizacao / Estandardizacao\",\n        \"data\": [0.50, 0.51, 0.51, 0.52, 0.52, 0.53, 0.53, 0.54, 0.54],\n        \"borderColor\": \"#ef4444\",\n        \"tension\": 0.15\n      },\n      {\n        \"label\": \"Com Normalizacao / Estandardizacao\",\n        \"data\": [0.50, 0.64, 0.74, 0.81, 0.85, 0.87, 0.88, 0.88, 0.88],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"Impacto do Escalamento de Atributos na Convergencia do Gradient Descent\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Epocas\"\n        }\n      },\n      \"y\": {\n        \"min\": 0.4,\n        \"max\": 1.0,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Precisao\"\n        }\n      }\n    }\n  }\n}\n```",
+        "en": "The chart below compares validation accuracy over training epochs using Gradient Descent on a dataset whose attributes have vastly different scales (e.g., age in $[18, 80]$ and annual income in $[10\\,000, 200\\,000]$), with and without prior scaling transformations.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"0\", \"10\", \"20\", \"30\", \"40\", \"50\", \"60\", \"70\", \"80\"],\n    \"datasets\": [\n      {\n        \"label\": \"Without Normalisation / Standardisation\",\n        \"data\": [0.50, 0.51, 0.51, 0.52, 0.52, 0.53, 0.53, 0.54, 0.54],\n        \"borderColor\": \"#ef4444\",\n        \"tension\": 0.15\n      },\n      {\n        \"label\": \"With Normalisation / Standardisation\",\n        \"data\": [0.50, 0.64, 0.74, 0.81, 0.85, 0.87, 0.88, 0.88, 0.88],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"Impact of Feature Scaling on Gradient Descent Convergence\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Epochs\"\n        }\n      },\n      \"y\": {\n        \"min\": 0.4,\n        \"max\": 1.0,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Accuracy\"\n        }\n      }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Por que razão a curva sem transformação fica quase estagnada enquanto a curva com escalamento (ex.: média $0$ e desvio-padrão $1$, ou intervalo $[0,1]$ / $[-1,1]$) converge rapidamente?",
+        "en": "Why does the unscaled curve remain nearly flat while the scaled curve (e.g., mean $0$ and standard deviation $1$, or range $[0,1]$ / $[-1,1]$) converges rapidly?"
+      },
+      "options": {
+        "pt": [
+          "O escalamento converte automaticamente um problema de classificação não linear numa superfície perfeitamente plana com erro nulo logo na primeira época.",
+          "Sem normalização, a função de custo MSE deixa de ser diferenciável em atributos com valores superiores a $1000$, impedindo o cálculo das derivadas parciais.",
+          "A estandardização reduz o número total de atributos $n$ pela metade ao eliminar colunas redundantes antes do início do ciclo de épocas do Gradient Descent.",
+          "Escalas muito diferentes criam contornos de erro fortemente alongados onde um único $\\alpha$ oscila numa direção ou avança lentamente noutra; o escalamento torna os contornos simétricos."
+        ],
+        "en": [
+          "Scaling automatically converts a non-linear classification problem into a perfectly flat surface with zero cost already on the very first epoch.",
+          "Without normalisation, the MSE cost function stops being differentiable whenever feature values exceed $1000$, preventing partial derivative evaluation.",
+          "Standardisation reduces the total attribute count $n$ by half by dropping redundant columns prior to initiating the Gradient Descent epoch loop.",
+          "Vast scale differences create heavily elongated cost contours where a single $\\alpha$ either oscillates along steep axes or crawls along flat axes; scaling makes contours symmetric."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Como o gradiente em $\\theta_j$ é proporcional à magnitude de $x_j$, atributos em escalas muito distintas criam vales estreitos e alongados na superfície $J(\\theta)$. Um $\\alpha$ suficientemente pequeno para não divergir no eixo de maior magnitude mal desloca $\\theta$ nos eixos de pequena escala. Estandardizar ($\\mu=0, \\sigma=1$) ou normalizar ($[0,1]$ ou $[-1,1]$) equilibra as derivadas e acelera drasticamente a convergência.",
+        "en": "Because the gradient for $\\theta_j$ scales with $x_j$, vastly different feature ranges produce narrow, elongated valleys in $J(\\theta)$. A learning rate $\\alpha$ small enough to avoid diverging along the large-scale axis barely moves $\\theta$ along small-scale axes. Standardising ($\\mu=0, \\sigma=1$) or normalising ($[0,1]$ or $[-1,1]$) balances gradients and speeds up convergence dramatically."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No algoritmo de Gradient Descent, a existência de variáveis independentes com escalas numéricas muito distintas (por exemplo, $x_1 \\in [0, 1]$ e $x_2 \\in [0, 100\\,000]$) não influencia a velocidade de convergência, desde que a função de custo seja convexa.",
+        "en": "In the Gradient Descent algorithm, having independent variables with vastly different numerical scales (for example, $x_1 \\in [0, 1]$ and $x_2 \\in [0, 100\\,000]$) does not affect convergence speed as long as the cost function is convex."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Mesmo em funções estritamente convexas (como a MSE da Regressão Linear), escalas muito díspares distorcem a forma da taça em elipses muito alongadas, degradando severamente a velocidade de convergência do Gradient Descent.",
+        "en": "False. Even on strictly convex functions (such as Linear Regression MSE), vastly different feature scales stretch the bowl into highly elongated ellipses, severely degrading Gradient Descent convergence speed."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "O gráfico seguinte ilustra três modelos de complexidade crescente ajustados ao mesmo conjunto de pontos de treino (círculos cinzentos):\n- **Modelo 1 (azul tracejado):** reta simples $\\hat{y} = \\theta_0 + \\theta_1 x$.\n- **Modelo 2 (verde contínuo):** polinómio quadrático $\\hat{y} = \\theta_0 + \\theta_1 x + \\theta_2 x^2$.\n- **Modelo 3 (vermelho contínuo):** polinómio de grau elevado com termos de ordem alta.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"1\", \"2\", \"3\", \"4\", \"5\", \"6\"],\n    \"datasets\": [\n      {\n        \"label\": \"Dados observados\",\n        \"data\": [1.2, 2.5, 4.1, 8.8, 12.1, 18.5],\n        \"borderColor\": \"#94a3b8\",\n        \"backgroundColor\": \"#e2e8f0\",\n        \"showLine\": false,\n        \"pointRadius\": 5\n      },\n      {\n        \"label\": \"Modelo 1 (Linear)\",\n        \"data\": [-0.5, 3.0, 6.5, 10.0, 13.5, 17.0],\n        \"borderColor\": \"#3b82f6\",\n        \"borderDash\": [5, 5],\n        \"tension\": 0\n      },\n      {\n        \"label\": \"Modelo 2 (Quadratico)\",\n        \"data\": [1.0, 2.5, 4.8, 8.1, 12.4, 18.0],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.35\n      },\n      {\n        \"label\": \"Modelo 3 (Grau Elevado)\",\n        \"data\": [1.2, 2.5, 4.1, 8.8, 12.1, 18.5],\n        \"borderColor\": \"#ef4444\",\n        \"tension\": 0.4\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"Complexidade do Modelo: Ajuste aos Dados de Treino\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"x\"\n        }\n      },\n      \"y\": {\n        \"min\": -2,\n        \"max\": 20,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"y\"\n        }\n      }\n    }\n  }\n}\n```",
+        "en": "The chart below illustrates three models of increasing complexity fitted to the same training points (grey circles):\n- **Model 1 (blue dashed):** simple line $\\hat{y} = \\theta_0 + \\theta_1 x$.\n- **Model 2 (green solid):** quadratic polynomial $\\hat{y} = \\theta_0 + \\theta_1 x + \\theta_2 x^2$.\n- **Model 3 (red solid):** high-degree polynomial with high-order terms.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"1\", \"2\", \"3\", \"4\", \"5\", \"6\"],\n    \"datasets\": [\n      {\n        \"label\": \"Observed data\",\n        \"data\": [1.2, 2.5, 4.1, 8.8, 12.1, 18.5],\n        \"borderColor\": \"#94a3b8\",\n        \"backgroundColor\": \"#e2e8f0\",\n        \"showLine\": false,\n        \"pointRadius\": 5\n      },\n      {\n        \"label\": \"Model 1 (Linear)\",\n        \"data\": [-0.5, 3.0, 6.5, 10.0, 13.5, 17.0],\n        \"borderColor\": \"#3b82f6\",\n        \"borderDash\": [5, 5],\n        \"tension\": 0\n      },\n      {\n        \"label\": \"Model 2 (Quadratic)\",\n        \"data\": [1.0, 2.5, 4.8, 8.1, 12.4, 18.0],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.35\n      },\n      {\n        \"label\": \"Model 3 (High Degree)\",\n        \"data\": [1.2, 2.5, 4.1, 8.8, 12.1, 18.5],\n        \"borderColor\": \"#ef4444\",\n        \"tension\": 0.4\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"Model Complexity: Fit to Training Data\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"x\"\n        }\n      },\n      \"y\": {\n        \"min\": -2,\n        \"max\": 20,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"y\"\n        }\n      }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Como se classificam respetivamente os Modelos 1, 2 e 3 relativamente ao equilíbrio entre complexidade e generalização?",
+        "en": "How are Models 1, 2, and 3 respectively classified in terms of the balance between model complexity and generalisation?"
+      },
+      "options": {
+        "pt": [
+          "Modelo 1: Underfitting (complexidade insuficiente); Modelo 2: complexidade adequada; Modelo 3: Overfitting (complexidade excessiva ajustada ao ruído).",
+          "Modelo 1: Overfitting (variância excessiva); Modelo 2: Underfitting (incapaz de captar a curvatura); Modelo 3: complexidade ótima para generalização.",
+          "Modelo 1: complexidade adequada; Modelo 2: Overfitting ligeiro; Modelo 3: Underfitting devido ao erro nulo nos pontos observados.",
+          "Modelo 1: Underfitting por excesso de parâmetros; Modelo 2: Overfitting quadrático; Modelo 3: modelo linear robusto à presença de ruído."
+        ],
+        "en": [
+          "Model 1: Underfitting (insufficient complexity); Model 2: adequate complexity; Model 3: Overfitting (excessive complexity fitting training noise).",
+          "Model 1: Overfitting (excessive variance); Model 2: Underfitting (unable to capture curvature); Model 3: optimal complexity for generalisation.",
+          "Model 1: adequate complexity; Model 2: mild Overfitting; Model 3: Underfitting caused by zero residual error on the observed points.",
+          "Model 1: Underfitting from excessive parameters; Model 2: quadratic Overfitting; Model 3: robust linear model resistant to training noise."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O Modelo 1 é demasiado rígido (linear) para captar a tendência curva dos dados, incorrendo em Underfitting (elevado viés). O Modelo 2 segue a curvatura global suave sem perseguir desvios individuais (complexidade adequada). O Modelo 3 passa exatamente por todos os pontos de treino (erro de treino nulo), memorizando o ruído e arriscando oscilações severas fora da amostra (Overfitting).",
+        "en": "Model 1 is too rigid (linear) to capture the curved trend, resulting in Underfitting (high bias). Model 2 captures the smooth underlying curve without chasing individual fluctuations (adequate complexity). Model 3 passes through every single training point (zero training error), memorising noise and risking wild oscillations on unseen data (Overfitting)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num problema de classificação com fronteira não linear, adiciona-se um elevado número de termos polinomiais e de interação entre atributos (ex.: $x_1^2 x_2^3, x_1^4, \\dots$) a um modelo logístico sem regularização. Qual é o sintoma característico de Overfitting esperado?",
+        "en": "In a classification problem with a non-linear boundary, a large number of polynomial and interaction terms (e.g., $x_1^2 x_2^3, x_1^4, \\dots$) are added to an unregularised logistic model. What is the characteristic symptom of Overfitting expected?"
+      },
+      "options": {
+        "pt": [
+          "A fronteira de decisão colapsa para uma linha reta rígida que ignora simultaneamente os padrões centrais do conjunto de treino e de validação.",
+          "A fronteira de decisão torna-se excessivamente sinuosa para contornar exemplos isolados de treino, gerando erro muito baixo no treino mas degradação no teste.",
+          "Os coeficientes $\\theta_j$ convergem automaticamente para zero absoluto, reduzindo a variância do modelo mas destruindo toda a sua capacidade preditiva.",
+          "O modelo passa a prever probabilidades idênticas iguais a $0{,}5$ para todos os exemplos novos, independentemente da distância à fronteira aprendida."
+        ],
+        "en": [
+          "The decision boundary collapses into a rigid straight line that ignores both the central structure of the training set and the validation distribution.",
+          "The decision boundary becomes overly wiggly to wrap around isolated training points, yielding very low training error yet degraded test performance.",
+          "The model coefficients $\\theta_j$ automatically shrink to exact zero, reducing model variance while destroying all predictive power across the feature space.",
+          "The model begins predicting identical $0.5$ probabilities for every unseen test example regardless of its distance to the learned decision boundary."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Quando o modelo tem demasiados graus de liberdade (polinómios de grau alto e múltiplos termos de interação sem regularização), ajusta uma fronteira contorcida que memoriza ruído e pontos anómalos de treino, comprometendo a generalização em dados novos.",
+        "en": "With excessive degrees of freedom (high-order polynomials and many unregularised interaction terms), the model fits a contorted boundary that memorises training noise and outliers, hurting generalisation on unseen examples."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Existem duas grandes famílias de estratégias para mitigar o Overfitting em modelos lineares com muitos atributos: redução do número de atributos (seleção manual ou algorítmica) versus Regularização. O que distingue conceptualmente a abordagem de Regularização?",
+        "en": "There are two main families of strategies to mitigate Overfitting in linear models with many attributes: reducing the number of attributes (manual or algorithmic selection) versus Regularisation. What conceptually distinguishes the Regularisation approach?"
+      },
+      "options": {
+        "pt": [
+          "Duplica artificialmente os exemplos de treino com ruído gaussiano aleatório sem alterar a função de custo MSE nem impor restrições aos coeficientes.",
+          "Elimina todos os atributos contínuos antes do treino, preservando apenas variáveis categóricas binárias sem necessidade de ajustar $\\theta$.",
+          "Mantém os atributos no modelo mas penaliza a função de custo para reduzir a magnitude dos coeficientes $\\beta_j$, controlando a complexidade efetiva.",
+          "Substitui a função de custo diferenciável por um algoritmo guloso de árvores que ignora totalmente a contribuição conjunta das variáveis de entrada."
+        ],
+        "en": [
+          "It artificially duplicates training samples with random Gaussian noise while leaving the MSE cost function and parameter magnitudes completely unconstrained.",
+          "It deletes all continuous attributes prior to training, preserving only binary categorical variables without needing to estimate parameter weights.",
+          "It retains the attributes in the model while adding a penalty to the cost function to shrink coefficient magnitudes $\\beta_j$, controlling effective complexity.",
+          "It replaces the differentiable cost function with a greedy tree algorithm that completely ignores the joint linear contribution of the input variables."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Enquanto a seleção de atributos descarta variáveis fora da otimização (ou iterativamente), a regularização mantém todas as features na formulação e adiciona um termo de penalização sobre os parâmetros (como $\\lambda \\sum \\beta_j^2$ ou $\\lambda \\sum |\\beta_j|$) para restringir a magnitude dos pesos e evitar que o modelo se ajuste ao ruído ou à colinearidade.",
+        "en": "Whereas feature selection drops variables explicitly, regularisation keeps features in the model and appends a penalty term on the parameters (such as $\\lambda \\sum \\beta_j^2$ or $\\lambda \\sum |\\beta_j|$) to constrain weight magnitudes and prevent fitting noise or collinearity."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Compare a **Ridge Regression ($L_2$)** e a **Lasso Regression ($L_1$)** relativamente à formulação da penalização e ao efeito sobre atributos irrelevantes num conjunto com elevada dimensionalidade:",
+        "en": "Compare **Ridge Regression ($L_2$)** and **Lasso Regression ($L_1$)** regarding their penalty formulation and their effect on irrelevant features in high-dimensional datasets:"
+      },
+      "options": {
+        "pt": [
+          "Ridge usa $\\lambda \\sum |\\beta_j|$ para anular exatamente coeficientes irrelevantes, enquanto Lasso usa $\\lambda \\sum \\beta_j^2$ mantendo todas as variáveis ativas.",
+          "Ambas anulam estritamente metade dos coeficientes quando $\\lambda > 0$, mas Ridge atua antes da estimação por Gradient Descent e Lasso apenas após o treino.",
+          "Ambas as técnicas utilizam a soma quadrática $\\lambda \\sum \\beta_j^2$, distinguindo-se porque Ridge se aplica à regressão e Lasso à classificação.",
+          "Ridge usa $\\lambda \\sum \\beta_j^2$ encolhendo coeficientes para perto de zero sem os anular, enquanto Lasso usa $\\lambda \\sum |\\beta_j|$ forçando coeficientes irrelevantes estritamente a zero (seleção automática)."
+        ],
+        "en": [
+          "Ridge uses $\\lambda \\sum |\\beta_j|$ to force irrelevant coefficients to zero, whereas Lasso uses $\\lambda \\sum \\beta_j^2$ while keeping every variable non-zero.",
+          "Both zero out half the coefficients whenever $\\lambda > 0$, except Ridge acts prior to Gradient Descent while Lasso applies only as a post-processing filter.",
+          "Both methods apply the quadratic penalty $\\lambda \\sum \\beta_j^2$, differing because Ridge targets continuous regression and Lasso applies to classification.",
+          "Ridge uses $\\lambda \\sum \\beta_j^2$ to shrink coefficients close to zero without eliminating them, whereas Lasso uses $\\lambda \\sum |\\beta_j|$ to drive irrelevant weights to zero (automatic selection)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na Ridge ($L_2$), a penalização proporcional a $\\sum \\beta_j^2$ reduz o peso de variáveis menos relevantes (e estabiliza colinearidade), mas não os zera exatamente. Na Lasso ($L_1$), a penalização $\\lambda \\sum |\\beta_j|$ possui vértices nos eixos que empurram coeficientes pouco úteis exatamente para $0$, realizando seleção implícita de atributos.",
+        "en": "In Ridge ($L_2$), the $\\sum \\beta_j^2$ penalty shrinks less informative weights (and stabilises collinearity) without zeroing them out completely. In Lasso ($L_1$), the $\\lambda \\sum |\\beta_j|$ penalty has sharp corners on the axes that drive irrelevant coefficients strictly to $0$, performing automatic feature selection."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Tanto na Ridge Regression como na Lasso Regression, aumentar indefinidamente o parâmetro de regularização $\\lambda$ reduz progressivamente a variância do modelo mas pode provocar Underfitting ao penalizar excessivamente até os coeficientes informativos.",
+        "en": "In both Ridge Regression and Lasso Regression, increasing the regularisation hyperparameter $\\lambda$ excessively reduces model variance but can induce Underfitting by over-penalising even genuinely informative coefficients."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O parâmetro $\\lambda$ controla o compromisso entre ajustar os dados de treino (minimizar MSE) e manter coeficientes pequenos. Quando $\\lambda = 0$ não há regularização; se $\\lambda$ for demasiado elevado, todos os $\\beta_j$ ($j \\ge 1$) tendem para zero e o modelo torna-se demasiado simples (Underfitting).",
+        "en": "True. The hyperparameter $\\lambda$ trades off training fit (minimising MSE) against coefficient magnitude. When $\\lambda = 0$ there is no regularisation; if $\\lambda$ is too large, all $\\beta_j$ ($j \\ge 1$) collapse toward zero, producing an overly simple model (Underfitting)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare sistematicamente a estimação de parâmetros por **Mínimos Quadrados (Método Analítico)** e por **Gradient Descent** (incluindo variantes Batch, Stochastic e Mini-Batch) quanto à escalabilidade em $m$ e $n$, convergência e hiperparâmetros. Explique em seguida como a regularização **Ridge ($L_2$)** e **Lasso ($L_1$)** controlam o Overfitting e diferem na esparsidade dos coeficientes.",
+        "en": "Systematically compare parameter estimation via **Analytical Least Squares** and **Gradient Descent** (including Batch, Stochastic, and Mini-Batch variants) in terms of scalability with respect to $m$ and $n$, convergence, and hyperparameters. Then explain how **Ridge ($L_2$)** and **Lasso ($L_1$)** regularisation control Overfitting and differ in coefficient sparsity."
+      },
+      "solution": {
+        "pt": "**1. Método Analítico vs. Gradient Descent:**\n- **Mínimos Quadrados $\\theta = (X^T X)^{-1} X^T y$:** Resolve exatamente $\\nabla J(\\theta) = 0$ numa única operação matricial fechada. Garante o mínimo global (desde que $X^T X$ seja invertível), não exige taxa de aprendizagem $\\alpha$ nem iterações, e escala bem com o número de instâncias $m$. Contudo, inverter uma matriz $n \\times n$ tem custo cúbico $O(n^3)$, tornando-se lento e intratável para $n$ muito grande (ex.: $n > 10^5$), além de ser específico para modelos lineares.\n- **Gradient Descent ($\\theta_j := \\theta_j - \\alpha \\frac{\\partial J}{\\partial \\theta_j}$):** Método iterativo genérico aplicável a funções de custo diferenciáveis (ex.: Regressão Logística, Redes Neuronais). Escala bem com $n$, mas requer afinação do Learning Rate $\\alpha$ e escalamento prévio dos atributos.\n  - *Batch GD:* usa todos os $m$ exemplos por passo (trajetória suave, mas lento para $m$ grande).\n  - *Stochastic GD (SGD):* usa 1 exemplo por passo (rápido para $m$ e $n$ grandes, mas trajetória ruidosa).\n  - *Mini-Batch GD:* usa um pequeno lote aleatório por passo, equilibrando rapidez para $m$ e $n$ grandes com estabilidade.\n\n**2. Regularização Ridge ($L_2$) vs. Lasso ($L_1$):**\n- **Ridge ($L_2$):** Acrescenta $\\lambda \\sum \\beta_j^2$ ao erro quadrático. Encolhe a magnitude de todos os coeficientes em direção a zero sem os anular exatamente, mitigando Overfitting e multicolinearidade enquanto mantém todas as variáveis no modelo.\n- **Lasso ($L_1$):** Acrescenta $\\lambda \\sum |\\beta_j|$ ao erro quadrático. Devido à geometria da norma $L_1$, força coeficientes de variáveis irrelevantes estritamente a zero, realizando seleção automática (implícita) de atributos.\n\n**CRITÉRIOS DE AVALIAÇÃO — 20 pontos:**\n- Comparação Analítico vs. GD (garantia ótima, custo $O(n^3)$, dependência de $\\alpha$ e generalidade): 7 pontos.\n- Distinção Batch, SGD e Mini-Batch quanto a $m$ e $n$ e estabilidade: 5 pontos.\n- Formulação e efeito de Ridge ($L_2$) vs. Lasso ($L_1$) na esparsidade e seleção de atributos: 8 pontos.",
+        "en": "**1. Analytical Method vs. Gradient Descent:**\n- **Least Squares $\\theta = (X^T X)^{-1} X^T y$:** Solves $\\nabla J(\\theta) = 0$ in a single closed-form matrix computation. Guarantees the global optimum (when $X^T X$ is invertible), requires no learning rate $\\alpha$ or iterations, and scales well with $m$. However, inverting an $n \\times n$ matrix costs $O(n^3)$, becoming intractable for very large $n$ (e.g., $n > 10^5$), and is restricted to linear models.\n- **Gradient Descent ($\\theta_j := \\theta_j - \\alpha \\frac{\\partial J}{\\partial \\theta_j}$):** Generic iterative method suitable for any differentiable cost function (e.g., Logistic Regression, Neural Networks). Scales efficiently in $n$, but requires tuning Learning Rate $\\alpha$ and feature scaling.\n  - *Batch GD:* uses all $m$ samples per update (smooth path, slow for large $m$).\n  - *Stochastic GD (SGD):* uses 1 sample per step (fast for large $m$ and $n$, noisy trajectory).\n  - *Mini-Batch GD:* uses a random small batch per step, balancing large-$m$/$n$ efficiency with smoother updates.\n\n**2. Ridge ($L_2$) vs. Lasso ($L_1$) Regularisation:**\n- **Ridge ($L_2$):** Adds $\\lambda \\sum \\beta_j^2$ to the MSE objective. Shrinks all coefficients toward zero without driving them strictly to zero, curbing Overfitting and collinearity while retaining all attributes.\n- **Lasso ($L_1$):** Adds $\\lambda \\sum |\\beta_j|$ to the MSE objective. Because of the $L_1$ geometry, it forces irrelevant coefficients strictly to zero, performing automatic (implicit) feature selection.\n\n**GRADING CRITERIA — 20 points:**\n- Analytical vs. GD comparison (global optimum, $O(n^3)$ cost, $\\alpha$ tuning, generality): 7 points.\n- Batch, SGD, and Mini-Batch behaviour with respect to $m$, $n$, and trajectory noise: 5 points.\n- Ridge ($L_2$) vs. Lasso ($L_1$) penalty definitions and sparsity/feature selection effects: 8 points."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Passando da regressão contínua para a **classificação binária** ($y \\in \\{0, 1\\}$), por que razão aplicar diretamente a Regressão Linear ($\\hat{y} = \\theta^T x$) com um corte fixo é inadequado para modelar probabilidades de classe?",
+        "en": "Moving from continuous regression to **binary classification** ($y \\in \\{0, 1\\}$), why is applying Linear Regression ($\\hat{y} = \\theta^T x$) directly with a fixed cutoff unsuitable for modelling class probabilities?"
+      },
+      "options": {
+        "pt": [
+          "A saída linear é ilimitada em $(-\\infty, +\\infty)$ não podendo ser interpretada como probabilidade em $[0, 1]$, e pontos extremos deslocam severamente a reta de decisão.",
+          "A Regressão Linear produz valores inteiros negativos quando a variável alvo discreta assume apenas os rótulos $0$ e $1$.",
+          "A função de custo MSE não pode ser avaliada numericamente quando o vetor de respostas $y$ contém apenas valores binários $0$ e $1$.",
+          "O modelo linear é incapaz de aceitar atributos numéricos contínuos quando o objetivo final consiste em distinguir exatamente duas classes distintas."
+        ],
+        "en": [
+          "Linear outputs are unbounded over $(-\\infty, +\\infty)$ and cannot be interpreted as probabilities in $[0, 1]$, while extreme points heavily skew the decision line.",
+          "Linear Regression produces negative integer outputs whenever the discrete target variable only takes the binary class labels $0$ and $1$.",
+          "The MSE cost function cannot be numerically evaluated whenever the target vector $y$ consists purely of discrete binary values $0$ and $1$.",
+          "A linear model cannot accept continuous numerical input attributes whenever the final prediction task involves separating exactly two distinct classes."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Uma reta não é limitada ao intervalo $[0, 1]$, podendo prever valores como $-0{,}4$ ou $1{,}7$ que não são probabilidades válidas. Além disso, exemplos positivos muito distantes da fronteira puxam a inclinação da reta linear e alteram incorretamente o ponto de corte de classificação.",
+        "en": "A straight line is unbounded outside $[0, 1]$, predicting invalid probabilities like $-0.4$ or $1.7$. Furthermore, distant extreme positive examples tilt the regression line slope, shifting the classification threshold incorrectly."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "A Regressão Logística compõe o combinador linear $z = \\theta^T x$ com a função **Sigmoid (Logística)** $\\sigma(z) = \\frac{1}{1 + e^{-z}}$, cuja curva em «S» no intervalo $z \\in [-8, 8]$ e o respetivo limiar de decisão $0{,}5$ estão representados abaixo.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"-8\", \"-6\", \"-4\", \"-2\", \"-1\", \"0\", \"1\", \"2\", \"4\", \"6\", \"8\"],\n    \"datasets\": [\n      {\n        \"label\": \"Sigmoid sigma(z) = 1 / (1 + e^-z)\",\n        \"data\": [0.0003, 0.0025, 0.018, 0.1192, 0.2689, 0.5, 0.7311, 0.8808, 0.982, 0.9975, 0.9997],\n        \"borderColor\": \"#a855f7\",\n        \"tension\": 0.35\n      },\n      {\n        \"label\": \"Limiar de decisao (0.5)\",\n        \"data\": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],\n        \"borderColor\": \"#ef4444\",\n        \"borderDash\": [6, 4],\n        \"pointRadius\": 0,\n        \"borderWidth\": 1.5\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"Funcao Sigmoid e Limiar de Decisao 0.5\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"z = theta^T x\"\n        }\n      },\n      \"y\": {\n        \"min\": 0,\n        \"max\": 1.05,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Probabilidade estimada P(y=1 | x)\"\n        }\n      }\n    }\n  }\n}\n```",
+        "en": "Logistic Regression composes the linear score $z = \\theta^T x$ with the **Sigmoid (Logistic)** function $\\sigma(z) = \\frac{1}{1 + e^{-z}}$, whose S-shaped curve across $z \\in [-8, 8]$ and decision threshold $0.5$ are plotted below.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"-8\", \"-6\", \"-4\", \"-2\", \"-1\", \"0\", \"1\", \"2\", \"4\", \"6\", \"8\"],\n    \"datasets\": [\n      {\n        \"label\": \"Sigmoid sigma(z) = 1 / (1 + e^-z)\",\n        \"data\": [0.0003, 0.0025, 0.018, 0.1192, 0.2689, 0.5, 0.7311, 0.8808, 0.982, 0.9975, 0.9997],\n        \"borderColor\": \"#a855f7\",\n        \"tension\": 0.35\n      },\n      {\n        \"label\": \"Decision threshold (0.5)\",\n        \"data\": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],\n        \"borderColor\": \"#ef4444\",\n        \"borderDash\": [6, 4],\n        \"pointRadius\": 0,\n        \"borderWidth\": 1.5\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"Sigmoid Function and 0.5 Decision Threshold\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"z = theta^T x\"\n        }\n      },\n      \"y\": {\n        \"min\": 0,\n        \"max\": 1.05,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Estimated probability P(y=1 | x)\"\n        }\n      }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Como é interpretada a saída da função Sigmoid na Regressão Logística binária e qual é a condição equivalente em termos de $z = \\theta^T x$ para prever a classe $1$ com limiar $0{,}5$?",
+        "en": "How is the output of the Sigmoid function interpreted in binary Logistic Regression, and what is the equivalent condition on $z = \\theta^T x$ for predicting class $1$ under a $0.5$ threshold?"
+      },
+      "options": {
+        "pt": [
+          "Mapeia $z$ para a distância euclidiana até ao centróide da classe positiva; o limiar $\\sigma(z) \\ge 0{,}5$ ocorre quando $z = \\theta^T x \\ge 0{,}5$.",
+          "Comprime qualquer $z \\in \\mathbb{R}$ no intervalo $(0, 1)$, estimando $P(y = 1 \\mid x)$; o limiar $\\sigma(z) \\ge 0{,}5$ equivale exatamente a $z = \\theta^T x \\ge 0$.",
+          "Retorna a razão entre o número de acertos e erros de treino; o limiar $\\sigma(z) \\ge 0{,}5$ é atingido apenas quando $z = \\theta^T x \\ge 1$.",
+          "Garante que todas as observações caem nos extremos exatos $0$ ou $1$, eliminando qualquer transição contínua quando $z$ se aproxima da origem."
+        ],
+        "en": [
+          "It maps $z$ to the Euclidean distance from the positive class centroid; the threshold $\\sigma(z) \\ge 0.5$ occurs whenever $z = \\theta^T x \\ge 0.5$.",
+          "It squashes any $z \\in \\mathbb{R}$ into $(0, 1)$ to estimate $P(y = 1 \\mid x)$; the threshold $\\sigma(z) \\ge 0.5$ is algebraically equivalent to $z = \\theta^T x \\ge 0$.",
+          "It outputs the ratio of correct to incorrect training predictions; the threshold $\\sigma(z) \\ge 0.5$ is reached only when $z = \\theta^T x \\ge 1$.",
+          "It maps every input observation directly onto the endpoints $0$ or $1$, removing any continuous probability transition near the origin."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A função $\\sigma(z) = \\frac{1}{1+e^{-z}}$ é estritamente crescente e limitada a $(0, 1)$, servindo para estimar $P(y=1\\mid x)$. Em $z=0$, $e^0 = 1 \\implies \\sigma(0) = \\frac{1}{2} = 0{,}5$. Logo, prever classe $1$ quando $\\sigma(z) \\ge 0{,}5$ equivale a prever classe $1$ quando $\\theta^T x \\ge 0$ (e classe $0$ quando $\\theta^T x < 0$).",
+        "en": "The function $\\sigma(z) = \\frac{1}{1+e^{-z}}$ is strictly increasing and bounded in $(0, 1)$, estimating $P(y=1\\mid x)$. At $z=0$, $e^0 = 1 \\implies \\sigma(0) = \\frac{1}{2} = 0.5$. Hence, predicting class $1$ when $\\sigma(z) \\ge 0.5$ is equivalent to $\\theta^T x \\ge 0$ (and class $0$ when $\\theta^T x < 0$)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um modelo de Regressão Logística treinado possui equação linear $z = -2 + 1{,}5 x_1 + 0{,}5 x_2$. Dado um novo exemplo $x = (x_1 = 2, x_2 = 2)$ e sabendo que $\\sigma(2) = \\frac{1}{1+e^{-2}} \\approx 0{,}881$, qual é a probabilidade estimada $P(y = 1 \\mid x)$ e a classe prevista com limiar $0{,}5$?",
+        "en": "A trained Logistic Regression model has linear score $z = -2 + 1.5 x_1 + 0.5 x_2$. Given a new observation $x = (x_1 = 2, x_2 = 2)$ and knowing that $\\sigma(2) = \\frac{1}{1+e^{-2}} \\approx 0.881$, what is the estimated probability $P(y = 1 \\mid x)$ and the predicted class under a $0.5$ threshold?"
+      },
+      "options": {
+        "pt": [
+          "$z = 0$, $P(y=1\\mid x) = 0{,}500$, classe prevista $0$ por estar exatamente sobre a fronteira.",
+          "$z = 4$, $P(y=1\\mid x) \\approx 0{,}982$, classe prevista $1$ com confiança quase unitária.",
+          "$z = 2$, $P(y=1\\mid x) \\approx 0{,}881$, classe prevista $1$ por exceder o limiar $0{,}5$.",
+          "$z = -2$, $P(y=1\\mid x) \\approx 0{,}119$, classe prevista $0$ por ficar abaixo do limiar $0{,}5$."
+        ],
+        "en": [
+          "$z = 0$, $P(y=1\\mid x) = 0.500$, predicted class $0$ because it lies exactly on the boundary.",
+          "$z = 4$, $P(y=1\\mid x) \\approx 0.982$, predicted class $1$ with near-unit predictive confidence.",
+          "$z = 2$, $P(y=1\\mid x) \\approx 0.881$, predicted class $1$ because it exceeds the $0.5$ threshold.",
+          "$z = -2$, $P(y=1\\mid x) \\approx 0.119$, predicted class $0$ because it falls below the $0.5$ threshold."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Substituindo os valores: $z = -2 + 1{,}5(2) + 0{,}5(2) = -2 + 3 + 1 = 2$. Aplicando a Sigmoid, $h_\\theta(x) = \\sigma(2) \\approx 0{,}881$. Como $0{,}881 > 0{,}5$, o classificador atribui a classe $1$.",
+        "en": "Substituting the inputs gives $z = -2 + 1.5(2) + 0.5(2) = -2 + 3 + 1 = 2$. Applying the Sigmoid gives $h_\\theta(x) = \\sigma(2) \\approx 0.881$. Since $0.881 > 0.5$, the classifier predicts class $1$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na Regressão Logística, em vez de usar o Erro Quadrático Médio sobre $h_\\theta(x) = \\sigma(\\theta^T x)$, adota-se a função de erro **Cross-Entropy / Log-Loss**, definida por partes para cada exemplo como $-\\log(h_\\theta(x))$ se $y = 1$ e $-\\log(1 - h_\\theta(x))$ se $y = 0$. Qual é a razão principal desta escolha?",
+        "en": "In Logistic Regression, instead of applying Mean Squared Error directly to $h_\\theta(x) = \\sigma(\\theta^T x)$, the **Cross-Entropy / Log-Loss** function is used, defined piecewise per instance as $-\\log(h_\\theta(x))$ if $y = 1$ and $-\\log(1 - h_\\theta(x))$ if $y = 0$. What is the primary reason for this choice?"
+      },
+      "options": {
+        "pt": [
+          "A Log-Loss ignora exemplos mal classificados com confiança próxima de $100\\%$ para evitar que outliers perturbem o passo de Gradient Descent.",
+          "A Log-Loss força as previsões $h_\\theta(x)$ a assumir apenas os inteiros $0$ e $1$ no treino, eliminando a necessidade de calcular probabilidades contínuas.",
+          "A Log-Loss permite resolver diretamente os parâmetros da Regressão Logística pela Equação Normal analítica $\\theta = (X^T X)^{-1} X^T y$ sem iterações.",
+          "A Log-Loss garante convexidade para a otimização com Sigmoid e penaliza exponencialmente erros confiantes, enquanto o MSE sobre a Sigmoid criaria mínimos locais."
+        ],
+        "en": [
+          "Log-Loss ignores misclassified examples made with near-$100\\%$ confidence so that training outliers do not perturb the Gradient Descent update step.",
+          "Log-Loss forces the predicted outputs $h_\\theta(x)$ to take integer values $0$ and $1$ during training, avoiding continuous probability calculations.",
+          "Log-Loss enables solving Logistic Regression parameters analytically in closed form via the Normal Equation $\\theta = (X^T X)^{-1} X^T y$ with no iterations.",
+          "Log-Loss yields a convex optimisation surface when paired with Sigmoid and steeply penalises confident mistakes, whereas MSE on Sigmoid produces local minima."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Aplicar MSE à função não linear Sigmoid gera uma superfície de custo não convexa repleta de mínimos locais e zonas planas de saturação. A Cross-Entropy (Log-Loss) recupera uma superfície convexa com único mínimo global e aplica uma penalização que tende para $+\\infty$ sempre que o modelo está muito confiante na classe errada.",
+        "en": "Applying MSE to the non-linear Sigmoid function creates a non-convex cost surface with local minima and flat saturation regions. Cross-Entropy (Log-Loss) restores a convex objective with a single global minimum and imposes a penalty approaching $+\\infty$ whenever the model is highly confident in the wrong class."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "O gráfico seguinte representa as duas componentes da função de perda logística (Log-Loss com logaritmo natural) em função da probabilidade prevista $h_\\theta(x) \\in (0, 1)$: a curva verde corresponde ao caso $y = 1$ ($-\\ln(h_\\theta(x))$) e a curva vermelha corresponde ao caso $y = 0$ ($-\\ln(1 - h_\\theta(x))$).\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"0.05\", \"0.10\", \"0.20\", \"0.30\", \"0.50\", \"0.70\", \"0.80\", \"0.90\", \"0.95\"],\n    \"datasets\": [\n      {\n        \"label\": \"Custo se y = 1: -ln(h(x))\",\n        \"data\": [2.996, 2.303, 1.609, 1.204, 0.693, 0.357, 0.223, 0.105, 0.051],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.3\n      },\n      {\n        \"label\": \"Custo se y = 0: -ln(1 - h(x))\",\n        \"data\": [0.051, 0.105, 0.223, 0.357, 0.693, 1.204, 1.609, 2.303, 2.996],\n        \"borderColor\": \"#ef4444\",\n        \"tension\": 0.3\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"Comportamento por Partes da Funcao de Perda Logistica (Log-Loss)\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Probabilidade prevista h_theta(x)\"\n        }\n      },\n      \"y\": {\n        \"min\": 0,\n        \"max\": 3.5,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Erro por exemplo\"\n        }\n      }\n    }\n  }\n}\n```",
+        "en": "The chart below plots both branches of the logistic loss function (natural-log Log-Loss) as a function of the predicted probability $h_\\theta(x) \\in (0, 1)$: the green curve shows the $y = 1$ case ($-\\ln(h_\\theta(x))$) and the red curve shows the $y = 0$ case ($-\\ln(1 - h_\\theta(x))$).\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"0.05\", \"0.10\", \"0.20\", \"0.30\", \"0.50\", \"0.70\", \"0.80\", \"0.90\", \"0.95\"],\n    \"datasets\": [\n      {\n        \"label\": \"Cost if y = 1: -ln(h(x))\",\n        \"data\": [2.996, 2.303, 1.609, 1.204, 0.693, 0.357, 0.223, 0.105, 0.051],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.3\n      },\n      {\n        \"label\": \"Cost if y = 0: -ln(1 - h(x))\",\n        \"data\": [0.051, 0.105, 0.223, 0.357, 0.693, 1.204, 1.609, 2.303, 2.996],\n        \"borderColor\": \"#ef4444\",\n        \"tension\": 0.3\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"Piecewise Behaviour of the Logistic Loss Function (Log-Loss)\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Predicted probability h_theta(x)\"\n        }\n      },\n      \"y\": {\n        \"min\": 0,\n        \"max\": 3.5,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Loss per example\"\n        }\n      }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Observando o comportamento assimétrico de ambas as curvas, o que sucede à perda quando a classe real é $y = 0$ e o modelo prevê $h_\\theta(x) \\to 1$ versus quando prevê $h_\\theta(x) \\to 0$?",
+        "en": "Observing the behaviour of both curves, what happens to the loss when the true label is $y = 0$ and the model predicts $h_\\theta(x) \\to 1$ versus when it predicts $h_\\theta(x) \\to 0$?"
+      },
+      "options": {
+        "pt": [
+          "Quando $h_\\theta(x) \\to 1$ o erro tende para $+\\infty$ (previsão confiantemente errada), e quando $h_\\theta(x) \\to 0$ o erro aproxima-se de $0$.",
+          "Quando $h_\\theta(x) \\to 1$ o erro estabiliza num máximo limitado de $1{,}0$, enquanto quando $h_\\theta(x) \\to 0$ o erro diverge para $+\\infty$.",
+          "Em ambos os extremos $0$ e $1$ o erro é idêntico e igual a $0{,}693$, ocorrendo o mínimo global exatamente em $h_\\theta(x) = 0{,}5$.",
+          "Quando $h_\\theta(x) \\to 1$ o custo anula-se completamente por ser um acerto absoluto, e cresce linearmente quando $h_\\theta(x) \\to 0$."
+        ],
+        "en": [
+          "As $h_\\theta(x) \\to 1$ the loss approaches $+\\infty$ (confidently wrong prediction), whereas as $h_\\theta(x) \\to 0$ the loss approaches $0$.",
+          "As $h_\\theta(x) \\to 1$ the loss saturates at an upper bound of $1.0$, whereas as $h_\\theta(x) \\to 0$ the loss diverges toward $+\\infty$.",
+          "At both extremes $0$ and $1$ the loss equals $0.693$, with the global minimum occurring at the midpoint $h_\\theta(x) = 0.5$.",
+          "As $h_\\theta(x) \\to 1$ the cost drops completely to zero for confident accuracy, while growing linearly as $h_\\theta(x) \\to 0$."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Para $y = 0$, o ramo ativo é $-\\ln(1 - h_\\theta(x))$ (curva vermelha). Se o modelo prevê $h_\\theta(x) \\to 0$ (acertando com confiança), $-\\ln(1) = 0$. Se prevê $h_\\theta(x) \\to 1$ (errando com elevada confiança), $1 - h_\\theta(x) \\to 0^+$ e $-\\ln(0^+) \\to +\\infty$, punindo severamente o erro confiante.",
+        "en": "For $y = 0$, the active branch is $-\\ln(1 - h_\\theta(x))$ (red curve). When $h_\\theta(x) \\to 0$ (confident correct prediction), $-\\ln(1) = 0$. When $h_\\theta(x) \\to 1$ (confidently wrong prediction), $1 - h_\\theta(x) \\to 0^+$ and $-\\ln(0^+) \\to +\\infty$, heavily penalising confident errors."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num exemplo cuja classe real é $y = 1$, compara-se um classificador confiante e correto ($h_\\theta(x) = 0{,}90$, com $\\ln(0{,}90) \\approx -0{,}105$) com outro confiante mas errado ($h_\\theta(x) = 0{,}10$, com $\\ln(0{,}10) \\approx -2{,}303$). Qual é o rácio aproximado entre a perda Log-Loss do erro confiante e a do acerto confiante?",
+        "en": "On a training instance with true label $y = 1$, compare a confident correct prediction ($h_\\theta(x) = 0.90$, where $\\ln(0.90) \\approx -0.105$) against a confident wrong prediction ($h_\\theta(x) = 0.10$, where $\\ln(0.10) \\approx -2.303$). Approximately how much larger is the Log-Loss of the confident error compared to the confident correct prediction?"
+      },
+      "options": {
+        "pt": [
+          "Cerca de $2$ vezes maior ($0{,}210$ contra $0{,}105$), pois a penalização cresce linearmente com a distância até $1$.",
+          "Cerca de $22$ vezes maior ($2{,}303$ contra $0{,}105$), demonstrando a penalização logarítmica severa sobre erros confiantes.",
+          "Cerca de $9$ vezes maior ($0{,}810$ contra $0{,}090$), refletindo diretamente o erro quadrático relativo entre as duas previsões.",
+          "Exatamente igual ($0{,}105$ em ambos), porque a função Log-Loss é simétrica em relação à incerteza em $0{,}5$ para $y=1$."
+        ],
+        "en": [
+          "Roughly $2$ times larger ($0.210$ versus $0.105$), because the penalty increases linearly with distance from $1$.",
+          "Roughly $22$ times larger ($2.303$ versus $0.105$), demonstrating the steep logarithmic penalty on confident errors.",
+          "Roughly $9$ times larger ($0.810$ versus $0.090$), reflecting the direct squared error ratio between the two probabilities.",
+          "Exactly equal ($0.105$ for both), because Log-Loss is symmetric around the $0.5$ midpoint for positive $y=1$ samples."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Para $y = 1$, $\\text{Loss} = -\\ln(h_\\theta(x))$. Logo, $h=0{,}90 \\implies 0{,}105$ e $h=0{,}10 \\implies 2{,}303$. O quociente $\\frac{2{,}303}{0{,}105} \\approx 21{,}9 \\approx 22$ vezes evidencia como a Log-Loss castiga fortemente erros com alta confiança.",
+        "en": "For $y = 1$, $\\text{Loss} = -\\ln(h_\\theta(x))$. Thus $h=0.90 \\implies 0.105$ and $h=0.10 \\implies 2.303$. The ratio $\\frac{2.303}{0.105} \\approx 21.9 \\approx 22$ times highlights how strongly Log-Loss penalises overconfident errors."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Na Regressão Logística binária, se o combinador linear $z = \\theta^T x$ for estritamente negativo ($z < 0$), a aplicação da função Sigmoid produzirá uma probabilidade prevista negativa para a classe $1$.",
+        "en": "In binary Logistic Regression, if the linear combination $z = \\theta^T x$ is strictly negative ($z < 0$), applying the Sigmoid function will output a negative predicted probability for class $1$."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Para qualquer $z < 0$, $e^{-z} > 1$, logo $\\sigma(z) = \\frac{1}{1+e^{-z}}$ situa-se estritamente no intervalo $(0, 0{,}5)$, permanecendo sempre positivo.",
+        "en": "False. For any $z < 0$, $e^{-z} > 1$, so $\\sigma(z) = \\frac{1}{1+e^{-z}}$ lies strictly inside $(0, 0.5)$ and never becomes negative."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como é que a Regressão Logística binária é estendida para problemas de **classificação multiclasse** ($K \\ge 3$ classes distintas) através da estratégia **One-vs-Rest (OvR)**?",
+        "en": "How is binary Logistic Regression extended to **multiclass classification** ($K \\ge 3$ distinct classes) using the **One-vs-Rest (OvR)** strategy?"
+      },
+      "options": {
+        "pt": [
+          "Aplica-se uma única função Sigmoid a cada atributo de entrada individualmente e seleciona-se a classe cuja variável apresenta maior variância.",
+          "Treina-se um único regressor linear contínuo com saída inteira $y \\in \\{1, 2, \\dots, K\\}$ e arredonda-se a previsão para o rótulo inteiro mais próximo.",
+          "Treina-se um modelo binário separado para cada classe (tratando todas as restantes como uma única classe agregada) e escolhe-se a classe cujo classificador retorna o maior valor.",
+          "Reduz-se o problema multiclasse a uma única árvore binária de profundidade $1$ usando o valor médio das probabilidades de todas as classes."
+        ],
+        "en": [
+          "A single Sigmoid transformation is applied independently to each input attribute and the class associated with the highest-variance feature is selected.",
+          "A single continuous linear regressor is fitted directly to integer targets $y \\in \\{1, 2, \\dots, K\\}$ and its prediction is rounded to the nearest integer label.",
+          "A separate binary classifier is trained for each class (treating all remaining classes as one combined negative class), and the class with the highest predicted score is selected.",
+          "The multiclass problem is collapsed into a single depth-$1$ binary split using the arithmetic mean of all class prior probabilities."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na estratégia One-vs-Rest (Um-contra-Todos), constroem-se $K$ modelos logísticos binários independentes: o modelo $k$ aprende a distinguir a classe $k$ ($y=1$) de todas as outras classes juntas ($y=0$). Na inferência, avalia-se a nova observação nos $K$ modelos e atribui-se a classe com maior probabilidade estimada.",
+        "en": "In One-vs-Rest (OvR), $K$ independent binary logistic models are trained: model $k$ learns to separate class $k$ ($y=1$) from all remaining classes combined ($y=0$). At prediction time, all $K$ models are evaluated and the class with the highest estimated probability is assigned."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Num problema de triagem médica com 3 classes mutuamente exclusivas (`Baixo Risco`, `Risco Moderado`, `Alto Risco`), treinam-se 3 classificadores binários de Regressão Logística segundo a estratégia **One-vs-Rest (OvR)**. Para um novo paciente $x$, os três modelos produzem independentemente:\n- $h^{(1)}(x) = P(\\text{Baixo Risco} \\mid x) = 0{,}25$\n- $h^{(2)}(x) = P(\\text{Risco Moderado} \\mid x) = 0{,}62$\n- $h^{(3)}(x) = P(\\text{Alto Risco} \\mid x) = 0{,}18$",
+        "en": "In a medical triage problem with 3 mutually exclusive classes (`Low Risk`, `Moderate Risk`, `High Risk`), 3 binary Logistic Regression classifiers are trained using the **One-vs-Rest (OvR)** strategy. For a new patient $x$, the three models independently output:\n- $h^{(1)}(x) = P(\\text{Low Risk} \\mid x) = 0.25$\n- $h^{(2)}(x) = P(\\text{Moderate Risk} \\mid x) = 0.62$\n- $h^{(3)}(x) = P(\\text{High Risk} \\mid x) = 0.18$"
+      },
+      "question": {
+        "pt": "Qual classe é prevista para o paciente $x$ e por que razão a soma $0{,}25 + 0{,}62 + 0{,}18 = 1{,}05$ não equivale exatamente a $1{,}00$?",
+        "en": "Which class is predicted for patient $x$, and why does the sum $0.25 + 0.62 + 0.18 = 1.05$ not equal exactly $1.00$?"
+      },
+      "options": {
+        "pt": [
+          "Prevê-se `Alto Risco` ($0{,}18$) após reescalar por inversão, uma vez que a estratégia OvR atribui o rótulo à classe com menor sobreposição probabilística.",
+          "Prevê-se `Baixo Risco` ($0{,}25$); a soma excede $1$ porque a função Sigmoid só é válida quando aplicada a problemas com exatamente duas classes.",
+          "O resultado é inválido e exige rejeição da amostra, pois classificadores OvR garantem matematicamente que a soma das saídas seja igual a $1{,}00$.",
+          "Prevê-se `Risco Moderado` ($0{,}62$); a soma difere de $1$ porque cada classificador OvR é treinado e calibrado separadamente sem normalização conjunta."
+        ],
+        "en": [
+          "`High Risk` ($0.18$) is predicted after inverse rescaling, since the OvR strategy assigns the label whose binary classifier shows minimum probability.",
+          "`Low Risk` ($0.25$) is predicted; the sum exceeds $1$ because the Sigmoid function is only mathematically valid on problems with exactly two classes.",
+          "The prediction is invalid and must be rejected, because independent OvR classifiers mathematically guarantee that outputs sum exactly to $1.00$.",
+          "`Moderate Risk` ($0.62$) is predicted; the sum differs from $1$ because each OvR classifier is trained independently without joint normalisation."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na inferência OvR escolhe-se $\\arg\\max_k h^{(k)}(x)$, logo a classe prevista é `Risco Moderado` ($0{,}62$). Como cada modelo binário foi treinado separadamente com a sua própria Sigmoid, as $K$ probabilidades independentes não estão acopladas para somar $1$ (ao contrário de uma camada Softmax).",
+        "en": "In OvR inference we pick $\\arg\\max_k h^{(k)}(x)$, so `Moderate Risk` ($0.62$) is predicted. Because each binary classifier was fitted independently with its own Sigmoid, the $K$ separate probabilities are not constrained to sum to $1$ (unlike a coupled Softmax formulation)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique por que razão a Regressão Linear é inadequada para classificação binária e descreva a formulação completa da **Regressão Logística**: a função **Sigmoid** (domínio, contradomínio, interpretação probabilística e limiar $0{,}5$) e a função de erro **Cross-Entropy / Log-Loss** por partes, justificando o seu comportamento perante acertos e erros confiantes.",
+        "en": "Explain why Linear Regression is unsuitable for binary classification and present the full formulation of **Logistic Regression**: the **Sigmoid** function (domain, range, probabilistic interpretation, and $0.5$ threshold) and the piecewise **Cross-Entropy / Log-Loss** function, justifying its behaviour on confident correct versus confident wrong predictions."
+      },
+      "solution": {
+        "pt": "**1. Limitações da Regressão Linear na Classificação Binária:**\n- A saída linear $z = \\theta^T x$ varia em $(-\\infty, +\\infty)$, violando a interpretação probabilística $[0, 1]$.\n- Exemplos extremos afastados da fronteira alteram a inclinação da reta ajustada por MSE, deslocando indevidamente o corte de classificação.\n\n**2. Formulação da Regressão Logística (Sigmoid):**\n- Aplica-se a função Sigmoid ao combinado linear: $h_\\theta(x) = \\sigma(\\theta^T x) = \\frac{1}{1 + e^{-\\theta^T x}}$.\n- Mapeia qualquer $z \\in \\mathbb{R}$ no intervalo $(0, 1)$, interpretado como $P(y = 1 \\mid x)$.\n- Com limiar de decisão $0{,}5$: prevê-se classe $1$ se $h_\\theta(x) \\ge 0{,}5$ (isto é, $\\theta^T x \\ge 0$) e classe $0$ se $h_\\theta(x) < 0{,}5$ (isto é, $\\theta^T x < 0$).\n\n**3. Função de Custo Cross-Entropy / Log-Loss:**\n- Definida por partes para cada exemplo $(x, y)$:\n  - Se $y = 1$: $\\text{Cost}(h_\\theta(x), 1) = -\\log(h_\\theta(x))$. Se $h_\\theta(x) \\to 1$, erro $\\to 0$; se $h_\\theta(x) \\to 0$ (erro confiante), erro $\\to +\\infty$.\n  - Se $y = 0$: $\\text{Cost}(h_\\theta(x), 0) = -\\log(1 - h_\\theta(x))$. Se $h_\\theta(x) \\to 0$, erro $\\to 0$; se $h_\\theta(x) \\to 1$ (erro confiante), erro $\\to +\\infty$.\n- Além da forte penalização a erros confiantes, esta formulação mantém uma superfície de erro convexa para otimização por Gradient Descent (ao contrário do MSE aplicado à Sigmoid).\n\n**CRITÉRIOS DE AVALIAÇÃO — 20 pontos:**\n- Razões pelas quais a regressão linear falha (saída não limitada e sensibilidade a extremos): 4 pontos.\n- Expressão da Sigmoid, intervalo $(0,1)$, interpretação $P(y=1\\mid x)$ e equivalência $\\ge 0{,}5 \\iff z \\ge 0$: 8 pontos.\n- Expressão por partes da Log-Loss ($y=1$ e $y=0$), limites para $0$ e $+\\infty$, e razão da convexidade: 8 pontos.",
+        "en": "**1. Why Linear Regression Fails for Binary Classification:**\n- Linear predictions $z = \\theta^T x$ span $(-\\infty, +\\infty)$, violating probability bounds $[0, 1]$.\n- Extreme examples far from the boundary distort the MSE-fitted slope, shifting the classification cutoff improperly.\n\n**2. Logistic Regression Formulation (Sigmoid):**\n- Composes the Sigmoid function with the linear score: $h_\\theta(x) = \\sigma(\\theta^T x) = \\frac{1}{1 + e^{-\\theta^T x}}$.\n- Maps any $z \\in \\mathbb{R}$ into $(0, 1)$, interpreted as $P(y = 1 \\mid x)$.\n- Under threshold $0.5$: predict class $1$ if $h_\\theta(x) \\ge 0.5$ (equivalently $\\theta^T x \\ge 0$) and class $0$ if $h_\\theta(x) < 0.5$ ($\\theta^T x < 0$).\n\n**3. Piecewise Cross-Entropy / Log-Loss:**\n- For each instance $(x, y)$:\n  - If $y = 1$: $\\text{Cost}(h_\\theta(x), 1) = -\\log(h_\\theta(x))$. As $h_\\theta(x) \\to 1$, loss $\\to 0$; as $h_\\theta(x) \\to 0$ (confident error), loss $\\to +\\infty$.\n  - If $y = 0$: $\\text{Cost}(h_\\theta(x), 0) = -\\log(1 - h_\\theta(x))$. As $h_\\theta(x) \\to 0$, loss $\\to 0$; as $h_\\theta(x) \\to 1$ (confident error), loss $\\to +\\infty$.\n- Beyond heavily penalising confident mistakes, this cost preserves a convex optimisation surface when paired with Sigmoid (unlike MSE).\n\n**GRADING CRITERIA — 20 points:**\n- Explaining why linear regression fails (unbounded outputs, outlier sensitivity): 4 points.\n- Sigmoid formula, $(0,1)$ range, $P(y=1\\mid x)$ interpretation, and $0.5 \\iff z \\ge 0$ threshold: 8 points.\n- Piecewise Log-Loss formulas ($y=1$ and $y=0$), $0$ and $+\\infty$ limiting behaviour, and convexity benefit: 8 points."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Analise em detalhe a mecânica do algoritmo **Gradient Descent**: escreva a regra de atualização simultânea dos parâmetros (incluindo a derivada parcial na Regressão Linear), explique o papel do **Learning Rate ($\\alpha$)** e os seus dois modos extremos de falha, e justifique por que razão a **estandardização ou normalização** dos dados é crítica para a sua convergência.",
+        "en": "Analyse the mechanics of **Gradient Descent** in detail: write the simultaneous parameter update rule (including the partial derivative form for Linear Regression), explain the role of the **Learning Rate ($\\alpha$)** along with its two extreme failure modes, and justify why **data standardisation or normalisation** is critical for its convergence."
+      },
+      "solution": {
+        "pt": "**1. Regra de Atualização Simultânea:**\n- Para cada parâmetro $j \\in \\{0, \\dots, n\\}$: $\\theta_j := \\theta_j - \\alpha \\frac{\\partial}{\\partial \\theta_j} J(\\theta)$.\n- Na Regressão Linear com MSE $J(\\theta) = \\frac{1}{2m} \\sum_{i=1}^m (h_\\theta(x^{(i)}) - y^{(i)})^2$, resulta em:\n  $$\\theta_j := \\theta_j - \\alpha \\frac{1}{m} \\sum_{i=1}^{m} \\left(h_\\theta(x^{(i)}) - y^{(i)}\\right) x_j^{(i)}$$\n- Todos os $\\theta_j$ devem ser atualizados em simultâneo a partir dos valores da iteração corrente; quando as derivadas parciais atingem $0$, atingiu-se um mínimo.\n\n**2. Papel e Falhas do Learning Rate ($\\alpha$):**\n- $\\alpha$ controla o tamanho do passo dado na direção descendente do gradiente.\n- **$\\alpha$ demasiado pequeno:** garante estabilidade numa superfície convexa, mas avança por incrementos minúsculos, tornando a convergência extremamente lenta.\n- **$\\alpha$ demasiado grande:** ultrapassa o vale do mínimo (*overshooting*), provocando oscilações crescentes e divergência da função de custo.\n\n**3. Necessidade de Escalamento de Atributos:**\n- Como o gradiente de $\\theta_j$ é multiplicado por $x_j^{(i)}$, variáveis em escalas muito dispares criam contornos de erro estreitos e alongados (elipses muito excêntricas).\n- Um passo $\\alpha$ que não divirja na dimensão de maior escala move o vetor $\\theta$ muito lentamente nas dimensões de pequena escala.\n- Transformar os atributos para média $0$ e desvio-padrão $1$ (estandardização) ou para $[0,1]$ / $[-1,1]$ (normalização) torna os contornos mais simétricos e acelera drasticamente o treino.\n\n**CRITÉRIOS DE AVALIAÇÃO — 20 pontos:**\n- Fórmula correta e exigência de atualização simultânea: 6 pontos.\n- Interpretação de $\\alpha$ e modos de falha (lento vs. overshooting/divergência): 7 pontos.\n- Explicação geométrica/algébrica do impacto de escalas dispares e soluções de escalamento: 7 pontos.",
+        "en": "**1. Simultaneous Update Rule:**\n- For each parameter $j \\in \\{0, \\dots, n\\}$: $\\theta_j := \\theta_j - \\alpha \\frac{\\partial}{\\partial \\theta_j} J(\\theta)$.\n- Under Linear Regression MSE $J(\\theta) = \\frac{1}{2m} \\sum_{i=1}^m (h_\\theta(x^{(i)}) - y^{(i)})^2$, this expands to:\n  $$\\theta_j := \\theta_j - \\alpha \\frac{1}{m} \\sum_{i=1}^{m} \\left(h_\\theta(x^{(i)}) - y^{(i)}\\right) x_j^{(i)}$$\n- All $\\theta_j$ must be updated simultaneously using the current iteration's vector; zero partial derivatives indicate reaching a minimum.\n\n**2. Role and Failure Modes of Learning Rate ($\\alpha$):**\n- $\\alpha$ scales the step size taken opposite to the gradient.\n- **$\\alpha$ too small:** guarantees stable progress on convex surfaces, but tiny steps make convergence prohibitively slow.\n- **$\\alpha$ too large:** overshoots the valley minimum onto steeper opposite walls, causing growing oscillations and divergence.\n\n**3. Necessity of Feature Scaling:**\n- Because the partial derivative for $\\theta_j$ scales with $x_j^{(i)}$, features with vastly different magnitudes produce stretched, narrow elliptical cost contours.\n- A step size $\\alpha$ small enough to remain stable along large-scale features barely moves $\\theta$ along small-scale features.\n- Standardising to mean $0$ and standard deviation $1$, or normalising into $[0,1]$ or $[-1,1]$, makes contours more spherical and speeds up convergence substantially.\n\n**GRADING CRITERIA — 20 points:**\n- Exact update equation and simultaneous update requirement: 6 points.\n- Role of $\\alpha$ and both failure modes (slow convergence vs. overshooting/divergence): 7 points.\n- Geometric/gradient justification for feature scaling and common transformations: 7 points."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Diagnostique os regimes de **Underfitting**, **complexidade adequada** e **Overfitting** quando se aumenta o grau polinomial ou se introduzem termos de interação em regressão/classificação. Explique como escolher entre **seleção explícita de atributos**, **Ridge ($L_2$)** e **Lasso ($L_1$)** num conjunto com muitas variáveis irrelevantes ou colineares.",
+        "en": "Diagnose the regimes of **Underfitting**, **adequate complexity**, and **Overfitting** as polynomial degree or interaction terms increase in regression or classification. Explain how to choose among **explicit feature selection**, **Ridge ($L_2$)**, and **Lasso ($L_1$)** on datasets containing many irrelevant or collinear attributes."
+      },
+      "solution": {
+        "pt": "**1. Regimes de Complexidade do Modelo:**\n- **Underfitting (complexidade insuficiente):** modelo demasiado simples (ex.: fronteira estritamente linear perante relação curva), exibindo erro elevado tanto no treino como no teste (alto viés).\n- **Complexidade adequada:** modelo polinomial moderado que capta a estrutura subjacente dos dados sem seguir flutuações aleatórias, alcançando bom compromisso viés-variância.\n- **Overfitting (complexidade excessiva):** polinómios de grau elevado ou excesso de termos de interação ajustam-se ao ruído do treino, criando curvas/fronteiras sinuosas com erro quase nulo no treino mas elevada variância e mau desempenho em dados novos.\n\n**2. Estratégias de Mitigação:**\n- **Seleção explícita de atributos (manual por conhecimento do domínio ou algoritmos de seleção):** remove variáveis supérfluas fora da função de custo, simplificando o espaço de entrada.\n- **Ridge ($L_2$: $\\text{MSE} + \\lambda \\sum \\beta_j^2$):** mantém todas as variáveis mas encolhe os coeficientes, sendo particularmente eficaz quando muitas variáveis contribuem ligeiramente ou existe forte multicolinearidade entre atributos.\n- **Lasso ($L_1$: $\\text{MSE} + \\lambda \\sum |\\beta_j|$):** força coeficientes de atributos irrelevantes exatamente para $0$, realizando seleção automática de atributos e produzindo modelos mais esparsos e interpretáveis.\n- Em ambos os métodos de regularização, $\\lambda$ regula a intensidade da penalização (devendo ser calibrado para evitar Underfitting por excesso de penalização).\n\n**CRITÉRIOS DE AVALIAÇÃO — 20 pontos:**\n- Caraterização de Underfitting, complexidade adequada e Overfitting (treino vs. generalização): 7 pontos.\n- Distinção entre seleção de atributos e regularização: 4 pontos.\n- Critério prático e matemático entre Ridge ($L_2$, colinearidade, encolhimento) e Lasso ($L_1$, esparsidade/seleção automática, papel de $\\lambda$): 9 pontos.",
+        "en": "**1. Model Complexity Regimes:**\n- **Underfitting (insufficient complexity):** an overly rigid model (e.g., a straight boundary on curved data), showing high error on both training and test sets (high bias).\n- **Adequate complexity:** a moderate polynomial model capturing the true underlying pattern without chasing random noise, achieving a sound bias-variance trade-off.\n- **Overfitting (excessive complexity):** high-degree polynomials or excessive interaction terms memorise training noise, yielding wiggly boundaries with near-zero training error yet high variance and poor test generalisation.\n\n**2. Mitigation Strategies:**\n- **Explicit feature selection (domain knowledge or selection algorithms):** removes superfluous attributes externally before or around fitting.\n- **Ridge ($L_2$: $\\text{MSE} + \\lambda \\sum \\beta_j^2$):** retains all attributes while shrinking coefficient magnitudes, making it well suited when many features carry small effects or exhibit strong multicollinearity.\n- **Lasso ($L_1$: $\\text{MSE} + \\lambda \\sum |\\beta_j|$):** drives irrelevant weights strictly to $0$, performing automatic feature selection and yielding sparser, more interpretable models.\n- In both regularisers, $\\lambda$ controls penalty strength and must be tuned to avoid Underfitting.\n\n**GRADING CRITERIA — 20 points:**\n- Characterising Underfitting, adequate complexity, and Overfitting (training vs. generalisation): 7 points.\n- Distinguishing explicit feature selection from regularisation: 4 points.\n- Mathematical and practical choice between Ridge ($L_2$, collinearity, shrinkage) and Lasso ($L_1$, sparsity/automatic selection, role of $\\lambda$): 9 points."
+      }
+    }
+  ]
+}

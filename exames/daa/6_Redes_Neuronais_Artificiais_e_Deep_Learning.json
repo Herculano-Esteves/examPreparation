@@ -1,0 +1,996 @@
+{
+  "title": {
+    "pt": "Exame 6 - Redes Neuronais Artificiais e Fundamentos de Deep Learning",
+    "en": "Exam 6 - Artificial Neural Networks and Deep Learning Foundations"
+  },
+  "description": {
+    "pt": "Exame teórico progressivo sobre Redes Neuronais Artificiais (ANNs) e Deep Learning: analogia biológica, Perceptron, funções de ativação, matrizes de pesos, separabilidade linear e problema XOR/XNOR, Softmax, Forward e Backpropagation, topologia, diagnóstico das 7 curvas de aprendizagem, Tensores e Tabular Foundation Models (PFNs).",
+    "en": "Progressive theoretical exam on Artificial Neural Networks (ANNs) and Deep Learning: biological analogy, Perceptron, activation functions, weight matrices, linear separability and the XOR/XNOR problem, Softmax, Forward and Backpropagation, topology design, diagnosing all 7 learning curves, Tensors and Tabular Foundation Models (PFNs)."
+  },
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "createdAt": "2026-12-05",
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na analogia biológica que motiva as Redes Neuronais Artificiais, um neurónio biológico é cerca de 5 a 6 vezes mais lento do que uma porta lógica eletrónica. Como consegue o cérebro humano executar tarefas percetuais complexas rapidamente?",
+        "en": "In the biological analogy motivating Artificial Neural Networks, an individual biological neuron is roughly 5 to 6 times slower than an electronic logic gate. How does the human brain perform complex perceptual tasks rapidly?"
+      },
+      "options": {
+        "pt": [
+          "Executando um único ciclo sequencial central com frequência muito superior à dos processadores digitais convencionais.",
+          "Substituindo todas as ligações sinápticas por regras simbólicas rígidas gravadas antes de qualquer experiência sensorial.",
+          "Através de uma estrutura não linear maciçamente paralela, organizando biliões de neurónios ligados por triliões de sinapses.",
+          "Descartando os sinais de entrada redundantes na camada sensorial para processar apenas um atributo numérico de cada vez."
+        ],
+        "en": [
+          "By running a single central sequential cycle at a clock rate far higher than conventional digital processors.",
+          "By replacing all synaptic connections with rigid symbolic rules fixed prior to any sensory experience.",
+          "Through a massively parallel, non-linear structure organising billions of neurons interconnected by trillions of synapses.",
+          "By discarding redundant input signals at the sensory stage so only a single numerical attribute is processed at a time."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Embora cada neurónio biológico individual seja mais lento do que uma porta lógica, o córtex humano compensa essa lentidão através do processamento **maciçamente paralelo** e não linear de cerca de 10 mil milhões de neurónios e 60 triliões de sinapses.",
+        "en": "Although individual biological neurons are slower than logic gates, the human cortex overcomes that speed limit via **massively parallel**, non-linear processing across roughly 10 billion neurons and 60 trillion synapses."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa Rede Neuronal Artificial (ANN), onde é armazenado o conhecimento adquirido e como é ajustado a partir dos dados?",
+        "en": "In an Artificial Neural Network (ANN), where is acquired knowledge stored and how is it adjusted from data?"
+      },
+      "options": {
+        "pt": [
+          "O conhecimento reside nos pesos numéricos das conexões entre neurónios e é ajustado por um algoritmo de treino a partir dos exemplos.",
+          "O conhecimento reside em tabelas de decisão simbólicas estáticas nos nós de entrada e mantém-se fixo após a inicialização.",
+          "O conhecimento reside apenas no número de camadas escondidas selecionado manualmente antes da fase de inferência.",
+          "O conhecimento reside em amostras individuais memorizadas numa base externa consultada por vizinho mais próximo em cada previsão."
+        ],
+        "en": [
+          "Knowledge resides in the numerical weights of inter-neuron connections and is adjusted by a training algorithm from examples.",
+          "Knowledge resides in static symbolic decision tables inside input nodes and remains fixed after network initialisation.",
+          "Knowledge resides in the fixed count of hidden layers manually chosen prior to the inference stage.",
+          "Knowledge resides in individual training instances stored in an external database queried via nearest neighbours at inference."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Uma ANN é um processador paralelo composto por nós simples (neurónios) em que o **conhecimento é armazenado nas conexões (pesos)** entre neurónios e adquirido a partir do ambiente (dados) por um algoritmo de treino que ajusta esses parâmetros.",
+        "en": "An ANN is a parallel processor of simple nodes (neurons) where **knowledge is stored in the connections (weights)** between neurons and learned from the environment (data) via a training algorithm that tunes those parameters."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Uma vantagem das Redes Neuronais Artificiais é exibirem robustez e degradação suave perante ruído ou informação incompleta, podendo ser usadas como modelos de caixa negra sem exigir uma fórmula explícita da função a aprender.",
+        "en": "A strength of Artificial Neural Networks is that they exhibit robustness and smooth degradation under noise or incomplete information, and can act as black-box models without requiring an explicit formula for the target function."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Como o conhecimento é distribuído pelos pesos de múltiplas conexões, as ANNs toleram atributos redundantes ou ruidosos com degradação gradual e aproximam relações não lineares complexas diretamente a partir dos dados sem necessitar de conhecer analiticamente a função subjacente.",
+        "en": "True. Because knowledge is distributed across many connection weights, ANNs handle noise and redundant attributes with smooth degradation and approximate complex non-linear functions from data without requiring an analytical formula beforehand."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Apesar da enorme variedade de redes neuronais usadas em tarefas como memória associativa, reconhecimento de padrões, diagnóstico ou controlo, que três elementos definem fundamentalmente qualquer modelo de rede neuronal?",
+        "en": "Despite the wide variety of neural networks used in tasks such as associative memory, pattern recognition, diagnosis or control, which three elements fundamentally define any neural network model?"
+      },
+      "options": {
+        "pt": [
+          "A seleção prévia de atributos por entropia, a poda pós-treino de ramos e o algoritmo de agrupamento hierárquico.",
+          "O índice de impureza de Gini, a amostragem bootstrap com reposição e a agregação por voto maioritário discreto.",
+          "A matriz de distâncias euclidianas, o raio de vizinhança espacial e a redução de dimensionalidade por variância máxima.",
+          "A função de ativação dos nós, a arquitetura (topologia) das ligações e o algoritmo de treino que ajusta os pesos."
+        ],
+        "en": [
+          "Prior entropy-based feature selection, post-training branch pruning and a hierarchical clustering linkage criterion.",
+          "The Gini impurity index, bootstrap resampling with replacement and aggregation via discrete majority voting.",
+          "The Euclidean distance matrix, spatial neighbourhood radius and dimensionality reduction via maximum variance.",
+          "The node activation function, the network architecture (topology) of connections and the training algorithm adjusting weights."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Qualquer variante de rede neuronal é caracterizada por três pilares: (1) a **função de ativação** que transforma a entrada líquida do nó na sua saída; (2) a **arquitetura/topologia** (número de nós, camadas e padrão de ligações); e (3) o **algoritmo de treino** que ajusta os pesos para excitar ou inibir neurónios consoante os dados.",
+        "en": "Every neural network variant is defined by three pillars: (1) its **activation function** transforming net node input into output; (2) its **architecture/topology** (node count, layers and connectivity); and (3) its **training algorithm** specifying how connection weights are updated."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Dado um neurónio artificial que recebe entradas $x_1, \\dots, x_d$ com pesos sinápticos $w_1, \\dots, w_d$, termo de *bias* $b$ e função de ativação $\\phi$, como é calculado o seu sinal de saída $y$?",
+        "en": "Given an artificial neuron receiving inputs $x_1, \\dots, x_d$ with connection weights $w_1, \\dots, w_d$, bias term $b$ and activation function $\\phi$, how is its output signal $y$ computed?"
+      },
+      "options": {
+        "pt": [
+          "Calcula o produto direto de todas as entradas ponderadas $z = b \\cdot \\prod_{i=1}^{d} w_i x_i$ e aplica $\\phi(z)$.",
+          "Calcula a soma ponderada $z = \\sum_{i=1}^{d} w_i x_i + b$ e filtra o resultado através de $y = \\phi(z)$.",
+          "Aplica primeiro $\\phi(x_i)$ separadamente a cada entrada e escolhe apenas o máximo entre os valores resultantes.",
+          "Calcula a distância euclidiana entre o vetor de entradas $x$ e o vetor de pesos $w$ sem aplicar qualquer função."
+        ],
+        "en": [
+          "It computes the direct product of all weighted inputs $z = b \\cdot \\prod_{i=1}^{d} w_i x_i$ and applies $\\phi(z)$.",
+          "It computes the weighted sum $z = \\sum_{i=1}^{d} w_i x_i + b$ and filters the result through $y = \\phi(z)$.",
+          "It first applies $\\phi(x_i)$ separately to each input and outputs the maximum among the resulting values.",
+          "It computes the Euclidean distance between input vector $x$ and weight vector $w$ without applying any function."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Cada neurónio multiplica cada entrada $x_i$ pelo peso correspondente $w_i$, soma todas essas contribuições juntamente com o *bias* $b$ para obter a ativação líquida $z = \\sum_{i=1}^{d} w_i x_i + b$, e passa $z$ pela função de ativação $y = \\phi(z)$ antes de transmitir a saída.",
+        "en": "Each neuron multiplies every input $x_i$ by its connection weight $w_i$, adds them together with the bias $b$ to obtain the net sum $z = \\sum_{i=1}^{d} w_i x_i + b$, and passes $z$ through the activation function $y = \\phi(z)$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O que aconteceria matematicamente se construíssemos uma rede neuronal com cinco camadas escondidas utilizando exclusivamente a função de ativação Linear $\\phi(z) = z$ em todas as camadas?",
+        "en": "What would happen mathematically if we built a neural network with five hidden layers using exclusively the Linear activation function $\\phi(z) = z$ in every layer?"
+      },
+      "options": {
+        "pt": [
+          "As camadas intermédias aprenderiam automaticamente fronteiras curvas polinomialmente mais complexas a cada camada adicional.",
+          "Os pesos divergiriam rapidamente para infinito porque a derivada da função linear é zero em todos os pontos positivos.",
+          "A composição de transformações lineares colapsaria numa única transformação linear, tornando a rede equivalente a uma rede sem camadas escondidas.",
+          "A rede passaria a gerar probabilidades normalizadas entre 0 e 1, comportando-se como uma função Softmax multiclasse."
+        ],
+        "en": [
+          "Intermediate layers would automatically learn progressively more complex curved polynomial boundaries with each added layer.",
+          "Weights would diverge toward infinity because the derivative of a linear function equals zero at all positive inputs.",
+          "The composition of linear transformations would collapse into a single linear map, making the deep network equivalent to a single-layer linear model.",
+          "The network would strictly emit normalised probabilities between 0 and 1, identical to a multiclass Softmax layer."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Se $\\phi(z) = z$, então $W^{(2)}(W^{(1)}x + b^{(1)}) + b^{(2)} = (W^{(2)}W^{(1)})x + (W^{(2)}b^{(1)} + b^{(2)}) = W_{\\text{eq}} x + b_{\\text{eq}}$. Por mais camadas escondidas que se empilhem, a rede só consegue representar funções lineares, perdendo o poder de modelar fronteiras não lineares.",
+        "en": "With $\\phi(z) = z$, $W^{(2)}(W^{(1)}x + b^{(1)}) + b^{(2)} = (W^{(2)}W^{(1)})x + (W^{(2)}b^{(1)} + b^{(2)}) = W_{\\text{eq}} x + b_{\\text{eq}}$. Regardless of depth, stacking purely linear layers collapses into a single affine transformation incapable of modelling non-linear boundaries."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "O gráfico seguinte compara três funções de ativação clássicas avaliadas no intervalo $z \\in [-4, 4]$:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [-4, -3, -2, -1, 0, 1, 2, 3, 4],\n    \"datasets\": [\n      {\n        \"label\": \"Curva 1\",\n        \"data\": [0.018, 0.047, 0.119, 0.269, 0.5, 0.731, 0.881, 0.953, 0.982],\n        \"borderColor\": \"#a855f7\",\n        \"tension\": 0.3\n      },\n      {\n        \"label\": \"Curva 2\",\n        \"data\": [-0.999, -0.995, -0.964, -0.762, 0.0, 0.762, 0.964, 0.995, 0.999],\n        \"borderColor\": \"#38bdf8\",\n        \"tension\": 0.3\n      },\n      {\n        \"label\": \"Curva 3\",\n        \"data\": [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 4.0],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.0\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Comparação de Funções de Ativação\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Entrada líquida z\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Saída f(z)\" }, \"min\": -1.2, \"max\": 4.2 }\n    }\n  }\n}\n```",
+        "en": "The following chart compares three classical activation functions evaluated over $z \\in [-4, 4]$:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [-4, -3, -2, -1, 0, 1, 2, 3, 4],\n    \"datasets\": [\n      {\n        \"label\": \"Curve 1\",\n        \"data\": [0.018, 0.047, 0.119, 0.269, 0.5, 0.731, 0.881, 0.953, 0.982],\n        \"borderColor\": \"#a855f7\",\n        \"tension\": 0.3\n      },\n      {\n        \"label\": \"Curve 2\",\n        \"data\": [-0.999, -0.995, -0.964, -0.762, 0.0, 0.762, 0.964, 0.995, 0.999],\n        \"borderColor\": \"#38bdf8\",\n        \"tension\": 0.3\n      },\n      {\n        \"label\": \"Curve 3\",\n        \"data\": [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 4.0],\n        \"borderColor\": \"#10b981\",\n        \"tension\": 0.0\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Comparison of Activation Functions\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Net input z\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Output f(z)\" }, \"min\": -1.2, \"max\": 4.2 }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Qual correspondência identifica corretamente as Curvas 1, 2 e 3 apresentadas no gráfico?",
+        "en": "Which mapping correctly identifies Curves 1, 2 and 3 shown in the chart?"
+      },
+      "options": {
+        "pt": [
+          "Curva 1 = Sigmoid/Logística; Curva 2 = Tangente Hiperbólica (Tanh); Curva 3 = ReLU.",
+          "Curva 1 = Tangente Hiperbólica (Tanh); Curva 2 = Sigmoid/Logística; Curva 3 = ReLU.",
+          "Curva 1 = Sigmoid/Logística; Curva 2 = ReLU; Curva 3 = Tangente Hiperbólica (Tanh).",
+          "Curva 1 = ReLU; Curva 2 = Tangente Hiperbólica (Tanh); Curva 3 = Sigmoid/Logística."
+        ],
+        "en": [
+          "Curve 1 = Sigmoid/Logistic; Curve 2 = Hyperbolic Tangent (Tanh); Curve 3 = ReLU.",
+          "Curve 1 = Hyperbolic Tangent (Tanh); Curve 2 = Sigmoid/Logistic; Curve 3 = ReLU.",
+          "Curve 1 = Sigmoid/Logistic; Curve 2 = ReLU; Curve 3 = Hyperbolic Tangent (Tanh).",
+          "Curve 1 = ReLU; Curve 2 = Hyperbolic Tangent (Tanh); Curve 3 = Sigmoid/Logistic."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A **Curva 1** varia suavemente em $(0, 1)$ e passa em $(0, 0{,}5)$, correspondendo à **Sigmoid** $\\sigma(z) = 1/(1+e^{-z})$. A **Curva 2** é simétrica em torno da origem $(0, 0)$ e varia em $(-1, 1)$, correspondendo à **Tanh**. A **Curva 3** anula valores negativos e cresce linearmente para $z > 0$, correspondendo à **ReLU** $\\max(0, z)$.",
+        "en": "**Curve 1** smoothly spans $(0, 1)$ and passes through $(0, 0.5)$, which is **Sigmoid** $\\sigma(z) = 1/(1+e^{-z})$. **Curve 2** is zero-centred through $(0, 0)$ spanning $(-1, 1)$, which is **Tanh**. **Curve 3** is zero for $z \\le 0$ and linear for $z > 0$, which is **ReLU** $\\max(0, z)$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na classificação das funções de ativação entre *Saturated* (saturadas) e *Non-Saturated* (não saturadas), que vantagem prática leva a preferir frequentemente a **ReLU** em camadas escondidas profundas face à **Sigmoid**?",
+        "en": "When classifying activation functions into Saturated versus Non-Saturated, what practical advantage leads ReLU to be frequently preferred over Sigmoid in deep hidden layers?"
+      },
+      "options": {
+        "pt": [
+          "A ReLU limita as ativações estritamente ao intervalo $(0, 1)$ em todo o domínio real, garantindo convergência imediata em uma época.",
+          "A ReLU possui derivada igual a zero para $z > 0$, impedindo qualquer alteração dos pesos durante a retropropagação.",
+          "A ReLU produz saídas centradas em média nula para entradas positivas e negativas, dispensando termo de *bias*.",
+          "A ReLU não satura na região positiva ($z > 0$), mantendo derivada constante igual a $1$ e atenuando o problema do desvanecimento do gradiente."
+        ],
+        "en": [
+          "ReLU bounds activations strictly within $(0, 1)$ across the entire real line, guaranteeing convergence within a single epoch.",
+          "ReLU has zero derivative for $z > 0$, preventing weights from changing during backward gradient propagation.",
+          "ReLU produces zero-mean outputs for both positive and negative inputs, removing the need for any bias parameter.",
+          "ReLU does not saturate in the positive region ($z > 0$), preserving a constant derivative of $1$ and mitigating vanishing gradients."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A *Sigmoid* (e a *Tanh*) são funções **saturadas**: para valores grandes de $|z|$, as suas curvas achatam e as derivadas tendem para $0$, fazendo o gradiente desaparecer ao longo de muitas camadas. A *ReLU* é **não saturada** para $z > 0$ (derivada constante igual a $1$), preservando a amplitude do gradiente nos neurónios ativos e sendo computacionalmente muito barata.",
+        "en": "Sigmoid (and Tanh) are **saturated** activations: for large $|z|$, their curves flatten and derivatives approach $0$, causing gradients to vanish across deep layers. ReLU is **non-saturated** for $z > 0$ (constant derivative $1$), preserving gradient magnitude for active neurons while being computationally lightweight."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A função de ativação Tangente Hiperbólica ($\\tanh$) transforma qualquer valor real de entrada no intervalo $(0, 1)$, permitindo interpretar diretamente a sua saída como uma probabilidade binária.",
+        "en": "The Hyperbolic Tangent ($\\tanh$) activation function maps any real-valued input into the interval $(0, 1)$, allowing its output to be interpreted directly as a binary probability."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. A $\\tanh(z)$ mapeia os valores reais para o intervalo $(-1, 1)$, centrada em $0$ ($\\tanh(0)=0$), assumindo valores negativos quando $z < 0$. Quem mapeia para $(0, 1)$ com interpretação probabilística direta é a função **Sigmoid/Logística**.",
+        "en": "False. $\\tanh(z)$ maps real values into $(-1, 1)$, centred at $0$ ($\\tanh(0)=0$), taking negative values for $z < 0$. It is the **Sigmoid/Logistic** function that maps into $(0, 1)$ for direct probability interpretation."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Um único neurónio recebe o vetor de entradas $x = [1{,}0,\\; -2{,}0]$, possui pesos sinápticos $w = [0{,}5,\\; -1{,}5]$ e um termo de *bias* $b = -0{,}5$.",
+        "en": "A single neuron receives input vector $x = [1.0,\\; -2.0]$, has connection weights $w = [0.5,\\; -1.5]$ and a bias term $b = -0.5$."
+      },
+      "question": {
+        "pt": "Quais são a entrada líquida $z$ e a saída do neurónio caso utilize a função **ReLU** versus a função **Step/Limiar** ($1$ se $z \\ge 0$, $0$ caso contrário)?",
+        "en": "What are the net input $z$ and the neuron's output if it uses **ReLU** versus the **Step/Threshold** function ($1$ if $z \\ge 0$, $0$ otherwise)?"
+      },
+      "options": {
+        "pt": [
+          "$z = 2{,}0$; saída ReLU $= 2{,}0$ e saída Step $= 1$.",
+          "$z = 3{,}0$; saída ReLU $= 3{,}0$ e saída Step $= 1$.",
+          "$z = 4{,}0$; saída ReLU $= 4{,}0$ e saída Step $= 1$.",
+          "$z = -3{,}0$; saída ReLU $= 0{,}0$ e saída Step $= 0$."
+        ],
+        "en": [
+          "$z = 2.0$; ReLU output $= 2.0$ and Step output $= 1$.",
+          "$z = 3.0$; ReLU output $= 3.0$ and Step output $= 1$.",
+          "$z = 4.0$; ReLU output $= 4.0$ and Step output $= 1$.",
+          "$z = -3.0$; ReLU output $= 0.0$ and Step output $= 0$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Calculando a soma ponderada: $z = (1{,}0 \\times 0{,}5) + (-2{,}0 \\times (-1{,}5)) + (-0{,}5) = 0{,}5 + 3{,}0 - 0{,}5 = 3{,}0$. Como $z > 0$, a saída com **ReLU** é $\\max(0, 3{,}0) = 3{,}0$ e com a função **Step** é $1$.",
+        "en": "Computing the weighted sum: $z = (1.0 \\times 0.5) + (-2.0 \\times (-1.5)) + (-0.5) = 0.5 + 3.0 - 0.5 = 3.0$. Since $z > 0$, the **ReLU** output is $\\max(0, 3.0) = 3.0$ and the **Step** output is $1$."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare as funções de ativação **Step**, **Linear**, **Sigmoid**, **Tanh** e **ReLU** quanto ao seu contradomínio (intervalo de saída) e comportamento de saturação/derivada, e explique por que razão camadas escondidas de um *MultiLayer Perceptron (MLP)* necessitam de ativações não lineares.",
+        "en": "Compare the **Step**, **Linear**, **Sigmoid**, **Tanh** and **ReLU** activation functions in terms of output range and saturation/derivative behaviour, and explain why hidden layers of a MultiLayer Perceptron (MLP) require non-linear activations."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Comparação das funções:**\n   - **Step (Limiar):** Saída discreta em $\\{0, 1\\}$ (ou $\\{-1, 1\\}$); derivada nula quase em toda a parte e descontínua no limiar, inviabilizando otimização por gradiente.\n   - **Linear ($\\phi(z)=z$):** Contradomínio $(-\\infty, +\\infty)$, derivada constante igual a $1$; útil em nós de saída de regressão, mas sem poder não linear.\n   - **Sigmoid ($1/(1+e^{-z})$):** Contradomínio $(0, 1)$, útil para probabilidades binárias; **saturada** para $|z|$ elevado (derivada próxima de $0$, risco de *vanishing gradient*).\n   - **Tanh:** Contradomínio $(-1, 1)$, centrada em $0$; também **saturada** nos extremos $|z|$ elevados.\n   - **ReLU ($\\max(0, z)$):** Contradomínio $[0, +\\infty)$; **não saturada** para $z > 0$ (derivada igual a $1$), evitando desvanecimento do gradiente na zona ativa (embora tenha derivada $0$ para $z < 0$).\n2. **Necessidade de não linearidade nas camadas escondidas:**\n   - Qualquer composição de funções lineares reduz-se algebricamente a uma única transformação afim $W_{\\text{eq}}x + b_{\\text{eq}}$. Sem ativações não lineares nas camadas intermédias, um MLP profundo não teria maior capacidade expressiva do que uma única camada linear.",
+        "en": "**Model answer and marking criteria:**\n1. **Comparison of activation functions:**\n   - **Step (Threshold):** Discrete output in $\\{0, 1\\}$ (or $\\{-1, 1\\}$); zero derivative almost everywhere and discontinuous at threshold, incompatible with gradient descent.\n   - **Linear ($\\phi(z)=z$):** Range $(-\\infty, +\\infty)$, constant derivative $1$; suitable for regression output units, yet lacks non-linearity.\n   - **Sigmoid ($1/(1+e^{-z})$):** Range $(0, 1)$, suited to binary probabilities; **saturates** at large $|z|$ (vanishing derivative near $0$).\n   - **Tanh:** Range $(-1, 1)$, zero-centred; also **saturates** at extreme $|z|$.\n   - **ReLU ($\\max(0, z)$):** Range $[0, +\\infty)$; **non-saturated** for $z > 0$ (derivative $1$), preventing vanishing gradients in the active half-space (though derivative is $0$ for $z < 0$).\n2. **Why hidden layers need non-linearity:**\n   - Any composition of linear mappings collapses algebraically into a single affine map $W_{\\text{eq}}x + b_{\\text{eq}}$. Without non-linear hidden activations, a deep MLP collapses in expressiveness to a single linear layer."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como se define uma rede neuronal *Feedforward* do tipo *MultiLayer Perceptron (MLP)* e o que se entende habitualmente por uma rede neuronal «*vanilla*»?",
+        "en": "How is a Feedforward MultiLayer Perceptron (MLP) defined, and what is typically meant by a 'vanilla' neural network?"
+      },
+      "options": {
+        "pt": [
+          "Uma rede com ciclos de retroalimentação recorrentes entre camadas de saída e entrada, sendo «vanilla» quando não possui neurónios de saída.",
+          "Uma rede não supervisionada sem conexões entre camadas adjacentes, sendo «vanilla» quando contém pelo menos cinco camadas escondidas.",
+          "Uma rede acíclica totalmente ligada entre camadas sucessivas (entrada, intermédias e saída), sendo «vanilla» quando possui uma única camada escondida.",
+          "Uma rede que liga cada nó apenas ao seu vizinho imediato da mesma camada, sendo «vanilla» quando usa ativações lineares."
+        ],
+        "en": [
+          "A network with recurrent feedback loops from output back to input, termed 'vanilla' when it has no output neurons.",
+          "An unsupervised network lacking connections between adjacent layers, termed 'vanilla' when it has at least five hidden layers.",
+          "An acyclic network fully connected between successive layers (entry, hidden and output), termed 'vanilla' when it has one hidden layer.",
+          "A network connecting each node only to its immediate neighbour in the same layer, termed 'vanilla' when all activations are linear."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Num MLP *Feedforward*, o sinal flui estritamente da camada de entrada (*Entry*), passando por camadas intermédias totalmente ligadas (*Intermediate/Hidden*), até à camada de saída (*Output*), sem ligações recorrentes. Quando tem exatamente **uma** camada intermédia, designa-se frequentemente rede neuronal «*vanilla*».",
+        "en": "In a Feedforward MLP, information flows strictly forward from the entry layer through fully connected intermediate (hidden) layers to the output layer without feedback cycles. An MLP with **one** intermediate layer is commonly referred to as a 'vanilla' neural network."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na representação matricial entre a camada $j$ (com $n_{\\text{in}}$ neurónios, aos quais se junta a unidade de *bias* $a_0^{(j)} = 1$) e a camada seguinte $j+1$ (com $n_{\\text{out}}$ neurónios), qual é a dimensão da matriz de pesos $W^{(j)}$ usando a convenção «linhas = destino, colunas = origem»?",
+        "en": "In the matrix representation between layer $j$ (with $n_{\\text{in}}$ neurons, augmented with bias unit $a_0^{(j)} = 1$) and the next layer $j+1$ (with $n_{\\text{out}}$ neurons), what are the dimensions of weight matrix $W^{(j)}$ under the convention 'rows = destination, columns = source'?"
+      },
+      "options": {
+        "pt": [
+          "$n_{\\text{out}} \\times (n_{\\text{in}} + 1)$, para que o produto $W^{(j)} a^{(j)}$ produza diretamente um vetor coluna de dimensão $n_{\\text{out}}$.",
+          "$(n_{\\text{in}} + 1) \\times n_{\\text{out}}$, para que cada linha represente todas as conexões que partem de um neurónio da camada de saída.",
+          "$n_{\\text{in}} \\times n_{\\text{out}}$, uma vez que o termo de *bias* não entra na multiplicação matricial entre camadas adjacentes.",
+          "$(n_{\\text{out}} + 1) \\times n_{\\text{in}}$, porque a unidade de *bias* da camada $j+1$ também é calculada por pesos vindos da camada $j$."
+        ],
+        "en": [
+          "$n_{\\text{out}} \\times (n_{\\text{in}} + 1)$, so that the product $W^{(j)} a^{(j)}$ directly yields an $n_{\\text{out}}$-dimensional column vector.",
+          "$(n_{\\text{in}} + 1) \\times n_{\\text{out}}$, so that each row represents all connections originating from one output neuron.",
+          "$n_{\\text{in}} \\times n_{\\text{out}}$, since the bias term is excluded from matrix multiplication between adjacent layers.",
+          "$(n_{\\text{out}} + 1) \\times n_{\\text{in}}$, because the bias unit of layer $j+1$ is itself computed via weights from layer $j$."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Seguindo a convenção linhas = neurónios de destino ($n_{\\text{out}}$) e colunas = neurónios de origem incluindo o *bias* ($n_{\\text{in}} + 1$), $W^{(j)}$ tem dimensão $n_{\\text{out}} \\times (n_{\\text{in}} + 1)$. Multiplicando à direita pelo vetor coluna $a^{(j)}$ de dimensão $(n_{\\text{in}} + 1) \\times 1$, obtém-se $z^{(j+1)}$ de dimensão $n_{\\text{out}} \\times 1$. Note-se também que o *bias* da camada $j+1$ é fixado em $+1$ e não recebe conexões vindas da camada $j$.",
+        "en": "With rows = destination neurons ($n_{\\text{out}}$) and columns = source neurons including bias ($n_{\\text{in}} + 1$), $W^{(j)}$ has shape $n_{\\text{out}} \\times (n_{\\text{in}} + 1)$. Right-multiplying by column vector $a^{(j)}$ of shape $(n_{\\text{in}} + 1) \\times 1$ yields $z^{(j+1)}$ of shape $n_{\\text{out}} \\times 1$. Note that the bias unit of layer $j+1$ is fixed at $+1$ and receives no incoming edges from layer $j$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere um *MultiLayer Perceptron (MLP)* totalmente ligado de arquitetura `4 - 5 - 3 - 2` (4 atributos de entrada, duas camadas escondidas com 5 e 3 neurónios, e 2 neurónios de saída), em que cada camada recetora recebe também conexões de uma unidade de *bias*. Quantos parâmetros treináveis (pesos + *biases*) existem no total na rede?",
+        "en": "Consider a fully connected MultiLayer Perceptron (MLP) with architecture `4 - 5 - 3 - 2` (4 input features, two hidden layers of 5 and 3 neurons, and 2 output neurons), where each receiving layer also connects to a bias unit. How many trainable parameters (weights + biases) exist in total in the network?"
+      },
+      "options": {
+        "pt": [
+          "41 parâmetros treináveis.",
+          "44 parâmetros treináveis.",
+          "49 parâmetros treináveis.",
+          "51 parâmetros treináveis."
+        ],
+        "en": [
+          "41 trainable parameters.",
+          "44 trainable parameters.",
+          "49 trainable parameters.",
+          "51 trainable parameters."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Cada transição de $n_{\\text{in}}$ para $n_{\\text{out}}$ tem $(n_{\\text{in}} + 1) \\times n_{\\text{out}}$ parâmetros: Ligação 1 ($4 \\to 5$): $(4+1)\\times 5 = 25$; Ligação 2 ($5 \\to 3$): $(5+1)\\times 3 = 18$; Ligação 3 ($3 \\to 2$): $(3+1)\\times 2 = 8$. Soma total: $25 + 18 + 8 = 51$ parâmetros.",
+        "en": "Each transition from $n_{\\text{in}}$ to $n_{\\text{out}}$ has $(n_{\\text{in}} + 1) \\times n_{\\text{out}}$ parameters: Layer 1 ($4 \\to 5$): $(4+1)\\times 5 = 25$; Layer 2 ($5 \\to 3$): $(5+1)\\times 3 = 18$; Layer 3 ($3 \\to 2$): $(3+1)\\times 2 = 8$. Total: $25 + 18 + 8 = 51$ parameters."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere uma rede feedforward `2 - 2 - 1` com ativação **ReLU** na camada escondida e ativação **Linear** ($\\phi(z)=z$) na camada de saída. Para uma instância $(x_1, x_2) = (2, -1)$, forma-se o vetor aumentado com *bias* $x = [1,\\; 2,\\; -1]^T$. As matrizes de pesos são:\n```text\nW1 = [ -1   1   0 ]\n     [  2   0   1 ]\n\nW2 = [  1   3  -2 ]\n```",
+        "en": "Consider a `2 - 2 - 1` feedforward network with **ReLU** activation in the hidden layer and **Linear** ($\\phi(z)=z$) activation at the output layer. For an instance $(x_1, x_2) = (2, -1)$, the bias-augmented input vector is $x = [1,\\; 2,\\; -1]^T$. The weight matrices are:\n```text\nW1 = [ -1   1   0 ]\n     [  2   0   1 ]\n\nW2 = [  1   3  -2 ]\n```"
+      },
+      "question": {
+        "pt": "Seguindo o cálculo vetorizado $z^{(2)} = W_1 x$, $a^{(2)} = [1;\\; \\text{ReLU}(z^{(2)})]$ e $y = W_2 a^{(2)}$, qual é o valor final produzido na saída $y$?",
+        "en": "Following the vectorised computation $z^{(2)} = W_1 x$, $a^{(2)} = [1;\\; \\text{ReLU}(z^{(2)})]$ and $y = W_2 a^{(2)}$, what is the final output value $y$?"
+      },
+      "options": {
+        "pt": [
+          "$y = 0$",
+          "$y = 1$",
+          "$y = 2$",
+          "$y = 5$"
+        ],
+        "en": [
+          "$y = 0$",
+          "$y = 1$",
+          "$y = 2$",
+          "$y = 5$"
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Primeiro calcula-se $z^{(2)} = W_1 x$: linha 1 $= (-1)(1) + (1)(2) + (0)(-1) = 1$; linha 2 $= (2)(1) + (0)(2) + (1)(-1) = 1$. Aplicando ReLU, ambos permanecem $1$, e juntando o *bias* $a_0^{(2)} = 1$ obtém-se $a^{(2)} = [1,\\; 1,\\; 1]^T$. Por fim, $y = W_2 a^{(2)} = (1)(1) + (3)(1) + (-2)(1) = 1 + 3 - 2 = 2$.",
+        "en": "First compute $z^{(2)} = W_1 x$: row 1 $= (-1)(1) + (1)(2) + (0)(-1) = 1$; row 2 $= (2)(1) + (0)(2) + (1)(-1) = 1$. Applying ReLU leaves both at $1$, and prepending bias $a_0^{(2)} = 1$ gives $a^{(2)} = [1,\\; 1,\\; 1]^T$. Finally, $y = W_2 a^{(2)} = (1)(1) + (3)(1) + (-2)(1) = 1 + 3 - 2 = 2$."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No cálculo vetorizado de uma rede neuronal feedforward, prefixar o valor constante $1$ ao vetor de ativações da camada $j$ permite incorporar os termos de *bias* da camada $j+1$ diretamente como a primeira coluna da matriz de pesos $W^{(j)}$.",
+        "en": "In vectorised feedforward computation, prepending the constant $1$ to layer $j$'s activation vector allows layer $j+1$'s bias terms to be absorbed directly as the first column of weight matrix $W^{(j)}$."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Quando $a_0^{(j)} = 1$, a primeira coluna de $W^{(j)}$ contém os pesos do *bias* $b_k^{(j+1)}$, pelo que o produto matricial $W^{(j)} a^{(j)}$ calcula simultaneamente $\\sum_i w_{ki} a_i^{(j)} + b_k^{(j+1)}$ para todos os neurónios de destino.",
+        "en": "True. With $a_0^{(j)} = 1$, the first column of $W^{(j)}$ holds the bias parameters $b_k^{(j+1)}$, so the single matrix-vector product $W^{(j)} a^{(j)}$ simultaneously evaluates $\\sum_i w_{ki} a_i^{(j)} + b_k^{(j+1)}$ for every destination neuron."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um único neurónio de limiar (*Perceptron* sem camada escondida) consegue implementar as funções lógicas `AND` e `OR`, mas falha na função `XOR` (e `XNOR`). Qual é a razão geométrica desta limitação?",
+        "en": "A single threshold neuron (a Perceptron without hidden layers) can implement the `AND` and `OR` logic gates, yet fails on `XOR` (and `XNOR`). What is the geometric reason for this limitation?"
+      },
+      "options": {
+        "pt": [
+          "As funções AND e OR têm apenas uma saída positiva, enquanto XOR exige três saídas distintas simultaneamente.",
+          "Um único neurónio define uma única fronteira linear (reta no plano), incapaz de separar as classes de XOR que não são linearmente separáveis.",
+          "O Perceptron não consegue aceitar variáveis binárias de entrada $0$ e $1$ sem primeiro aplicar uma função Softmax.",
+          "As funções XOR e XNOR exigem necessariamente ligações recorrentes da saída de volta para as entradas $x_1$ e $x_2$."
+        ],
+        "en": [
+          "AND and OR have only a single positive output, whereas XOR requires three distinct output classes simultaneously.",
+          "A single neuron defines one linear boundary (a straight line in 2D), incapable of separating XOR classes that are not linearly separable.",
+          "A Perceptron cannot accept binary $0$ and $1$ input variables without first passing them through a Softmax layer.",
+          "The XOR and XNOR functions inherently require recurrent feedback connections from the output back to inputs $x_1$ and $x_2$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Um único neurónio calcula $\\phi(w_0 + w_1 x_1 + w_2 x_2)$, dividindo o plano $(x_1, x_2)$ por uma única reta $w_0 + w_1 x_1 + w_2 x_2 = 0$. Em `AND` e `OR`, os pontos positivos e negativos ficam separados por uma reta; em `XOR` e `XNOR`, os pares opostos na diagonal $(0,0)/(1,1)$ e $(0,1)/(1,0)$ não podem ser separados por nenhuma reta única.",
+        "en": "A single neuron evaluates $\\phi(w_0 + w_1 x_1 + w_2 x_2)$, partitioning the $(x_1, x_2)$ plane with a single straight line $w_0 + w_1 x_1 + w_2 x_2 = 0$. `AND` and `OR` are linearly separable by one line, whereas `XOR` and `XNOR` place opposite classes on opposing diagonals $(0,0)/(1,1)$ vs $(0,1)/(1,0)$ so no single line can separate them."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um único neurónio com entradas binárias $x_1, x_2 \\in \\{0, 1\\}$, unidade de *bias* fixa $+1$ e função de ativação limiar $h(z) = 1$ se $z \\ge 0$ e $0$ se $z < 0$, onde $z = w_0 + w_1 x_1 + w_2 x_2$.\nOs pesos são $(w_0, w_1, w_2) = (10,\\; -20,\\; -20)$.",
+        "en": "Consider a single neuron with binary inputs $x_1, x_2 \\in \\{0, 1\\}$, fixed bias unit $+1$ and step threshold activation $h(z) = 1$ if $z \\ge 0$ and $0$ if $z < 0$, where $z = w_0 + w_1 x_1 + w_2 x_2$.\nThe weights are $(w_0, w_1, w_2) = (10,\\; -20,\\; -20)$."
+      },
+      "question": {
+        "pt": "Que operação lógica de duas variáveis implementa este neurónio para os quatro pares $(x_1, x_2) \\in \\{(0,0), (0,1), (1,0), (1,1)\\}$?",
+        "en": "Which two-variable logic operation does this neuron implement across the four pairs $(x_1, x_2) \\in \\{(0,0), (0,1), (1,0), (1,1)\\}$?"
+      },
+      "options": {
+        "pt": [
+          "Conjunção lógica $x_1 \\text{ AND } x_2$, produzindo saídas $(0, 0, 0, 1)$.",
+          "Disjunção inclusiva $x_1 \\text{ OR } x_2$, produzindo saídas $(0, 1, 1, 1)$.",
+          "Negação da conjunção $x_1 \\text{ NAND } x_2$, produzindo saídas $(1, 1, 1, 0)$.",
+          "Negação da disjunção $x_1 \\text{ NOR } x_2$, produzindo saídas $(1, 0, 0, 0)$."
+        ],
+        "en": [
+          "Logical conjunction $x_1 \\text{ AND } x_2$, producing outputs $(0, 0, 0, 1)$.",
+          "Inclusive disjunction $x_1 \\text{ OR } x_2$, producing outputs $(0, 1, 1, 1)$.",
+          "Negated conjunction $x_1 \\text{ NAND } x_2$, producing outputs $(1, 1, 1, 0)$.",
+          "Negated disjunction $x_1 \\text{ NOR } x_2$, producing outputs $(1, 0, 0, 0)$."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Avaliando $z = 10 - 20x_1 - 20x_2$: para $(0,0)$, $z = +10 \\ge 0 \\to 1$; para $(0,1)$, $z = -10 < 0 \\to 0$; para $(1,0)$, $z = -10 < 0 \\to 0$; para $(1,1)$, $z = -30 < 0 \\to 0$. A tabela $(1, 0, 0, 0)$ corresponde exatamente a $(\\text{NOT } x_1) \\text{ AND } (\\text{NOT } x_2)$ ($\\text{NOR}$).",
+        "en": "Evaluating $z = 10 - 20x_1 - 20x_2$: for $(0,0)$, $z = +10 \\ge 0 \\to 1$; for $(0,1)$, $z = -10 < 0 \\to 0$; for $(1,0)$, $z = -10 < 0 \\to 0$; for $(1,1)$, $z = -30 < 0 \\to 0$. The truth table $(1, 0, 0, 0)$ is exactly $(\\text{NOT } x_1) \\text{ AND } (\\text{NOT } x_2)$ ($\\text{NOR}$)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a rede MLP de limiar ($\\phi(z)=1$ se $z\\ge 0$, senão $0$) com 1 camada escondida e *bias* $+1$ em cada camada:\n```mermaid\nflowchart LR\n    B0[\"Bias +1\"] -->|\"-30\"| H1[\"h1\"]\n    B0 -->|\"+10\"| H2[\"h2\"]\n    X1[\"x1\"] -->|\"+20\"| H1\n    X1 -->|\"-20\"| H2\n    X2[\"x2\"] -->|\"+20\"| H1\n    X2 -->|\"-20\"| H2\n    B1[\"Bias +1\"] -->|\"-10\"| Y[\"Saida y\"]\n    H1 -->|\"+20\"| Y\n    H2 -->|\"+20\"| Y\n```",
+        "en": "Consider the threshold MLP ($\\phi(z)=1$ if $z\\ge 0$, else $0$) with 1 hidden layer and bias $+1$ per layer:\n```mermaid\nflowchart LR\n    B0[\"Bias +1\"] -->|\"-30\"| H1[\"h1\"]\n    B0 -->|\"+10\"| H2[\"h2\"]\n    X1[\"x1\"] -->|\"+20\"| H1\n    X1 -->|\"-20\"| H2\n    X2[\"x2\"] -->|\"+20\"| H1\n    X2 -->|\"-20\"| H2\n    B1[\"Bias +1\"] -->|\"-10\"| Y[\"Output y\"]\n    H1 -->|\"+20\"| Y\n    H2 -->|\"+20\"| Y\n```"
+      },
+      "question": {
+        "pt": "Rastreando os valores escondidos $(h_1, h_2)$ e a saída $y$ para os quatro pares $(0,0)$, $(0,1)$, $(1,0)$ e $(1,1)$, que função lógica calcula a rede e como os neurónios escondidos resolvem a não-separabilidade linear?",
+        "en": "Tracing the hidden values $(h_1, h_2)$ and output $y$ across all four pairs $(0,0)$, $(0,1)$, $(1,0)$ and $(1,1)$, which logic function does the network compute and how do the hidden units resolve linear non-separability?"
+      },
+      "options": {
+        "pt": [
+          "Calcula XNOR ($1, 0, 0, 1$), pois $(0,0)$ e $(1,1)$ mapeiam para $(0,1)$ e $(1,0)$ enquanto $(0,1)$ e $(1,0)$ colapsam em $(0,0)$, ficando separáveis pelo nó OR final.",
+          "Calcula XOR ($0, 1, 1, 0$), pois $(0,1)$ e $(1,0)$ ativam ambos os nós escondidos para $(1,1)$ enquanto $(0,0)$ e $(1,1)$ mapeiam ambos para $(0,0)$.",
+          "Calcula AND ($0, 0, 0, 1$), pois o neurónio $h_2$ resulta em $0$ para os quatro pares e apenas $h_1$ transmite sinal para o neurónio $y$.",
+          "Calcula NAND ($1, 1, 1, 0$), pois o peso de *bias* $-10$ no neurónio $y$ exige que tanto $h_1$ como $h_2$ sejam $1$ simultaneamente."
+        ],
+        "en": [
+          "It computes XNOR ($1, 0, 0, 1$), because $(0,0)$ and $(1,1)$ map to $(0,1)$ and $(1,0)$ while $(0,1)$ and $(1,0)$ collapse to $(0,0)$, becoming linearly separable by the final OR unit.",
+          "It computes XOR ($0, 1, 1, 0$), because $(0,1)$ and $(1,0)$ both activate hidden units to $(1,1)$ while $(0,0)$ and $(1,1)$ both map to $(0,0)$.",
+          "It computes AND ($0, 0, 0, 1$), because hidden unit $h_2$ evaluates to $0$ on all four pairs and only $h_1$ forwards signal to $y$.",
+          "It computes NAND ($1, 1, 1, 0$), because the $-10$ bias weight at output $y$ requires both $h_1$ and $h_2$ to equal $1$ simultaneously."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Calculando passo a passo: $h_1$ implementa `AND` ($-30 + 20x_1 + 20x_2$), $h_2$ implementa `NOR` ($10 - 20x_1 - 20x_2$) e $y$ implementa `OR` ($-10 + 20h_1 + 20h_2$). Assim: $(0,0)\\to(h_1=0,h_2=1)\\to y=1$; $(0,1)\\to(0,0)\\to y=0$; $(1,0)\\to(0,0)\\to y=0$; $(1,1)\\to(1,0)\\to y=1$. No espaço transformado $(h_1, h_2)$, os casos positivos $(0,1)$ e $(1,0)$ são facilmente separados de $(0,0)$ por uma única reta (`OR`), implementando `XNOR`!",
+        "en": "Tracing step by step: $h_1$ computes `AND` ($-30 + 20x_1 + 20x_2$), $h_2$ computes `NOR` ($10 - 20x_1 - 20x_2$), and $y$ computes `OR` ($-10 + 20h_1 + 20h_2$). Thus: $(0,0)\\to(0,1)\\to y=1$; $(0,1)\\to(0,0)\\to y=0$; $(1,0)\\to(0,0)\\to y=0$; $(1,1)\\to(1,0)\\to y=1$. In hidden space $(h_1, h_2)$, positives $(0,1)$ and $(1,0)$ are linearly separable from $(0,0)$ via a single line (`OR`), yielding `XNOR`!"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente à expressividade geométrica das fronteiras de decisão consoante o número de camadas numa rede neuronal, que progressão clássica se verifica?",
+        "en": "Regarding the geometric expressiveness of decision boundaries as network depth increases, which classical progression holds?"
+      },
+      "options": {
+        "pt": [
+          "Uma camada aproxima regiões arbitrárias desconexas, duas camadas restringem-se a semiplanos simples e três camadas apenas a fronteiras lineares.",
+          "O número de camadas não altera a forma geométrica da fronteira, influenciando unicamente a velocidade de carregamento dos pesos iniciais.",
+          "A progressão vai de semiplanos lineares (1 camada), para interseções/regiões convexas (2 camadas) e até regiões de decisão arbitrárias (3 camadas).",
+          "Três camadas são suficientes apenas para regressão linear simples, exigindo pelo menos dez camadas para separar qualquer região convexa."
+        ],
+        "en": [
+          "One layer approximates arbitrary disconnected regions, two layers restrict to single half-planes and three layers only to linear boundaries.",
+          "Layer depth does not affect decision boundary geometry, influencing mainly how quickly initial weights are loaded.",
+          "Expressiveness progresses from linear half-planes (1 layer), to convex regions (2 layers), and up to arbitrary decision regions (3 layers).",
+          "Three layers suffice only for simple linear regression, requiring at least ten layers to separate any convex region."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A capacidade de uma rede neuronal depende tanto do número de nós como da sua organização em camadas: um nível linear separa um **semiplano**, combinando unidades num segundo nível obtêm-se **regiões convexas** fechadas, e com um terceiro nível é possível combinar regiões convexas para formar **regiões arbitrárias** (inclusive não convexas ou desconexas).",
+        "en": "A neural network's representational capacity depends on both node count and layered arrangement: a single linear stage defines a **half-plane**, combining units in a second stage forms **convex regions**, and a third stage combines convex shapes to approximate **arbitrary decision regions** (including non-convex or disconnected shapes)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique geometricamente por que razão um único *Perceptron* não consegue resolver o problema **XOR** e construa explicitamente um *MLP* com 1 camada escondida de 2 neurónios de limiar ($\\phi(z)=1$ se $z\\ge 0$, senão $0$) que resolva `XOR`, indicando os pesos exatos e a tabela-verdade completa para $(0,0), (0,1), (1,0), (1,1)$.",
+        "en": "Explain geometrically why a single Perceptron cannot solve the **XOR** problem, and explicitly construct a 1-hidden-layer MLP with 2 threshold neurons ($\\phi(z)=1$ if $z\\ge 0$, else $0$) that solves `XOR`, stating the exact weights and full truth table for $(0,0), (0,1), (1,0), (1,1)$."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Impossibilidade no Perceptron simples:**\n   - Um único neurónio de limiar define um único hiperplano (reta no plano $(x_1, x_2)$): $w_0 + w_1 x_1 + w_2 x_2 = 0$. Na função `XOR`, os pontos $(0,0)$ e $(1,1)$ têm saída $0$, enquanto $(0,1)$ e $(1,0)$ têm saída $1$. Por ocuparem diagonais opostas do quadrado unitário, não são linearmente separáveis por nenhuma reta única.\n2. **Construção do MLP (1 camada escondida com $h_1, h_2$ + saída $y$):**\n   - Recordando que $x_1 \\text{ XOR } x_2 = (x_1 \\text{ OR } x_2) \\text{ AND } (x_1 \\text{ NAND } x_2)$:\n   - **Neurónio escondido $h_1$ (`OR`):** pesos $(w_0, w_1, w_2) = (-10, +20, +20)$.\n   - **Neurónio escondido $h_2$ (`NAND`):** pesos $(w_0, w_1, w_2) = (+30, -20, -20)$.\n   - **Neurónio de saída $y$ (`AND` sobre $h_1, h_2$):** pesos $(w_0, w_{h_1}, w_{h_2}) = (-30, +20, +20)$.\n3. **Tabela-verdade passo a passo:**\n   - $(0,0) \\implies z_{h_1}=-10\\to h_1=0;\\; z_{h_2}=+30\\to h_2=1 \\implies z_y = -30+0+20 = -10 \\implies y = 0$.\n   - $(0,1) \\implies z_{h_1}=+10\\to h_1=1;\\; z_{h_2}=+10\\to h_2=1 \\implies z_y = -30+20+20 = +10 \\implies y = 1$.\n   - $(1,0) \\implies z_{h_1}=+10\\to h_1=1;\\; z_{h_2}=+10\\to h_2=1 \\implies z_y = -30+20+20 = +10 \\implies y = 1$.\n   - $(1,1) \\implies z_{h_1}=+30\\to h_1=1;\\; z_{h_2}=-10\\to h_2=0 \\implies z_y = -30+20+0 = -10 \\implies y = 0$.\n   Assim, a camada escondida projeta os dados para um novo espaço $(h_1, h_2)$ onde as classes passam a ser linearmente separáveis.",
+        "en": "**Model answer and marking criteria:**\n1. **Why a single Perceptron fails:**\n   - A single threshold neuron partitions $(x_1, x_2)$ with one straight line $w_0 + w_1 x_1 + w_2 x_2 = 0$. In `XOR`, $(0,0)$ and $(1,1)$ yield $0$ while $(0,1)$ and $(1,0)$ yield $1$. Because the classes sit on opposite diagonals of the unit square, no single line can separate them.\n2. **1-Hidden-Layer MLP construction ($h_1, h_2$ + output $y$):**\n   - Using $x_1 \\text{ XOR } x_2 = (x_1 \\text{ OR } x_2) \\text{ AND } (x_1 \\text{ NAND } x_2)$:\n   - **Hidden unit $h_1$ (`OR`):** weights $(w_0, w_1, w_2) = (-10, +20, +20)$.\n   - **Hidden unit $h_2$ (`NAND`):** weights $(w_0, w_1, w_2) = (+30, -20, -20)$.\n   - **Output unit $y$ (`AND` on $h_1, h_2$):** weights $(w_0, w_{h_1}, w_{h_2}) = (-30, +20, +20)$.\n3. **Step-by-step truth table:**\n   - $(0,0) \\implies z_{h_1}=-10\\to h_1=0;\\; z_{h_2}=+30\\to h_2=1 \\implies z_y = -30+0+20 = -10 \\implies y = 0$.\n   - $(0,1) \\implies z_{h_1}=+10\\to h_1=1;\\; z_{h_2}=+10\\to h_2=1 \\implies z_y = -30+20+20 = +10 \\implies y = 1$.\n   - $(1,0) \\implies z_{h_1}=+10\\to h_1=1;\\; z_{h_2}=+10\\to h_2=1 \\implies z_y = -30+20+20 = +10 \\implies y = 1$.\n   - $(1,1) \\implies z_{h_1}=+30\\to h_1=1;\\; z_{h_2}=-10\\to h_2=0 \\implies z_y = -30+20+0 = -10 \\implies y = 0$.\n   The hidden layer maps inputs into $(h_1, h_2)$ space where the two classes become linearly separable."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num problema de classificação multiclasse com $M$ classes distintas usando uma Rede Neuronal Artificial, como se convertem tipicamente as saídas numéricas contínuas da rede numa decisão de classe nominal?",
+        "en": "In a multiclass classification problem with $M$ distinct classes using an Artificial Neural Network, how are the network's continuous numeric outputs typically converted into a nominal class prediction?"
+      },
+      "options": {
+        "pt": [
+          "Utiliza-se um único neurónio de saída linear e arredonda-se o valor obtido para o número inteiro da classe mais próxima.",
+          "Usa-se codificação *1-of-C* (*one-hot*) com $M$ neurónios de saída (1 por classe), escolhendo a classe de maior valor ou aplicando *Softmax*.",
+          "Aplica-se a função ReLU separadamente à saída de cada camada escondida e soma-se todos os valores para escolher o rótulo.",
+          "Mantém-se o vetor numérico contínuo sem conversão, pois as arquiteturas de classificação produzem diretamente cadeias de texto."
+        ],
+        "en": [
+          "A single linear output neuron is used and its continuous value is rounded to the nearest integer class index.",
+          "One-of-C (one-hot) encoding with $M$ output neurons (1 per class) is used, choosing the highest-scoring class or applying Softmax.",
+          "ReLU is applied separately to every hidden layer's output and all values are summed to pick the class label.",
+          "The continuous numeric vector is kept unconverted, since classification architectures directly emit text strings."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em classificação multiclasse com $M$ classes, recorre-se tipicamente à codificação *1-of-C* (*one-hot encoding*) com $M$ saídas numéricas (uma por classe). Seleciona-se a classe correspondente ao maior valor de saída ($\\arg\\max$), podendo aplicar-se a função *Softmax* para obter probabilidades calibradas por classe.",
+        "en": "In multiclass classification with $M$ classes, *1-of-C* (one-hot) encoding uses $M$ numeric outputs (one per class). The predicted class corresponds to the highest output score ($\\arg\\max$), and applying *Softmax* converts those scores into class probabilities."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "A camada de saída de um classificador de 3 classes (`C0`, `C1`, `C2`) produz o vetor de *logits* $z = [2{,}0,\\; 1{,}0,\\; 0{,}0]$, ao qual é aplicada a função **Softmax**:\n$$P(y=k \\mid z) = \\frac{e^{z_k}}{\\sum_{j} e^{z_j}}$$\nConsidere $e^{2} \\approx 7{,}39$, $e^{1} \\approx 2{,}72$ e $e^{0} = 1{,}00$.",
+        "en": "The output layer of a 3-class classifier (`C0`, `C1`, `C2`) produces raw logits $z = [2.0,\\; 1.0,\\; 0.0]$, to which **Softmax** is applied:\n$$P(y=k \\mid z) = \\frac{e^{z_k}}{\\sum_{j} e^{z_j}}$$\nTake $e^{2} \\approx 7.39$, $e^{1} \\approx 2.72$ and $e^{0} = 1.00$."
+      },
+      "question": {
+        "pt": "Qual é a distribuição de probabilidades aproximada devolvida pelo *Softmax* e que propriedade garante esta função?",
+        "en": "What is the approximate probability distribution returned by Softmax, and what property does this function guarantee?"
+      },
+      "options": {
+        "pt": [
+          "$[0{,}50,\\; 0{,}33,\\; 0{,}17]$, porque normaliza cada valor dividindo diretamente por $\\sum z_j$.",
+          "$[0{,}74,\\; 0{,}27,\\; 0{,}10]$, porque cada componente exponencial é dividida apenas pelo valor máximo $e^2$.",
+          "$[0{,}90,\\; 0{,}09,\\; 0{,}01]$, porque o Softmax colapsa quase toda a probabilidade para zero nos termos menores.",
+          "$[0{,}665,\\; 0{,}245,\\; 0{,}090]$, garantindo valores estritamente positivos que somam exatamente $1$ e preservam a ordem dos *logits*."
+        ],
+        "en": [
+          "$[0.50,\\; 0.33,\\; 0.17]$, because it normalises each value by dividing directly by $\\sum z_j$.",
+          "$[0.74,\\; 0.27,\\; 0.10]$, because each exponential term is divided by the maximum value $e^2$.",
+          "$[0.90,\\; 0.09,\\; 0.01]$, because Softmax collapses nearly all probability mass to zero on smaller logits.",
+          "$[0.665,\\; 0.245,\\; 0.090]$, guaranteeing strictly positive values that sum to exactly $1$ while preserving logit rank order."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A soma das exponenciais é $7{,}39 + 2{,}72 + 1{,}00 = 11{,}11$. Dividindo cada termo: $P(C0) \\approx 7{,}39 / 11{,}11 \\approx 0{,}665$; $P(C1) \\approx 2{,}72 / 11{,}11 \\approx 0{,}245$; $P(C2) \\approx 1{,}00 / 11{,}11 \\approx 0{,}090$. A soma é $1{,}000$, todos os valores estão em $(0, 1)$ e o maior *logit* mantém-se como maior probabilidade.",
+        "en": "The sum of exponentials is $7.39 + 2.72 + 1.00 = 11.11$. Dividing each term: $P(C0) \\approx 7.39 / 11.11 \\approx 0.665$; $P(C1) \\approx 2.72 / 11.11 \\approx 0.245$; $P(C2) \\approx 1.00 / 11.11 \\approx 0.090$. They are strictly positive, sum to $1.000$, and preserve the original rank order of logits."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Durante o treino de uma rede neuronal por *Gradient Descent* (como no algoritmo *Backpropagation*), que papéis desempenham respetivamente a **learning rate**, as **epochs** e os **batches**?",
+        "en": "During neural network training via Gradient Descent (such as Backpropagation), what roles do **learning rate**, **epochs** and **batches** respectively play?"
+      },
+      "options": {
+        "pt": [
+          "A learning rate define o tamanho do passo na direção de descida do gradiente; uma epoch é uma passagem completa pelo conjunto de treino; os batches são subconjuntos de exemplos processados em cada atualização.",
+          "A learning rate define o número de neurónios escondidos; uma epoch é uma única atualização num exemplo isolado; os batches são as camadas de saída usadas para validar o modelo.",
+          "A learning rate fixa a função de ativação das camadas intermédias; uma epoch indica o erro máximo admissível no teste; os batches representam os pesos aleatórios iniciais da rede.",
+          "A learning rate mede a proporção de exemplos *Out-of-Bag*; uma epoch corresponde à poda de um ramo da rede; os batches definem os critérios de paragem exclusiva por tempo."
+        ],
+        "en": [
+          "Learning rate sets the step size along the descending gradient; an epoch is one full pass through the training set; batches are subsets of examples processed per update.",
+          "Learning rate sets the number of hidden neurons; an epoch is a single update on one isolated example; batches are the output layers used for model validation.",
+          "Learning rate fixes intermediate activation functions; an epoch indicates the maximum tolerable test error; batches represent the initial random weights of the network.",
+          "Learning rate measures the Out-of-Bag sample proportion; an epoch corresponds to pruning one network branch; batches define time-only stopping criteria."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A *learning rate* controla a distância percorrida na direção contrária ao gradiente em cada passo de otimização. Uma *epoch* corresponde a uma passagem completa por todos os casos de treino, os quais são tipicamente divididos em *batches* (subconjuntos de exemplos). O treino termina após um número fixo de *epochs*, limite de tempo ou convergência em validação.",
+        "en": "The learning rate controls the step distance taken opposite the gradient at each optimisation step. An epoch is one full pass over every training instance, typically divided into batches (subsets of examples). Training stops based on a fixed epoch count, time limit, or convergence on a validation subset."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe as duas passagens fundamentais de uma iteração de treino de uma rede neuronal:\n```mermaid\nflowchart LR\n    subgraph F[\"Fase 1\"]\n        X[\"Entrada x\"] --> H[\"Camada Escondida\"] --> O[\"Saida y_hat\"] --> L[\"Erro / Loss E\"]\n    end\n    subgraph B[\"Fase 2\"]\n        LE[\"Gradiente dE/dy_hat\"] --> WO[\"Gradientes Saida\"] --> WH[\"Gradientes Escondida (Regra da Cadeia)\"]\n    end\n```",
+        "en": "Observe the two fundamental passes in one training iteration of a neural network:\n```mermaid\nflowchart LR\n    subgraph F[\"Phase 1\"]\n        X[\"Input x\"] --> H[\"Hidden Layer\"] --> O[\"Output y_hat\"] --> L[\"Error / Loss E\"]\n    end\n    subgraph B[\"Phase 2\"]\n        LE[\"Gradient dE/dy_hat\"] --> WO[\"Output Gradients\"] --> WH[\"Hidden Gradients (Chain Rule)\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Que designação e descrição correspondem corretamente às Fases 1 e 2?",
+        "en": "Which naming and description correctly match Phase 1 and Phase 2?"
+      },
+      "options": {
+        "pt": [
+          "Fase 1 é Backpropagation (ajusta pesos da entrada para a saída); Fase 2 é Forward Propagation (gera novas amostras sintéticas).",
+          "Fase 1 é Gradient Clipping (elimina pesos negativos); Fase 2 é Early Stopping (congela as camadas escondidas definitivamente).",
+          "Fase 1 é Forward Propagation (calcula ativações e erro); Fase 2 é Backpropagation (propaga o erro para trás via regra da cadeia para atualizar pesos).",
+          "Fase 1 é Batch Normalization (escalona as saídas); Fase 2 é Dropout (apaga permanentemente metade das conexões após cada época)."
+        ],
+        "en": [
+          "Phase 1 is Backpropagation (adjusts weights from input to output); Phase 2 is Forward Propagation (generates synthetic samples).",
+          "Phase 1 is Gradient Clipping (removes negative weights); Phase 2 is Early Stopping (permanently freezes hidden layers).",
+          "Phase 1 is Forward Propagation (computes activations and error); Phase 2 is Backpropagation (propagates error backwards via the chain rule to update weights).",
+          "Phase 1 is Batch Normalization (scales outputs); Phase 2 is Dropout (permanently deletes half of all connections after each epoch)."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na **Forward Propagation** (Fase 1), o vetor de entrada atravessa a rede até calcular a saída prevista e o erro (perda $E$). Na **Backpropagation** (Fase 2), esse erro é propagado no sentido inverso (da saída para a entrada) usando a **regra da cadeia** para funções compostas, obtendo $\\partial E / \\partial w$ e ajustando os pesos na direção que reduz o erro.",
+        "en": "In **Forward Propagation** (Phase 1), the input vector passes forward through the network to compute predicted outputs and the loss $E$. In **Backpropagation** (Phase 2), the committed error propagates backwards from output to input using the **chain rule** for composed functions to compute $\\partial E / \\partial w$ and update weights downward."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Num nó de saída com ativação Sigmoid $a = \\sigma(z)$ e perda quadrática $E = \\frac{1}{2}(y - a)^2$, considere que num dado exemplo:\n```\nAlvo real:        y = 1.0\nAtivação atual:   a = 0.8    (logo dE/da = a - y = -0.2)\nEntrada vinda de h: h = 0.5  (onde z = w * h + b, com w = 1.0)\nDerivada Sigmoid: da/dz = a * (1 - a) = 0.8 * 0.2 = 0.16\nLearning rate:    eta = 0.5\n```",
+        "en": "At an output node with Sigmoid activation $a = \\sigma(z)$ and squared error $E = \\frac{1}{2}(y - a)^2$, suppose on a training example:\n```\nTrue target:      y = 1.0\nCurrent output:   a = 0.8    (hence dE/da = a - y = -0.2)\nIncoming value:   h = 0.5    (where z = w * h + b, with w = 1.0)\nSigmoid deriv.:   da/dz = a * (1 - a) = 0.8 * 0.2 = 0.16\nLearning rate:    eta = 0.5\n```"
+      },
+      "question": {
+        "pt": "Aplicando a regra da cadeia $\\frac{\\partial E}{\\partial w} = \\frac{\\partial E}{\\partial a} \\cdot \\frac{\\partial a}{\\partial z} \\cdot \\frac{\\partial z}{\\partial w}$ e a regra de atualização $w_{\\text{novo}} = w - \\eta \\frac{\\partial E}{\\partial w}$, qual é o gradiente $\\frac{\\partial E}{\\partial w}$ e o novo peso $w_{\\text{novo}}$?",
+        "en": "Applying the chain rule $\\frac{\\partial E}{\\partial w} = \\frac{\\partial E}{\\partial a} \\cdot \\frac{\\partial a}{\\partial z} \\cdot \\frac{\\partial z}{\\partial w}$ and update rule $w_{\\text{new}} = w - \\eta \\frac{\\partial E}{\\partial w}$, what are the gradient $\\frac{\\partial E}{\\partial w}$ and the updated weight $w_{\\text{new}}$?"
+      },
+      "options": {
+        "pt": [
+          "$\\frac{\\partial E}{\\partial w} = +0{,}016$ e $w_{\\text{novo}} = 0{,}992$.",
+          "$\\frac{\\partial E}{\\partial w} = -0{,}016$ e $w_{\\text{novo}} = 1{,}008$.",
+          "$\\frac{\\partial E}{\\partial w} = -0{,}032$ e $w_{\\text{novo}} = 1{,}016$.",
+          "$\\frac{\\partial E}{\\partial w} = +0{,}032$ e $w_{\\text{novo}} = 0{,}984$."
+        ],
+        "en": [
+          "$\\frac{\\partial E}{\\partial w} = +0.016$ and $w_{\\text{new}} = 0.992$.",
+          "$\\frac{\\partial E}{\\partial w} = -0.016$ and $w_{\\text{new}} = 1.008$.",
+          "$\\frac{\\partial E}{\\partial w} = -0.032$ and $w_{\\text{new}} = 1.016$.",
+          "$\\frac{\\partial E}{\\partial w} = +0.032$ and $w_{\\text{new}} = 0.984$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Como $z = w \\cdot h + b$, temos $\\frac{\\partial z}{\\partial w} = h = 0{,}5$. Logo, $\\frac{\\partial E}{\\partial w} = (-0{,}2) \\times (0{,}16) \\times (0{,}5) = -0{,}016$. Atualizando contra o gradiente: $w_{\\text{novo}} = 1{,}0 - 0{,}5 \\times (-0{,}016) = 1{,}0 + 0{,}008 = 1{,}008$. Como $a=0{,}8 < 1{,}0$ e $h > 0$, aumentar $w$ faz crescer $a$ em direção ao alvo $1{,}0$, reduzindo o erro!",
+        "en": "Since $z = w \\cdot h + b$, we have $\\frac{\\partial z}{\\partial w} = h = 0.5$. Thus $\\frac{\\partial E}{\\partial w} = (-0.2) \\times (0.16) \\times (0.5) = -0.016$. Stepping opposite the gradient gives $w_{\\text{new}} = 1.0 - 0.5 \\times (-0.016) = 1.0 + 0.008 = 1.008$. Because $a=0.8 < 1.0$ and $h > 0$, increasing $w$ pushes $a$ upward toward $1.0$, reducing the loss."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Inicializar todos os pesos de um *MultiLayer Perceptron* exatamente a zero é equivalente a inicializá-los aleatoriamente, porque o algoritmo *Backpropagation* diferencia automaticamente os neurónios da mesma camada escondida logo na primeira iteração.",
+        "en": "Initialising all weights of a MultiLayer Perceptron to exact zeros is equivalent to random initialisation, because Backpropagation automatically differentiates neurons within the same hidden layer on the very first iteration."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Se todos os pesos começarem iguais a zero (ou iguais entre si), todos os neurónios de uma camada escondida calculam exatamente a mesma ativação e recebem exatamente o mesmo gradiente durante o *Backpropagation*, mantendo-se eternamente simétricos. Por isso a configuração inicial dos pesos é normalmente gerada de forma aleatória.",
+        "en": "False. If all weights start at zero (or identical constants), every neuron in a hidden layer computes the exact same activation and receives the exact same gradient update during Backpropagation, failing to break symmetry. That is why initial network weights are normally generated randomly."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Descreva as duas fases do algoritmo de treino **Backpropagation** (*Forward Propagation* e *Backward Propagation*), explique como a regra da cadeia permite calcular o gradiente da função de erro relativamente a pesos em camadas escondidas anteriores, e indique o papel da *learning rate* e do número de *epochs*.",
+        "en": "Describe the two phases of the **Backpropagation** training algorithm (Forward Propagation and Backward Propagation), explain how the chain rule allows computing loss gradients with respect to weights in earlier hidden layers, and state the roles of the learning rate and epochs."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Forward Propagation:**\n   - O vetor de entrada propaga-se camada a camada até à saída, calculando as somas ponderadas $z^{(l)}$ e ativações $\\phi(z^{(l)})$ para gerar a previsão final $\\hat{y}$ e medir o erro/perda $E(y, \\hat{y})$.\n2. **Backward Propagation e Regra da Cadeia:**\n   - O erro cometido na saída é propagado no sentido inverso até às camadas anteriores. Como a rede é uma composição de funções, a derivada da perda face a um peso $w_{ij}^{(l)}$ de uma camada escondida obtém-se multiplicando derivadas locais ao longo do caminho até à saída pela **regra da cadeia** ($\\frac{\\partial E}{\\partial w} = \\frac{\\partial E}{\\partial a} \\frac{\\partial a}{\\partial z} \\frac{\\partial z}{\\partial w}$, reutilizando os deltas $\\delta^{(l+1)}$ da camada seguinte). Cada peso é atualizado na direção negativa do gradiente: $w \\leftarrow w - \\eta \\frac{\\partial E}{\\partial w}$.\n3. **Papel dos hiperparâmetros:**\n   - **Learning rate ($\\eta$):** Controla o tamanho do passo de atualização ao longo da superfície de erro (muito baixa $\\to$ convergência lenta; muito alta $\\to$ oscilação/divergência).\n   - **Epochs:** Número de passagens completas por todo o conjunto de treino (tipicamente dividido em *batches*), determinando durante quantos ciclos os pesos são refinados até atingir o critério de paragem.",
+        "en": "**Model answer and marking criteria:**\n1. **Forward Propagation:**\n   - The input vector flows layer by layer to the output, computing weighted sums $z^{(l)}$ and activations $\\phi(z^{(l)})$ to produce the prediction $\\hat{y}$ and evaluate the loss $E(y, \\hat{y})$.\n2. **Backward Propagation & Chain Rule:**\n   - The output error is propagated backwards to earlier layers. Because the network is a composition of functions, the partial derivative of the loss with respect to a hidden weight $w_{ij}^{(l)}$ is computed by chaining local derivatives back from the output via the **chain rule** ($\\frac{\\partial E}{\\partial w} = \\frac{\\partial E}{\\partial a} \\frac{\\partial a}{\\partial z} \\frac{\\partial z}{\\partial w}$, reusing error terms $\\delta^{(l+1)}$ from layer $l+1$). Weights step against the gradient: $w \\leftarrow w - \\eta \\frac{\\partial E}{\\partial w}$.\n3. **Role of hyperparameters:**\n   - **Learning rate ($\\eta$):** Sets the step magnitude on the error surface (too small $\\to$ slow convergence; too large $\\to$ oscillation/divergence).\n   - **Epochs:** Number of full passes over the training dataset (usually split into batches), determining how many cycles weights are iteratively refined until stopping criteria are met."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao desenhar a topologia de uma rede neuronal feedforward para um problema tabular, o que determina o número de neurónios na camada de entrada, na camada de saída e nas camadas escondidas?",
+        "en": "When designing the topology of a feedforward neural network for a tabular task, what determines the number of neurons in the input layer, output layer and hidden layers?"
+      },
+      "options": {
+        "pt": [
+          "Todos os três tamanhos (entrada, escondida e saída) são fixados diretamente pelo número de épocas e pela *learning rate* escolhidos.",
+          "A camada escondida é determinada pelo número de classes do problema, enquanto as camadas de entrada e saída são escolhidas empiricamente.",
+          "Deve maximizar-se o número de neurónios escondidos muito acima do número de entradas para garantir generalização perfeita sem validação.",
+          "Entrada e saída dependem dos atributos e alvos; na camada escondida testa-se o menor número eficaz (tipicamente entre metade e o dobro das entradas)."
+        ],
+        "en": [
+          "All three layer sizes (input, hidden and output) are rigidly fixed by the number of training epochs and learning rate chosen.",
+          "The hidden layer size is fixed by the number of target classes, whereas input and output layer sizes are tuned empirically.",
+          "Hidden neuron count should be maximised well above the input feature count to guarantee generalisation without validation.",
+          "Input and output sizes follow features and targets; for hidden size, test the fewest effective units (around half to double inputs)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O número de nós de **entrada** corresponde ao número de atributos dos dados, e o de **saída** ao número de alvos ou níveis de classe. Para a camada **escondida** não existe regra determinística universal: valores demasiado baixos subajustam, enquanto redes enormes encarecem o treino e arriscam *Overfitting*. Uma heurística comum consiste em testar valores entre metade e o dobro dos nós de entrada, escolhendo a menor topologia que garanta bom desempenho em validação.",
+        "en": "The **input** node count is predetermined by the number of input features, and the **output** count by the number of targets or class levels. There is no universal rule for **hidden** units: too few fail to model the boundary, while overly large networks train slowly and risk overfitting. A common heuristic tests values between half and double the input size, keeping the fewest nodes achieving adequate validation performance."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Distinga **Underfitting** e **Overfitting** (*overtraining*) em Redes Neuronais Artificiais em função do comportamento dos erros de treino e de validação, e indique quatro medidas concretas utilizadas para reduzir o *Overfitting*.",
+        "en": "Distinguish **Underfitting** and **Overfitting** (overtraining) in Artificial Neural Networks based on training and validation error behaviour, and state four concrete measures used to reduce overfitting."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Underfitting:**\n   - Ocorre quando o modelo não tem capacidade suficiente (ou não treinou o suficiente) para captar a complexidade do problema. Reconhece-se por um erro **elevado tanto no conjunto de treino como no de validação/teste**.\n2. **Overfitting (Overtraining):**\n   - Ocorre quando a rede possui demasiados parâmetros/conexões face aos dados disponíveis ou é treinada em excesso, memorizando casos específicos e ruído do treino em vez de regras gerais. Reconhece-se por um erro de **treino muito pequeno** acompanhado de um erro de **validação/teste significativamente maior** (ou que começa a subir).\n3. **Medidas para reduzir o *Overfitting* (qualquer conjunto sólido de 4+ medidas):**\n   - **Early Stopping:** Interromper o treino quando a perda em validação deixa de melhorar / começa a subir.\n   - **Regularização de pesos (*Weight Decay*):** Penalizar pesos de elevada magnitude na função de custo.\n   - **Dropout:** Adicionar camadas de *Dropout* para desativar aleatoriamente frações de neurónios durante o treino e evitar co-adaptação.\n   - **Batch Normalization:** Normalizar ativações intermédias ao longo dos *batches*.\n   - **Reduzir complexidade da arquitetura:** Diminuir o número de camadas ou neurónios escondidos.\n   - **Aumentar os dados de treino / *Data Augmentation*:** Recolher mais exemplos ou gerar variações válidas dos dados existentes.",
+        "en": "**Model answer and marking criteria:**\n1. **Underfitting:**\n   - Occurs when the model lacks sufficient capacity (or training) to capture the problem's complexity. Diagnosed when error is **high on both training and validation/test sets**.\n2. **Overfitting (Overtraining):**\n   - Occurs when a network has too many parameters/connections relative to sample size or is trained too long, memorising training noise rather than generalising. Diagnosed when **training error is much smaller than validation/test error** (or validation error begins rising).\n3. **Measures to reduce overfitting (any solid set of 4+ measures):**\n   - **Early Stopping:** Halt training once validation loss stops improving / starts rising.\n   - **Weight Regularisation (Weight Decay):** Penalise large weights in the cost function.\n   - **Dropout:** Add Dropout layers to randomly silence units during training and reduce co-adaptation.\n   - **Batch Normalization:** Add Batch Normalization layers.\n   - **Reduce architectural complexity:** Use fewer hidden layers or neurons.\n   - **Add training data / Data Augmentation:** Collect more observations or apply valid data augmentations."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Monitorizar o erro num conjunto de validação independente durante as épocas e aplicar paragem antecipada (*Early Stopping*) antes que esse erro volte a subir ajuda a evitar o *overtraining* (memorização dos casos de treino).",
+        "en": "Monitoring error on an independent validation set across epochs and applying Early Stopping before validation error rises helps prevent overtraining (memorisation of training instances)."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Quando uma rede treina além do ponto ótimo, continua a reduzir o erro no treino memorizando padrões espúrios enquanto piora na validação. Parar o treino no mínimo da curva de validação preserva a melhor capacidade de generalização.",
+        "en": "True. Training past the optimal point keeps driving down training loss by fitting spurious details while validation error degrades. Halting at the validation minimum preserves generalisation."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analise as curvas de aprendizagem obtidas durante 100 épocas de treino:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],\n    \"datasets\": [\n      {\n        \"label\": \"Treino (Train)\",\n        \"data\": [1.38, 1.32, 1.35, 1.31, 1.33, 1.29, 1.34, 1.30, 1.32, 1.31, 1.33],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Validação (Validation)\",\n        \"data\": [1.45, 1.42, 1.44, 1.41, 1.43, 1.40, 1.44, 1.41, 1.42, 1.40, 1.43],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Curva de Aprendizagem (Loss vs Epochs)\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Épocas\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 1.8 }\n    }\n  }\n}\n```",
+        "en": "Analyse the learning curves recorded over 100 training epochs:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],\n    \"datasets\": [\n      {\n        \"label\": \"Train\",\n        \"data\": [1.38, 1.32, 1.35, 1.31, 1.33, 1.29, 1.34, 1.30, 1.32, 1.31, 1.33],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Validation\",\n        \"data\": [1.45, 1.42, 1.44, 1.41, 1.43, 1.40, 1.44, 1.41, 1.42, 1.40, 1.43],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Learning Curve (Loss vs Epochs)\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Epochs\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 1.8 }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Que diagnóstico corresponde a este padrão de curvas quase planas e com perda elevada, e qual é a ação corretiva adequada?",
+        "en": "Which diagnosis matches this flat, high-loss curve pattern, and what is the appropriate corrective action?"
+      },
+      "options": {
+        "pt": [
+          "Underfitting por capacidade insuficiente: aumentar a capacidade do modelo (mais neurónios/camadas), reduzir regularização ou adicionar atributos/observações.",
+          "Overfitting severo no conjunto de treino: adicionar Dropout agressivo, aumentar o decaimento de pesos e reduzir a dimensão da rede.",
+          "Conjunto de validação mais fácil do que o conjunto de treino: verificar fuga de informação (data leakage) e remover amostras duplicadas.",
+          "Bom ajuste (Good Fit) perfeitamente convergido: encerrar o desenvolvimento e implantar o modelo imediatamente em produção."
+        ],
+        "en": [
+          "Underfitting due to insufficient capacity: increase model capacity (more neurons/layers), reduce regularisation, or add features/observations.",
+          "Severe overfitting on the training set: add aggressive Dropout, increase weight decay and shrink network size.",
+          "Validation set easier than training set: check for data leakage and remove duplicate instances across splits.",
+          "Well-converged Good Fit: conclude model development and deploy the network immediately to production."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Linhas de perda quase planas (ou ruidosas) num patamar relativamente alto indicam que o modelo nem sequer conseguiu aprender o conjunto de treino (**Underfitting por capacidade insuficiente**). Deve-se aumentar a capacidade da rede, reduzir eventual regularização (*dropout*/*weight decay*) ou fornecer atributos/observações mais informativos. Adicionar mais *Dropout* agravaria ainda mais o *Underfitting*.",
+        "en": "Flat (or noisy) loss lines stuck at a high plateau show the model could not learn the training set at all (**Underfitting from insufficient capacity**). Remedies include increasing network capacity, reducing explicit regularisation (dropout/weight decay), or adding informative features/observations. Adding Dropout would worsen underfitting."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o comportamento da função de perda ao longo de 50 épocas:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50],\n    \"datasets\": [\n      {\n        \"label\": \"Treino (Train)\",\n        \"data\": [1.80, 1.55, 1.34, 1.16, 1.01, 0.88, 0.77, 0.67, 0.58, 0.50, 0.43],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Validação (Validation)\",\n        \"data\": [1.85, 1.60, 1.39, 1.21, 1.06, 0.93, 0.82, 0.72, 0.63, 0.55, 0.48],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Curva de Aprendizagem (0 a 50 Épocas)\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Épocas\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 2.0 }\n    }\n  }\n}\n```",
+        "en": "Observe the loss behaviour across 50 epochs:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50],\n    \"datasets\": [\n      {\n        \"label\": \"Train\",\n        \"data\": [1.80, 1.55, 1.34, 1.16, 1.01, 0.88, 0.77, 0.67, 0.58, 0.50, 0.43],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Validation\",\n        \"data\": [1.85, 1.60, 1.39, 1.21, 1.06, 0.93, 0.82, 0.72, 0.63, 0.55, 0.48],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Learning Curve (0 to 50 Epochs)\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Epochs\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 2.0 }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Que indica o facto de ambas as curvas continuarem a descer acentuadamente na última época do gráfico sem estabilizarem?",
+        "en": "What does it indicate when both loss curves are still decreasing steadily at the final epoch without plateauing?"
+      },
+      "options": {
+        "pt": [
+          "O modelo já ultrapassou o ponto de inflexão em validação e está a memorizar ruído no conjunto de treino.",
+          "Underfitting por paragem prematura do treino: o modelo ainda está a aprender, devendo aumentar-se as épocas (ou a *learning rate*).",
+          "O conjunto de validação é demasiado pequeno e ruidoso, exigindo a recolha de mais exemplos de validação.",
+          "Falta absoluta de capacidade representativa: nenhuma alteração no número de épocas conseguirá reduzir a perda abaixo de 0,43."
+        ],
+        "en": [
+          "The model has already passed its validation inflection point and is memorising noise in the training set.",
+          "Underfitting due to premature training halt: the model is still learning, so epochs (or learning rate) should be increased.",
+          "The validation set is too small and noisy, requiring the collection of additional validation samples.",
+          "Total lack of model capacity: no change in the number of epochs could ever push loss below 0.43."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Quando a perda de treino e a perda de validação continuam a descer até ao fim do gráfico sem atingir um patamar, o modelo está em **Underfitting por necessitar de mais treino** (o processo foi interrompido prematuramente). Recomenda-se aumentar o número de épocas (com *early stopping*) ou, se a descida for demasiado lenta, aumentar ligeiramente a *learning rate*.",
+        "en": "When both training and validation losses are still falling steadily at the end of the plot, the model is **Underfitting because it requires further training** (halted prematurely). Increasing epochs (with early stopping) or carefully raising the learning rate allows it to converge."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as curvas de perda registadas durante 100 épocas:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],\n    \"datasets\": [\n      {\n        \"label\": \"Treino (Train)\",\n        \"data\": [1.10, 0.72, 0.48, 0.34, 0.25, 0.18, 0.13, 0.09, 0.06, 0.04, 0.03],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Validação (Validation)\",\n        \"data\": [1.12, 0.76, 0.54, 0.44, 0.42, 0.46, 0.53, 0.62, 0.72, 0.83, 0.95],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Curva de Aprendizagem (Loss vs Epochs)\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Épocas\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 1.3 }\n    }\n  }\n}\n```",
+        "en": "Consider the loss curves recorded over 100 epochs:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],\n    \"datasets\": [\n      {\n        \"label\": \"Train\",\n        \"data\": [1.10, 0.72, 0.48, 0.34, 0.25, 0.18, 0.13, 0.09, 0.06, 0.04, 0.03],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Validation\",\n        \"data\": [1.12, 0.76, 0.54, 0.44, 0.42, 0.46, 0.53, 0.62, 0.72, 0.83, 0.95],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Learning Curve (Loss vs Epochs)\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Epochs\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 1.3 }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "O que representa o mínimo da curva de validação por volta da época 40 e quais medidas são adequadas para corrigir a divergência após esse ponto?",
+        "en": "What does the minimum of the validation curve around epoch 40 represent, and which measures address the divergence after that point?"
+      },
+      "options": {
+        "pt": [
+          "Indica *Underfitting* por falta de capacidade; deve-se aumentar o número de camadas escondidas e duplicar a *learning rate*.",
+          "É o ponto de inflexão do *Overfitting*; deve-se travar o treino aí ou aplicar regularização (reduzir capacidade/pesos, *Dropout*, reduzir *learning rate*).",
+          "Indica *Data Leakage* do treino para a validação; deve-se eliminar metade das observações do conjunto de treino.",
+          "Representa um conjunto de validação demasiado fácil; deve-se substituir a validação por avaliação direta sobre os próprios dados de treino."
+        ],
+        "en": [
+          "It indicates Underfitting from low capacity; one should add more hidden layers and double the learning rate.",
+          "It is the Overfitting inflection point; training should stop there or regularisation should be applied (reduce capacity/weights, Dropout, lower learning rate).",
+          "It indicates Data Leakage from training into validation; one should discard half of the training observations.",
+          "It represents an overly easy validation set; one should replace validation with direct evaluation on training data."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Enquanto a perda de treino continua a cair até próximo de $0{,}03$, a perda de validação atinge um mínimo na época 40 ($0{,}42$) e começa a subir em «U» (**Overfitting**). O ponto de inflexão marca onde o treino deveria parar (*early stopping*), podendo também regularizar-se a capacidade (menos neurónios/camadas), regularizar pesos, adicionar *Dropout* ou reduzir a *learning rate*.",
+        "en": "While training loss keeps dropping toward $0.03$, validation loss bottoms out at epoch 40 ($0.42$) and climbs afterwards (**Overfitting**). That inflection point marks where training should halt (early stopping); remedies also include reducing hidden layer size/count, weight regularisation, Dropout, or decaying the learning rate."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Considere as seguintes curvas de treino e validação ao longo de 50 épocas:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50],\n    \"datasets\": [\n      {\n        \"label\": \"Treino (Train)\",\n        \"data\": [1.40, 0.95, 0.70, 0.56, 0.49, 0.46, 0.45, 0.44, 0.44, 0.43, 0.43],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Validação (Validation)\",\n        \"data\": [1.45, 1.00, 0.75, 0.61, 0.54, 0.50, 0.48, 0.47, 0.47, 0.46, 0.46],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Curvas de Treino e Validação\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Épocas\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.2, \"max\": 1.6 }\n    }\n  }\n}\n```",
+        "en": "Consider the following training and validation curves over 50 epochs:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50],\n    \"datasets\": [\n      {\n        \"label\": \"Train\",\n        \"data\": [1.40, 0.95, 0.70, 0.56, 0.49, 0.46, 0.45, 0.44, 0.44, 0.43, 0.43],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Validation\",\n        \"data\": [1.45, 1.00, 0.75, 0.61, 0.54, 0.50, 0.48, 0.47, 0.47, 0.46, 0.46],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Training and Validation Curves\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Epochs\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.2, \"max\": 1.6 }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Este padrão de curvas evidencia *Overfitting* severo porque ambas as perdas estabilizam em torno de 0,45 após a época 30.",
+        "en": "This curve pattern demonstrates severe overfitting because both losses plateau around 0.45 after epoch 30."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Este é o comportamento clássico de um **Good Fit** (bom ajuste): a perda de treino diminui até um ponto de estabilidade e a perda de validação acompanha-a de perto até estabilizar com uma diferença mínima (*generalisation gap* reduzido) em relação à curva de treino, sem voltar a subir.",
+        "en": "False. This is the textbook signature of a **Good Fit**: training loss decreases to a stable plateau, and validation loss tracks it closely and stabilises with only a small generalisation gap relative to training loss, without rising back up."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analise o comportamento das curvas de perda num diagnóstico de representatividade dos conjuntos de dados:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],\n    \"datasets\": [\n      {\n        \"label\": \"Treino (Train)\",\n        \"data\": [1.20, 0.75, 0.46, 0.30, 0.21, 0.16, 0.13, 0.11, 0.10, 0.09, 0.09],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Validação (Validation)\",\n        \"data\": [1.30, 0.98, 0.78, 0.67, 0.60, 0.57, 0.55, 0.54, 0.54, 0.53, 0.53],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Curva de Aprendizagem (0 a 100 Épocas)\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Épocas\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 1.5 }\n    }\n  }\n}\n```",
+        "en": "Analyse the loss curves in a dataset representativeness diagnostic:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],\n    \"datasets\": [\n      {\n        \"label\": \"Train\",\n        \"data\": [1.20, 0.75, 0.46, 0.30, 0.21, 0.16, 0.13, 0.11, 0.10, 0.09, 0.09],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Validation\",\n        \"data\": [1.30, 0.98, 0.78, 0.67, 0.60, 0.57, 0.55, 0.54, 0.54, 0.53, 0.53],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Learning Curve (0 to 100 Epochs)\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Epochs\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 1.5 }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Tanto a curva de treino como a de validação melhoram e estabilizam suavemente, mas persiste um fosso largo entre ambas. Que problema nos dados explica este diagnóstico e como mitigá-lo?",
+        "en": "Both training and validation curves improve and stabilise smoothly, yet a wide persistent gap remains between them. Which data issue explains this diagnostic and how is it mitigated?"
+      },
+      "options": {
+        "pt": [
+          "Conjunto de treino demasiado pequeno ou não representativo face à validação; adicionar observações, assegurar amostragem aleatória e aplicar validação cruzada.",
+          "Conjunto de validação mais fácil do que o conjunto de treino; remover exemplos duplicados e investigar *data leakage* do treino.",
+          "Underfitting por *learning rate* demasiado elevada; reduzir o número de épocas para apenas 5 e eliminar camadas escondidas.",
+          "Conjunto de validação com demasiadas observações ruidosas; descartar 80% do conjunto de validação para aproximar as duas curvas."
+        ],
+        "en": [
+          "Training dataset too small or unrepresentative relative to validation; add observations, ensure random sampling and perform cross-validation.",
+          "Validation dataset easier to predict than training; remove duplicate instances and investigate training-to-validation data leakage.",
+          "Underfitting from an excessively high learning rate; shorten training to just 5 epochs and delete hidden layers.",
+          "Validation dataset containing too many noisy observations; discard 80% of validation data to bring the curves closer."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Quando treino e validação melhoram ambos de forma estável mas permanece um *gap* amplo constante entre as duas curvas, o conjunto de **treino é demasiado pequeno** (ou não representativo, por exemplo dados ordenados por classe/atributo) para capturar padrões presentes na validação. Deve-se recolher mais dados de treino, garantir amostragem aleatória estratificada e recorrer a *Cross-Validation*.",
+        "en": "When both training and validation losses improve smoothly yet a wide gap persists between them, the **training dataset is too small** or unrepresentative (e.g. ordered by class or feature) relative to validation. Mitigate by adding training observations, ensuring random sampling across splits, and applying Cross-Validation."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Compare os dois gráficos de diagnóstico de conjuntos de validação não representativos:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],\n    \"datasets\": [\n      {\n        \"label\": \"Gráfico A - Treino\",\n        \"data\": [1.30, 0.88, 0.62, 0.48, 0.40, 0.36, 0.34, 0.33, 0.32, 0.32, 0.31],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Gráfico A - Validação\",\n        \"data\": [1.35, 0.72, 0.96, 0.35, 0.79, 0.26, 0.68, 0.24, 0.61, 0.29, 0.58],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Gráfico A\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Épocas\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 1.6 }\n    }\n  }\n}\n```\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],\n    \"datasets\": [\n      {\n        \"label\": \"Gráfico B - Treino\",\n        \"data\": [1.45, 1.05, 0.82, 0.68, 0.58, 0.52, 0.48, 0.46, 0.45, 0.44, 0.44],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Gráfico B - Validação\",\n        \"data\": [1.10, 0.75, 0.56, 0.44, 0.36, 0.31, 0.28, 0.26, 0.25, 0.25, 0.24],\n        \"borderColor\": \"#10b981\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Gráfico B\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Épocas\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 1.6 }\n    }\n  }\n}\n```",
+        "en": "Compare the two diagnostic charts of unrepresentative validation sets:\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],\n    \"datasets\": [\n      {\n        \"label\": \"Plot A - Train\",\n        \"data\": [1.30, 0.88, 0.62, 0.48, 0.40, 0.36, 0.34, 0.33, 0.32, 0.32, 0.31],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Plot A - Validation\",\n        \"data\": [1.35, 0.72, 0.96, 0.35, 0.79, 0.26, 0.68, 0.24, 0.61, 0.29, 0.58],\n        \"borderColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Plot A\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Epochs\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 1.6 }\n    }\n  }\n}\n```\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],\n    \"datasets\": [\n      {\n        \"label\": \"Plot B - Train\",\n        \"data\": [1.45, 1.05, 0.82, 0.68, 0.58, 0.52, 0.48, 0.46, 0.45, 0.44, 0.44],\n        \"borderColor\": \"#38bdf8\"\n      },\n      {\n        \"label\": \"Plot B - Validation\",\n        \"data\": [1.10, 0.75, 0.56, 0.44, 0.36, 0.31, 0.28, 0.26, 0.25, 0.25, 0.24],\n        \"borderColor\": \"#10b981\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": { \"display\": true, \"text\": \"Plot B\" }\n    },\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Epochs\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"Loss\" }, \"min\": 0.0, \"max\": 1.6 }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Que diagnósticos identificam corretamente o **Gráfico A** e o **Gráfico B**, respetivamente?",
+        "en": "Which diagnoses correctly identify **Plot A** and **Plot B**, respectively?"
+      },
+      "options": {
+        "pt": [
+          "Gráfico A: validação mais fácil do que o treino (fuga de informação); Gráfico B: conjunto de treino demasiado pequeno face à validação.",
+          "Gráfico A: modelo em *Good Fit* perfeito; Gráfico B: *Underfitting* por falta de capacidade da rede neuronal.",
+          "Gráfico A: *Overfitting* por excesso de épocas; Gráfico B: validação demasiado pequena causando oscilações na curva.",
+          "Gráfico A: validação demasiado pequena (oscilações ruidosas em torno do treino); Gráfico B: validação mais fácil de prever (possível *leakage* ou duplicados)."
+        ],
+        "en": [
+          "Plot A: validation easier than training (data leakage); Plot B: training set too small relative to validation.",
+          "Plot A: model in a clean Good Fit; Plot B: Underfitting due to insufficient neural network capacity.",
+          "Plot A: Overfitting from excessive epochs; Plot B: validation set too small causing noisy oscillations.",
+          "Plot A: validation set too small (noisy oscillations around train loss); Plot B: validation easier to predict (possible leakage or duplicates)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "No **Gráfico A**, a curva de treino parece um bom ajuste mas a curva de validação oscila ruidosamente em torno da perda de treino — sinal típico de um **conjunto de validação demasiado pequeno** (recolher mais observações de validação ou usar *Cross-Validation*). No **Gráfico B**, a perda de validação mantém-se sistematicamente **abaixo** da perda de treino — sinal de que o **conjunto de validação é mais fácil de prever do que o de treino**, exigindo verificar duplicados, *data leakage* e consistência de amostragem aleatória.",
+        "en": "In **Plot A**, training loss looks like a good fit while validation loss oscillates noisily around it — indicating a **validation set that is too small** (add validation samples or run Cross-Validation). In **Plot B**, validation loss remains consistently **lower** than training loss — indicating a **validation set easier to predict than training**, prompting checks for duplicates, information leakage and consistent random splitting."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Uma das principais vantagens das Redes Neuronais Artificiais é o facto de os seus pesos aprendidos serem diretamente legíveis por humanos, fornecendo explicações claras para cada previsão e permitindo incorporar facilmente conhecimento do domínio.",
+        "en": "A primary strength of Artificial Neural Networks is that their learned weights are directly human-readable, providing clear explanations for individual predictions and easy incorporation of domain knowledge."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Embora as ANNs ofereçam elevada exatidão, processamento distribuído e robustez a erros/redundância, entre as suas **fraquezas** contam-se exatamente: conhecimento descoberto pouco legível (difícil interpretar pesos), ausência de explicações diretas das decisões, dificuldade em incorporar conhecimento prévio do domínio, sensibilidade ao pré-processamento e longos tempos de treino.",
+        "en": "False. While ANNs provide high accuracy, distributed processing and robustness to noise/redundant features, their **weaknesses** explicitly include unreadable learned weights, lack of decision explanations, difficulty incorporating domain knowledge, sensitivity to preprocessing, hyperparameter tuning difficulty and long training times."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quais são os componentes fundamentais subjacentes a qualquer arquitetura moderna de computação para *Deep Learning*?",
+        "en": "What are the fundamental components underlying any modern Deep Learning computing framework?"
+      },
+      "options": {
+        "pt": [
+          "Apenas árvores de decisão em memória, votação discreta paralela e validação cruzada estratificada sem derivadas.",
+          "Tabelas relacionais SQL indexadas, amostragem *bootstrap* sem reposição e poda baseada em índice de Gini.",
+          "O objeto *Tensor* e operações sobre tensores, computação e otimização em grafo, diferenciação automática e extensões de aceleração (como BLAS/cuBLAS/cuDNN).",
+          "Compiladores estáticos de regras simbólicas, regressão linear fechada sem gradiente e matrizes de distância para vizinhos próximos."
+        ],
+        "en": [
+          "In-memory decision trees, parallel discrete voting across bootstraps and stratified cross-validation without derivatives.",
+          "Indexed relational SQL tables, bootstrap resampling without replacement and Gini-impurity branch pruning.",
+          "The Tensor object and tensor operations, graph computation and optimisation, automatic differentiation tools and acceleration extensions (such as BLAS/cuBLAS/cuDNN).",
+          "Static compilers for symbolic rules, closed-form gradient-free linear regression and pairwise distance matrices for nearest neighbours."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Qualquer *framework* fundamental de *Deep Learning* assenta em cinco blocos essenciais: (1) o objeto **Tensor** (generalização multidimensional de matrizes); (2) **operações sobre o objeto Tensor**; (3) **computação em grafo e otimização**; (4) ferramentas de **diferenciação automática** (para calcular gradientes na *Backpropagation*); e (5) extensões de álgebra linear e redes neuronais aceleradas por hardware (BLAS/cuBLAS e cuDNN).",
+        "en": "Any fundamental Deep Learning framework rests on five core pillars: (1) the **Tensor** object; (2) **operations on Tensor objects**; (3) **graph computation and optimisation**; (4) **automatic differentiation** tools (computing gradients for Backpropagation); and (5) hardware-accelerated linear algebra and neural network extensions (BLAS/cuBLAS and cuDNN)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique o conceito de **Tabular Foundation Models** baseados em **Prior-Fitted Networks (PFNs)**, contrastando a sua forma de pré-treino e inferência por *In-Context Learning* (com atenção alternada em linhas e colunas) face ao paradigma clássico de treinar uma rede neuronal por gradiente especificamente para cada novo conjunto de dados tabular.",
+        "en": "Explain the concept of **Tabular Foundation Models** based on **Prior-Fitted Networks (PFNs)**, contrasting their pre-training and **In-Context Learning** inference (using alternating row and column attention) against the classical paradigm of gradient-training a separate neural network on each new tabular dataset."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Diferença no paradigma de aprendizagem (Pré-treino vs Treino por tarefa):**\n   - No paradigma clássico, para cada novo conjunto de dados tabular é necessário inicializar e treinar uma rede (ou modelo de árvores) diretamente sobre esses dados por *Gradient Descent*.\n   - Uma **Prior-Fitted Network (PFN)** não é treinada originalmente no conjunto alvo: é **pré-treinada** em milhões de conjuntos de dados **sintéticos** gerados a partir de uma ampla variedade de processos geradores de dados (sobretudo **modelos causais estruturais** concebidos para imitar dados tabulares reais).\n2. **Inferência por *In-Context Learning* (*Zero-Shot*):**\n   - Na hora de prever sobre um novo conjunto tabular real, o modelo recebe simultaneamente as linhas de treino rotuladas e a(s) linha(s) de teste com o rótulo em falta (`?`) como contexto de entrada.\n   - Através de mecanismos de **atenção alternada por linhas e por colunas** (*Alternating Row and Column Attention*) seguidos de compressão e representação vetorial de linhas (*Row Compression / Row Embedding*), o modelo prevê o rótulo em falta diretamente por *in-context learning* sem executar ciclos de *Backpropagation* específicos para esse novo conjunto de dados.",
+        "en": "**Model answer and marking criteria:**\n1. **Shift in learning paradigm (Pre-training vs Per-dataset gradient training):**\n   - In the classical paradigm, each new tabular dataset requires fitting weights from scratch (or fine-tuning) via Gradient Descent on that specific dataset.\n   - A **Prior-Fitted Network (PFN)** instead is **pre-trained** across **millions of synthetic datasets** sampled from diverse data-generating processes—primarily **structural causal models** designed to mimic real-world tabular distributions.\n2. **Inference via *In-Context Learning* (*Zero-Shot*):**\n   - At test time on a brand-new tabular task, labelled training rows and test row(s) with missing target labels (`?`) are fed together into the model as a single tabular matrix context.\n   - Using **Alternating Row and Column Attention** followed by **Row Compression** and **Row Embedding**, the model performs **In-Context Learning** in a forward pass to predict the missing label directly without dataset-specific gradient updates."
+      }
+    }
+  ]
+}

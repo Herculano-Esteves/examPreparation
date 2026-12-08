@@ -77,3 +77,11 @@ Any of the three question types can include an optional **`cabecalho`** (string)
 
 ### 2. Answer Explanations (`explicacao`)
 Any question type can include an optional **`explicacao`** (string) field. When the user confirms or reveals the solution, this explanation is displayed below the evaluation to provide pedagogical context. It supports both Markdown and KaTeX math formulas.
+
+### 3. Embedded Diagrams & Charts (`mermaid` and `chart`)
+Inside `header` (`cabecalho`), `solution` (for `written` questions), and `explanation` (`explicacao`), you can embed **100% offline, self-hosted visual diagrams and Cartesian charts** using fenced Markdown blocks:
+
+- **Topologies, Graphs & Protocol Flows (```` ```mermaid ````)**:
+  Supports Mermaid flowcharts (`flowchart LR`/`TD`), graphs, and sequence diagrams (`sequenceDiagram`) rendered safely in `securityLevel: 'strict'`. Always describe essential constraints in plain text too for screen-reader accessibility.
+- **Step Curves, Time-Series & Quantitative Plots (```` ```chart ````)**:
+  Accepts a valid JSON object matching the Chart.js configuration schema (`type`, `data`, `options`), rendered onto an accessible responsive `<canvas>` using the dark slate palette (`animation: false`, `stepped: "after"` supported for cumulative staircase curves). Never place JavaScript functions inside JSON blocks.

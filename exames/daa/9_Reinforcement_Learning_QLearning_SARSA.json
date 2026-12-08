@@ -1,0 +1,753 @@
+{
+  "title": {
+    "pt": "Exame 9: Reinforcement Learning — MDP, Q-Learning, SARSA e Deep Q-Learning",
+    "en": "Exam 9: Reinforcement Learning — MDP, Q-Learning, SARSA, and Deep Q-Learning"
+  },
+  "description": {
+    "pt": "Exame 100% teórico dedicado à aprendizagem por reforço (Reinforcement Learning): contraste entre paradigmas (Supervisionado, Não-supervisionado e Reforço), características essenciais (tentativa e erro, recompensa atrasada), aplicabilidade e limites, formalismo MDP (Agent, Environment, State, Action, Reward, Policy, V(s) vs Q(s,a)), Model-Free vs Model-Based, retorno exponencialmente descontado, dilema Exploration vs Exploitation (Greedy vs ε-greedy), Q-Table, Q-Learning (off-policy) passo a passo no problema das 5 salas + exterior (0..5) com convergência e normalização, SARSA (on-policy) e comparação arquitetural com Deep Q-Learning.",
+    "en": "100% theoretical exam dedicated to Reinforcement Learning: paradigm comparison (Supervised, Unsupervised, and Reinforcement), essential characteristics (trial-and-error, delayed reward), applicability and limitations, MDP formalism (Agent, Environment, State, Action, Reward, Policy, V(s) vs Q(s,a)), Model-Free vs Model-Based, exponentially discounted return, Exploration vs Exploitation trade-off (Greedy vs ε-greedy), Q-Table, step-by-step Q-Learning (off-policy) on the 5-room + outside (0..5) problem with convergence and normalisation, SARSA (on-policy), and architectural comparison with Deep Q-Learning."
+  },
+  "createdAt": "2026-12-05",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considera a arquitetura de três paradigmas fundamentais de Machine Learning representada no diagrama seguinte:\n\n```mermaid\nflowchart LR\n    subgraph SUP[\"Supervised Learning\"]\n        SI[\"Input: Data with labels\"] --> SM[\"Supervised Learning\"]\n        SM --> SO[\"Output: Mapping\"]\n        SO --> SC((\"Critic\"))\n        SC -->|\"Error\"| SM\n    end\n    subgraph UNSUP[\"Unsupervised Learning\"]\n        UI[\"Input: Data without labels\"] --> UM[\"Unsupervised Learning\"]\n        UM --> UO[\"Output: Classes\"]\n    end\n    subgraph RL[\"Reinforcement Learning\"]\n        RI[\"Input: States and actions\"] --> RM[\"Reinforcement Learning\"]\n        RM --> RO[\"Output: State / Action\"]\n        RS[\"Reinforcement signal\"] --> RC((\"Critic\"))\n        RO --> RC\n        RC -->|\"Error\"| RM\n    end\n```",
+        "en": "Consider the architecture of three core Machine Learning paradigms shown in the following diagram:\n\n```mermaid\nflowchart LR\n    subgraph SUP[\"Supervised Learning\"]\n        SI[\"Input: Data with labels\"] --> SM[\"Supervised Learning\"]\n        SM --> SO[\"Output: Mapping\"]\n        SO --> SC((\"Critic\"))\n        SC -->|\"Error\"| SM\n    end\n    subgraph UNSUP[\"Unsupervised Learning\"]\n        UI[\"Input: Data without labels\"] --> UM[\"Unsupervised Learning\"]\n        UM --> UO[\"Output: Classes\"]\n    end\n    subgraph RL[\"Reinforcement Learning\"]\n        RI[\"Input: States and actions\"] --> RM[\"Reinforcement Learning\"]\n        RM --> RO[\"Output: State / Action\"]\n        RS[\"Reinforcement signal\"] --> RC((\"Critic\"))\n        RO --> RC\n        RC -->|\"Error\"| RM\n    end\n```"
+      },
+      "question": {
+        "pt": "O que distingue estruturalmente o paradigma de Reinforcement Learning dos paradigmas Supervisionado e Não-supervisionado?",
+        "en": "What structurally distinguishes the Reinforcement Learning paradigm from Supervised and Unsupervised Learning?"
+      },
+      "options": {
+        "pt": [
+          "Recebe dados rotulados à entrada e dispensa qualquer ciclo de feedback, ajustando diretamente um mapeamento estático de classes.",
+          "Recebe estados e ações à entrada e usa um sinal de reforço ligado a um Critic para gerar um sinal de erro avaliativo.",
+          "Processa dados sem rótulos nem sinal de reforço, produzindo agrupamentos de classes sem intervenção de qualquer componente Critic.",
+          "Substitui a avaliação por erro através da comparação direta entre entradas rotuladas e saídas pré-definidas num conjunto de treino."
+        ],
+        "en": [
+          "It takes labelled input data and omits any feedback loop, directly fitting a static mapping onto target classes.",
+          "It takes states and actions as input and pairs a reinforcement signal with a Critic to generate an evaluative error signal.",
+          "It processes unlabelled data without any reinforcement signal, producing class groupings with no Critic component involved.",
+          "It replaces error-driven evaluation with direct comparison between labelled inputs and predefined outputs in a training set."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "No **Supervised Learning**, a entrada tem rótulos explícitos e o *Critic* calcula o erro face à saída esperada para aprender um mapeamento (*Mapping*). No **Unsupervised Learning**, a entrada não tem rótulos e não existe *Critic* nem ciclo de feedback, originando classes ou agrupamentos. No **Reinforcement Learning**, o sistema recebe estados e ações (*States and actions*) e o *Critic* combina a resposta com um **Reinforcement signal** externo para produzir um sinal avaliativo de *Error* que orienta a aprendizagem.",
+        "en": "In **Supervised Learning**, inputs carry explicit labels and the *Critic* measures error against target outputs to learn a *Mapping*. In **Unsupervised Learning**, inputs are unlabelled and there is no *Critic* or feedback loop, yielding classes or clusters. In **Reinforcement Learning**, the system receives states and actions and the *Critic* combines the output with an external **Reinforcement signal** to produce an evaluative *Error* signal guiding learning."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num problema de Reinforcement Learning, o aprendiz não recebe instruções explícitas sobre qual a ação a executar. Quais são as duas características essenciais e as duas características complementares deste paradigma?",
+        "en": "In a Reinforcement Learning problem, the learner is not explicitly told which actions to take. What are the two essential characteristics and the two complementary characteristics of this paradigm?"
+      },
+      "options": {
+        "pt": [
+          "Essenciais: tentativa e erro (Trial-and-error) e recompensa atrasada (Delayed reward); complementares: tempo (Time) e aprendiz sem professor.",
+          "Essenciais: dados rotulados e regressão linear; complementares: erro instantâneo sem atraso e supervisor humano constante.",
+          "Essenciais: memorização de exemplos passados e distância euclidiana; complementares: redução dimensional e agrupamento hierárquico.",
+          "Essenciais: otimização fechada num único passo e separação linear; complementares: validação cruzada e remoção prévia de outliers."
+        ],
+        "en": [
+          "Essential: Trial-and-error and Delayed reward; complementary: Time and a learner without a teacher.",
+          "Essential: labelled data and linear regression; complementary: instantaneous undelayed error and a constant human supervisor.",
+          "Essential: memorisation of past examples and Euclidean distance; complementary: dimensionality reduction and hierarchical clustering.",
+          "Essential: closed-form single-step optimisation and linear separation; complementary: cross-validation and prior outlier removal."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "No Reinforcement Learning, o agente aprende *\"o que fazer\"* para maximizar uma recompensa numérica sem que lhe digam que ações escolher. As duas **características essenciais** são a aprendizagem por **Trial-and-error** (experimentar ações para descobrir as melhores) e a **Delayed reward** (as consequências de uma ação podem surgir apenas vários passos depois). As **características complementares** são o **Time** (sequencialidade temporal) e a existência de um **aprendiz sem professor** (*learner without a teacher*).",
+        "en": "In Reinforcement Learning, the agent learns *\"what to do\"* to maximise a numerical reward without being told which actions to perform. The two **essential characteristics** are **Trial-and-error** search (trying actions out to discover which yield the greatest return) and **Delayed reward** (action consequences may unfold across subsequent steps). The **complementary characteristics** are **Time** (sequential interaction) and having a **learner with no teacher**."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "O Reinforcement Learning é definido pela caracterização do problema de aprendizagem — programam-se as características do problema sobre o qual aprender — e não pela caracterização dos métodos de aprendizagem em si.",
+        "en": "Reinforcement Learning is defined by the characterisation of the learning problem — programming the characteristics of the problem to learn about — rather than by the characterisation of the learning methods themselves."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** O paradigma define-se pela formulação do problema (estados, ações, dinâmica de recompensas e objetivo de maximização do retorno acumulado), em vez de impor um único método algorítmico pré-programado para ensinar explicitamente o que fazer.",
+        "en": "**True.** The paradigm is defined by formulating the learning problem (states, actions, reward structure, and cumulative return objective) rather than by prescribing a single pre-programmed learning method."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Tal como acontece no Case-Based Reasoning (CBR) ou nas redes neuronais supervisionadas clássicas, o Reinforcement Learning toma decisões olhando exclusivamente para experiências passadas armazenadas, sem necessidade de prever o retorno futuro a partir do estado atual.",
+        "en": "Just like Case-Based Reasoning (CBR) or classical supervised Artificial Neural Networks, Reinforcement Learning makes decisions purely by looking at stored past experiences without predicting expected future return from the current state."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** O Reinforcement Learning **não** se limita a consultar experiências passadas como fazem abordagens do tipo CBR ou redes neuronais supervisionadas estáticas; pelo contrário, observa o **estado atual** e decide qual a ação a tomar **prevendo o retorno futuro esperado**.",
+        "en": "**False.** Reinforcement Learning does **not** merely inspect past experiences as approaches such as CBR or static supervised neural networks do; instead, it looks at the **current state** and decides what action to take by **predicting the expected future** return."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Embora o Reinforcement Learning seja aplicado com sucesso em robótica industrial, veículos autónomos, controlo de aeronaves, planeamento estratégico e sistemas de instrução adaptativa, em que situação NÃO é recomendável utilizá-lo?",
+        "en": "Although Reinforcement Learning is successfully applied to industrial robotics, autonomous cars, aircraft control, business strategy planning, and adaptive training systems, when should it NOT be used?"
+      },
+      "options": {
+        "pt": [
+          "Quando o problema envolve interações sequenciais num ambiente físico com recompensas atrasadas ao longo do tempo.",
+          "Quando não existe qualquer supervisor disponível para fornecer rótulos corretos para cada decisão individual do sistema.",
+          "Quando existem dados rotulados suficientes para resolver o problema por Supervised Learning ou o espaço de ações é muito grande.",
+          "Quando o objetivo consiste em personalizar materiais de treino em função das necessidades dinâmicas de cada estudante."
+        ],
+        "en": [
+          "Whenever the problem involves sequential interaction in a physical environment with delayed rewards over time.",
+          "Whenever no supervisor is available to provide ground-truth labels for every individual decision made by the system.",
+          "Whenever enough labelled data exist for Supervised Learning, or the action space makes RL too compute- and time-heavy.",
+          "Whenever the objective is to tailor training materials dynamically to the evolving requirements of individual students."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Existem duas razões principais para **não** usar Reinforcement Learning: (1) quando já dispomos de dados rotulados suficientes para resolver o problema com um método de **Supervised Learning** (mais direto e eficiente); (2) porque o RL é computacionalmente pesado (*computing-heavy*) e demorado (*time-consuming*), em particular quando o **espaço de ações é muito grande**.",
+        "en": "There are two main reasons **not** to use Reinforcement Learning: (1) when sufficient labelled data already exist to solve the task with a **Supervised Learning** method; and (2) because RL is **computing-heavy and time-consuming**, particularly when the **action space is large**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "O ciclo fundamental de interação entre o agente e o ambiente num Processo de Decisão de Markov (MDP) é ilustrado abaixo:\n\n```mermaid\nflowchart LR\n    A[\"Agent (A)\"] -->|\"Action A_t\"| E[\"Environment (e)\"]\n    E -->|\"Reward R_{t+1} -> R_t\"| A\n    E -->|\"State S_{t+1} -> S_t\"| A\n```",
+        "en": "The fundamental interaction loop between agent and environment in a Markov Decision Process (MDP) is illustrated below:\n\n```mermaid\nflowchart LR\n    A[\"Agent (A)\"] -->|\"Action A_t\"| E[\"Environment (e)\"]\n    E -->|\"Reward R_{t+1} -> R_t\"| A\n    E -->|\"State S_{t+1} -> S_t\"| A\n```"
+      },
+      "question": {
+        "pt": "De acordo com a terminologia formal de Reinforcement Learning, qual a distinção correta entre Reward ($R$), State ($S$), Policy ($\\pi$) e Value ($V$)?",
+        "en": "According to formal Reinforcement Learning terminology, what is the accurate distinction between Reward ($R$), State ($S$), Policy ($\\pi$), and Value ($V$)?"
+      },
+      "options": {
+        "pt": [
+          "Reward é a estratégia global do agente, State é o ganho acumulado futuro, Policy é o cenário externo e Value é o sinal imediato.",
+          "Reward é o retorno acumulado descontado até ao fim, State é a ação executada, Policy é o ambiente e Value é o sinal de erro imediato.",
+          "Reward é a matriz fixa de transições, State é a taxa de desconto temporal, Policy é a recompensa única e Value é a ação aleatória.",
+          "Reward é o retorno imediato de uma ação, State é a situação atual do ambiente, Policy mapeia estados em ações e Value é o retorno descontado a longo prazo."
+        ],
+        "en": [
+          "Reward is the agent's global strategy, State is future cumulative gain, Policy is the external scenario, and Value is the immediate signal.",
+          "Reward is total discounted return until termination, State is the chosen action, Policy is the environment, and Value is the immediate penalty.",
+          "Reward is the fixed transition matrix, State is the temporal discount factor, Policy is a one-step score, and Value is a random action.",
+          "Reward is an immediate return for an action, State is the current situation from the environment, Policy maps states to actions, and Value is long-term discounted return."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "No ciclo MDP: o **Agent** executa uma ação $A_t$ no **Environment** (o cenário enfrentado); o **State** ($S$) representa a situação atual devolvida pelo ambiente; a **Reward** ($R$) é o retorno imediato atribuído por essa ação específica; a **Policy** ($\\pi: S \\to A$) é a estratégia usada pelo agente para decidir a ação seguinte a partir do estado atual; e o **Value** ($V$) traduz o retorno esperado a longo prazo com desconto, por oposição à recompensa imediata de curto prazo.",
+        "en": "In the MDP loop: the **Agent** performs action $A_t$ in the **Environment** (the scenario faced); **State** ($S$) is the current situation returned by the environment; **Reward** ($R$) is the immediate return given for that specific action; **Policy** ($\\pi: S \\to A$) is the strategy mapping states to next actions; and **Value** ($V$) measures expected long-term discounted return compared with short-term immediate reward."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num jogo de xadrez modelado como um problema de Reinforcement Learning, como se distinguem formalmente a State-Value Function $V(s)$ e a Action-Value Function $Q(s, a)$?",
+        "en": "In a chess game modelled as a Reinforcement Learning problem, how are the State-Value Function $V(s)$ and the Action-Value Function $Q(s, a)$ formally distinguished?"
+      },
+      "options": {
+        "pt": [
+          "$V(s)$ mede apenas a recompensa imediata da jogada anterior, enquanto $Q(s, a)$ conta o número de peças capturadas até ao estado $s$.",
+          "$V(s)$ aplica-se exclusivamente a métodos Model-Based determinísticos, enquanto $Q(s, a)$ só existe em jogos com recompensas positivas.",
+          "$V(s)$ indica o retorno esperado ao iniciar no estado $s$ seguindo $\\pi$ (ex.: hipótese de vitória), enquanto $Q(s, a)$ quantifica o valor de executar a ação $a$ em $s$ e seguir $\\pi$.",
+          "$V(s)$ ordena todas as jogadas ilegais de um tabuleiro, enquanto $Q(s, a)$ armazena a probabilidade de o adversário abandonar a partida."
+        ],
+        "en": [
+          "$V(s)$ measures only the immediate reward of the previous move, whereas $Q(s, a)$ counts how many pieces were captured up to state $s$.",
+          "$V(s)$ applies exclusively to deterministic Model-Based methods, whereas $Q(s, a)$ exists only in games with positive rewards.",
+          "$V(s)$ indicates expected return starting in state $s$ under $\\pi$ (e.g., winning chance), whereas $Q(s, a)$ quantifies taking action $a$ in $s$ and then following $\\pi$.",
+          "$V(s)$ ranks all illegal board moves in a position, whereas $Q(s, a)$ stores the probability that the opponent resigns immediately."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A **State-Value Function $V(s)$** avalia quão bom é um estado $s$: indica o retorno esperado se o agente partir de $s$ e seguir a política $\\pi$ (por exemplo, a probabilidade esperada de vitória dada a configuração atual do tabuleiro). Já a **Action-Value Function $Q(s, a)$** (ou *Q-value*) avalia cada par estado-ação: quantifica o valor esperado de executar a ação específica $a$ no estado $s$ e prosseguir depois segundo a política $\\pi$ (permitindo comparar as diferentes jogadas possíveis no tabuleiro atual).",
+        "en": "The **State-Value Function $V(s)$** evaluates how good a state $s$ is: it gives the expected return starting from $s$ and following policy $\\pi$ (for example, the expected chance of victory given the current chess board). The **Action-Value Function $Q(s, a)$** (*Q-value*) evaluates a state-action pair: it quantifies the expected value of taking action $a$ in state $s$ and thereafter following policy $\\pi$ (allowing the agent to rank the different candidate moves available in the current board state)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a diferença conceptual entre abordagens de Model-Free RL (como o Q-Learning em videojogos) e Model-Based RL (como na navegação de drones)?",
+        "en": "What is the conceptual difference between Model-Free RL approaches (such as Q-Learning in video games) and Model-Based RL approaches (such as in drone navigation)?"
+      },
+      "options": {
+        "pt": [
+          "Model-Free RL aprende políticas ou funções de valor diretamente de transições e recompensas observadas; Model-Based RL aprende primeiro um modelo da dinâmica do ambiente para planear e simular.",
+          "Model-Free RL exige construir previamente todas as equações físicas exatas do ambiente; Model-Based RL ignora a dinâmica do ambiente e seleciona apenas ações aleatórias.",
+          "Model-Free RL funciona apenas com recompensas binárias discretas no final do episódio; Model-Based RL dispensa totalmente funções de valor ou políticas de controlo.",
+          "Model-Free RL atualiza parâmetros apenas antes da primeira interação com o ambiente; Model-Based RL proíbe qualquer simulação de ações futuras antes de as executar."
+        ],
+        "en": [
+          "Model-Free RL learns policies or value functions directly from observed transitions and rewards; Model-Based RL first learns an environment dynamics model to plan and simulate.",
+          "Model-Free RL requires deriving all exact physical equations of the environment beforehand; Model-Based RL ignores dynamics and selects only random actions.",
+          "Model-Free RL works solely with discrete binary rewards at episode end; Model-Based RL completely eliminates value functions and control policies.",
+          "Model-Free RL updates parameters only before any environment interaction; Model-Based RL forbids simulating future actions prior to real execution."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O **Model-Free RL** (por exemplo, Q-Learning aplicado a videojogos) aprende diretamente uma política ou função de valor a partir das transições e recompensas observadas na interação com o ambiente, sem construir um modelo explícito de transição. Em contraste, o **Model-Based RL** (por exemplo, navegação de drones) aprende primeiro um **modelo da dinâmica do ambiente** e utiliza-o para **planear e simular ações futuras**.",
+        "en": "**Model-Free RL** (for instance, Q-Learning in video games) learns policies or value functions directly from observed transitions and rewards without constructing an explicit transition model of the world. Conversely, **Model-Based RL** (for instance, drone navigation) first learns a **model of the environment's dynamics** and uses that model to **plan and simulate future actions**."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No ciclo de vida de Reinforcement Learning representado por $S_0 \\xrightarrow{A_0 / R_0} S_1 \\xrightarrow{A_1 / R_1} S_2 \\dots$, o ambiente só atribui recompensas ou penalizações uma única vez após o agente atingir o estado terminal, não havendo avaliação imediata em cada passo.",
+        "en": "In the Reinforcement Learning lifecycle represented by $S_0 \\xrightarrow{A_0 / R_0} S_1 \\xrightarrow{A_1 / R_1} S_2 \\dots$, the environment assigns rewards or penalties only once after the agent reaches the terminal state, with no per-step evaluation."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Em **cada passo** em que o agente executa uma ação $A_i$ sobre o ambiente, este atribui-lhe uma recompensa ou penalização imediata $R_i$ (demonstrando a desejabilidade dessa ação) e devolve o novo estado $S_{i+1}$. O agente avalia a conveniência da ação e executa uma nova ação no novo estado.",
+        "en": "**False.** Each time the agent performs an action $A_i$ on the environment, it is assigned an immediate reward or penalty $R_i$ indicating the desirability of that action and transitions to the next state $S_{i+1}$. The agent assesses the action's convenience and selects a new action in the updated state."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "O objetivo do agente é aprender uma política de controlo $\\pi: S \\to A$ que maximize a soma esperada das recompensas futuras descontadas exponencialmente pelo seu atraso:\n\n$$G = R_0 + \\gamma^1 R_1 + \\gamma^2 R_2 + \\dots = \\sum_{i=0}^{n} \\gamma^i R_i, \\quad 0 \\le \\gamma < 1$$\n\nO gráfico seguinte compara o fator de ponderação $\\gamma^i$ ao longo de $i = 0 \\dots 8$ passos futuros para $\\gamma = 0{,}9$ e $\\gamma = 0{,}5$:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"i=0\", \"i=1\", \"i=2\", \"i=3\", \"i=4\", \"i=5\", \"i=6\", \"i=7\", \"i=8\"],\n    \"datasets\": [\n      {\n        \"label\": \"gamma = 0.9\",\n        \"data\": [1.0, 0.9, 0.81, 0.729, 0.656, 0.59, 0.531, 0.478, 0.43],\n        \"borderColor\": \"#a855f7\",\n        \"backgroundColor\": \"rgba(168, 85, 247, 0.15)\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"gamma = 0.5\",\n        \"data\": [1.0, 0.5, 0.25, 0.125, 0.063, 0.031, 0.016, 0.008, 0.004],\n        \"borderColor\": \"#f59e0b\",\n        \"backgroundColor\": \"rgba(245, 158, 11, 0.15)\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"responsive\": true,\n    \"plugins\": {\n      \"legend\": { \"position\": \"top\" }\n    },\n    \"scales\": {\n      \"y\": { \"min\": 0, \"max\": 1.05 }\n    }\n  }\n}\n```",
+        "en": "The agent's task is to learn a control policy $\\pi: S \\to A$ that maximises the expected sum of rewards exponentially discounted by their delay:\n\n$$G = R_0 + \\gamma^1 R_1 + \\gamma^2 R_2 + \\dots = \\sum_{i=0}^{n} \\gamma^i R_i, \\quad 0 \\le \\gamma < 1$$\n\nThe chart below compares the weighting factor $\\gamma^i$ across future steps $i = 0 \\dots 8$ for $\\gamma = 0.9$ and $\\gamma = 0.5$:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"i=0\", \"i=1\", \"i=2\", \"i=3\", \"i=4\", \"i=5\", \"i=6\", \"i=7\", \"i=8\"],\n    \"datasets\": [\n      {\n        \"label\": \"gamma = 0.9\",\n        \"data\": [1.0, 0.9, 0.81, 0.729, 0.656, 0.59, 0.531, 0.478, 0.43],\n        \"borderColor\": \"#a855f7\",\n        \"backgroundColor\": \"rgba(168, 85, 247, 0.15)\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"gamma = 0.5\",\n        \"data\": [1.0, 0.5, 0.25, 0.125, 0.063, 0.031, 0.016, 0.008, 0.004],\n        \"borderColor\": \"#f59e0b\",\n        \"backgroundColor\": \"rgba(245, 158, 11, 0.15)\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"responsive\": true,\n    \"plugins\": {\n      \"legend\": { \"position\": \"top\" }\n    },\n    \"scales\": {\n      \"y\": { \"min\": 0, \"max\": 1.05 }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Com base na fórmula $\\sum_{i=0}^{n} \\gamma^i R_i$ e nas curvas do gráfico, qual é o efeito da redução do Discount Factor de $\\gamma = 0{,}9$ para $\\gamma = 0{,}5$?",
+        "en": "Based on the formula $\\sum_{i=0}^{n} \\gamma^i R_i$ and the plotted curves, what is the effect of lowering the Discount Factor from $\\gamma = 0.9$ to $\\gamma = 0.5$?"
+      },
+      "options": {
+        "pt": [
+          "As recompensas futuras ganham maior peso relativo em passos distantes, incentivando o agente a adiar ganhos indefinidamente.",
+          "As recompensas futuras decaem muito mais depressa (no passo $i=4$, o peso cai de $0{,}656$ para $0{,}063$), acentuando a preferência por ganhos imediatos.",
+          "O agente passa a ignorar a recompensa imediata $R_0$, dado que o termo $\\gamma^0$ anula qualquer contribuição obtida no instante inicial.",
+          "O somatório descontado passa a divergir para infinito em episódios longos, porque reduzir $\\gamma$ aumenta geometricamente cada termo $\\gamma^i$."
+        ],
+        "en": [
+          "Future rewards gain higher relative weight at distant steps, encouraging the agent to postpone rewards indefinitely.",
+          "Future rewards decay much faster (at step $i=4$, weight drops from $0.656$ to $0.063$), sharpening preference for immediate rewards.",
+          "The agent stops considering the immediate reward $R_0$, because the $\\gamma^0$ factor cancels out any gain at the initial step.",
+          "The discounted sum begins diverging toward infinity on long episodes, because lowering $\\gamma$ geometrically enlarges each $\\gamma^i$ term."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O fator de desconto $0 \\le \\gamma < 1$ pondera o futuro exponencialmente: no passo $i=0$, $\\gamma^0 = 1$ para ambos os valores; porém, em $i=4$, $0{,}9^4 \\approx 0{,}656$ enquanto $0{,}5^4 = 0{,}0625$ (cerca de 10 vezes menor), e em $i=8$ vale apenas $0{,}004$. Valores menores de $\\gamma$ tornam o agente mais \"míope\", incentivando fortemente recompensas imediatas em detrimento de recompensas atrasadas.",
+        "en": "The discount factor $0 \\le \\gamma < 1$ weights future rewards exponentially: at $i=0$, $\\gamma^0 = 1$ in both cases, whereas by $i=4$, $0.9^4 \\approx 0.656$ while $0.5^4 = 0.0625$ (roughly ten times smaller), and by $i=8$ it drops to $0.004$. Smaller values of $\\gamma$ make the agent more short-sighted, reinforcing preference for immediate rewards over delayed ones."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um agente segue uma trajetória finita $S_0 \\xrightarrow{A_0 / R_0 = 2} S_1 \\xrightarrow{A_1 / R_1 = 10} S_2 \\xrightarrow{A_2 / R_2 = 20} S_3$. Se o Discount Factor for $\\gamma = 0{,}8$, qual é o retorno descontado total $G = \\sum_{i=0}^{2} \\gamma^i R_i$ a partir de $S_0$?",
+        "en": "An agent follows a finite trajectory $S_0 \\xrightarrow{A_0 / R_0 = 2} S_1 \\xrightarrow{A_1 / R_1 = 10} S_2 \\xrightarrow{A_2 / R_2 = 20} S_3$. If the Discount Factor is $\\gamma = 0.8$, what is the total discounted return $G = \\sum_{i=0}^{2} \\gamma^i R_i$ from $S_0$?"
+      },
+      "options": {
+        "pt": [
+          "$25{,}6$, calculado multiplicando todas as recompensas por $\\gamma = 0{,}8$ sem expoentes.",
+          "$32{,}0$, correspondente à soma simples não descontada das três recompensas imediatas.",
+          "$18{,}0$, resultante de aplicar $\\gamma = 0{,}8$ ao termo $R_1$ e $\\gamma^2$ apenas se $R_2 > 25$.",
+          "$22{,}8$, obtido por $2 + 0{,}8 \\cdot 10 + 0{,}8^2 \\cdot 20 = 2 + 8 + 12{,}8$."
+        ],
+        "en": [
+          "$25.6$, computed by multiplying all three rewards by $\\gamma = 0.8$ without exponents.",
+          "$32.0$, corresponding to the unweighted undiscounted sum of the three immediate rewards.",
+          "$18.0$, obtained by discounting $R_1$ with $\\gamma = 0.8$ and dropping $R_2$ from the total.",
+          "$22.8$, obtained from $2 + 0.8 \\cdot 10 + 0.8^2 \\cdot 20 = 2 + 8 + 12.8$."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Aplicando diretamente a definição $G = R_0 + \\gamma^1 R_1 + \\gamma^2 R_2$ com $\\gamma = 0{,}8$: $\\gamma^0 R_0 = 1 \\cdot 2 = 2$, $\\gamma^1 R_1 = 0{,}8 \\cdot 10 = 8$, e $\\gamma^2 R_2 = 0{,}64 \\cdot 20 = 12{,}8$. Somando os três termos, obtém-se $2 + 8 + 12{,}8 = 22{,}8$.",
+        "en": "Applying the definition $G = R_0 + \\gamma^1 R_1 + \\gamma^2 R_2$ directly with $\\gamma = 0.8$: $\\gamma^0 R_0 = 1 \\cdot 2 = 2$, $\\gamma^1 R_1 = 0.8 \\cdot 10 = 8$, and $\\gamma^2 R_2 = 0.64 \\cdot 20 = 12.8$. Summing all three terms gives $2 + 8 + 12.8 = 22.8$."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explica de forma integrada o formalismo de Markov Decision Process (MDP) em Reinforcement Learning: (a) distingue State-Value Function $V(s)$ de Action-Value Function $Q(s, a)$; (b) contrasta Model-Free RL com Model-Based RL dando exemplos; e (c) explica o papel matemático do Discount Factor $\\gamma \\in [0, 1)$ na função de retorno acumulado.",
+        "en": "Explain the Markov Decision Process (MDP) formalism in Reinforcement Learning in an integrated manner: (a) distinguish the State-Value Function $V(s)$ from the Action-Value Function $Q(s, a)$; (b) contrast Model-Free RL with Model-Based RL with examples; and (c) explain the mathematical role of the Discount Factor $\\gamma \\in [0, 1)$ in the cumulative return formula."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **$V(s)$ vs $Q(s, a)$:**\n   - A **State-Value Function $V(s)$** indica o retorno esperado se o agente começar no estado $s$ e seguir uma política $\\pi$ (por exemplo, estimar a probabilidade de vitória no xadrez a partir da configuração atual do tabuleiro).\n   - A **Action-Value Function $Q(s, a)$** (Q-value) quantifica o retorno esperado de executar a ação específica $a$ no estado $s$ e continuar depois segundo $\\pi$ (permitindo comparar diretamente jogadas candidatas em $s$).\n2. **Model-Free vs Model-Based RL:**\n   - **Model-Free RL** (ex.: Q-Learning em videojogos) aprende políticas ou funções de valor diretamente a partir das transições e recompensas observadas na experiência, sem construir um modelo explícito da dinâmica do ambiente.\n   - **Model-Based RL** (ex.: navegação autónoma de drones) aprende primeiro um modelo das transições/dinâmica do ambiente e usa esse modelo para simular e planear ações futuras.\n3. **Papel matemático do Discount Factor $\\gamma$:**\n   - O agente procura uma política $\\pi: S \\to A$ que maximize $G = \\sum_{i=0}^{n} \\gamma^i R_i = R_0 + \\gamma R_1 + \\gamma^2 R_2 + \\dots$, com $0 \\le \\gamma < 1$.\n   - Como $\\gamma^i$ decai exponencialmente com o atraso $i$, o parâmetro $\\gamma$ incentiva o agente a preferir recompensas imediatas relativamente a recompensas atrasadas e garante ponderação finita em horizontes longos.",
+        "en": "**Model answer and grading criteria:**\n1. **$V(s)$ vs $Q(s, a)$:**\n   - The **State-Value Function $V(s)$** gives the expected return when starting in state $s$ and following policy $\\pi$ (e.g., expected winning chance in chess given the current board).\n   - The **Action-Value Function $Q(s, a)$** (Q-value) quantifies the expected return of taking action $a$ in state $s$ and subsequently following $\\pi$ (enabling comparison across candidate moves in state $s$).\n2. **Model-Free vs Model-Based RL:**\n   - **Model-Free RL** (e.g., Q-Learning in video games) learns policies or value functions directly from observed transitions and rewards without learning a dynamics model.\n   - **Model-Based RL** (e.g., drone navigation) first learns a model of the environment's dynamics and uses it to simulate and plan future actions.\n3. **Mathematical role of Discount Factor $\\gamma$:**\n   - The agent seeks a policy $\\pi: S \\to A$ maximising $G = \\sum_{i=0}^{n} \\gamma^i R_i = R_0 + \\gamma R_1 + \\gamma^2 R_2 + \\dots$, where $0 \\le \\gamma < 1$.\n   - Because $\\gamma^i$ decays exponentially with delay $i$, $\\gamma$ encourages the agent to value immediate rewards higher than delayed ones while keeping long-horizon sums bounded."
+      },
+      "explanation": {
+        "pt": "A distinção entre $V(s)$ e $Q(s, a)$, aliada ao uso de modelos da dinâmica e à ponderação exponencial $\\gamma^i$, constitui a base matemática sobre a qual operam algoritmos tabulares como Q-Learning e SARSA.",
+        "en": "Distinguishing $V(s)$ from $Q(s, a)$, together with dynamics modelling and exponential weighting $\\gamma^i$, forms the mathematical foundation on which tabular algorithms such as Q-Learning and SARSA operate."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considera o dilema clássico Exploration vs Exploitation em Reinforcement Learning. O que acontece quando um agente escolhe uma ação *greedy* em oposição a uma ação *non-greedy*?",
+        "en": "Consider the classic Exploration vs Exploitation trade-off in Reinforcement Learning. What happens when an agent selects a greedy action as opposed to a non-greedy action?"
+      },
+      "options": {
+        "pt": [
+          "A ação greedy recolhe mais informação sobre estados por visitar, enquanto a non-greedy garante sempre a recompensa global ótima.",
+          "A ação greedy elimina a necessidade de manter estimativas de valor, enquanto a non-greedy congela os valores da Q-table.",
+          "A ação greedy explora (exploits) o conhecimento atual para maximizar a recompensa estimada; a non-greedy explora (explores) para melhorar as estimativas alternativas.",
+          "A ação greedy corresponde a alterar aleatoriamente a política a cada passo; a non-greedy consiste em repetir a primeira recompensa encontrada."
+        ],
+        "en": [
+          "The greedy action gathers more information about unvisited states, whereas the non-greedy action always guarantees the global optimum.",
+          "The greedy action removes the need to store value estimates, whereas the non-greedy action freezes all entries in the Q-table.",
+          "The greedy action exploits current knowledge to maximise estimated reward; the non-greedy action explores to improve estimates of other actions.",
+          "The greedy action corresponds to randomly altering the policy at every step; the non-greedy action repeats the very first reward found."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Existe um compromisso permanente: o agente deve preferir ações que já sabe serem eficazes (**Exploitation**, selecionando a ação *greedy* com maior valor estimado), mas para descobrir ações potencialmente ainda mais recompensadoras — evitando ficar preso a uma recompensa pequena encontrada cedo — precisa de experimentar ações ainda pouco testadas (**Exploration**, escolhendo ações *non-greedy* para refinar os seus valores estimados).",
+        "en": "There is a fundamental trade-off: the agent should favour actions already known to be effective (**Exploitation**, picking the *greedy* action with highest estimated value), yet to discover potentially far greater rewards — rather than stopping early at the first modest reward — it must try previously under-sampled actions (**Exploration**, selecting *non-greedy* actions to improve their value estimates)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque é que uma estratégia de seleção puramente Greedy pode falhar num ambiente desconhecido, e de que modo a estratégia $\\varepsilon$-greedy resolve essa limitação?",
+        "en": "Why can a purely Greedy action selection strategy fail in an unknown environment, and how does the $\\varepsilon$-greedy strategy overcome this limitation?"
+      },
+      "options": {
+        "pt": [
+          "A estratégia Greedy pode ficar presa num ótimo local ao ignorar ações melhores; a $\\varepsilon$-greedy reserva uma pequena probabilidade $\\varepsilon$ para escolher ações uniformemente ao acaso.",
+          "A estratégia Greedy altera a taxa de desconto $\\gamma$ em cada iteração; a $\\varepsilon$-greedy fixa $\\gamma = 1$ para atribuir peso idêntico a todas as recompensas futuras.",
+          "A estratégia Greedy obriga o agente a visitar todos os estados por ordem sequencial; a $\\varepsilon$-greedy escolhe sempre a ação de menor valor estimado com probabilidade $1 - \\varepsilon$.",
+          "A estratégia Greedy falha porque zera a Q-table após cada episódio; a $\\varepsilon$-greedy evita o problema conservando apenas a última recompensa imediata observada."
+        ],
+        "en": [
+          "Greedy selection can get trapped in a local optimum by overlooking better actions; $\\varepsilon$-greedy gives a small probability $\\varepsilon$ of choosing actions uniformly at random.",
+          "Greedy selection alters the discount factor $\\gamma$ at every iteration; $\\varepsilon$-greedy locks $\\gamma = 1$ so every future reward carries identical weight.",
+          "Greedy selection forces the agent to visit every state sequentially; $\\varepsilon$-greedy always picks the lowest-valued action with probability $1 - \\varepsilon$.",
+          "Greedy selection fails because it resets the Q-table after every episode; $\\varepsilon$-greedy avoids this by keeping only the latest immediate reward observed."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Uma política puramente **Greedy** explora apenas a ação com maior retorno estimado na Q-table atual, arriscando ignorar ações alternativas que levariam a recompensas superiores (ficando presa num **ótimo local**). A estratégia **$\\varepsilon$-greedy** equilibra *exploration* e *exploitation*: com probabilidade $\\varepsilon$ seleciona uma ação possível **uniformemente e ao acaso** (explorando), enquanto com a probabilidade complementar ($1 - \\varepsilon$) escolhe a melhor ação estimada na Q-table.",
+        "en": "A purely **Greedy** strategy always exploits the action with the highest current Q-table estimate, risking overlooking superior unvisited actions (getting stuck in a **local optimum**). The **$\\varepsilon$-greedy** strategy balances exploration and exploitation: with small probability $\\varepsilon$ it chooses among possible actions **uniformly at random**, while otherwise ($1 - \\varepsilon$) it exploits the highest-valued action."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Nos algoritmos Q-Learning e SARSA, o parâmetro $\\alpha$ (Learning Rate) define a probabilidade de o agente executar uma ação exploratória aleatória, enquanto $\\varepsilon$ controla a velocidade com que novas observações substituem as estimativas antigas na Q-table.",
+        "en": "In both Q-Learning and SARSA, the parameter $\\alpha$ (Learning Rate) defines the probability that the agent executes a random exploratory action, whereas $\\varepsilon$ controls how fast new observations overwrite old estimates in the Q-table."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Os papéis estão trocados no enunciado: **$\\varepsilon$ (epsilon)** é a probabilidade de o agente escolher um passo de exploração (*exploration*); **$\\alpha$ (learning rate)** é a taxa à qual o agente aprende com novas observações (quanto da diferença temporal entre o alvo e a estimativa atual é incorporado em $Q(s_t, a_t)$); e **$\\gamma$ (discount factor)** controla quanto as recompensas futuras são descontadas face às recompensas imediatas.",
+        "en": "**False.** The roles are swapped in the statement: **$\\varepsilon$ (epsilon)** is the probability of taking a random exploration step; **$\\alpha$ (learning rate)** is the rate at which the agent learns from new observations when updating $Q(s_t, a_t)$; and **$\\gamma$ (discount factor)** determines how heavily future rewards are discounted compared with immediate rewards."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na regra de atualização por diferenças temporais de Q-Learning ou SARSA, qual é o impacto direto de fixar a Learning Rate em $\\alpha = 0$ versus $\\alpha = 1$?",
+        "en": "In the temporal-difference update rule of Q-Learning or SARSA, what is the direct impact of setting the Learning Rate to $\\alpha = 0$ versus $\\alpha = 1$?"
+      },
+      "options": {
+        "pt": [
+          "Com $\\alpha = 0$, o agente só atualiza o estado terminal; com $\\alpha = 1$, o agente passa a escolher todas as ações de forma puramente aleatória.",
+          "Com $\\alpha = 0$, o fator $\\gamma$ é multiplicado por zero; com $\\alpha = 1$, todas as recompensas futuras deixam de ser descontadas ao longo do episódio.",
+          "Com $\\alpha = 0$, o agente escolhe sempre a política greedy; com $\\alpha = 1$, o agente transforma-se automaticamente num algoritmo Model-Based.",
+          "Com $\\alpha = 0$, a Q-table nunca incorpora novas observações; com $\\alpha = 1$, a nova estimativa substitui integralmente o valor antigo $Q(s_t, a_t)$."
+        ],
+        "en": [
+          "With $\\alpha = 0$, the agent updates only the terminal state; with $\\alpha = 1$, the agent begins selecting every action purely at random.",
+          "With $\\alpha = 0$, the discount factor $\\gamma$ is forced to zero; with $\\alpha = 1$, all future rewards stop being discounted across the episode.",
+          "With $\\alpha = 0$, the agent always follows a greedy policy; with $\\alpha = 1$, the agent automatically becomes a Model-Based planner.",
+          "With $\\alpha = 0$, the Q-table never incorporates new observations; with $\\alpha = 1$, the new target estimate completely replaces the old $Q(s_t, a_t)$."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na equação $Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha [\\text{Alvo} - Q(s_t, a_t)]$: quando $\\alpha = 0$, o termo de correção é anulado e $Q(s_t, a_t)$ permanece inalterado (o agente não aprende nada com novas transições). Quando $\\alpha = 1$, os termos $Q(s_t, a_t)$ cancelam-se algebricamente ($Q - Q = 0$), ficando $Q(s_t, a_t) \\leftarrow \\text{Alvo}$, como sucede em ambientes determinísticos onde a estimativa anterior é totalmente substituída pela nova.",
+        "en": "In $Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha [\\text{Target} - Q(s_t, a_t)]$: when $\\alpha = 0$, the correction term vanishes so $Q(s_t, a_t)$ never changes (zero learning from new observations). When $\\alpha = 1$, the old estimate cancels out ($Q - Q = 0$), leaving $Q(s_t, a_t) \\leftarrow \\text{Target}$, completely overwriting the prior value—standard in deterministic tabular examples."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considera a estrutura da Q-Table e a equação de atualização do Q-Learning:\n\n$$Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha \\left[ r_{t+1} + \\gamma \\max_a Q(s_{t+1}, a) - Q(s_t, a_t) \\right]$$\n\nO que representa cada entrada da Q-table e qual o significado do termo $r_{t+1} + \\gamma \\max_a Q(s_{t+1}, a)$?",
+        "en": "Consider the structure of a Q-Table and the Q-Learning update equation:\n\n$$Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha \\left[ r_{t+1} + \\gamma \\max_a Q(s_{t+1}, a) - Q(s_t, a_t) \\right]$$\n\nWhat does each entry in the Q-table store, and what does the term $r_{t+1} + \\gamma \\max_a Q(s_{t+1}, a)$ represent?"
+      },
+      "options": {
+        "pt": [
+          "Cada entrada armazena a frequência de visita ao estado $s$; o termo representa a média aritmética de todas as recompensas desde $t = 0$.",
+          "Cada entrada armazena o Q-value de um par $(s, a)$; o termo combina a recompensa imediata $r_{t+1}$ com o valor máximo descontado do próximo estado $s_{t+1}$.",
+          "Cada entrada armazena a probabilidade de transição $P(s_{t+1} \\mid s_t)$; o termo mede a entropia da distribuição de ações disponíveis em $s_{t+1}$.",
+          "Cada entrada armazena o custo acumulado da política $\\pi$; o termo representa exclusivamente a penalização máxima aplicada quando o agente explora."
+        ],
+        "en": [
+          "Each entry stores the visit count of state $s$; the term represents the arithmetic mean of all rewards collected since $t = 0$.",
+          "Each entry stores the Q-value of a $(s, a)$ pair; the term combines immediate reward $r_{t+1}$ with the discounted maximum Q-value from next state $s_{t+1}$.",
+          "Each entry stores the transition probability $P(s_{t+1} \\mid s_t)$; the term measures the entropy of the action distribution available in $s_{t+1}$.",
+          "Each entry stores the cumulative cost of policy $\\pi$; the term represents solely the worst penalty incurred whenever the agent explores."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A **Q-Table** armazena um valor estimado (**Q-value**) para cada par **(estado, ação)** baseado em recompensas anteriormente observadas. Na atualização de Q-Learning, o valor-alvo soma a recompensa imediata recebida $r_{t+1}$ ao melhor retorno futuro descontado alcançável a partir do estado seguinte $s_{t+1}$, isto é, $\\gamma \\max_a Q(s_{t+1}, a)$; a diferença entre esse alvo e a estimativa atual $Q(s_t, a_t)$ é ponderada por $\\alpha$.",
+        "en": "The **Q-Table** stores an estimated **Q-value** for each **(state, action)** pair based on previously experienced rewards. In the Q-Learning update, the target adds the immediate reward $r_{t+1}$ to the best discounted future value attainable from the next state $s_{t+1}$, namely $\\gamma \\max_a Q(s_{t+1}, a)$; the difference between this target and the current $Q(s_t, a_t)$ is scaled by $\\alpha$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque é que o algoritmo Q-Learning é classificado como um algoritmo de aprendizagem **Off-Policy**?",
+        "en": "Why is the Q-Learning algorithm classified as an **Off-Policy** learning algorithm?"
+      },
+      "options": {
+        "pt": [
+          "Porque não utiliza qualquer tabela de valores, aproximando diretamente a política através de uma rede neuronal profunda desde o início.",
+          "Porque só atualiza os Q-values depois de terminar todos os episódios de treino e desativar completamente a exploração $\\varepsilon$-greedy.",
+          "Porque atualiza $Q(s_t, a_t)$ usando $\\max_a Q(s_{t+1}, a)$ sobre todas as ações possíveis, independentemente da ação que a política de comportamento executará depois.",
+          "Porque obriga o agente a seguir sempre a ação escolhida aleatoriamente em $s_{t+1}$ para calcular a atualização da estimativa anterior."
+        ],
+        "en": [
+          "Because it avoids storing any value table, directly approximating the policy via a deep neural network from the very first step.",
+          "Because it updates Q-values only after all training episodes finish and $\\varepsilon$-greedy exploration has been completely disabled.",
+          "Because it updates $Q(s_t, a_t)$ using $\\max_a Q(s_{t+1}, a)$ over all possible actions, regardless of which action the behaviour policy executes next.",
+          "Because it forces the agent to use the next randomly sampled action in $s_{t+1}$ when computing the update for the preceding transition."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O Q-Learning é **off-policy** (aprendiz *greedy*) porque a política alvo avaliada na atualização assume o máximo possível no próximo estado — $\\max_a Q(s_{t+1}, a)$ — sem depender da ação efetivamente escolhida em seguida pela política de comportamento (por exemplo, uma ação exploratória $\\varepsilon$-greedy). Assim, a ação utilizada para calcular o máximo na atualização **não** é necessariamente a ação executada no passo seguinte.",
+        "en": "Q-Learning is **off-policy** (a greedy learner) because the target policy evaluated inside the update assumes the maximum across all actions in the next state — $\\max_a Q(s_{t+1}, a)$ — independently of whichever action the behaviour policy (e.g., $\\varepsilon$-greedy) actually executes next. Thus, the action backing up the Q-value need not be the one taken next."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considera o problema clássico das 5 salas interiores (`0` a `4`) e área exterior (`5` = *Goal State*), com portas bidirecionais representadas pelo grafo e pela matriz de recompensas $R$ ($6 \\times 6$, linhas = estado atual, colunas = ação / próximo estado):\n\n```mermaid\nflowchart LR\n    0 <-->|\"0\"| 4\n    4 <-->|\"0\"| 3\n    3 <-->|\"0\"| 2\n    3 <-->|\"0\"| 1\n    1 -->|\"100\"| 5((\"5: Goal\"))\n    5 -->|\"0\"| 1\n    4 -->|\"100\"| 5\n    5 -->|\"0\"| 4\n    5 -->|\"100\"| 5\n```\n\n```text\nR (linhas = Estado 0..5, colunas = Ação 0..5):\n0: [-1, -1, -1, -1,  0, -1]\n1: [-1, -1, -1,  0, -1, 100]\n2: [-1, -1, -1,  0, -1, -1]\n3: [-1,  0,  0, -1,  0, -1]\n4: [ 0, -1, -1,  0, -1, 100]\n5: [-1,  0, -1, -1,  0, 100]\n```",
+        "en": "Consider the classic 5-room (`0` to `4`) plus outside (`5` = *Goal State*) environment with two-way doors shown in the graph and Reward matrix $R$ ($6 \\times 6$, rows = current state, columns = action / next state):\n\n```mermaid\nflowchart LR\n    0 <-->|\"0\"| 4\n    4 <-->|\"0\"| 3\n    3 <-->|\"0\"| 2\n    3 <-->|\"0\"| 1\n    1 -->|\"100\"| 5((\"5: Goal\"))\n    5 -->|\"0\"| 1\n    4 -->|\"100\"| 5\n    5 -->|\"0\"| 4\n    5 -->|\"100\"| 5\n```\n\n```text\nR (rows = State 0..5, columns = Action 0..5):\n0: [-1, -1, -1, -1,  0, -1]\n1: [-1, -1, -1,  0, -1, 100]\n2: [-1, -1, -1,  0, -1, -1]\n3: [-1,  0,  0, -1,  0, -1]\n4: [ 0, -1, -1,  0, -1, 100]\n5: [-1,  0, -1, -1,  0, 100]\n```"
+      },
+      "question": {
+        "pt": "Na matriz de recompensas $R$, o que significam os valores `-1`, `0` e `100`, e a partir de que salas existe ligação direta válida ao objetivo `5`?",
+        "en": "In the Reward matrix $R$, what do the entries `-1`, `0`, and `100` represent, and from which rooms is there a direct valid transition to the goal `5`?"
+      },
+      "options": {
+        "pt": [
+          "`-1` indica retorno neutro, `0` indica parede intransponível e `100` indica estado inicial; apenas as salas `0` e `2` ligam diretamente a `5`.",
+          "`-1` penaliza portas interiores, `0` representa ligação direta ao exterior e `100` proíbe a transição; todas as salas ligam diretamente a `5`.",
+          "`-1` indica ligação proibida, `0` representa uma porta interna normal e `100` indica saída ao objetivo; apenas a sala `3` liga diretamente a `5`.",
+          "`-1` indica ausência de ligação entre nós, `0` indica porta interior e `100` indica acesso direto ao exterior `5`; apenas `1`, `4` e o self-loop `5` têm `100`."
+        ],
+        "en": [
+          "`-1` means neutral return, `0` means an impassable wall, and `100` means starting room; only rooms `0` and `2` connect directly to `5`.",
+          "`-1` penalises indoor doors, `0` marks direct outdoor exits, and `100` forbids movement; every single room connects directly to `5`.",
+          "`-1` means forbidden link, `0` means a standard indoor door, and `100` means goal exit; only room `3` connects directly to `5`.",
+          "`-1` means no link exists between nodes, `0` means an indoor door, and `100` means direct access to outside `5`; only `1`, `4`, and self-loop `5` have `100`."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na matriz $R$, os valores `-1` representam valores nulos onde **não existe porta/ligação** entre os nós; o valor `0` assinala portas válidas entre salas interiores (ou regresso do exterior `5` para `1` ou `4`); e o valor `100` marca transições que ligam diretamente ao **estado objetivo `5`** (*Goal State*), o que ocorre exclusivamente em $R(1, 5) = 100$, $R(4, 5) = 100$ e no *self-loop* $R(5, 5) = 100$.",
+        "en": "In matrix $R$, `-1` entries represent null values where **no link/door exists** between nodes; `0` marks valid doors between indoor rooms (or returning indoors from `5` to `1` or `4`); and `100` marks transitions leading directly to the **goal state `5`**, occurring strictly at $R(1, 5) = 100$, $R(4, 5) = 100$, and the self-loop $R(5, 5) = 100$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No problema das 5 salas (`0..5`), inicializa-se a Q-table $Q$ inteiramente a zeros e fixam-se $\\gamma = 0{,}8$ e $\\alpha = 1$. No **Episódio 1**, o agente começa aleatoriamente na **Sala `1`** (ações válidas: `3` ou `5`) e escolhe ir para **`5`**. Qual é a única entrada atualizada em $Q$ e com que valor?",
+        "en": "In the 5-room (`0..5`) problem, the Q-table $Q$ is initialised to all zeros with $\\gamma = 0.8$ and $\\alpha = 1$. In **Episode 1**, the agent starts randomly in **Room `1`** (valid actions: `3` or `5`) and selects action **`5`**. Which single entry in $Q$ is updated and to what value?"
+      },
+      "options": {
+        "pt": [
+          "Atualiza-se $Q(1, 5) = 100$, porque $R(1, 5) + 0{,}8 \\cdot \\max[Q(5, 1), Q(5, 4), Q(5, 5)] = 100 + 0{,}8 \\cdot 0 = 100$, encerrando o episódio no objetivo `5`.",
+          "Atualiza-se $Q(2, 5) = 100$, porque o índice das salas se desloca para a linha seguinte sempre que o agente atinge o estado objetivo `5`.",
+          "Atualiza-se $Q(1, 5) = 80$, porque a recompensa $R(1, 5) = 100$ é multiplicada imediatamente pelo fator de desconto $\\gamma = 0{,}8$ na entrada do objetivo.",
+          "Atualiza-se $Q(5, 1) = 100$, porque a equação de Q-Learning atribui a recompensa da chegada à linha do estado destino `5` em vez da origem `1`."
+        ],
+        "en": [
+          "$Q(1, 5) = 100$ is updated, because $R(1, 5) + 0.8 \\cdot \\max[Q(5, 1), Q(5, 4), Q(5, 5)] = 100 + 0.8 \\cdot 0 = 100$, ending the episode at goal `5`.",
+          "$Q(2, 5) = 100$ is updated, because row indexing shifts down by one whenever the agent completes an episode at goal state `5`.",
+          "$Q(1, 5) = 80$ is updated, because the immediate reward $R(1, 5) = 100$ is multiplied directly by discount factor $\\gamma = 0.8$ on reaching the goal.",
+          "$Q(5, 1) = 100$ is updated, because the Q-Learning update assigns arrival reward to the destination row `5` rather than origin state `1`."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A atualização recai sempre sobre a linha do **estado atual `1`** e a coluna da **ação `5`**: $Q(1, 5) = R(1, 5) + \\gamma \\max_a Q(5, a)$. Como $R(1, 5) = 100$ e toda a matriz $Q$ está inicializada a `0`, $\\max[Q(5, 1), Q(5, 4), Q(5, 5)] = 0$, resultando em $Q(1, 5) = 100$. Ao alcançar o estado objetivo `5`, o Episódio 1 termina com apenas esta célula alterada.",
+        "en": "The update always targets the row of **current state `1`** and column of **action `5`**: $Q(1, 5) = R(1, 5) + \\gamma \\max_a Q(5, a)$. Since $R(1, 5) = 100$ and all entries of $Q$ start at `0`, $\\max[Q(5, 1), Q(5, 4), Q(5, 5)] = 0$, giving $Q(1, 5) = 100$. Reaching goal state `5` ends Episode 1 with only this single cell modified."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Continuando o exemplo das 5 salas ($\\gamma = 0{,}8$, $\\alpha = 1$, com $Q(1, 5) = 100$ e todas as restantes entradas a `0`), inicia-se o **Episódio 2** no estado **`3`**. O agente tem três ações possíveis (`1`, `2`, `4`) e escolhe ir para o estado **`1`**. Qual é o valor calculado para $Q(3, 1)$?",
+        "en": "Continuing the 5-room example ($\\gamma = 0.8$, $\\alpha = 1$, with $Q(1, 5) = 100$ and all other entries equal to `0`), **Episode 2** begins in state **`3`**. The agent has three possible actions (`1`, `2`, `4`) and chooses to move to state **`1`**. What value is computed for $Q(3, 1)$?"
+      },
+      "options": {
+        "pt": [
+          "$Q(3, 1) = 0$, porque a recompensa imediata da porta interior entre as salas `3` e `1` vale $R(3, 1) = 0$ e o episódio ainda não terminou.",
+          "$Q(3, 1) = 100$, porque o máximo no estado seguinte `1` é transferido diretamente sem multiplicação pelo fator de desconto $\\gamma$.",
+          "$Q(3, 1) = 80$, porque $R(3, 1) + 0{,}8 \\cdot \\max[Q(1, 3), Q(1, 5)] = 0 + 0{,}8 \\cdot \\max(0, 100) = 80$.",
+          "$Q(3, 1) = 64$, porque a transição do estado `3` para `1` requer aplicar $\\gamma^2 = 0{,}64$ sobre o valor $Q(1, 5) = 100$."
+        ],
+        "en": [
+          "$Q(3, 1) = 0$, because the immediate indoor-door reward between rooms `3` and `1` is $R(3, 1) = 0$ and the episode has not ended.",
+          "$Q(3, 1) = 100$, because the maximum Q-value at next state `1` is copied directly without being multiplied by discount factor $\\gamma$.",
+          "$Q(3, 1) = 80$, because $R(3, 1) + 0.8 \\cdot \\max[Q(1, 3), Q(1, 5)] = 0 + 0.8 \\cdot \\max(0, 100) = 80$.",
+          "$Q(3, 1) = 64$, because transitioning from state `3` to `1` requires applying $\\gamma^2 = 0.64$ to the value $Q(1, 5) = 100$."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Apesar de a recompensa imediata da transição $3 \\to 1$ ser nula ($R(3, 1) = 0$), o Q-Learning propaga o valor futuro do estado seguinte `1`. Em `1`, as ações válidas são `3` ($Q(1,3)=0$) e `5` ($Q(1,5)=100$). Logo: $Q(3, 1) = 0 + 0{,}8 \\cdot \\max(0, 100) = 80$. Este mecanismo demonstra como recompensas atrasadas retropropagam para estados mais distantes do objetivo.",
+        "en": "Even though the immediate reward of transitioning $3 \\to 1$ is zero ($R(3, 1) = 0$), Q-Learning propagates future value from next state `1`. In state `1`, valid actions are `3` ($Q(1,3)=0$) and `5` ($Q(1,5)=100$). Hence $Q(3, 1) = 0 + 0.8 \\cdot \\max(0, 100) = 80$, showing how delayed rewards propagate backward to earlier states."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Com $\\gamma = 0{,}8$ e após múltiplos episódios no problema das 5 salas, o estado objetivo tem *self-loop* $R(5, 5) = 100$ e a linha `3` da Q-table converge para `[0, 400, 256, 0, 400, 0]`. Que valores assumem $Q(5, 5)$ e $Q(2, 3)$ na Q-table convergida?",
+        "en": "With $\\gamma = 0.8$ and after many episodes in the 5-room problem, the goal state has self-loop $R(5, 5) = 100$ and row `3` of the Q-table converges to `[0, 400, 256, 0, 400, 0]`. What values do $Q(5, 5)$ and $Q(2, 3)$ take in the converged Q-table?"
+      },
+      "options": {
+        "pt": [
+          "$Q(5, 5) = 100$ e $Q(2, 3) = 400$, porque o self-loop no objetivo para de acumular desconto e $Q(2, 3)$ iguala o máximo da sala `3`.",
+          "$Q(5, 5) = 500$ e $Q(2, 3) = 320$, pois $Q(5, 5) = 100 + 0{,}8 \\cdot 500 = 500$ e $Q(2, 3) = 0 + 0{,}8 \\cdot \\max(400, 256, 400) = 320$.",
+          "$Q(5, 5) = 500$ e $Q(2, 3) = 256$, pois $Q(2, 3)$ aplica dois passos de desconto ($0{,}8^2$) diretamente sobre o valor $400$ da sala `3`.",
+          "$Q(5, 5) = 400$ e $Q(2, 3) = 204{,}8$, porque o retorno descontado do self-loop multiplica a recompensa $100$ por $4$ e desconta $256$ por $0{,}8$."
+        ],
+        "en": [
+          "$Q(5, 5) = 100$ and $Q(2, 3) = 400$, because the goal self-loop stops accumulating discount and $Q(2, 3)$ copies room `3`'s maximum.",
+          "$Q(5, 5) = 500$ and $Q(2, 3) = 320$, since $Q(5, 5) = 100 + 0.8 \\cdot 500 = 500$ and $Q(2, 3) = 0 + 0.8 \\cdot \\max(400, 256, 400) = 320$.",
+          "$Q(5, 5) = 500$ and $Q(2, 3) = 256$, because $Q(2, 3)$ applies two discount steps ($0.8^2$) directly onto room `3`'s value of $400$.",
+          "$Q(5, 5) = 400$ and $Q(2, 3) = 204.8$, because the self-loop discounted sum scales reward $100$ by $4$ and discounts $256$ by $0.8$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "No ponto fixo da equação de Bellman para $\\gamma = 0{,}8$: como o agente pode permanecer no objetivo `5` recebendo `100` a cada passo, $Q(5, 5) = 100 + 0{,}8 \\cdot Q(5, 5) \\implies 0{,}2 \\cdot Q(5, 5) = 100 \\implies Q(5, 5) = 500$. A partir daí propagam-se os valores: $Q(1, 5) = Q(4, 5) = 500$, $Q(3, 1) = Q(3, 4) = 0{,}8 \\cdot 500 = 400$, e finalmente $Q(2, 3) = 0 + 0{,}8 \\cdot \\max(400, 256, 400) = 320$.",
+        "en": "At the fixed point with $\\gamma = 0.8$: since the agent can stay in goal `5` earning `100` per step, $Q(5, 5) = 100 + 0.8 \\cdot Q(5, 5) \\implies 0.2 \\cdot Q(5, 5) = 100 \\implies Q(5, 5) = 500$. Values then propagate back: $Q(1, 5) = Q(4, 5) = 500$, $Q(3, 1) = Q(3, 4) = 0.8 \\cdot 500 = 400$, and hence $Q(2, 3) = 0 + 0.8 \\cdot \\max(400, 256, 400) = 320$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Após convergência completa no problema das 5 salas (`0..5`, $\\gamma = 0{,}8$), a Q-table obtida é:\n\n```text\nQ convergida (máximo = 500):\n0: [  0,   0,   0,   0, 400,   0]\n1: [  0,   0,   0, 320,   0, 500]\n2: [  0,   0,   0, 320,   0,   0]\n3: [  0, 400, 256,   0, 400,   0]\n4: [320,   0,   0, 320,   0, 500]\n5: [  0, 400,   0,   0, 400, 500]\n```",
+        "en": "After full convergence on the 5-room (`0..5`, $\\gamma = 0.8$) problem, the resulting Q-table is:\n\n```text\nConverged Q (max = 500):\n0: [  0,   0,   0,   0, 400,   0]\n1: [  0,   0,   0, 320,   0, 500]\n2: [  0,   0,   0, 320,   0,   0]\n3: [  0, 400, 256,   0, 400,   0]\n4: [320,   0,   0, 320,   0, 500]\n5: [  0, 400,   0,   0, 400, 500]\n```"
+      },
+      "question": {
+        "pt": "Ao normalizar a Q-table dividindo as entradas não nulas pelo máximo (`500`) para obter percentagens, quais são os valores normalizados de `(400, 320, 256)` e que caminhos ótimos existem a partir do estado inicial `2`?",
+        "en": "When normalising the Q-table by dividing non-zero entries by the maximum (`500`) to obtain percentages, what are the normalised values of `(400, 320, 256)` and which optimal paths exist from initial state `2`?"
+      },
+      "options": {
+        "pt": [
+          "Valores normalizados `(80, 64, 51)`; o único caminho ótimo a partir de `2` é `2 -> 3 -> 2 -> 3 -> 1 -> 5`.",
+          "Valores normalizados `(80, 64, 51)`; os caminhos ótimos a partir de `2` são `2 -> 3 -> 4 -> 0 -> 4 -> 5` ou `2 -> 3 -> 1 -> 3 -> 4 -> 5`.",
+          "Valores normalizados `(40, 32, 26)`; os caminhos ótimos a partir de `2` passam obrigatoriamente pela sala `0` antes de sair para `5`.",
+          "Valores normalizados `(80, 64, 51)`; a partir de `2` segue-se `2 -> 3`, havendo empate ótimo em `3` para `2 -> 3 -> 1 -> 5` ou `2 -> 3 -> 4 -> 5`."
+        ],
+        "en": [
+          "Normalised values `(80, 64, 51)`; the single optimal path from `2` is `2 -> 3 -> 2 -> 3 -> 1 -> 5`.",
+          "Normalised values `(80, 64, 51)`; the optimal paths from `2` are `2 -> 3 -> 4 -> 0 -> 4 -> 5` or `2 -> 3 -> 1 -> 3 -> 4 -> 5`.",
+          "Normalised values `(40, 32, 26)`; the optimal paths from `2` must pass through room `0` before reaching exit `5`.",
+          "Normalised values `(80, 64, 51)`; from `2` the agent goes `2 -> 3`, with an optimal tie at `3` yielding `2 -> 3 -> 1 -> 5` or `2 -> 3 -> 4 -> 5`."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Dividindo todas as entradas não nulas por `500` (e expressando em percentagem inteira): $500/500 = 100\\%$, $400/500 = 80\\%$, $320/500 = 64\\%$ e $256/500 = 51{,}2\\% \\approx 51\\%$. Seguindo o maior valor em cada estado a partir de `2`: em `2`, a melhor ação vai para `3` (`64%`); em `3`, há duas ações empatadas no máximo (`80%`): ir para `1` ou para `4` (evitando regressar a `2`, que vale apenas `51%`); de `1` ou `4`, o máximo (`100%`) conduz diretamente ao objetivo `5`. Logo os caminhos ótimos são **`2 -> 3 -> 1 -> 5`** e **`2 -> 3 -> 4 -> 5`**.",
+        "en": "Dividing all non-zero entries by `500` as integer percentages gives: $500/500 = 100\\%$, $400/500 = 80\\%$, $320/500 = 64\\%$, and $256/500 = 51.2\\% \\approx 51\\%$. Tracing highest Q-values greedily from `2`: state `2` moves to `3` (`64%`); state `3` ties at `80%` between `1` and `4` (avoiding backtracking to `2` at `51%`); from `1` or `4`, the maximum (`100%`) goes directly to goal `5`. Thus the optimal sequences are **`2 -> 3 -> 1 -> 5`** and **`2 -> 3 -> 4 -> 5`**."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Descreve o algoritmo Q-Learning aplicado ao problema das 5 salas + exterior (`0..5`) com $\\gamma = 0{,}8$ e $\\alpha = 1$: (a) explica a estrutura da matriz de recompensas $R$ (`-1`, `0`, `100`) e a inicialização de $Q$; (b) mostra os cálculos passo a passo do Episódio 1 (`1 -> 5`) e do Episódio 2 (`3 -> 1`); e (c) explica como a convergência (`máximo = 500`) e a normalização permitem extrair o caminho ótimo a partir do estado `2`.",
+        "en": "Describe the Q-Learning algorithm applied to the 5-room + outside (`0..5`) problem with $\\gamma = 0.8$ and $\\alpha = 1$: (a) explain the structure of the Reward matrix $R$ (`-1`, `0`, `100`) and Q-table initialisation; (b) show the step-by-step calculations for Episode 1 (`1 -> 5`) and Episode 2 (`3 -> 1`); and (c) explain how convergence (`max = 500`) and normalisation allow extracting the optimal path from state `2`."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Configuração e inicialização:**\n   - Define-se $\\gamma = 0{,}8$ e constrói-se a matriz de recompensas $R$ ($6 \\times 6$): `-1` indica ausência de ligação, `0` representa portas válidas entre salas (ou saída de `5` para `1`/`4`), e `100` assinala ligações diretas ao objetivo `5` ($R(1,5)=100$, $R(4,5)=100$, $R(5,5)=100$). A Q-table $Q$ ($6 \\times 6$) inicia toda a `0`.\n2. **Episódio 1 (`1 -> 5`) e Episódio 2 (`3 -> 1`):**\n   - **Episódio 1:** Partindo do estado `1` (ações possíveis: `3`, `5`), escolhe-se `5`: $Q(1, 5) = R(1, 5) + 0{,}8 \\cdot \\max[Q(5, 1), Q(5, 4), Q(5, 5)] = 100 + 0{,}8 \\cdot 0 = 100$. Atingido `5`, o episódio termina.\n   - **Episódio 2:** Partindo de `3` (ações: `1`, `2`, `4`), escolhe-se `1`. No estado seguinte `1` (ações: `3`, `5`), usa-se a Q-table atualizada ($Q(1,3)=0, Q(1,5)=100$): $Q(3, 1) = 0 + 0{,}8 \\cdot \\max(0, 100) = 80$.\n3. **Convergência, normalização e política ótima:**\n   - Repetindo episódios, o self-loop $R(5,5)=100$ leva o máximo de $Q$ para `500` ($100 + 0{,}8 \\cdot 500$), propagando `400` para `Q(3,1)`, `Q(3,4)`, `Q(0,4)` e `320` para `Q(2,3)`, além de `256` para `Q(3,2)`.\n   - Dividindo entradas não nulas por `500` obtêm-se percentagens (`500->100`, `400->80`, `320->64`, `256->51`). A partir do estado `2`, seguindo o máximo em cada linha obtém-se **`2 -> 3 -> 1 -> 5`** (ou **`2 -> 3 -> 4 -> 5`**).",
+        "en": "**Model answer and grading criteria:**\n1. **Setup and initialisation:**\n   - Fix $\\gamma = 0.8$ and define the $6 \\times 6$ Reward matrix $R$: `-1` for absent links, `0` for valid indoor doors (or `5 -> 1`/`4`), and `100` for direct transitions to goal `5` ($R(1,5)=100$, $R(4,5)=100$, $R(5,5)=100$). Initialise the $6 \\times 6$ Q-table $Q$ to all zeros.\n2. **Episode 1 (`1 -> 5`) and Episode 2 (`3 -> 1`):**\n   - **Episode 1:** Starting in state `1` (valid actions `3`, `5`), selecting `5` yields $Q(1, 5) = R(1, 5) + 0.8 \\cdot \\max[Q(5, 1), Q(5, 4), Q(5, 5)] = 100 + 0.8 \\cdot 0 = 100$, terminating at goal `5`.\n   - **Episode 2:** Starting in state `3` (valid actions `1`, `2`, `4`), selecting `1` leads to state `1` (valid actions `3`, `5`). Using the updated Q-table ($Q(1,3)=0, Q(1,5)=100$): $Q(3, 1) = 0 + 0.8 \\cdot \\max(0, 100) = 80$.\n3. **Convergence, normalisation, and optimal path:**\n   - Over further episodes, self-loop $R(5,5)=100$ drives the maximum Q-value to `500` ($100 + 0.8 \\cdot 500$), propagating `400` to `Q(3,1)`, `Q(3,4)`, `Q(0,4)`, `320` to `Q(2,3)`, and `256` to `Q(3,2)`.\n   - Dividing non-zero entries by `500` yields percentages (`500->100`, `400->80`, `320->64`, `256->51`). Greedily following the row maxima from state `2` traces **`2 -> 3 -> 1 -> 5`** (or **`2 -> 3 -> 4 -> 5`**)."
+      },
+      "explanation": {
+        "pt": "Este exemplo numérico ilustra por completo como a equação de Q-Learning transforma recompensas esparsas num gradiente de valores ao longo do grafo de estados.",
+        "en": "This numerical walkthrough illustrates end-to-end how the Q-Learning update transforms sparse terminal rewards into a smooth value gradient across the state graph."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "A equação de atualização do algoritmo **SARSA** (*State-Action-Reward-State-Action*) é dada por:\n\n$$Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha \\left[ r_{t+1} + \\gamma Q(s_{t+1}, a_{t+1}) - Q(s_t, a_t) \\right]$$\n\nO que torna o algoritmo SARSA um aprendiz **On-Policy**?",
+        "en": "The **SARSA** (*State-Action-Reward-State-Action*) update equation is given by:\n\n$$Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha \\left[ r_{t+1} + \\gamma Q(s_{t+1}, a_{t+1}) - Q(s_t, a_t) \\right]$$\n\nWhat makes the SARSA algorithm an **On-Policy** learner?"
+      },
+      "options": {
+        "pt": [
+          "A ação $a_{t+1}$ escolhida pela política corrente (ex.: $\\varepsilon$-greedy) em $s_{t+1}$ é simultaneamente usada para atualizar $Q(s_t, a_t)$ e executada no passo seguinte.",
+          "O algoritmo calcula previamente todas as transições até ao final do episódio antes de atualizar qualquer entrada na Q-table com $\\max_a Q(s_{t+1}, a)$.",
+          "O algoritmo seleciona a ação $a_{t+1}$ de modo puramente aleatório apenas para atualizar $Q(s_t, a_t)$, descartando-a depois antes de agir no estado $s_{t+1}$.",
+          "O algoritmo exige conhecer a matriz exata de probabilidades de transição do ambiente para simular a recompensa $r_{t+1}$ antes de escolher $a_t$."
+        ],
+        "en": [
+          "The action $a_{t+1}$ chosen by the current policy (e.g., $\\varepsilon$-greedy) in $s_{t+1}$ is both used to update $Q(s_t, a_t)$ and executed at the next step.",
+          "The algorithm precomputes all transitions until episode termination before updating any Q-table entry via $\\max_a Q(s_{t+1}, a)$.",
+          "The algorithm samples action $a_{t+1}$ purely at random solely to update $Q(s_t, a_t)$, then discards it before acting from state $s_{t+1}$.",
+          "The algorithm requires knowing the environment's exact transition probability matrix to simulate reward $r_{t+1}$ prior to choosing $a_t$."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O nome **SARSA** reflete o quíntuplo $(S_t, A_t, R_{t+1}, S_{t+1}, A_{t+1})$. Depois de executar $a_t$ em $s_t$ e observar $r_{t+1}$ e $s_{t+1}$, o agente escolhe a próxima ação $a_{t+1}$ seguindo a sua política atual (por exemplo, $\\varepsilon$-greedy), utiliza $Q(s_{t+1}, a_{t+1})$ para atualizar $Q(s_t, a_t)$ e **executa efetivamente essa mesma ação $a_{t+1}$** na iteração seguinte. Por aprender sobre a própria política que segue, é **on-policy**.",
+        "en": "The name **SARSA** reflects the quintuple $(S_t, A_t, R_{t+1}, S_{t+1}, A_{t+1})$. After taking $a_t$ in $s_t$ and observing $r_{t+1}$ and $s_{t+1}$, the agent picks the next action $a_{t+1}$ under its current policy (such as $\\varepsilon$-greedy), uses $Q(s_{t+1}, a_{t+1})$ to update $Q(s_t, a_t)$, and **actually performs that same action $a_{t+1}$** on the next step. Because it evaluates and updates the policy it follows, it is **on-policy**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Compara os dois diagramas de *backup* (árvores de atualização de um passo) ilustrados abaixo:\n\n```mermaid\nflowchart TD\n    subgraph SARSA[\"SARSA (On-Policy)\"]\n        SA1[\"Action (S_t, A_t)\"] -->|\"r_{t+1}\"| SS1((\"S_{t+1}\"))\n        SS1 -->|\"Acao escolhida pela politica\"| SA2[\"A_{t+1}\"]\n    end\n    subgraph QL[\"Q-Learning (Off-Policy)\"]\n        QA1[\"Action (S_t, A_t)\"] -->|\"r_{t+1}\"| QS1((\"S_{t+1}\"))\n        QS1 -->|\"max\"| QA2[\"a_1\"]\n        QS1 -->|\"max\"| QA3[\"a_2\"]\n        QS1 -->|\"max\"| QA4[\"a_3\"]\n    end\n```",
+        "en": "Compare the two one-step backup diagrams illustrated below:\n\n```mermaid\nflowchart TD\n    subgraph SARSA[\"SARSA (On-Policy)\"]\n        SA1[\"Action (S_t, A_t)\"] -->|\"r_{t+1}\"| SS1((\"S_{t+1}\"))\n        SS1 -->|\"Policy-chosen action\"| SA2[\"A_{t+1}\"]\n    end\n    subgraph QL[\"Q-Learning (Off-Policy)\"]\n        QA1[\"Action (S_t, A_t)\"] -->|\"r_{t+1}\"| QS1((\"S_{t+1}\"))\n        QS1 -->|\"max\"| QA2[\"a_1\"]\n        QS1 -->|\"max\"| QA3[\"a_2\"]\n        QS1 -->|\"max\"| QA4[\"a_3\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Que diferença operacional fundamental traduzem os dois diagramas de *backup* entre SARSA e Q-Learning?",
+        "en": "What fundamental operational difference do the two backup diagrams convey between SARSA and Q-Learning?"
+      },
+      "options": {
+        "pt": [
+          "O SARSA propaga o valor máximo sobre todas as ações candidatas em $S_{t+1}$, enquanto o Q-Learning escolhe uma única ramificação aleatória em $S_{t+1}$.",
+          "Ambos os diagramas avaliam o valor médio uniforme de todas as ações possíveis em $S_{t+1}$, diferindo apenas no sinal algébrico da recompensa $r_{t+1}$.",
+          "O SARSA avalia uma única trajetória até à ação $A_{t+1}$ escolhida pela política; o Q-Learning aplica o operador $\\max$ sobre o leque de ações em $S_{t+1}$.",
+          "O Q-Learning ignora o estado $S_{t+1}$ após receber $r_{t+1}$, enquanto o SARSA expande toda a árvore até ao estado terminal antes de atualizar $(S_t, A_t)$."
+        ],
+        "en": [
+          "SARSA propagates the maximum over all candidate actions in $S_{t+1}$, whereas Q-Learning takes a single random branch out of $S_{t+1}$.",
+          "Both diagrams average uniformly over all possible actions in $S_{t+1}$, differing only in the algebraic sign applied to reward $r_{t+1}$.",
+          "SARSA backs up a single path to the policy-chosen action $A_{t+1}$; Q-Learning takes the $\\max$ operator across the fan of all actions in $S_{t+1}$.",
+          "Q-Learning ignores state $S_{t+1}$ once $r_{t+1}$ arrives, whereas SARSA expands the entire tree down to termination before updating $(S_t, A_t)$."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Os diagramas de *backup* tornam visual a diferença entre as fórmulas: no **SARSA**, a transição $(S_t, A_t) \\to S_{t+1}$ segue uma **única seta** até à ação específica $A_{t+1}$ selecionada pela política corrente (incluindo eventuais escolhas exploratórias aleatórias). No **Q-Learning**, a partir de $S_{t+1}$ abre-se um **leque sobre todas as ações possíveis** ($a_1, a_2, a_3, \\dots$) unido pelo operador $\\max_a$, atualizando com a melhor estimativa teórica independentemente da ação que será tomada depois.",
+        "en": "The backup diagrams visualise the difference between the two updates: in **SARSA**, $(S_t, A_t) \\to S_{t+1}$ follows a **single branch** to the specific action $A_{t+1}$ chosen by the current policy (including random exploratory picks). In **Q-Learning**, $S_{t+1}$ fans out across **all candidate actions** ($a_1, a_2, a_3, \\dots$) joined by the $\\max_a$ operator, backing up the greedy maximum regardless of which action is executed next."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Sob uma política exploratória $\\varepsilon$-greedy em ambientes onde desvios exploratórios podem acarretar penalizações, o SARSA tende a aprender uma política mais segura do que o Q-Learning porque incorpora nas suas estimativas $Q(s_t, a_t)$ as consequências reais da exploração escolhida pela política.",
+        "en": "Under an $\\varepsilon$-greedy exploratory policy in environments where exploratory steps can incur penalties, SARSA tends to learn a safer policy than Q-Learning because its $Q(s_t, a_t)$ updates incorporate the actual consequences of the policy's exploratory choices."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Como o SARSA utiliza $Q(s_{t+1}, a_{t+1})$ com a ação efetivamente escolhida pela política $\\varepsilon$-greedy, o valor de estados adjacentes a zonas de risco é reduzido sempre que a exploração provoca ações desfavoráveis. Em contraste, o Q-Learning atualiza com $\\max_a Q(s_{t+1}, a)$ (assumindo comportamento ótimo futuro), aprendendo os valores da política greedy ótima mesmo que o agente continue a explorar ocasionalmente com probabilidade $\\varepsilon$.",
+        "en": "**True.** Because SARSA updates with $Q(s_{t+1}, a_{t+1})$ using the action actually selected by the $\\varepsilon$-greedy policy, states next to hazardous transitions are penalised whenever exploration chooses risky steps. By contrast, Q-Learning backs up $\\max_a Q(s_{t+1}, a)$ (assuming optimal future action), learning the optimal greedy policy values even while $\\varepsilon$-greedy exploration still happens during training."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compara rigorosamente **Q-Learning** e **SARSA** segundo quatro eixos: (a) equações de atualização e significado de cada termo; (b) natureza *Off-Policy* vs *On-Policy*; (c) estrutura dos diagramas de *backup*; e (d) implicações práticas na trajetória escolhida quando se utiliza exploração $\\varepsilon$-greedy.",
+        "en": "Rigorously compare **Q-Learning** and **SARSA** along four axes: (a) update equations and term meanings; (b) *Off-Policy* vs *On-Policy* nature; (c) structure of their backup diagrams; and (d) practical implications on the learned path when using $\\varepsilon$-greedy exploration."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Equações de atualização:**\n   - **Q-Learning:** $Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha [r_{t+1} + \\gamma \\max_a Q(s_{t+1}, a) - Q(s_t, a_t)]$.\n   - **SARSA:** $Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha [r_{t+1} + \\gamma Q(s_{t+1}, a_{t+1}) - Q(s_t, a_t)]$.\n   - Ambos usam learning rate $\\alpha$, recompensa imediata $r_{t+1}$ e discount factor $\\gamma$, diferindo apenas no termo de valor futuro em $s_{t+1}$.\n2. **Off-Policy vs On-Policy:**\n   - O **Q-Learning** é *off-policy*: avalia $\\max_a Q(s_{t+1}, a)$, desacoplado da ação que a política de comportamento executará em seguida.\n   - O **SARSA** é *on-policy*: requer $a_{t+1}$ escolhida pela política corrente (ex.: $\\varepsilon$-greedy), usando-a na atualização e executando-a no passo seguinte.\n3. **Diagramas de backup:**\n   - Q-Learning apresenta ramificação múltipla em $S_{t+1}$ com operador $\\max$ sobre todas as ações possíveis; SARSA segue uma cadeia linear única $(S_t, A_t) \\to S_{t+1} \\to A_{t+1}$.\n4. **Comportamento sob $\\varepsilon$-greedy:**\n   - O Q-Learning converge para o caminho ótimo assumindo decisões futuras ótimas (greedy); o SARSA contabiliza os riscos das ações exploratórias aleatórias ($\\varepsilon$) na atualização de $Q$, produzindo políticas mais cautelosas quando desvios têm custo elevado.",
+        "en": "**Model answer and grading criteria:**\n1. **Update equations:**\n   - **Q-Learning:** $Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha [r_{t+1} + \\gamma \\max_a Q(s_{t+1}, a) - Q(s_t, a_t)]$.\n   - **SARSA:** $Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha [r_{t+1} + \\gamma Q(s_{t+1}, a_{t+1}) - Q(s_t, a_t)]$.\n   - Both share learning rate $\\alpha$, immediate reward $r_{t+1}$, and discount factor $\\gamma$, differing strictly in the next-state target term.\n2. **Off-Policy vs On-Policy:**\n   - **Q-Learning** is *off-policy*: it backs up $\\max_a Q(s_{t+1}, a)$ independently of the behaviour policy's next executed action.\n   - **SARSA** is *on-policy*: it selects $a_{t+1}$ via the current policy (e.g., $\\varepsilon$-greedy), uses $Q(s_{t+1}, a_{t+1})$ in the update, and executes that same $a_{t+1}$ next.\n3. **Backup diagrams:**\n   - Q-Learning fans out at $S_{t+1}$ across all candidate actions via $\\max$; SARSA follows a single linear branch $(S_t, A_t) \\to S_{t+1} \\to A_{t+1}$.\n4. **Behaviour under $\\varepsilon$-greedy:**\n   - Q-Learning targets the optimal greedy path assuming optimal future actions; SARSA incorporates the impact of $\\varepsilon$-random exploratory moves into Q-values, yielding safer policies when exploration carries high penalties."
+      },
+      "explanation": {
+        "pt": "A diferença de apenas um termo ($\\max_a Q(s_{t+1}, a)$ vs $Q(s_{t+1}, a_{t+1})$) separa aprendizagem *off-policy* de *on-policy* com consequências diretas sobre segurança versus otimalidade durante a exploração.",
+        "en": "Changing just one term ($\\max_a Q(s_{t+1}, a)$ vs $Q(s_{t+1}, a_{t+1})$) separates *off-policy* from *on-policy* learning, directly affecting safety versus optimality while exploring."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observa a transição arquitetural entre **Q* Learning (Tabular)** e **Deep Q* Learning** ilustrada abaixo:\n\n```mermaid\nflowchart LR\n    subgraph TAB[\"Q* learning (Tabular)\"]\n        TS[\"State\"] --> QT((\"Q table\"))\n        TA[\"Action\"] --> QT\n        QT --> TV[\"Single Q value\"]\n    end\n    subgraph DQN[\"Deep Q* learning\"]\n        DS[\"State\"] --> NN((\"Deep Q Neural Network\"))\n        NN --> DQ1[\"Q value action 1\"]\n        NN --> DQ2[\"Q value action 2\"]\n        NN --> DQ3[\"Q value action 3\"]\n    end\n```",
+        "en": "Observe the architectural shift between **Q* Learning (Tabular)** and **Deep Q* Learning** illustrated below:\n\n```mermaid\nflowchart LR\n    subgraph TAB[\"Q* learning (Tabular)\"]\n        TS[\"State\"] --> QT((\"Q table\"))\n        TA[\"Action\"] --> QT\n        QT --> TV[\"Single Q value\"]\n    end\n    subgraph DQN[\"Deep Q* learning\"]\n        DS[\"State\"] --> NN((\"Deep Q Neural Network\"))\n        NN --> DQ1[\"Q value action 1\"]\n        NN --> DQ2[\"Q value action 2\"]\n        NN --> DQ3[\"Q value action 3\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Qual é a mudança fundamental de entradas e saídas ao passar do **Q* Learning tabular** para o **Deep Q* Learning**?",
+        "en": "What is the fundamental input-output change when moving from **tabular Q* Learning** to **Deep Q* Learning**?"
+      },
+      "options": {
+        "pt": [
+          "O Q* Learning tabular recebe apenas o Estado e devolve todas as ações; o Deep Q* Learning recebe Estado e Ação para devolver apenas um escalar.",
+          "O Q* Learning tabular recebe Estado e Ação na Q-table e devolve um único Q-value; o Deep Q* Learning recebe apenas o Estado e gera simultaneamente os Q-values de todas as ações.",
+          "Ambos os modelos recebem exatamente o mesmo par Estado-Ação à entrada, diferindo apenas no facto de o Deep Q* Learning guardar os pesos em ficheiros externos.",
+          "O Deep Q* Learning elimina o conceito de ação discreta à saída e devolve exclusivamente a recompensa imediata prevista para o estado atual."
+        ],
+        "en": [
+          "Tabular Q* Learning takes only State and outputs all actions; Deep Q* Learning takes both State and Action to return a single scalar.",
+          "Tabular Q* Learning takes State and Action into a Q-table to return one Q-value; Deep Q* Learning takes only State and outputs Q-values for all actions simultaneously.",
+          "Both models accept the exact same State-Action pair at the input, differing only in storing weights outside memory rather than in a table.",
+          "Deep Q* Learning removes discrete action outputs entirely and returns only the predicted immediate reward associated with the current state."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "No **Q* Learning tabular**, a consulta na *Q-table* exige fornecer o par **(State, Action)** à entrada para obter **um único Q-value** correspondente. No **Deep Q* Learning**, uma rede neuronal profunda (**Deep Q Neural Network**) recebe **apenas o State** como entrada e calcula, numa única passagem *forward*, um vetor de saídas com os **Q-values de todas as ações possíveis** (`Q(s, a_1)`, `Q(s, a_2)`, `Q(s, a_3)`, ...), evitando consultar a rede separadamente para cada ação e permitindo escalar para espaços de estados contínuos ou de elevada dimensionalidade.",
+        "en": "In **tabular Q* Learning**, looking up the *Q-table* requires supplying a **(State, Action)** pair as input to retrieve **a single Q-value**. In **Deep Q* Learning**, a **Deep Q Neural Network** takes **only the State** as input and outputs, in one forward pass, a vector containing the **Q-values for all possible actions** (`Q(s, a_1)`, `Q(s, a_2)`, `Q(s, a_3)`, ...), avoiding separate network evaluations per action and scaling to continuous or high-dimensional state spaces."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explica por que razão o Q-Learning tabular falha quando aplicado a problemas complexos (como imagens de videojogos ou controlo contínuo) e como o **Deep Q-Learning** resolve essa limitação através da arquitetura com rede neuronal.",
+        "en": "Explain why tabular Q-Learning fails when applied to complex problems (such as video-game images or continuous control) and how **Deep Q-Learning** overcomes this limitation through its neural network architecture."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Limitação do Q-Learning tabular:**\n   - Uma *Q-table* explícita exige armazenar uma linha por cada estado possível e uma coluna por cada ação, o que se torna intratável em memória e tempo de exploração quando o espaço de estados é contínuo ou possui elevada dimensionalidade (milhões ou infinitos estados).\n   - Além disso, uma tabela não generaliza entre estados semelhantes: estados nunca visitados mantêm o valor inicial mesmo quando partilham características visuais ou físicas com estados já observados.\n2. **Solução por Deep Q-Learning:**\n   - Substitui a *Q-table* por uma **Deep Q Neural Network** que recebe **apenas o State** como entrada e aproxima parametricamente os valores $Q(s, a)$.\n   - A rede produz simultaneamente na saída os Q-values para **todas as ações possíveis** ($Q(s, a_1), Q(s, a_2), Q(s, a_3), \\dots$), permitindo selecionar $\\arg\\max_a Q(s, a)$ numa única inferência e generalizar padrões entre estados semelhantes não observados anteriormente.",
+        "en": "**Model answer and grading criteria:**\n1. **Limitations of tabular Q-Learning:**\n   - An explicit *Q-table* requires one row per state and one column per action, which becomes intractable in both memory and exploration time whenever the state space is continuous or high-dimensional (millions or infinitely many states).\n   - Furthermore, a table cannot generalise across similar states: unvisited states keep their initial values even if visually or physically close to previously visited states.\n2. **How Deep Q-Learning solves it:**\n   - It replaces the *Q-table* with a **Deep Q Neural Network** that takes **only the State** as input and parametrically approximates $Q(s, a)$.\n   - The network simultaneously outputs Q-values for **all available actions** ($Q(s, a_1), Q(s, a_2), Q(s, a_3), \\dots$), allowing $\\arg\\max_a Q(s, a)$ to be evaluated in a single forward pass while generalising patterns across unseen similar states."
+      },
+      "explanation": {
+        "pt": "A passagem da Q-table explícita para aproximação funcional por redes neuronais é o passo arquitetural que viabiliza Reinforcement Learning em espaços de estados reais contínuos e de alta dimensão.",
+        "en": "Moving from an explicit Q-table to neural function approximation is the architectural step that scales Reinforcement Learning to realistic continuous and high-dimensional state spaces."
+      }
+    }
+  ]
+}

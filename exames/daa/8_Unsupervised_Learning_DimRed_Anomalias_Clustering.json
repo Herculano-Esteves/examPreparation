@@ -1,0 +1,908 @@
+{
+  "title": {
+    "pt": "Exame 8 — Aprendizagem Não-Supervisionada, Redução de Dimensionalidade, Anomalias e Clustering",
+    "en": "Exam 8 — Unsupervised Learning, Dimensionality Reduction, Anomaly Detection, and Clustering"
+  },
+  "description": {
+    "pt": "Exame teórico abrangente sobre Aprendizagem Não-Supervisionada cobrindo as três tarefas principais: Redução de Dimensionalidade (PCA e suas variantes, Manifold Learning com LLE, Isomap e t-SNE, Autoencoders, escalamento obrigatório e seleção de algoritmos), Deteção de Anomalias (anomalias pontuais/contextuais/coletivas, método estatístico de Tukey/IQR com cálculos passo a passo, LOF, MCD, Isolation Forest e One-Class SVM) e Clustering (K-Means e método Elbow, Hierarchical Clustering com Dendrogramas e métodos de Linkage, Spectral Clustering, DBSCAN com pontos Core/Border/Noise, Affinity Propagation, Mean Shift, BIRCH e seleção comparativa de algoritmos).",
+    "en": "Comprehensive theoretical exam on Unsupervised Learning covering all three core tasks: Dimensionality Reduction (PCA and its variants, Manifold Learning with LLE, Isomap, and t-SNE, Autoencoders, mandatory feature scaling, and algorithm selection), Anomaly Detection (point/contextual/collective anomalies, worked statistical Tukey/IQR fence calculations, LOF, MCD, Isolation Forest, and One-Class SVM), and Clustering (K-Means and the Elbow Method, Hierarchical Clustering with Dendrograms and Linkage criteria, Spectral Clustering, DBSCAN with Core/Border/Noise point classification, Affinity Propagation, Mean Shift, BIRCH, and comparative algorithm selection)."
+  },
+  "createdAt": "2026-12-05",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O que distingue fundamentalmente a **Aprendizagem Não-Supervisionada** da Aprendizagem Supervisionada, e porque é geralmente mais difícil avaliar objetivamente os seus resultados?",
+        "en": "What fundamentally distinguishes **Unsupervised Learning** from Supervised Learning, and why is it generally harder to objectively evaluate its results?"
+      },
+      "options": {
+        "pt": [
+          "Opera sobre variáveis categóricas binárias simples, dificultando o cálculo de quaisquer distâncias geométricas entre observações.",
+          "Opera sobre dados sem rótulos (unlabeled), pelo que não existe uma métrica direta de erro face a valores-alvo conhecidos para medir o desempenho do modelo.",
+          "Exige que o utilizador forneça manualmente o rótulo correto de cada amostra após cada iteração do algoritmo até atingir convergência total.",
+          "Aplica apenas modelos lineares sem capacidade não linear, o que impede o algoritmo de descobrir agrupamentos ocultos em conjuntos de dados reais."
+        ],
+        "en": [
+          "It operates on simple binary categorical variables, hindering the computation of standard geometric distance metrics between observations.",
+          "It operates on unlabeled data, so there is no ground-truth target label or direct error metric to objectively evaluate how well the algorithm performed.",
+          "It requires the user to manually supply the true class label of every sample after each iteration until complete convergence is reached.",
+          "It applies only linear models without non-linear capacity, preventing the algorithm from discovering hidden structure in real datasets."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Ao contrário da aprendizagem supervisionada (que dispõe de rótulos $y_i$ para calcular erro de treino/validação), a aprendizagem não-supervisionada trabalha sobre dados não rotulados, tornando a avaliação intrinsecamente mais difícil por ausência de uma verdade de referência (ground truth) imediata.",
+        "en": "Unlike supervised learning (which uses known labels $y_i$ to compute training/validation error), unsupervised learning works on unlabeled data, making evaluation inherently harder because there is no direct ground-truth error metric."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quais são as três grandes tarefas clássicas da Aprendizagem Não-Supervisionada e o respetivo objetivo de cada uma?",
+        "en": "What are the three classic tasks of Unsupervised Learning and the respective objective of each?"
+      },
+      "options": {
+        "pt": [
+          "Classificação (prever classes discretas), Regressão (prever valores contínuos) e Otimização (minimizar funções de custo supervisionadas).",
+          "Balanceamento de Classes (replicar amostras minoritárias), Poda de Árvores (simplificar regras) e Regularização (penalizar pesos elevados).",
+          "Amostragem Estratificada (reduzir o número de linhas), Calibração Probabilística (ajustar probabilidades) e Validação Cruzada (estimar erro de teste).",
+          "Redução de Dimensionalidade (reduzir o número de atributos de entrada), Deteção de Anomalias (identificar instâncias muito diferentes da norma) e Clustering (agrupar instâncias semelhantes)."
+        ],
+        "en": [
+          "Classification (predicting discrete classes), Regression (predicting continuous values), and Optimization (minimizing supervised loss functions).",
+          "Class Balancing (oversampling minority records), Tree Pruning (simplifying rule depth), and Regularization (penalizing large weights).",
+          "Stratified Sampling (reducing the number of rows), Probability Calibration (adjusting class scores), and Cross-Validation (estimating test error).",
+          "Dimensionality Reduction (reducing the number of input features), Anomaly Detection (detecting instances very different from the norm), and Clustering (grouping similar instances)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "As três tarefas fundamentais da aprendizagem não-supervisionada são: Redução de Dimensionalidade (reduzir atributos mantendo informação relevante), Deteção de Anomalias (isolar outliers fora do padrão normal) e Clustering (organizar pontos semelhantes em grupos).",
+        "en": "The three core tasks of unsupervised learning are: Dimensionality Reduction (reducing input features while retaining structure), Anomaly Detection (identifying abnormal instances deviating from the norm), and Clustering (grouping similar instances together)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A tarefa de Redução de Dimensionalidade tem como objetivo reduzir o número de amostras (linhas) de um conjunto de dados, preservando intactos todos os atributos (colunas) originais.",
+        "en": "The goal of Dimensionality Reduction is to reduce the number of data samples (rows) in a dataset while keeping every original input feature (column) intact."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. A Redução de Dimensionalidade reduz o número de **atributos de entrada** (colunas/dimensões) num conjunto de dados, e **não** o número de amostras (linhas).",
+        "en": "False. Dimensionality Reduction reduces the number of **input features** (columns/dimensions) in a dataset, **not** the number of samples (rows)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na escolha de medidas de distância ou similaridade para algoritmos não-supervisionados, qual associação entre tipo de atributo e métrica é a mais adequada?",
+        "en": "When selecting distance or similarity measures for unsupervised algorithms, which pairing between attribute type and metric is most appropriate?"
+      },
+      "options": {
+        "pt": [
+          "Distância Euclidiana ($L_2$) ou Manhattan ($L_1$) para atributos contínuos, similaridade do Cosseno para orientação vetorial e coeficiente de Jaccard para atributos discretos/binários.",
+          "Coeficiente de Jaccard para atributos contínuos de elevada precisão, e distância Euclidiana ($L_2$) sobretudo para variáveis nominais sem ordenação.",
+          "Distância de Hamming para variáveis contínuas reais em ponto flutuante, e distância de Manhattan ($L_1$) para comparar conjuntos não ordenados de texto.",
+          "Similaridade do Cosseno para matrizes de contingência binárias estritas, e coeficiente de Jaccard para medir ângulos entre vetores contínuos densos."
+        ],
+        "en": [
+          "Euclidean ($L_2$) or Manhattan ($L_1$) distance for continuous attributes, Cosine similarity for vector orientation, and Jaccard coefficient for discrete/binary attributes.",
+          "Jaccard coefficient for high-precision continuous attributes, and Euclidean distance ($L_2$) primarily for unordered nominal categorical variables.",
+          "Hamming distance for real-valued floating-point continuous attributes, and Manhattan distance ($L_1$) for comparing unordered text token sets.",
+          "Cosine similarity for strict binary contingency tables, and Jaccard coefficient for measuring angles between dense continuous vectors."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Para atributos contínuos utilizam-se tipicamente métricas geométricas como Euclidiana ($L_2$) ou Manhattan ($L_1$) (ou Cosseno quando importa a direção/ângulo); para conjuntos ou atributos discretos/binários utilizam-se métricas como o coeficiente de Jaccard (razão entre interseção e união) ou Hamming.",
+        "en": "For continuous attributes, geometric metrics such as Euclidean ($L_2$) or Manhattan ($L_1$) distance (or Cosine similarity when orientation matters) are used; for discrete/binary attributes or sets, measures such as the Jaccard coefficient or Hamming distance are appropriate."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Por que razão a **padronização / escalamento dos dados** (*Feature Scaling*) é um pré-requisito obrigatório antes de aplicar métodos baseados em distância, PCA ou algoritmos de Clustering?",
+        "en": "Why is **data standardization / Feature Scaling** a mandatory prerequisite prior to applying distance-based methods, PCA, or Clustering algorithms?"
+      },
+      "options": {
+        "pt": [
+          "Porque algoritmos como K-Means e DBSCAN entram em ciclo infinito se qualquer atributo apresentar valores negativos ou superiores a um.",
+          "Porque o escalamento converte automaticamente todos os atributos categóricos nominais em variáveis gaussianas independentes com correlação nula.",
+          "Porque sem escalamento as variáveis com maior magnitude numérica dominam o cálculo das distâncias e da variância, distorcendo projeções e agrupamentos.",
+          "Porque a padronização remove todos os outliers do conjunto de treino, dispensando qualquer análise prévia de deteção de anomalias."
+        ],
+        "en": [
+          "Because algorithms like K-Means and DBSCAN enter an infinite loop if any input feature contains negative values or values exceeding one.",
+          "Because scaling automatically converts all nominal categorical attributes into independent Gaussian variables with zero correlation.",
+          "Because without scaling, features with larger numerical magnitudes dominate distance and variance calculations, distorting projections and cluster assignments.",
+          "Because standardization deletes all outliers from the training dataset, making any prior anomaly detection analysis unnecessary."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Se um atributo varia em milhares (ex.: rendimento em euros) e outro entre $0$ e $10$ (ex.: anos de estudo), distâncias euclidianas e direções de máxima variância na PCA serão quase inteiramente ditadas pelo atributo de maior escala, mascarando a estrutura real dos restantes atributos.",
+        "en": "If one feature spans thousands (e.g., annual income) while another spans $0$ to $10$ (e.g., years of experience), Euclidean distances and maximum-variance directions in PCA will be completely dominated by the large-scale feature, obscuring patterns in smaller-scale attributes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente às aplicações e grandes famílias da Redução de Dimensionalidade, qual opção distingue corretamente **Feature Selection** de **Feature Projection (Extraction)**?",
+        "en": "Regarding the applications and main families of Dimensionality Reduction, which option correctly distinguishes **Feature Selection** from **Feature Projection (Extraction)**?"
+      },
+      "options": {
+        "pt": [
+          "Feature Selection cria novas variáveis não lineares através de redes neuronais, enquanto Feature Projection preserva integralmente todas as dimensões originais.",
+          "Feature Selection combina linearmente todas as variáveis originais em componentes ortogonais, enquanto Feature Projection elimina apenas registos duplicados.",
+          "Feature Selection serve apenas para visualização 2D ou 3D de texto, enquanto Feature Projection só pode ser aplicada em problemas de regressão supervisionada.",
+          "Feature Selection escolhe um subconjunto dos atributos originais descartando os restantes, enquanto Feature Projection projeta os dados originais num novo subespaço de menor dimensão."
+        ],
+        "en": [
+          "Feature Selection synthesizes new non-linear variables using neural networks, whereas Feature Projection preserves every original dimension intact.",
+          "Feature Selection linearly combines all original variables into orthogonal components, whereas Feature Projection removes only duplicate sample rows.",
+          "Feature Selection is used mainly for 2D or 3D text visualization, whereas Feature Projection can only be applied inside supervised regression pipelines.",
+          "Feature Selection chooses a subset of the original input features and drops the rest, whereas Feature Projection maps the original data into a new lower-dimensional subspace."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A Redução de Dimensionalidade aplica-se para visualização em 2D/3D e como preparação para modelos que sofrem com dados esparsos ou de alta dimensão. Divide-se em Feature Selection (manter um subconjunto das colunas originais) e Feature Projection/Extraction (transformar as variáveis originais num espaço reduzido, como na PCA).",
+        "en": "Dimensionality Reduction is used for 2D/3D data visualization and as a preparatory step for models that struggle with sparse or high-dimensional data. It divides into Feature Selection (retaining a subset of original features) and Feature Projection/Extraction (projecting data into a new reduced space, as in PCA)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na **Principal Component Analysis (PCA)**, o que representam os componentes principais e qual é a sequência correta de passos do método?",
+        "en": "In **Principal Component Analysis (PCA)**, what do the principal components represent, and what is the correct sequence of steps in the algorithm?"
+      },
+      "options": {
+        "pt": [
+          "São centróides não ortogonais obtidos por K-Means: normalizar rótulos, agrupar amostras por densidade, descartar o componente com maior valor próprio e reter os de menor variância.",
+          "São vetores ortogonais que capturam a variância residual máxima: padronizar dados, construir matriz de correlação/covariância, calcular vetores e valores próprios, ordenar por variância e escolher o n.º de componentes.",
+          "São camadas ocultas de uma rede neuronal não linear: inicializar pesos aleatórios, minimizar erro de reconstrução sem padronização prévia e ordenar neurónios por entropia.",
+          "São subconjuntos dos atributos originais sem transformação matemática: calcular correlações aos pares, manter apenas variáveis com média nula e eliminar metade das colunas."
+        ],
+        "en": [
+          "They are non-orthogonal centroids found by K-Means: normalize labels, group samples by density, discard the largest-eigenvalue direction, and keep the lowest-variance axes.",
+          "They are orthogonal vectors capturing maximum residual variance: standardize data, build correlation/covariance matrix, compute eigenvectors and eigenvalues, sort by variance, and select component count.",
+          "They are hidden layers of a non-linear neural network: initialize random weights, minimize reconstruction loss without prior scaling, and sort neurons by entropy.",
+          "They are unmodified subsets of original attributes: compute pairwise correlations, retain only zero-mean columns, and discard roughly half of the features."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A PCA projeta os dados sobre vetores próprios ortogonais (Principal Components) ordenados de forma decrescente pelos respetivos valores próprios (variância explicada). Em seguida, usa-se a variância acumulada (tipicamente 80% ou 95%) ou o método Elbow para escolher quantos componentes reter.",
+        "en": "PCA projects data onto orthogonal eigenvectors (Principal Components) sorted in descending order of their eigenvalues (explained variance). One then inspects cumulative explained variance (commonly targeting 80% or 95%) or the elbow curve to choose how many components to keep."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes descrições corresponde corretamente às três variantes clássicas da PCA: **Incremental PCA**, **Randomized PCA** e **Kernel PCA**?",
+        "en": "Which description accurately matches the three classic PCA variants: **Incremental PCA**, **Randomized PCA**, and **Kernel PCA**?"
+      },
+      "options": {
+        "pt": [
+          "Incremental PCA escolhe subconjuntos aleatórios de atributos sem projeção; Randomized PCA garante solução determinística exata; Kernel PCA exige dados previamente rotulados.",
+          "Incremental PCA usa o Kernel Trick para separar anéis; Randomized PCA processa dados em fluxo contínuo sem carregar em memória; Kernel PCA calcula apenas o primeiro componente linear exato.",
+          "Incremental PCA serve para dados que não cabem em memória ou aprendizagem online; Randomized PCA estima rapidamente de forma estocástica os primeiros $N$ componentes; Kernel PCA realiza projeções não lineares via Kernel Trick.",
+          "Todas as três variantes realizam projeções estritamente lineares idênticas à PCA clássica, diferindo apenas na métrica de distância de Jaccard utilizada no passo final."
+        ],
+        "en": [
+          "Incremental PCA selects random subsets of raw features without projection; Randomized PCA guarantees an exact deterministic decomposition; Kernel PCA requires labeled data.",
+          "Incremental PCA uses the Kernel Trick for rings; Randomized PCA handles streaming data that exceeds RAM; Kernel PCA computes only the exact first linear component.",
+          "Incremental PCA handles online learning or out-of-memory datasets; Randomized PCA stochastically estimates the top $N$ components quickly; Kernel PCA performs non-linear projections via the Kernel Trick.",
+          "All three variants compute linear projections identical to standard PCA, differing only in using the Jaccard distance metric at the final selection step."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "As três variantes respondem a necessidades específicas: Incremental PCA processa mini-lotes (online/out-of-core), Randomized PCA usa algoritmos estocásticos rápidos para aproximar os primeiros $N$ componentes em grandes matrizes, e Kernel PCA aplica o Kernel Trick para projetar estruturas não lineares.",
+        "en": "The three variants address distinct challenges: Incremental PCA processes mini-batches (online/out-of-memory), Randomized PCA uses fast stochastic approximation for the top $N$ components, and Kernel PCA leverages the Kernel Trick to capture complex non-linear projections."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Mesmo procurando projeções lineares ortogonais de máxima variância, a PCA padrão exige padronização prévia dos dados quando os atributos têm unidades ou escalas diferentes.",
+        "en": "Even though standard PCA seeks orthogonal linear projections of maximum variance, it requires prior data standardization when input features have different units or scales."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O primeiro passo da PCA padrão é padronizar os dados (ou trabalhar sobre a matriz de correlação), pois a variância depende da escala: sem padronização, um atributo medido em milímetros teria $10^6$ vezes mais variância do que em metros.",
+        "en": "True. The very first step of standard PCA is data standardization (equivalently working on the correlation matrix), because variance depends on scale: without standardization, a feature measured in millimeters would show $10^6$ times more variance than in meters."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em **Manifold Learning**, como se distinguem os objetivos de preservação estrutural dos algoritmos **LLE (Locally Linear Embedding)**, **Isomap** e **t-SNE**?",
+        "en": "In **Manifold Learning**, how do the structural preservation mechanisms of **LLE (Locally Linear Embedding)**, **Isomap**, and **t-SNE** differ?"
+      },
+      "options": {
+        "pt": [
+          "LLE preserva ligações lineares em vizinhanças locais; Isomap preserva distâncias geodésicas num grafo de vizinhos; t-SNE preserva distâncias relativas entre pontos para visualização.",
+          "LLE preserva apenas distâncias euclidianas globais em grafos completos; Isomap utiliza redes neuronais recorrentes para séries temporais; t-SNE projeta dados em eixos lineares ortogonais por valores próprios.",
+          "LLE é um método linear equivalente à PCA padrão; Isomap descarta todas as vizinhanças locais para maximizar a variância global; t-SNE preserva apenas a ordem dos quartis de cada atributo.",
+          "LLE e Isomap exigem rótulos de classe para construir o grafo de vizinhos, enquanto t-SNE realiza redução linear padrão através de matrizes de covariância."
+        ],
+        "en": [
+          "LLE preserves linear relationships within local neighborhoods; Isomap builds a nearest-neighbor graph preserving geodesic distances; t-SNE preserves relative neighbor distances mainly for visualization.",
+          "LLE preserves only global Euclidean distances on complete graphs; Isomap uses recurrent neural networks for time series; t-SNE projects data onto linear orthogonal eigenvectors.",
+          "LLE is a linear method equivalent to standard PCA; Isomap discards all local neighborhoods to maximize global variance; t-SNE preserves only quartile rankings per feature.",
+          "Both LLE and Isomap require class labels to build neighbor graphs, whereas t-SNE performs linear reduction via sample covariance matrices."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Os métodos de Manifold Learning reduzem dimensões conservando geometrias não lineares: LLE preserva pesos de reconstrução linear em vizinhanças locais; Isomap preserva distâncias geodésicas (caminhos mais curtos no grafo de vizinhos); t-SNE preserva probabilidades de vizinhança mantendo instâncias semelhantes juntas e dissemelhantes separadas, sendo muito usado em visualização.",
+        "en": "Manifold Learning reduces dimensionality while conserving non-linear geometry: LLE preserves local linear neighborhood connections; Isomap preserves geodesic distances (shortest paths along a nearest-neighbor graph); t-SNE preserves relative neighbor similarities, keeping similar points close and dissimilar points apart, making it ideal for visualization."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a arquitetura esquemática de um modelo não-supervisionado baseado em redes neuronais:\n\n```mermaid\nflowchart LR\n    X[\"Entrada x (6 dimensões)\"] --> E[\"Encoder e\"]\n    E --> B[\"Bottleneck e(x) (3 dimensões)\"]\n    B --> D[\"Decoder d\"]\n    D --> Y[\"Saída reconstruída d(e(x)) (6 dimensões)\"]\n```",
+        "en": "Consider the schematic architecture of an unsupervised neural-network model:\n\n```mermaid\nflowchart LR\n    X[\"Input x (6 dimensions)\"] --> E[\"Encoder e\"]\n    E --> B[\"Bottleneck e(x) (3 dimensions)\"]\n    B --> D[\"Decoder d\"]\n    D --> Y[\"Reconstructed output d(e(x)) (6 dimensions)\"]\n```"
+      },
+      "question": {
+        "pt": "Como aprende este **Autoencoder** e qual é o papel da camada intermédia (*Bottleneck*) bem como das suas principais variantes?",
+        "en": "How does this **Autoencoder** learn, and what is the role of the intermediate *Bottleneck* layer as well as its main variants?"
+      },
+      "options": {
+        "pt": [
+          "Treina a saída $d(e(x))$ para reproduzir a própria entrada $x$ através de um *Bottleneck* com muito menos neurónios que a entrada; variantes incluem Denoising, Variational, Convolutional e Recurrent.",
+          "Treina a saída $d(e(x))$ para prever rótulos externos de classe através de um *Bottleneck* com mais neurónios do que a camada de entrada para expandir as dimensões.",
+          "Usa o *Encoder* apenas para ordenar vetores próprios da matriz de covariância sem retropropagação, sendo o *Decoder* substituído por um algoritmo K-Means.",
+          "Elimina a camada de entrada na inferência e utiliza apenas o *Decoder* para calcular distâncias geodésicas de Isomap em dados tabulares estáticos."
+        ],
+        "en": [
+          "It trains output $d(e(x))$ to match input $x$ through a *Bottleneck* with far fewer neurons than the input; variants include Denoising, Variational, Convolutional, and Recurrent.",
+          "It trains output $d(e(x))$ to predict external class labels through a *Bottleneck* containing more neurons than the input layer to expand feature dimensionality.",
+          "It uses the *Encoder* only to sort covariance eigenvectors without backpropagation, while replacing the *Decoder* with a K-Means clustering step.",
+          "It discards the input layer at inference time and uses only the *Decoder* to compute Isomap geodesic distances on static tabular datasets."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Um Autoencoder força a rede a comprimir a informação na camada *Bottleneck* $e(x)$ (dimensão reduzida) de modo que o *Decoder* consiga reconstruir $d(e(x)) \\approx x$. Variantes clássicas incluem Denoising (limpeza de ruído em imagens/som), Variational (distribuições latentes), Convolutional (imagens) e Recurrent (séries temporais/texto).",
+        "en": "An Autoencoder forces the network to compress information through a narrower *Bottleneck* $e(x)$ so that the *Decoder* can reconstruct $d(e(x)) \\approx x$. Key variants include Denoising (cleaning noisy images/audio), Variational (latent distributions), Convolutional (images), and Recurrent (time series/text)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Seguindo o fluxo típico de decisão para escolher um algoritmo de Redução de Dimensionalidade (após padronizar os dados), qual recomendação está correta?",
+        "en": "Following the standard decision workflow for selecting a Dimensionality Reduction algorithm (after data scaling), which recommendation is correct?"
+      },
+      "options": {
+        "pt": [
+          "Usar LLE ou Isomap antes de qualquer padronização quando há milhões de amostras; e reservar a PCA apenas para dados não lineares em espiral.",
+          "Usar PCA apenas para visualização não linear; t-SNE quando existem milhões de registos e alta linearidade; e Autoencoders apenas quando existem menos de cem amostras.",
+          "Usar t-SNE quando o objetivo principal é visualização de dados; Autoencoders quando há um volume muito grande de dados; PCA para estrutura linear; e Manifold Learning (LLE/Isomap) para não linear em volume moderado.",
+          "Usar Autoencoders quando a relação entre variáveis seja puramente linear em pequenos conjuntos tabulares, evitando a PCA por ser demasiado lenta."
+        ],
+        "en": [
+          "Use LLE or Isomap prior to any scaling when millions of samples are available; and reserve PCA mainly for curved non-linear spiral manifolds.",
+          "Use PCA primarily for non-linear visualization; t-SNE when millions of records follow linear structure; and Autoencoders only when fewer than one hundred samples exist.",
+          "Use t-SNE for 2D/3D visualization; Autoencoders when dataset volume is very large; PCA for linear data; and Manifold Learning for non-linear moderate data.",
+          "Use Autoencoders whenever feature relationships are purely linear on small tabular datasets, avoiding PCA due to slow execution."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Após escalar os dados: se o objetivo for visualização 2D/3D, recomenda-se t-SNE; se houver muitíssimos dados, Autoencoders escalam melhor com treino em mini-lotes; caso contrário, escolhe-se PCA se a estrutura for linear ou Manifold Learning (LLE, Isomap) se for não linear.",
+        "en": "After scaling data: if the goal is 2D/3D data visualization, t-SNE is preferred; if there is a very large amount of data, Autoencoders scale via mini-batch training; otherwise, choose PCA if relationships are linear or Manifold Learning (LLE, Isomap) if non-linear."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare **PCA**, **Manifold Learning** (ex.: LLE, Isomap, t-SNE) e **Autoencoders** relativamente à linearidade das projeções, ao mecanismo de preservação da informação, à necessidade de pré-processamento e aos cenários ideais de utilização.",
+        "en": "Compare **PCA**, **Manifold Learning** (e.g., LLE, Isomap, t-SNE), and **Autoencoders** in terms of projection linearity, information-preservation mechanism, preprocessing requirements, and ideal use cases."
+      },
+      "solution": {
+        "pt": "**1. Pré-processamento comum:** Todos requerem escalamento/padronização prévia dos atributos para evitar distorções de variância e distância.\n\n**2. PCA (Linear / Variância Global):**\n- Projeta linearmente os dados em componentes ortogonais que maximizam a variância capturada (exceto na variante *Kernel PCA*).\n- Ideal como passo preparatório rápido para dados aproximadamente lineares e para comprimir atributos retendo p.ex. 80%–95% da variância.\n\n**3. Manifold Learning (Não linear / Distâncias e Vizinhanças):**\n- Preserva relações geométricas em variedades curvas: *LLE* conserva ligações lineares locais; *Isomap* conserva distâncias geodésicas num grafo de vizinhos; *t-SNE* conserva proximidades relativas.\n- Ideal para dados não lineares de dimensão/volume moderados e especialmente *t-SNE* para visualização 2D/3D.\n\n**4. Autoencoders (Não linear / Reconstrução Neuronal):**\n- Redes neuronais com *Encoder*, *Bottleneck* comprimido e *Decoder* treinadas para minimizar o erro de reconstrução.\n- Ideais para volumes muito grandes de dados e estruturas complexas (imagens, séries temporais, texto via variantes Convolucionais, Recorrentes, Denoising ou Variacionais).",
+        "en": "**1. Shared Preprocessing:** All three require prior feature scaling/standardization so large-magnitude attributes do not distort variance or distance.\n\n**2. PCA (Linear / Global Variance):**\n- Linearly projects data onto orthogonal components maximizing captured variance (except for *Kernel PCA*).\n- Ideal as a fast preparatory step for roughly linear data, retaining a target cumulative variance ratio (e.g., 80%–95%).\n\n**3. Manifold Learning (Non-linear / Neighborhoods & Distances):**\n- Preserves geometric relationships on curved manifolds: *LLE* preserves local linear neighborhood weights; *Isomap* preserves geodesic graph distances; *t-SNE* preserves relative local similarities.\n- Ideal for non-linear moderate-sized data, and especially *t-SNE* for 2D/3D visualization.\n\n**4. Autoencoders (Non-linear / Neural Reconstruction):**\n- Neural architectures with an *Encoder*, compressed *Bottleneck*, and *Decoder* trained to minimize reconstruction error.\n- Ideal for very large datasets and complex structured modalities (images, audio, sequences via Convolutional, Recurrent, Denoising, or Variational variants)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em **Deteção de Anomalias** (*Anomaly / Outlier Detection*), quais são as duas grandes finalidades práticas da tarefa e o que distingue anomalias pontuais, contextuais e coletivas?",
+        "en": "In **Anomaly / Outlier Detection**, what are the two main practical purposes of the task, and how do point, contextual, and collective anomalies differ?"
+      },
+      "options": {
+        "pt": [
+          "Usa-se para substituir o algoritmo PCA; anomalias pontuais e coletivas têm definição idêntica, diferenciando-se apenas pelo uso da distância de Jaccard ou Euclidiana.",
+          "Usa-se apenas para aumentar a dimensão de tabelas esparsas; anomalias pontuais correspondem a erros de rótulo, contextuais a valores em falta e coletivas a atributos duplicados.",
+          "Usa-se principalmente para escolher $K$ no K-Means; anomalias pontuais exigem duas variáveis, contextuais ocorrem em redes neuronais e coletivas apenas em imagens médicas.",
+          "Usa-se para *data cleaning* (remover outliers antes de treinar outro modelo) ou deteção direta (fraude, defeitos); anomalias pontuais desviam-se isoladamente, contextuais dependem do contexto e coletivas ocorrem como grupo anómalo."
+        ],
+        "en": [
+          "It serves to replace PCA; point and collective anomalies share an identical definition, differing only in whether Jaccard or Euclidean distance is applied.",
+          "It serves primarily to expand sparse feature tables; point anomalies correspond to label errors, contextual to missing values, and collective to duplicate feature columns.",
+          "It serves mainly to pick $K$ in K-Means; point anomalies require two variables, contextual occur only in neural networks, and collective occur in medical imaging.",
+          "It serves *data cleaning* (removing outliers before training downstream models) or direct detection (fraud, defects); point anomalies deviate individually, contextual depend on context, and collective emerge as a group."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A deteção de anomalias distingue-se em duas frentes: limpeza de dados (*data cleaning* antes do treino de outros modelos) e deteção operacional (ex.: fraude ou peças defeituosas). Teoricamente, uma instância isolada extrema é uma anomalia pontual; um valor anómalo apenas num dado contexto (ex.: temperatura alta no inverno) é contextual; e uma sequência ou conjunto anómalo mesmo sem pontos individuais extremos é coletiva.",
+        "en": "Anomaly detection serves two practical purposes: *data cleaning* (filtering outliers before training downstream models) and direct anomaly detection (e.g., fraud, defective products). Conceptually, a single extreme point is a point anomaly; a value abnormal only under specific conditions is contextual; and a subset abnormal together is collective."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a seguinte amostra ordenada de 11 medições de latência (em ms):\n$$\\{10,\\; 12,\\; 13,\\; 14,\\; 15,\\; 16,\\; 17,\\; 18,\\; 19,\\; 20,\\; 38\\}$$\nAplica-se o **Método Estatístico de Tukey (IQR)** com fator $1.5$ para definir as barreiras $[Q_1 - 1.5 \\cdot \\text{IQR},\\; Q_3 + 1.5 \\cdot \\text{IQR}]$.",
+        "en": "Consider the following sorted sample of 11 latency measurements (in ms):\n$$\\{10,\\; 12,\\; 13,\\; 14,\\; 15,\\; 16,\\; 17,\\; 18,\\; 19,\\; 20,\\; 38\\}$$\nThe **Statistical Tukey (IQR) Method** with factor $1.5$ is applied using fences $[Q_1 - 1.5 \\cdot \\text{IQR},\\; Q_3 + 1.5 \\cdot \\text{IQR}]$."
+      },
+      "question": {
+        "pt": "Quais são os valores de $Q_1$, $Q_3$, $\\text{IQR}$, as barreiras inferior e superior, e quais observações são classificadas como *outliers*?",
+        "en": "What are the values of $Q_1$, $Q_3$, $\\text{IQR}$, the lower and upper fences, and which observations are flagged as outliers?"
+      },
+      "options": {
+        "pt": [
+          "$Q_1 = 12$, $Q_3 = 20$, $\\text{IQR} = 8$, barreiras $[0,\\; 32]$; os valores $10$ e $38$ são classificados como *outliers*.",
+          "$Q_1 = 13$, $Q_3 = 19$, $\\text{IQR} = 6$, barreiras $[4,\\; 28]$; apenas o valor $38$ é classificado como *outlier*.",
+          "$Q_1 = 14$, $Q_3 = 18$, $\\text{IQR} = 4$, barreiras $[8,\\; 24]$; os valores $10$ e $38$ são ambos *outliers*.",
+          "$Q_1 = 13$, $Q_3 = 19$, $\\text{IQR} = 6$, barreiras $[7,\\; 25]$; os valores $20$ e $38$ são classificados como *outliers*."
+        ],
+        "en": [
+          "$Q_1 = 12$, $Q_3 = 20$, $\\text{IQR} = 8$, fences $[0,\\; 32]$; both $10$ and $38$ are flagged as outliers.",
+          "$Q_1 = 13$, $Q_3 = 19$, $\\text{IQR} = 6$, fences $[4,\\; 28]$; only the value $38$ is flagged as an outlier.",
+          "$Q_1 = 14$, $Q_3 = 18$, $\\text{IQR} = 4$, fences $[8,\\; 24]$; both $10$ and $38$ are flagged as outliers.",
+          "$Q_1 = 13$, $Q_3 = 19$, $\\text{IQR} = 6$, fences $[7,\\; 25]$; both $20$ and $38$ are flagged as outliers."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A mediana ($Q_2$) dos 11 valores é o 6.º elemento ($16$). A metade inferior $\\{10,12,13,14,15\\}$ tem mediana $Q_1 = 13$, e a metade superior $\\{17,18,19,20,38\\}$ tem mediana $Q_3 = 19$. Logo $\\text{IQR} = 19 - 13 = 6$, $1.5 \\cdot \\text{IQR} = 9$, dando barreiras $[13 - 9,\\; 19 + 9] = [4,\\; 28]$. Apenas $38 > 28$ é *outlier*.",
+        "en": "The median ($Q_2$) of the 11 sorted values is the 6th element ($16$). The lower half $\\{10,12,13,14,15\\}$ has median $Q_1 = 13$, and the upper half $\\{17,18,19,20,38\\}$ has median $Q_3 = 19$. Thus $\\text{IQR} = 19 - 13 = 6$, $1.5 \\cdot \\text{IQR} = 9$, giving fences $[13 - 9,\\; 19 + 9] = [4,\\; 28]$. Only $38 > 28$ falls outside and is an outlier."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Entre os algoritmos dedicados à Deteção de Anomalias, como atua o **Local Outlier Factor (LOF)** e quando se distingue da abordagem estatística/gaussiana para *data cleaning*?",
+        "en": "Among dedicated Anomaly Detection algorithms, how does **Local Outlier Factor (LOF)** operate, and when does it differ from statistical/Gaussian approaches for data cleaning?"
+      },
+      "options": {
+        "pt": [
+          "O LOF assume que todos os pontos normais seguem uma única distribuição gaussiana esférica e remove todos os valores acima de $Q_3 + 1.5 \\cdot \\text{IQR}$.",
+          "O LOF baseia-se na densidade local, assumindo que as anomalias residem em regiões de menor densidade face aos seus vizinhos; é preferível para tarefas de deteção de anomalias quando não se assume limpeza gaussiana simples.",
+          "O LOF treina uma árvore de decisão supervisionada com rótulos binários e apenas consegue isolar anomalias após projetar os dados para uma dimensão com PCA.",
+          "O LOF calcula apenas o centro de gravidade global do conjunto de treino, marcando qualquer ponto a distância superior à mediana como erro de medição."
+        ],
+        "en": [
+          "LOF assumes all normal points come from a single spherical Gaussian distribution and removes any sample exceeding $Q_3 + 1.5 \\cdot \\text{IQR}$.",
+          "LOF is density-based, assuming anomalies lie in lower-density regions relative to their neighbors; it suits dedicated anomaly detection tasks when simple Gaussian data cleaning assumptions do not apply.",
+          "LOF trains a supervised decision tree using binary labels and can only isolate anomalies after projecting the data down to one dimension with PCA.",
+          "LOF computes only the global center of mass of the dataset, flagging any sample farther than the median distance as a measurement error."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O Local Outlier Factor (LOF) compara a densidade local de uma amostra com a dos seus vizinhos: pontos em zonas de baixa densidade recebem pontuações anómalas elevadas. Junto com Isolation Forest e One-Class SVM, é tipicamente escolhido para deteção de anomalias, enquanto Tukey/IQR e Fast-MCD são escolhas naturais para *data cleaning*.",
+        "en": "Local Outlier Factor (LOF) compares a point's local density against its neighbors: points in sparse lower-density pockets receive higher anomaly scores. Alongside Isolation Forest and One-Class SVM, LOF is typically chosen for anomaly detection tasks, whereas Tukey/IQR and Fast-MCD are natural choices for data cleaning."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "O algoritmo Minimum Covariance Determinant (MCD) assume que as instâncias normais (inliers) são geradas por uma única distribuição gaussiana e que os outliers não provêm dessa distribuição, sendo útil para limpeza de dados.",
+        "en": "The Minimum Covariance Determinant (MCD) algorithm assumes that normal instances (inliers) are generated from a single Gaussian distribution and that outliers do not come from that distribution, making it useful for data cleaning."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O MCD estima de forma robusta a média e a covariância de uma elipse gaussiana central contendo os *inliers*, identificando pontos fora dessa distribuição como *outliers* em tarefas de *data cleaning*.",
+        "en": "True. MCD robustly estimates the location and covariance of a central Gaussian distribution for inliers, flagging observations outside that Gaussian cloud as outliers during data cleaning."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Distinga os dois grandes contextos de utilização da **Deteção de Anomalias** (*Data Cleaning* vs *Anomaly Detection operacional*) e compare o funcionamento e as hipóteses subjacentes de **Tukey/IQR**, **Minimum Covariance Determinant (MCD)**, **Local Outlier Factor (LOF)** e **Isolation Forest / One-Class SVM**.",
+        "en": "Distinguish the two main usage contexts of **Anomaly Detection** (*Data Cleaning* versus operational *Anomaly Detection*) and compare the mechanisms and assumptions of **Tukey/IQR**, **Minimum Covariance Determinant (MCD)**, **Local Outlier Factor (LOF)**, and **Isolation Forest / One-Class SVM**."
+      },
+      "solution": {
+        "pt": "**1. Dois Contextos de Aplicação:**\n- **Data Cleaning:** identificar e remover *outliers* de um conjunto de treino antes de ajustar outro modelo de aprendizagem automática.\n- **Deteção Operacional de Anomalias:** o próprio objetivo do sistema é sinalizar eventos raros e anómalos (ex.: fraude financeira, peças defeituosas).\n\n**2. Comparação de Algoritmos:**\n- **Tukey / IQR:** abordagem estatística univariada não paramétrica usando quartis e barreiras $[Q_1 - 1.5\\cdot\\text{IQR}, Q_3 + 1.5\\cdot\\text{IQR}]$; muito usada em *data cleaning* simples.\n- **Minimum Covariance Determinant (MCD / Fast-MCD):** assume que os *inliers* seguem uma única distribuição gaussiana multivariada e ajusta uma elipse robusta; muito eficaz para *data cleaning* quando a hipótese gaussiana é válida.\n- **Local Outlier Factor (LOF):** baseia-se na densidade local face aos vizinhos, detetando anomalias em regiões de baixa densidade mesmo em estruturas multimodais ou não gaussianas.\n- **Isolation Forest e One-Class SVM:** métodos dedicados à deteção de anomalias em espaços multivariados complexos (isolamento por partições aleatórias ou fronteira de classe única), sem exigir uma única gaussiana global.",
+        "en": "**1. Two Application Contexts:**\n- **Data Cleaning:** identifying and removing outliers from a dataset before training a downstream machine learning model.\n- **Operational Anomaly Detection:** directly flagging abnormal instances of interest (e.g., fraud detection, defective manufacturing products).\n\n**2. Algorithm Comparison:**\n- **Tukey / IQR:** non-parametric univariate statistical method using quartiles and fences $[Q_1 - 1.5\\cdot\\text{IQR}, Q_3 + 1.5\\cdot\\text{IQR}]$; straightforward for basic *data cleaning*.\n- **Minimum Covariance Determinant (MCD / Fast-MCD):** assumes inliers originate from a single multivariate Gaussian distribution and fits a robust covariance ellipsoid; well-suited for *data cleaning* under unimodal Gaussian assumptions.\n- **Local Outlier Factor (LOF):** evaluates local density relative to neighbors, detecting anomalies situated in lower-density regions even across non-Gaussian multimodal data.\n- **Isolation Forest & One-Class SVM:** dedicated multivariate anomaly detectors (isolating anomalies via random splits or enclosing normal data with a boundary) suited to complex detection tasks without single-Gaussian assumptions."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é o princípio objetivo da tarefa de **Clustering** e que etapas de pré-processamento são indispensáveis antes de executar algoritmos de agrupamento?",
+        "en": "What is the core objective of **Clustering**, and what preprocessing steps are essential prior to running clustering algorithms?"
+      },
+      "options": {
+        "pt": [
+          "Agrupar pontos não rotulados maximizando a similaridade intra-cluster e minimizando a similaridade inter-cluster; requer pré-processamento como redução de dimensionalidade e padronização.",
+          "Separar pontos rotulados maximizando o ganho de informação de Gini por atributo; requer apenas codificação one-hot sem qualquer padronização numérica.",
+          "Ordenar todos os pontos num único eixo linear pelo valor do atributo-alvo contínuo; dispensa redução de dimensionalidade mesmo com milhares de variáveis.",
+          "Construir grupos onde pontos em clusters diferentes sejam idênticos entre si e pontos no mesmo cluster maximizem a variância interna."
+        ],
+        "en": [
+          "Grouping unlabeled points to maximize intra-cluster similarity and minimize inter-cluster similarity; requires preprocessing such as dimensionality reduction and standardization.",
+          "Separating labeled points to maximize Gini information gain per feature; requires only one-hot encoding without any numerical standardization.",
+          "Sorting all points along a single linear axis by a continuous target label; requires no dimensionality reduction even with thousands of features.",
+          "Forming groups such that points in different clusters are identical to one another while points inside the same cluster maximize internal variance."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Clustering agrupa instâncias não rotuladas de modo que elementos do mesmo grupo sejam mais semelhantes entre si do que face aos outros grupos (aplicações: motores de recomendação, segmentação de imagem, notícias, imagiologia médica, deteção de anomalias). Todos os algoritmos de clustering requerem pré-processamento (ex.: redução de dimensionalidade) e padronização.",
+        "en": "Clustering groups unlabeled points so instances in the same cluster are more similar to one another than to points in other clusters (used in recommendation engines, news grouping, medical imaging, image segmentation, anomaly detection, and pattern recognition). Clustering algorithms require preprocessing (such as dimensionality reduction) and standardization."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como funciona o algoritmo **K-Means**, qual é o papel dos centróides e por que razão se deve executá-lo várias vezes com inicializações distintas?",
+        "en": "How does the **K-Means** algorithm operate, what is the role of centroids, and why should it be run multiple times with different initializations?"
+      },
+      "options": {
+        "pt": [
+          "Calcula a mediana de todas as variáveis num único passo sem iteração; múltiplas execuções servem apenas para escolher automaticamente o valor ótimo de $K$ sem critério adicional.",
+          "Inicializa um centróide por ponto, fundindo em cada passo o par mais distante até restarem $K$ grupos; múltiplas execuções são necessárias porque os pontos mudam aleatoriamente de rótulo.",
+          "Inicializa $K$ centróides (médias das coordenadas) e alterna entre atribuir cada ponto ao centróide mais próximo e recalcular os centróides até estabilizar; múltiplas execuções evitam mínimos locais pobres.",
+          "Usa passagem de mensagens entre pares de amostras para eleger exemplares reais do dataset; executa-se várias vezes porque não há critério matemático de convergência."
+        ],
+        "en": [
+          "It computes the median across all features in a single non-iterative pass; multiple runs serve mainly to select the optimal number of clusters $K$ automatically.",
+          "It initializes one centroid per sample and merges the farthest pair at each step until $K$ clusters remain; multiple runs are needed because points randomly switch true labels.",
+          "It initializes $K$ centroids (coordinate means) and alternates between assigning each point to its nearest centroid and updating centroids until convergence; multiple runs avoid poor local minima.",
+          "It passes pairwise messages between samples to elect real dataset exemplars; multiple runs are needed because the updates lack any convergence criterion."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "No K-Means, cada centróide é a média geométrica das coordenadas dos pontos do cluster. Partindo de $K$ centróides iniciais, repete-se: (1) atribuir cada ponto ao centróide mais próximo e (2) atualizar os centróides para as novas médias, até pararem de mover. Como a inicialização aleatória pode prender o algoritmo numa solução local subótima, executa-se várias vezes.",
+        "en": "In K-Means, each centroid is the geometric mean of all coordinates in its cluster. Starting from $K$ initial centroids, it iterates: (1) assign each point to the nearest centroid and (2) recompute centroids as the new cluster means, until centroids stop moving. Multiple runs mitigate poor local optima from random initialization."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere 5 pontos em 2D submetidos a uma iteração do **K-Means** ($K = 2$) com distância Euclidiana:\n- Pontos: $P_1 = (0, 0)$, $P_2 = (0, 2)$, $P_3 = (2, 0)$, $P_4 = (4, 2)$, $P_5 = (6, 1)$.\n- Centróides iniciais: $\\mu_1 = (0, 0)$ e $\\mu_2 = (3, 0)$.",
+        "en": "Consider 5 points in 2D undergoing one iteration of **K-Means** ($K = 2$) using Euclidean distance:\n- Points: $P_1 = (0, 0)$, $P_2 = (0, 2)$, $P_3 = (2, 0)$, $P_4 = (4, 2)$, $P_5 = (6, 1)$.\n- Initial centroids: $\\mu_1 = (0, 0)$ and $\\mu_2 = (3, 0)$."
+      },
+      "question": {
+        "pt": "Após atribuir cada ponto ao centróide mais próximo e recalcular as médias, quais são as atribuições de cluster e os novos centróides $(\\mu_1',\\; \\mu_2')$?",
+        "en": "After assigning each point to its nearest centroid and updating the cluster means, what are the cluster assignments and new centroids $(\\mu_1',\\; \\mu_2')$?"
+      },
+      "options": {
+        "pt": [
+          "$C_1 = \\{P_1\\}$ com $\\mu_1' = (0, 0)$; e $C_2 = \\{P_2, P_3, P_4, P_5\\}$ com $\\mu_2' = (3, 1.25)$.",
+          "$C_1 = \\{P_1, P_2, P_3\\}$ com $\\mu_1' = (2/3, 2/3)$; e $C_2 = \\{P_4, P_5\\}$ com $\\mu_2' = (5, 1.5)$.",
+          "$C_1 = \\{P_1, P_2\\}$ com $\\mu_1' = (0, 2)$; e $C_2 = \\{P_3, P_4, P_5\\}$ com $\\mu_2' = (3, 1)$.",
+          "$C_1 = \\{P_1, P_2\\}$ com $\\mu_1' = (0, 1)$; e $C_2 = \\{P_3, P_4, P_5\\}$ com $\\mu_2' = (4, 1)$."
+        ],
+        "en": [
+          "$C_1 = \\{P_1\\}$ with $\\mu_1' = (0, 0)$; and $C_2 = \\{P_2, P_3, P_4, P_5\\}$ with $\\mu_2' = (3, 1.25)$.",
+          "$C_1 = \\{P_1, P_2, P_3\\}$ with $\\mu_1' = (2/3, 2/3)$; and $C_2 = \\{P_4, P_5\\}$ with $\\mu_2' = (5, 1.5)$.",
+          "$C_1 = \\{P_1, P_2\\}$ with $\\mu_1' = (0, 2)$; and $C_2 = \\{P_3, P_4, P_5\\}$ with $\\mu_2' = (3, 1)$.",
+          "$C_1 = \\{P_1, P_2\\}$ with $\\mu_1' = (0, 1)$; and $C_2 = \\{P_3, P_4, P_5\\}$ with $\\mu_2' = (4, 1)$."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Comparando as distâncias ao quadrado $d^2$ até $\\mu_1=(0,0)$ vs $\\mu_2=(3,0)$: $P_1(0,0) \\to 0$ vs $9$ ($C_1$); $P_2(0,2) \\to 4$ vs $13$ ($C_1$); $P_3(2,0) \\to 4$ vs $1$ ($C_2$); $P_4(4,2) \\to 20$ vs $5$ ($C_2$); $P_5(6,1) \\to 37$ vs $10$ ($C_2$). As novas médias são $\\mu_1' = (\\frac{0+0}{2}, \\frac{0+2}{2}) = (0, 1)$ e $\\mu_2' = (\\frac{2+4+6}{3}, \\frac{0+2+1}{3}) = (4, 1)$.",
+        "en": "Comparing squared distances $d^2$ to $\\mu_1=(0,0)$ vs $\\mu_2=(3,0)$: $P_1(0,0) \\to 0$ vs $9$ ($C_1$); $P_2(0,2) \\to 4$ vs $13$ ($C_1$); $P_3(2,0) \\to 4$ vs $1$ ($C_2$); $P_4(4,2) \\to 20$ vs $5$ ($C_2$); $P_5(6,1) \\to 37$ vs $10$ ($C_2$). The updated means are $\\mu_1' = (\\frac{0+0}{2}, \\frac{0+2}{2}) = (0, 1)$ and $\\mu_2' = (\\frac{2+4+6}{3}, \\frac{0+2+1}{3}) = (4, 1)$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "O gráfico seguinte mostra a evolução da soma dos erros quadráticos internos (*SSE / Variância intra-cluster*) em função do número de clusters $K$ ao aplicar o **Método Elbow**:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\"],\n    \"datasets\": [\n      {\n        \"label\": \"SSE (Variância Intra-Cluster)\",\n        \"data\": [480, 210, 65, 55, 48, 43, 40],\n        \"borderColor\": \"#a855f7\",\n        \"pointRadius\": 5,\n        \"tension\": 0.15\n      }\n    ]\n  },\n  \"options\": {\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Número de clusters (K)\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"SSE / Variância Total\" }, \"min\": 0, \"max\": 520 }\n    }\n  }\n}\n```",
+        "en": "The chart below plots the total within-cluster sum of squared errors (*SSE / Within-Cluster Variation*) as a function of the number of clusters $K$ under the **Elbow Method**:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\"],\n    \"datasets\": [\n      {\n        \"label\": \"SSE (Within-Cluster Variation)\",\n        \"data\": [480, 210, 65, 55, 48, 43, 40],\n        \"borderColor\": \"#a855f7\",\n        \"pointRadius\": 5,\n        \"tension\": 0.15\n      }\n    ]\n  },\n  \"options\": {\n    \"scales\": {\n      \"x\": { \"title\": { \"display\": true, \"text\": \"Number of clusters (K)\" } },\n      \"y\": { \"title\": { \"display\": true, \"text\": \"SSE / Total Variation\" }, \"min\": 0, \"max\": 520 }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "De acordo com a heurística do **Método Elbow**, que valor de $K$ deve ser selecionado neste conjunto de dados e porquê?",
+        "en": "According to the **Elbow Method** heuristic, which value of $K$ should be selected for this dataset and why?"
+      },
+      "options": {
+        "pt": [
+          "$K = 1$, porque maximiza a variância explicada inicial antes de ocorrer qualquer fragmentação dos pontos em vários grupos.",
+          "$K = 7$, porque apresenta o menor valor absoluto de SSE em todo o gráfico analisado ($40$).",
+          "$K = 3$, porque marca o ponto de inflexão onde o ganho na redução da variância passa a diminuir de forma acentuadamente mais lenta.",
+          "$K = 5$, porque situa-se exatamente a meio da escala horizontal entre um único grupo e sete grupos distintos."
+        ],
+        "en": [
+          "$K = 1$, because it maximizes the initial variation before any splitting of data points across groups occurs.",
+          "$K = 7$, because it achieves the lowest absolute SSE value across the entire plotted curve ($40$).",
+          "$K = 3$, because it marks the inflection point where marginal reductions in within-cluster variation flatten sharply afterward.",
+          "$K = 5$, because it sits near the midpoint of the horizontal axis between a single cluster and seven distinct clusters."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Aumentar $K$ reduz sempre o SSE até zero (quando $K = N$). O método do cotovelo escolhe o ponto em que a curva dobra ('cotovelo'): de $K=1$ a $K=3$ o SSE cai drasticamente ($480 \\to 210 \\to 65$), mas a partir de $K=3$ o decréscimo torna-se marginal ($65 \\to 55 \\to 48$). A mesma lógica aplica-se para escolher componentes na PCA.",
+        "en": "Increasing $K$ monotonically reduces SSE down to zero (when $K = N$). The Elbow Method picks the inflection point ('elbow'): from $K=1$ to $K=3$ SSE drops steeply ($480 \\to 210 \\to 65$), whereas beyond $K=3$ gains flatten sharply ($65 \\to 55 \\to 48$). The same heuristic can select components in PCA."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Desde que se forneça o valor exato $K = 2$, o algoritmo K-Means separa de forma fiável dois anéis concêntricos ou duas luas entrelaçadas em clusters distintos e corretos.",
+        "en": "As long as the exact value $K = 2$ is supplied, the K-Means algorithm reliably separates two concentric rings or two interleaved crescent ('two moons') clusters cleanly."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O K-Means usa distâncias aos centróides e fronteiras lineares (diagramas de Voronoi), pelo que separa bem apenas clusters convexos e homogéneos; falha em anéis concêntricos ou luas não convexas.",
+        "en": "False. K-Means partitions space via nearest-centroid linear boundaries, so it works well only on convex, homogeneous clusters; it fails on non-convex shapes like concentric rings or two moons."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Descreva o funcionamento iterativo do **K-Means** e como o **Método Elbow** auxilia na escolha de $K$. Em seguida, apresente três limitações estruturais do K-Means e explique o papel das variantes **Mini-Batch K-Means**, **K-Medoids** e **K-Modes**.",
+        "en": "Describe the iterative mechanics of **K-Means** and how the **Elbow Method** helps select $K$. Then present three structural limitations of K-Means and explain the roles of **Mini-Batch K-Means**, **K-Medoids**, and **K-Modes**."
+      },
+      "solution": {
+        "pt": "**1. Funcionamento do K-Means e Método Elbow:**\n- **Passos:** (1) inicializar $K$ centróides; (2) atribuir cada instância ao centróide mais próximo; (3) recalcular cada centróide como a média das coordenadas do seu cluster, repetindo até os centróides estabilizarem.\n- **Método Elbow:** traça a variância intra-cluster (SSE) em função de $K$ e escolhe o 'cotovelo', onde adicionar mais clusters passa a dar ganhos marginais reduzidos.\n\n**2. Limitações do K-Means:**\n- Exige especificar $K$ antecipadamente.\n- Separa bem apenas clusters convexos, esféricos e homogéneos (falha em anéis ou luas não convexas) e sofre com elevada dimensionalidade e *outliers*.\n- Pode convergir para soluções locais fracas consoante a inicialização, exigindo múltiplas execuções.\n\n**3. Variantes:**\n- **Mini-Batch K-Means:** utiliza subamostras aleatórias em vez de todo o conjunto para acelerar o cálculo em grandes datasets.\n- **K-Medoids:** usa pontos reais do conjunto de dados (*medoids*) como centros em vez de médias sintéticas, minimizando dissimilaridades totais (mais robusto a *outliers*).\n- **K-Modes:** substitui médias por modas (valores mais frequentes) para agrupar dados categóricos.",
+        "en": "**1. K-Means Mechanics & Elbow Method:**\n- **Steps:** (1) initialize $K$ centroids; (2) assign each point to the nearest centroid; (3) update each centroid to the coordinate mean of its assigned points, repeating until centroids stop moving.\n- **Elbow Method:** plots within-cluster variation (SSE) versus $K$ and picks the 'elbow' point beyond which additional clusters yield diminishing returns.\n\n**2. Limitations of K-Means:**\n- Requires $K$ to be known and supplied upfront.\n- Separates only convex, roughly spherical homogeneous clusters well (fails on rings/moons) and struggles with very high dimensionality and outliers.\n- Sensitive to random initialization (can trap in poor local solutions, requiring multiple runs).\n\n**3. Variants:**\n- **Mini-Batch K-Means:** uses random subsamples rather than the full dataset to scale faster.\n- **K-Medoids:** selects actual data points (*medoids*) rather than coordinate means as centers by minimizing total dissimilarities (more robust to outliers).\n- **K-Modes:** uses modes (most frequent values) as centers for categorical attributes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No **Hierarchical Clustering (HCA)**, o que distingue a abordagem **Agglomerative** da **Divisive**, e qual é uma limitação algorítmica fundamental da sua natureza gananciosa (*greedy*)?",
+        "en": "In **Hierarchical Clustering (HCA)**, what distinguishes the **Agglomerative** approach from the **Divisive** approach, and what is a fundamental algorithmic limitation of its greedy nature?"
+      },
+      "options": {
+        "pt": [
+          "Agglomerative começa com todos os pontos num único cluster e divide ao meio em cada passo, enquanto Divisive começa por estimar $K$ via Elbow antes de iniciar o agrupamento.",
+          "Agglomerative começa com cada ponto como um cluster individual e funde pares mais próximos de baixo para cima, enquanto Divisive divide de cima para baixo; nenhuma decisão de fusão/divisão anterior pode ser desfeita.",
+          "Agglomerative exige especificar $K$ antes de construir o dendrograma, enquanto Divisive permite desfazer fusões locais caso o SSE global aumente.",
+          "Agglomerative aplica-se apenas a grafos ponderados com matriz $P \\times P$ simétrica, enquanto Divisive utiliza centróides aleatórios reinicializados em cada iteração."
+        ],
+        "en": [
+          "Agglomerative starts with all points in one cluster and bisects at each step, whereas Divisive estimates $K$ via the Elbow curve prior to building any hierarchy.",
+          "Agglomerative starts with each point as its own cluster and merges closest pairs bottom-up, whereas Divisive splits top-down; once a merge or split occurs, no previous step can ever be undone.",
+          "Agglomerative requires specifying $K$ before constructing the dendrogram, whereas Divisive can undo earlier local merges whenever global SSE rises.",
+          "Agglomerative applies only to symmetric $P \\times P$ weighted graph spectra, whereas Divisive uses randomly reinitialized centroids at every iteration."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O HCA aglomerativo segue estratégia *bottom-up* (pontos individuais fundidos sucessivamente até restar um único cluster ou $K$ clusters), enquanto o divisivo segue *top-down*. Embora não exija $K$ à partida e revele estrutura hierárquica, é um algoritmo ganancioso (*greedy*): nunca consegue desfazer uma fusão anterior, podendo ficar preso em soluções locais fracas.",
+        "en": "Agglomerative HCA works *bottom-up* (each point starts as a singleton cluster and closest pairs merge until one cluster or $K$ clusters remain), whereas Divisive works *top-down*. While it needs no prior $K$ and captures hierarchical structure, its greedy steps can never be undone, potentially yielding suboptimal local structures."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Numa análise por **Hierarchical Clustering Aglomerativo** com 5 pontos ($A, B, C, D, E$), registou-se a seguinte árvore hierárquica (**Dendrograma**) indicando a altura (dissimilaridade) de cada fusão:\n\n```mermaid\nflowchart BT\n    A[\"A\"] --> M1[\"Fusão 1 (altura = 1.0)\"]\n    B[\"B\"] --> M1\n    D[\"D\"] --> M2[\"Fusão 2 (altura = 1.5)\"]\n    E[\"E\"] --> M2\n    C[\"C\"] --> M3[\"Fusão 3 (altura = 3.2)\"]\n    M2 --> M3\n    M1 --> M4[\"Fusão 4 (altura = 6.5)\"]\n    M3 --> M4\n```",
+        "en": "In an **Agglomerative Hierarchical Clustering** analysis of 5 points ($A, B, C, D, E$), the resulting **Dendrogram** records the vertical merge height (dissimilarity) of each step:\n\n```mermaid\nflowchart BT\n    A[\"A\"] --> M1[\"Merge 1 (height = 1.0)\"]\n    B[\"B\"] --> M1\n    D[\"D\"] --> M2[\"Merge 2 (height = 1.5)\"]\n    E[\"E\"] --> M2\n    C[\"C\"] --> M3[\"Merge 3 (height = 3.2)\"]\n    M2 --> M3\n    M1 --> M4[\"Merge 4 (height = 6.5)\"]\n    M3 --> M4\n```"
+      },
+      "question": {
+        "pt": "Se traçarmos um corte horizontal no dendrograma à altura $h = 2.0$, quantos clusters resultam e qual é a respetiva composição?",
+        "en": "If we make a horizontal cut across the dendrogram at height $h = 2.0$, how many clusters result and what is their exact composition?"
+      },
+      "options": {
+        "pt": [
+          "$3$ clusters: $\\{A, B\\}$, $\\{C\\}$ e $\\{D, E\\}$.",
+          "$2$ clusters: $\\{A, B\\}$ e $\\{C, D, E\\}$.",
+          "$4$ clusters: $\\{A, B\\}$, $\\{C\\}$, $\\{D\\}$ e $\\{E\\}$.",
+          "$3$ clusters: $\\{A, B, C\\}$, $\\{D\\}$ e $\\{E\\}$."
+        ],
+        "en": [
+          "$3$ clusters: $\\{A, B\\}$, $\\{C\\}$, and $\\{D, E\\}$.",
+          "$2$ clusters: $\\{A, B\\}$ and $\\{C, D, E\\}$.",
+          "$4$ clusters: $\\{A, B\\}$, $\\{C\\}$, $\\{D\\}$, and $\\{E\\}$.",
+          "$3$ clusters: $\\{A, B, C\\}$, $\\{D\\}$, and $\\{E\\}$."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Um corte horizontal à altura $h = 2.0$ retém todas as fusões ocorridas abaixo de $2.0$ e separa as que ocorrem acima. Como Fusão 1 ($1.0$) juntou $\\{A, B\\}$ e Fusão 2 ($1.5$) juntou $\\{D, E\\}$, enquanto Fusão 3 ($3.2$) e Fusão 4 ($6.5$) estão acima do corte, resultam $3$ clusters: $\\{A, B\\}$, $\\{C\\}$ e $\\{D, E\\}$.",
+        "en": "A horizontal cut at height $h = 2.0$ keeps merges below $2.0$ and breaks merges above $2.0$. Since Merge 1 ($1.0$) joined $\\{A, B\\}$ and Merge 2 ($1.5$) joined $\\{D, E\\}$, while Merge 3 ($3.2$) and Merge 4 ($6.5$) lie above $2.0$, cutting at $2.0$ yields $3$ clusters: $\\{A, B\\}$, $\\{C\\}$, and $\\{D, E\\}$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No Clustering Hierárquico, qual associação descreve corretamente os critérios de distância entre dois clusters (**Linkage Methods**)?",
+        "en": "In Hierarchical Clustering, which option accurately describes the inter-cluster distance criteria (**Linkage Methods**)?"
+      },
+      "options": {
+        "pt": [
+          "Single Linkage e Complete Linkage produzem exatamente o mesmo dendrograma para quaisquer dados métricos, diferindo apenas na ordem de desenho dos ramos horizontais.",
+          "Single Linkage usa a distância entre centróides; Complete Linkage usa a distância mínima entre vizinhos; Average Linkage usa a mediana dos quartis; Ward's Linkage maximiza a dissimilaridade entre clusters.",
+          "Single Linkage minimiza o aumento da variância intra-cluster; Complete Linkage usa apenas um único par aleatório; Average Linkage mede a distância de Jaccard; Ward's Linkage usa a distância máxima.",
+          "Single Linkage usa a distância mínima entre pontos dos dois clusters; Complete Linkage usa a distância máxima; Average Linkage usa a média de todos os pares; Ward's Linkage minimiza o aumento da variância intra-cluster."
+        ],
+        "en": [
+          "Single Linkage and Complete Linkage yield the exact same dendrogram for any metric dataset, differing only in how horizontal branches are ordered.",
+          "Single Linkage uses centroid distance; Complete Linkage uses minimum neighbor distance; Average Linkage uses quartile medians; Ward's Linkage maximizes intra-cluster dissimilarity.",
+          "Single Linkage minimizes within-cluster variance growth; Complete Linkage picks one random pair; Average Linkage computes Jaccard distance; Ward's Linkage uses maximum distance.",
+          "Single Linkage uses the minimum distance between elements across clusters; Complete Linkage uses the maximum distance; Average Linkage averages all pairs; Ward's Linkage minimizes the increase in within-cluster variance."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Os cinco critérios principais de linkage são: Single (menor distância entre elementos, propenso ao efeito de cadeia/*chaining*), Complete (maior distância entre elementos, favorecendo clusters compactos), Average (média das distâncias de todos os pares), Centroid (distância entre centróides) e Ward's (funde o par que provoca menor acréscimo na variância interna).",
+        "en": "The five main linkage methods are: Single (closest pair, prone to chaining), Complete (farthest pair, tending toward compact clusters), Average (mean of all pairwise distances), Centroid (distance between cluster centroids), and Ward's (merges the pair causing the smallest increase in within-cluster variance)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No Clustering Hierárquico Aglomerativo, o critério *Single Linkage* mede a distância máxima entre quaisquer dois pontos dos dois clusters, evitando assim o chamado efeito de encadeamento (*chaining*).",
+        "en": "In Agglomerative Hierarchical Clustering, *Single Linkage* measures the maximum distance between any two points across two clusters, thereby preventing the 'chaining' effect."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O *Single Linkage* usa a distância **mínima** entre os elementos mais próximos dos dois clusters, o que provoca precisamente o efeito de encadeamento (*chaining*); é o *Complete Linkage* que usa a distância máxima.",
+        "en": "False. *Single Linkage* uses the **minimum** distance between closest elements across clusters, which causes the chaining effect; *Complete Linkage* is the criterion that uses maximum pairwise distance."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como funciona o **Spectral Clustering**, qual é a dimensão da matriz de entrada principal que utiliza e quais são as suas forças e fraquezas típicas?",
+        "en": "How does **Spectral Clustering** work, what is the dimension of its core input matrix, and what are its typical strengths and weaknesses?"
+      },
+      "options": {
+        "pt": [
+          "Calcula apenas a matriz de correlação $N \\times N$ entre atributos ignorando as instâncias; dispensa qualquer parâmetro de entrada e substitui o DBSCAN em conjuntos altamente esparsos.",
+          "Usa a matriz original $N \\times P$ diretamente em espaço euclidiano sem decomposição espetral; não necessita de conhecer $K$ previamente e funciona de forma ótima para milhões de pontos com tamanhos muito díspares.",
+          "Baseia-se em árvores de densidade com uma única passagem em disco (one scan); não consegue separar estruturas não convexas e ignora ligações em grafos.",
+          "Extrai valores próprios da matriz de similaridade $P \\times P$ para reduzir a dimensão antes de agrupar (ex.: K-Means); capta formas complexas, mas exige $K$ e escala mal com $P$ alto."
+        ],
+        "en": [
+          "It computes only the $N \\times N$ feature correlation matrix while ignoring pairwise point similarities; it needs zero hyperparameters and replaces DBSCAN on sparse data.",
+          "It operates directly on the raw $N \\times P$ data matrix in Euclidean space without spectral decomposition; it requires no prior $K$ and scales effortlessly to millions of points with highly uneven cluster sizes.",
+          "It relies on single-scan density trees in memory; it cannot separate non-convex structures and cannot be applied to graph clustering problems.",
+          "Extracts eigenvalues of the $P \\times P$ similarity matrix for dimensionality reduction before clustering; detects complex shapes, yet needs $K$ and scales poorly on large $P$."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O Spectral Clustering apoia-se em teoria dos grafos e álgebra linear: para $P$ pontos, constrói a matriz de similaridade $P \\times P$, extrai a sua representação espetral (valores/vetores próprios) para um espaço reduzido e agrupa aí (tipicamente via K-Means). Capta formas complexas (anéis, luas) e grafos, mas precisa de $K$, sofre quando $P$ é muito grande e quando os clusters têm tamanhos muito diferentes.",
+        "en": "Spectral Clustering leverages graph theory and linear algebra: for $P$ instances, it forms a $P \\times P$ similarity matrix, uses its spectrum (eigenvalues/eigenvectors) for dimensionality reduction, and runs a clustering step (e.g., K-Means) in that reduced space. It captures complex non-convex shapes and graph communities, but requires $K$ and struggles with large $P$ or vastly unequal cluster sizes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No algoritmo **DBSCAN** (*Density-Based Spatial Clustering of Applications with Noise*), parametrizado por $\\varepsilon$ (`eps`) e `min_samples` (`MinPts`), como se definem pontos **Core**, **Border** e **Noise**?",
+        "en": "In **DBSCAN** (*Density-Based Spatial Clustering of Applications with Noise*), parameterized by $\\varepsilon$ (`eps`) and `min_samples` (`MinPts`), how are **Core**, **Border**, and **Noise** points defined?"
+      },
+      "options": {
+        "pt": [
+          "Um ponto é Core se tiver pelo menos `min_samples` instâncias na sua vizinhança $\\varepsilon$; é Border se tiver menos que `min_samples` mas estiver a distância $\\le \\varepsilon$ de um ponto Core; e é Noise se não cumprir nenhuma das condições.",
+          "Um ponto é Core se for o centróide exato da média global; é Border se pertencer a exatamente dois clusters simultaneamente; e é Noise se estiver a distância $\\le \\varepsilon$ de pelo menos dois pontos Core.",
+          "Um ponto é Core se tiver menos de `min_samples` vizinhos na vizinhança $\\varepsilon$; é Border se estiver isolado de todos os restantes; e é Noise se possuir densidade máxima local.",
+          "Um ponto é Core apenas quando $K$ já foi fixado pelo utilizador; é Border quando a distância de Jaccard excede $1.5 \\cdot \\text{IQR}$; e é Noise quando pertence à camada Bottleneck."
+        ],
+        "en": [
+          "A point is Core if at least `min_samples` instances lie within distance $\\varepsilon$; Border if it has fewer than `min_samples` neighbors yet lies within $\\varepsilon$ of a Core point; and Noise if it meets neither condition.",
+          "A point is Core if it matches the exact global coordinate mean; Border if it belongs to two clusters simultaneously; and Noise if it lies within $\\varepsilon$ of at least two Core points.",
+          "A point is Core if it has fewer than `min_samples` neighbors within $\\varepsilon$; Border if it is completely isolated from all points; and Noise if it sits at maximum local density.",
+          "A point is Core only when $K$ is supplied upfront; Border when its Jaccard distance exceeds $1.5 \\cdot \\text{IQR}$; and Noise when it enters the Bottleneck layer."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O DBSCAN define clusters como regiões de alta densidade separadas por regiões de baixa densidade. Pontos **Core** têm $\\ge \\text{min\\_samples}$ pontos dentro do raio $\\varepsilon$ (incluindo o próprio); pontos **Border** não têm vizinhos suficientes mas alcançam um Core a distância $\\le \\varepsilon$; os restantes pontos em zonas esparsas ficam marcados como **Noise** (*outliers*).",
+        "en": "DBSCAN defines clusters as dense regions separated by sparse regions. **Core** points have at least `min_samples` points within radius $\\varepsilon$ (usually including the point itself); **Border** points fall short of `min_samples` but lie within $\\varepsilon$ of a Core point; remaining isolated points are labeled **Noise** (outliers)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere 6 pontos no plano 2D agrupados por **DBSCAN** com distância Euclidiana, raio $\\varepsilon = 1.5$ e `min_samples` $= 3$ (incluindo o próprio ponto):\n$$A = (0, 0),\\quad B = (1, 0),\\quad C = (0, 1),\\quad D = (2, 0),\\quad E = (4, 0),\\quad F = (4, 3)$$",
+        "en": "Consider 6 points in 2D clustered using **DBSCAN** with Euclidean distance, radius $\\varepsilon = 1.5$, and `min_samples` $= 3$ (including the point itself):\n$$A = (0, 0),\\quad B = (1, 0),\\quad C = (0, 1),\\quad D = (2, 0),\\quad E = (4, 0),\\quad F = (4, 3)$$"
+      },
+      "question": {
+        "pt": "Qual é a classificação correta dos 6 pontos entre **Core**, **Border** e **Noise**?",
+        "en": "What is the exact classification of the 6 points into **Core**, **Border**, and **Noise**?"
+      },
+      "options": {
+        "pt": [
+          "Core: $\\{A, B, C, D\\}$; Border: $\\{E\\}$; Noise: $\\{F\\}$.",
+          "Core: $\\{A, B, C\\}$; Border: $\\{D\\}$; Noise: $\\{E, F\\}$.",
+          "Core: $\\{B\\}$; Border: $\\{A, C, D\\}$; Noise: $\\{E, F\\}$.",
+          "Core: $\\{A, B\\}$; Border: $\\{C, D\\}$; Noise: $\\{E, F\\}$."
+        ],
+        "en": [
+          "Core: $\\{A, B, C, D\\}$; Border: $\\{E\\}$; Noise: $\\{F\\}$.",
+          "Core: $\\{A, B, C\\}$; Border: $\\{D\\}$; Noise: $\\{E, F\\}$.",
+          "Core: $\\{B\\}$; Border: $\\{A, C, D\\}$; Noise: $\\{E, F\\}$.",
+          "Core: $\\{A, B\\}$; Border: $\\{C, D\\}$; Noise: $\\{E, F\\}$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Contando vizinhos a distância $\\le 1.5$: $A$ tem $\\{A, B, C\\}$ ($3 \\ge 3 \\implies$ **Core**, pois $d(A,D)=2.0 > 1.5$); $B$ tem $\\{B, A, D, C\\}$ com $d(B,C)=\\sqrt{2}\\approx 1.41 \\le 1.5$ ($4 \\ge 3 \\implies$ **Core**); $C$ tem $\\{C, A, B\\}$ ($3 \\ge 3 \\implies$ **Core**); $D$ tem apenas $\\{D, B\\}$ ($2 < 3$), mas está a distância $1.0 \\le 1.5$ do ponto Core $B$ ($\\implies$ **Border**); $E$ e $F$ têm apenas a si próprios ($1 < 3$) e não alcançam nenhum Core ($\\implies$ **Noise**).",
+        "en": "Counting neighbors within $\\varepsilon = 1.5$: $A$ has $\\{A, B, C\\}$ ($3 \\ge 3 \\implies$ **Core**, as $d(A,D)=2.0 > 1.5$); $B$ has $\\{B, A, D, C\\}$ since $d(B,C)=\\sqrt{2}\\approx 1.41 \\le 1.5$ ($4 \\ge 3 \\implies$ **Core**); $C$ has $\\{C, A, B\\}$ ($3 \\ge 3 \\implies$ **Core**); $D$ has only $\\{D, B\\}$ ($2 < 3$), yet lies at distance $1.0 \\le 1.5$ from Core point $B$ ($\\implies$ **Border**); $E$ and $F$ have count $1 < 3$ and reach no Core point ($\\implies$ **Noise**)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Ao contrário do K-Means e do Spectral Clustering, o DBSCAN não exige especificar previamente o número de clusters $K$ e resolve simultaneamente a tarefa de deteção de anomalias (ruído).",
+        "en": "Unlike K-Means and Spectral Clustering, DBSCAN does not require specifying the number of clusters $K$ in advance and simultaneously solves the anomaly (noise) detection task."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O DBSCAN descobre automaticamente o número de clusters (incluindo formas arbitrárias não convexas) com base em $\\varepsilon$ e `min_samples`, isolando pontos em zonas esparsas como ruído; contudo, exige afinar $\\varepsilon$ e tem dificuldade com dados muito esparsos.",
+        "en": "True. DBSCAN automatically discovers the number of clusters (even arbitrary non-convex shapes) from $\\varepsilon$ and `min_samples` while labeling sparse outliers as noise; its main drawbacks are sensitivity to tuning $\\varepsilon$ and difficulty with sparse data."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare **Hierarchical Clustering (HCA com escolha de Linkage)**, **Spectral Clustering** e **DBSCAN** quanto à capacidade de modelar formas geométricas de clusters, necessidade de especificar $K$, tratamento de ruído/*outliers* e escalabilidade computacional.",
+        "en": "Compare **Hierarchical Clustering (HCA with Linkage choices)**, **Spectral Clustering**, and **DBSCAN** regarding cluster shape capability, need to specify $K$, noise/outlier handling, and computational scalability."
+      },
+      "solution": {
+        "pt": "**1. Formas de Clusters:**\n- **HCA:** depende do *Linkage* — *Single Linkage* pode seguir formas alongadas mas sofre do efeito de cadeia (*chaining*), enquanto *Complete* e *Ward* produzem clusters mais compactos/esféricos.\n- **Spectral Clustering:** capta formas complexas não convexas (anéis, luas) e comunidades em grafos.\n- **DBSCAN:** capta clusters de forma arbitrária (não convexos) sempre que haja continuidade densa.\n\n**2. Necessidade de $K$:**\n- **HCA:** não requer $K$ à partida (constrói o dendrograma completo e corta-se depois, embora exija análise adicional para escolher o corte).\n- **Spectral Clustering:** requer $K$ explicitamente como parâmetro.\n- **DBSCAN:** não requer $K$ (determinado automaticamente por $\\varepsilon$ e `min_samples`).\n\n**3. Ruído e Escalabilidade:**\n- **HCA:** passos gananciosos irreversíveis; sensível ao ruído no *Single Linkage* e custoso para datasets enormes.\n- **Spectral Clustering:** trabalha sobre matriz $P \\times P$, não escalando bem para $P$ muito grande nem para clusters com tamanhos muito desiguais.\n- **DBSCAN:** identifica naturalmente ruído/anomalias (pontos *Noise*), mas exige afinar bem $\\varepsilon$ e tem dificuldade em dados muito esparsos.",
+        "en": "**1. Cluster Geometry:**\n- **HCA:** depends on *Linkage* — *Single Linkage* can trace elongated shapes but suffers from chaining, whereas *Complete* and *Ward* favor compact clusters.\n- **Spectral Clustering:** captures complex non-convex shapes (rings, moons) and graph structures.\n- **DBSCAN:** discovers arbitrary non-convex shapes wherever dense connectivity exists.\n\n**2. Requirement for $K$:**\n- **HCA:** no prior $K$ needed (builds full dendrogram, though picking the cut level requires post-analysis).\n- **Spectral Clustering:** $K$ must be specified upfront.\n- **DBSCAN:** no prior $K$ needed (emerges from $\\varepsilon$ and `min_samples`).\n\n**3. Noise Handling & Scalability:**\n- **HCA:** irreversible greedy merges; noise can trigger chaining under Single Linkage and large $N$ is expensive.\n- **Spectral Clustering:** operates on a $P \\times P$ similarity matrix, so it does not cope well with very large $P$ or clusters of very different sizes.\n- **DBSCAN:** explicitly isolates sparse outliers as *Noise*, but requires careful $\\varepsilon$ tuning and struggles with sparse datasets."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como atua o algoritmo **Affinity Propagation** para formar clusters sem conhecer $K$ antecipadamente, e em que difere a sua representação de cluster face ao K-Means?",
+        "en": "How does **Affinity Propagation** form clusters without prior knowledge of $K$, and how does its cluster representation differ from K-Means?"
+      },
+      "options": {
+        "pt": [
+          "Move janelas circulares de raio bandwidth em direção aos picos locais de densidade sem matriz de similaridade; dispensa parâmetros e lida com formas não convexas.",
+          "Calcula uma única passagem sobre o disco mantendo apenas médias incrementais sem comunicar entre pares; escala linearmente para milhões de instâncias e separa facilmente anéis concêntricos.",
+          "Troca mensagens entre pares de pontos usando similaridades até convergir num conjunto de representantes reais do dataset (exemplares), em vez de médias sintéticas; porém é lento em $N$ grande e favorece clusters convexos homogéneos.",
+          "Funde hierarquicamente vizinhos de densidade máxima após reduzir a dimensão com PCA; produz exatamente $\\sqrt{N}$ exemplares sintéticos fora do conjunto de dados."
+        ],
+        "en": [
+          "It shifts circular bandwidth windows toward local density peaks without pairwise similarities; it uses zero hyperparameters and handles arbitrary non-convex manifolds.",
+          "It performs a single pass over disk maintaining incremental averages without pairwise messaging; it scales linearly to millions of instances and effortlessly separates concentric rings.",
+          "It passes messages between data points using pairwise similarities until converging on actual dataset instances (exemplars) rather than synthetic means; however, it is slow on large $N$ and favors convex homogeneous clusters.",
+          "It greedily merges high-density neighbors after PCA reduction; it outputs exactly $\\sqrt{N}$ synthetic average exemplars located outside the original dataset."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A Affinity Propagation não exige $K$ nem se baseia em densidade como o DBSCAN: usa passagem de mensagens sobre similaridades aos pares para eleger instâncias reais do dataset como representantes (*exemplars*). As suas desvantagens são a elevada complexidade computacional (lento para $N$ grande) e funcionar bem apenas em clusters convexos e homogéneos.",
+        "en": "Affinity Propagation requires no prior $K$ and uses pairwise message passing rather than density thresholds to elect real dataset instances as cluster representatives (*exemplars*). Its drawbacks are high computational complexity (slow for large $N$) and strong performance only on convex, homogeneous clusters."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual afirmação descreve corretamente a mecânica, o hiperparâmetro único e as limitações do algoritmo **Mean Shift**?",
+        "en": "Which statement accurately describes the mechanics, single hyperparameter, and limitations of the **Mean Shift** algorithm?"
+      },
+      "options": {
+        "pt": [
+          "Desloca círculos de raio *bandwidth* até às médias locais de densidade; não exige $K$ nem força clusters falsos, mas sofre com alta dimensão, $N$ grande e formas complexas.",
+          "Exige especificar $K$ e a profundidade máxima da árvore CF; divide formas complexas sem as fragmentar e é o algoritmo mais rápido para alta dimensionalidade.",
+          "Constrói uma matriz de similaridade $P \\times P$ e extrai valores próprios para agrupar grafos; precisa de $K$ fixo e não estima centróides nem densidade local.",
+          "Utiliza passagem de mensagens entre pontos fixos sem atualizar coordenadas espaciais; identifica apenas um único cluster global independentemente do parâmetro *bandwidth*."
+        ],
+        "en": [
+          "Shifts *bandwidth* circles iteratively toward local density means; needs no $K$ and avoids spurious clusters, yet struggles with high dimensions, large $N$, and complex shapes.",
+          "It requires specifying both $K$ and maximum CF-tree depth; it cleanly preserves complex non-convex shapes without chopping them and is the fastest algorithm on ultra-high-dimensional sparse data.",
+          "It builds a $P \\times P$ similarity matrix and extracts eigenvalues to cluster graphs; it requires a fixed $K$ and neither estimates local density nor computes centroids.",
+          "It relies on message passing among fixed points without shifting spatial coordinates; it collapses the entire dataset into a single cluster regardless of *bandwidth*."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O Mean Shift tem apenas um hiperparâmetro (*bandwidth*, o raio das janelas), descobre automaticamente $K$, estima densidade e centróides e não inventa estrutura onde os dados são uniformes. Contudo, escala mal para muitas instâncias, muitos atributos ou dados esparsos, e tende a partir clusters de formas complexas em pedaços.",
+        "en": "Mean Shift has a single hyperparameter (*bandwidth*, window radius), needs no prior $K$, performs density estimation with centroids, and avoids inventing clusters on uniform noise. However, it struggles with sparse data, high feature counts, large sample counts, and tends to chop complex cluster shapes into pieces."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Por que razão o algoritmo hierárquico **BIRCH** (*Balanced Iterative Reducing and Clustering using Hierarchies*) se destaca em conjuntos de dados muito grandes?",
+        "en": "Why does the hierarchical **BIRCH** (*Balanced Iterative Reducing and Clustering using Hierarchies*) algorithm stand out on very large datasets?"
+      },
+      "options": {
+        "pt": [
+          "Calcula todas as distâncias exatas aos pares numa matriz $P \\times P$ em memória antes de extrair valores próprios, garantindo máxima precisão quando existem dezenas de milhares de atributos.",
+          "Requer apenas uma passagem pelo conjunto de dados, construindo um resumo hierárquico compacto em memória para atribuir novas instâncias rapidamente e suportar clustering online, embora sofra com muitos atributos.",
+          "Executa múltiplas passagens aleatórias por mini-lotes sem manter qualquer estrutura hierárquica, funcionando apenas em conjuntos pequenos com menos de mil registos.",
+          "Exige que o utilizador forneça rótulos parciais em cada passagem e não consegue processar novos exemplos em fluxo contínuo após o treino inicial."
+        ],
+        "en": [
+          "It computes all exact pairwise distances in an in-memory $P \\times P$ matrix before extracting eigenvalues, maximizing accuracy when tens of thousands of features are present.",
+          "Needs just a single dataset scan, building a compact summary in memory for fast assignment and online clustering, though it struggles with many features.",
+          "It runs repeated random mini-batch passes without maintaining any hierarchical structure, operating mainly on tiny datasets with under a thousand records.",
+          "It requires partial class labels on every pass and cannot assign incoming streaming samples in real time once the initial training phase concludes."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O BIRCH foi concebido especificamente para datasets muito grandes: faz apenas uma leitura dos dados, resume a distribuição numa estrutura hierárquica compacta sem guardar todos os pontos em memória, oferece excelente qualidade para um orçamento fixo de tempo/memória e permite clustering online (a sua principal fraqueza é lidar mal com grande número de atributos).",
+        "en": "BIRCH was specifically engineered for very large datasets: it requires just a single dataset scan, constructs a compact dendrogram/CF summary without storing every instance in memory, delivers strong quality under constrained memory/time, and supports online clustering (its main weakness is handling high feature counts)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A Affinity Propagation elege instâncias reais do conjunto de dados (exemplares) como representantes dos clusters, ao passo que os centróides do K-Means padrão são médias geométricas sintéticas que não precisam de coincidir com nenhum ponto observado.",
+        "en": "Affinity Propagation elects real instances from the dataset (exemplars) as cluster representatives, whereas standard K-Means centroids are synthetic geometric means that need not match any observed point."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Uma das vantagens da Affinity Propagation (tal como do K-Medoids) é que os representantes dos clusters são objetos reais observados no conjunto de dados, e não apenas médias aritméticas de coordenadas.",
+        "en": "True. A key strength of Affinity Propagation (similar to K-Medoids) is that cluster representatives are actual observed data points from the dataset rather than synthetic coordinate averages."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Quando o número de clusters $K$ é desconhecido à partida, que heurística numérica simples e que estratégia algorítmica podem ser usadas para obter uma estimativa inicial? Em seguida, recomende e justifique o algoritmo de clustering mais adequado para cada um dos três cenários seguintes:\n- **(a)** Conjunto massivo com milhões de registos e poucos atributos, exigindo atualização *online* com baixa memória.\n- **(b)** Dados 2D com dois clusters densos em forma de crescente e pontos isolados de ruído.\n- **(c)** Conjunto pequeno onde se pretende eleger instâncias reais representativas sem fixar $K$ previamente.",
+        "en": "When the number of clusters $K$ is unknown upfront, what simple numerical heuristic and what algorithmic strategy can provide an initial estimate? Next, recommend and justify the most suitable clustering algorithm for each of the three scenarios below:\n- **(a)** Massive dataset with millions of records and low dimensionality, requiring *online* updates under tight memory limits.\n- **(b)** 2D data containing two dense crescent-shaped clusters surrounded by isolated noise points.\n- **(c)** Small dataset where real representative instances must be elected without pre-specifying $K$."
+      },
+      "solution": {
+        "pt": "**1. Estimar $K$ quando desconhecido:**\n- **Heurística inicial:** $\\sqrt{N}$ (raiz quadrada do número de objetos) serve como ponto de partida simples (além do *Elbow Method*).\n- **Estratégia algorítmica:** executar primeiro um algoritmo que não exija $K$ como parâmetro — como **DBSCAN** ou **Affinity Propagation** — e usar o número de clusters descoberto como referência.\n\n**2. Seleção por Cenário:**\n- **(a) BIRCH (ou Mini-Batch K-Means caso $K$ seja conhecido):** o **BIRCH** foi desenhado especificamente para datasets muito grandes, exige apenas uma leitura (*one scan*), não guarda todas as instâncias em memória e suporta *online clustering*.\n- **(b) DBSCAN:** deteta formas arbitrárias não convexas (crescentes) ligadas por alta densidade, não necessita de $K$ e isola automaticamente os pontos dispersos como *Noise*.\n- **(c) Affinity Propagation:** não necessita de $K$ e, através da passagem de mensagens, elege instâncias reais do dataset (*exemplars*) como representantes; é viável aqui justamente porque o conjunto é pequeno (evitando a sua lentidão em $N$ grande).",
+        "en": "**1. Estimating $K$ when unknown:**\n- **Initial heuristic:** $\\sqrt{N}$ (the square root of the number of objects) offers a simple initial estimate (alongside the *Elbow Method*).\n- **Algorithmic strategy:** run an algorithm that does not require $K$ upfront — such as **DBSCAN** or **Affinity Propagation** — and use the discovered cluster count as a starting point.\n\n**2. Scenario Recommendations:**\n- **(a) BIRCH (or Mini-Batch K-Means if $K$ is fixed):** **BIRCH** is tailored for very large datasets, needs only a single scan without storing all samples in memory, performs well under fixed memory/time budgets, and supports *online clustering*.\n- **(b) DBSCAN:** discovers arbitrary non-convex shapes (crescents) separated by low-density gaps without requiring $K$, while explicitly flagging sparse outliers as *Noise*.\n- **(c) Affinity Propagation:** needs no prior $K$ and elects real dataset instances (*exemplars*) via message passing; its computational complexity is acceptable here precisely because the dataset is small."
+      }
+    }
+  ]
+}

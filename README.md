@@ -45,7 +45,7 @@ Build your own exams with a visual editor or import existing ones from JSON and 
   - **Multiple Choice**: Single or multi-select with dynamic option shuffling.
   - **True or False (`boolean`)**: Clean binary format with fixed ordering.
   - **Open / Written Response (`escrita`)**: Text input with guided self-assessment against the official solution.
-  - Contextual headers (`cabecalho` field) for code snippets, markdown, or scenario descriptions across any question type.
+  - Contextual headers (`cabecalho` field) for code snippets, markdown, KaTeX math, and offline **Mermaid** diagrams or **Chart.js** plots across any question type.
   - For full JSON schema definitions and formatting rules, see [QUESTION_FORMATS.md](QUESTION_FORMATS.md).
 - **🛠️ Exam Builder & Course Management**:
   - Visual dual-pane editor to create, validate, and preview questions and exams in real time.

@@ -1,0 +1,785 @@
+{
+  "title": {
+    "pt": "Exame 2 — Métricas de Qualidade, Validação de Modelos e Bias-Variance",
+    "en": "Exam 2 — Quality Metrics, Model Validation and Bias-Variance"
+  },
+  "description": {
+    "pt": "Exame teórico progressivo sobre avaliação e validação de modelos de Machine Learning: adequação das métricas ao tipo de tarefa, Matriz de Confusão, Accuracy e o paradoxo em classes desbalanceadas, Precision, Recall (Sensitivity), Specificity, F1 e F_beta, curvas ROC e AUC, métricas de regressão (MAE, MSE, RMSE e R²), Hold-out, K-Fold Cross-Validation, Leave-One-Out, Stratified K-Fold, Data Leakage e compromisso Bias-Variance.",
+    "en": "Progressive theoretical exam on Machine Learning model evaluation and validation: task-dependent metrics, Confusion Matrix, Accuracy and the imbalanced-class trap, Precision, Recall (Sensitivity), Specificity, F1 and F_beta scores, ROC curves and AUC, regression metrics (MAE, MSE, RMSE, and R²), Hold-out, K-Fold Cross-Validation, Leave-One-Out, Stratified K-Fold, Data Leakage, and the Bias-Variance Trade-off."
+  },
+  "createdAt": "2026-12-05",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque não existe uma métrica universal única para avaliar qualquer modelo de *Machine Learning* e porque é insuficiente medir o desempenho apenas sobre os dados de treino?",
+        "en": "Why is there no single universal metric for evaluating every Machine Learning model, and why is it insufficient to measure performance solely on the training set?"
+      },
+      "options": {
+        "pt": [
+          "As métricas dependem do tipo de tarefa e do custo dos erros, e avaliar no treino mede memorização em vez da capacidade de generalizar.",
+          "As métricas dependem da linguagem de implementação usada, e avaliar no treino reduz o número de amostras disponíveis.",
+          "Todas as tarefas supervisionadas partilham a mesma escala numérica contínua, mas avaliar no treino exige mais tempo de processamento.",
+          "A avaliação no treino mede o erro mínimo teórico da população, mas impede calcular matrizes de confusão em tarefas binárias."
+        ],
+        "en": [
+          "Metrics depend on the task type and error costs, and evaluating on training data measures memorisation rather than generalisation.",
+          "Metrics depend on the programming language used, and evaluating on training data reduces the number of samples available.",
+          "All supervised tasks share the same continuous numeric scale, yet evaluating on training data demands higher processing time.",
+          "Training-set evaluation measures the theoretical population minimum error, yet prevents computing binary confusion matrices."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A escolha da métrica depende diretamente da natureza do problema: **classificação** (classes discretas), **regressão** (valores contínuos) ou **séries temporais**, bem como dos custos assimétricos de cada tipo de erro. Além disso, o objetivo de um modelo é funcionar bem em **dados nunca vistos**; avaliar apenas no conjunto de treino recompensa modelos que decoram ruído (*Overfitting*).",
+        "en": "Metric selection depends directly on the problem type — **classification** (discrete labels), **regression** (continuous values), or **time series** — as well as asymmetric error costs. Furthermore, the goal of predictive modelling is performance on **unseen data**; evaluating solely on training examples rewards noise memorisation (*Overfitting*)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num sistema de diagnóstico de uma infeção viral onde a classe positiva ($1$) significa «doente» e a negativa ($0$) significa «saudável», a que correspondem respetivamente um **Falso Positivo (FP)** e um **Falso Negativo (FN)** na matriz de confusão?",
+        "en": "In a viral infection diagnostic system where positive ($1$) means 'infected' and negative ($0$) means 'healthy', what do a **False Positive (FP)** and a **False Negative (FN)** represent respectively in the confusion matrix?"
+      },
+      "options": {
+        "pt": [
+          "FP é um paciente doente previsto como saudável; FN é um paciente saudável previsto como doente.",
+          "FP é um paciente saudável previsto como doente; FN é um paciente doente previsto como saudável.",
+          "FP é um paciente doente corretamente identificado; FN é um paciente saudável corretamente excluído.",
+          "FP é uma previsão indeterminada sem probabilidade; FN é uma observação descartada antes do teste."
+        ],
+        "en": [
+          "FP is an infected patient predicted as healthy; FN is a healthy patient predicted as infected.",
+          "FP is a healthy patient predicted as infected; FN is an infected patient predicted as healthy.",
+          "FP is an infected patient correctly identified; FN is a healthy patient correctly cleared.",
+          "FP is an undetermined prediction lacking probability; FN is an observation dropped before testing."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na matriz de confusão: a segunda palavra indica a **previsão** do modelo e a primeira indica se essa previsão está **certa ou errada** face à realidade. Assim:\n- **TP (*True Positive*):** real positivo, previsto positivo.\n- **TN (*True Negative*):** real negativo, previsto negativo.\n- **FP (*False Positive*):** previsto positivo incorretamente (o real era negativo: saudável classificado como doente).\n- **FN (*False Negative*):** previsto negativo incorretamente (o real era positivo: doente classificado como saudável).",
+        "en": "In a confusion matrix, the second word states the model's **prediction**, while the first states whether that prediction is **true or false** relative to ground truth:\n- **TP (True Positive):** actual positive, predicted positive.\n- **TN (True Negative):** actual negative, predicted negative.\n- **FP (False Positive):** wrongly predicted positive (healthy patient flagged as infected).\n- **FN (False Negative):** wrongly predicted negative (infected patient missed as healthy)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Um classificador binário que obtém 99% de *Accuracy* num conjunto de teste onde 99% das observações pertencem à classe negativa e 1% à classe positiva garante necessariamente um bom desempenho na deteção da classe positiva.",
+        "en": "A binary classifier achieving 99% *Accuracy* on a test set with 99% negative observations and 1% positive observations necessarily guarantees strong performance at detecting the positive class."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Este é o clássico **paradoxo da *Accuracy* em dados desbalanceados**. Um modelo trivial que preveja sempre a classe maioritária («negativo» para todos os casos) atinge $\\frac{990}{1000} = 99\\%$ de *Accuracy*, mas deteta **0%** dos casos positivos ($TP = 0$, *Recall* $= 0$).",
+        "en": "**False.** This illustrates the classic **Accuracy paradox on imbalanced data**. A trivial dummy classifier predicting the majority negative class for every instance achieves $\\frac{990}{1000} = 99\\%$ Accuracy while detecting **0%** of positive cases ($TP = 0$, Recall $= 0$)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Um modelo de deteção de transações fraudulentas avaliado em 1.000 operações (das quais 20 são fraudes reais e 980 são legítimas) classificou **todas** as 1.000 transações como legítimas (classe negativa).",
+        "en": "A fraud detection model evaluated on 1,000 transactions (comprising 20 actual frauds and 980 legitimate payments) predicted **all** 1,000 transactions as legitimate (negative class)."
+      },
+      "question": {
+        "pt": "Quais são os valores da **Accuracy** e do **Recall** (para a classe positiva «fraude») obtidos por este modelo?",
+        "en": "What are the **Accuracy** and **Recall** (for the positive 'fraud' class) achieved by this model?"
+      },
+      "options": {
+        "pt": [
+          "Accuracy $= 98\\%$ e Recall $= 100\\%$.",
+          "Accuracy $= 2\\%$ e Recall $= 0\\%$.",
+          "Accuracy $= 98\\%$ e Recall $= 0\\%$.",
+          "Accuracy $= 50\\%$ e Recall $= 2\\%$."
+        ],
+        "en": [
+          "Accuracy $= 98\\%$ and Recall $= 100\\%$.",
+          "Accuracy $= 2\\%$ and Recall $= 0\\%$.",
+          "Accuracy $= 98\\%$ and Recall $= 0\\%$.",
+          "Accuracy $= 50\\%$ and Recall $= 2\\%$."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Temos $TP = 0$, $FP = 0$, $TN = 980$ e $FN = 20$. Logo:\n- $\\text{Accuracy} = \\frac{TP + TN}{TP + TN + FP + FN} = \\frac{0 + 980}{1000} = 0{,}98$ ($98\\%$).\n- $\\text{Recall} = \\frac{TP}{TP + FN} = \\frac{0}{0 + 20} = 0$ ($0\\%$). Apesar da *Accuracy* aparentemente excelente de $98\\%$, o modelo é completamente inútil para detetar fraudes.",
+        "en": "Here $TP = 0$, $FP = 0$, $TN = 980$, and $FN = 20$. Therefore:\n- $\\text{Accuracy} = \\frac{TP + TN}{TP + TN + FP + FN} = \\frac{0 + 980}{1000} = 0.98$ ($98\\%$).\n- $\\text{Recall} = \\frac{TP}{TP + FN} = \\frac{0}{0 + 20} = 0$ ($0\\%$). Despite a seemingly high $98\\%$ Accuracy, the classifier completely fails its purpose of catching fraud."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual dos conjuntos de expressões associa corretamente **Precision**, **Recall** (também chamada **Sensitivity**) e **Specificity** às respetivas definições matemáticas rigorosas?",
+        "en": "Which option correctly matches **Precision**, **Recall** (also called **Sensitivity**), and **Specificity** to their exact mathematical definitions?"
+      },
+      "options": {
+        "pt": [
+          "Precision $= \\frac{TP}{TP+FN}$, Recall (Sensitivity) $= \\frac{TP}{TP+FP}$ e Specificity $= \\frac{TN}{TN+FN}$.",
+          "Precision $= \\frac{TP}{TP+FP}$, Recall (Sensitivity) $= \\frac{TN}{TN+FP}$ e Specificity $= \\frac{TP}{TP+FN}$.",
+          "Precision $= \\frac{TP}{TP+FN}$, Recall (Sensitivity) $= \\frac{TN}{TN+FP}$ e Specificity $= \\frac{TP}{TP+FP}$.",
+          "Precision $= \\frac{TP}{TP+FP}$, Recall (Sensitivity) $= \\frac{TP}{TP+FN}$ e Specificity $= \\frac{TN}{TN+FP}$."
+        ],
+        "en": [
+          "Precision $= \\frac{TP}{TP+FN}$, Recall (Sensitivity) $= \\frac{TP}{TP+FP}$, and Specificity $= \\frac{TN}{TN+FN}$.",
+          "Precision $= \\frac{TP}{TP+FP}$, Recall (Sensitivity) $= \\frac{TN}{TN+FP}$, and Specificity $= \\frac{TP}{TP+FN}$.",
+          "Precision $= \\frac{TP}{TP+FN}$, Recall (Sensitivity) $= \\frac{TN}{TN+FP}$, and Specificity $= \\frac{TP}{TP+FP}$.",
+          "Precision $= \\frac{TP}{TP+FP}$, Recall (Sensitivity) $= \\frac{TP}{TP+FN}$, and Specificity $= \\frac{TN}{TN+FP}$."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Matematicamente e sem ambiguidades:\n- **Precision** $= \\frac{TP}{TP + FP}$ (exatidão das previsões positivas: entre os itens previstos como positivos, quantos o são de facto).\n- **Recall = Sensitivity** (Taxa de Verdadeiros Positivos, *TPR*) $= \\frac{TP}{TP + FN}$ (completude: entre todos os positivos reais, quantos foram detetados).\n- **Specificity** (Taxa de Verdadeiros Negativos, *TNR*) $= \\frac{TN}{TN + FP}$ (capacidade de identificar corretamente os casos negativos reais).",
+        "en": "Mathematically and rigorously:\n- **Precision** $= \\frac{TP}{TP + FP}$ (exactness of positive predictions: fraction of predicted positives that are truly positive).\n- **Recall = Sensitivity** (True Positive Rate, *TPR*) $= \\frac{TP}{TP + FN}$ (completeness: fraction of actual positives correctly retrieved).\n- **Specificity** (True Negative Rate, *TNR*) $= \\frac{TN}{TN + FP}$ (fraction of actual negatives correctly identified as negative)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a seguinte matriz de confusão obtida na validação de um classificador binário sobre 100 instâncias:\n\n| | Previsto Positivo | Previsto Negativo |\n|---|---|---|\n| **Real Positivo** | $TP = 40$ | $FN = 10$ |\n| **Real Negativo** | $FP = 20$ | $TN = 30$ |",
+        "en": "Consider the following confusion matrix from validating a binary classifier on 100 instances:\n\n| | Predicted Positive | Predicted Negative |\n|---|---|---|\n| **Actual Positive** | $TP = 40$ | $FN = 10$ |\n| **Actual Negative** | $FP = 20$ | $TN = 30$ |"
+      },
+      "question": {
+        "pt": "Quais são os valores exatos (aproximados a 3 casas decimais quando aplicável) de **Precision**, **Recall (Sensitivity)** e **Specificity**?",
+        "en": "What are the exact values (rounded to 3 decimal places where needed) of **Precision**, **Recall (Sensitivity)**, and **Specificity**?"
+      },
+      "options": {
+        "pt": [
+          "Precision $= 0{,}667$, Recall $= 0{,}600$ e Specificity $= 0{,}800$.",
+          "Precision $= 0{,}800$, Recall $= 0{,}667$ e Specificity $= 0{,}600$.",
+          "Precision $= 0{,}667$, Recall $= 0{,}800$ e Specificity $= 0{,}600$.",
+          "Precision $= 0{,}750$, Recall $= 0{,}800$ e Specificity $= 0{,}700$."
+        ],
+        "en": [
+          "Precision $= 0.667$, Recall $= 0.600$, and Specificity $= 0.800$.",
+          "Precision $= 0.800$, Recall $= 0.667$, and Specificity $= 0.600$.",
+          "Precision $= 0.667$, Recall $= 0.800$, and Specificity $= 0.600$.",
+          "Precision $= 0.750$, Recall $= 0.800$, and Specificity $= 0.700$."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Substituindo os valores da matriz nas fórmulas:\n- $\\text{Precision} = \\frac{TP}{TP + FP} = \\frac{40}{40 + 20} = \\frac{40}{60} \\approx 0{,}667$.\n- $\\text{Recall (Sensitivity)} = \\frac{TP}{TP + FN} = \\frac{40}{40 + 10} = \\frac{40}{50} = 0{,}800$.\n- $\\text{Specificity} = \\frac{TN}{TN + FP} = \\frac{30}{30 + 20} = \\frac{30}{50} = 0{,}600$.\n(Adicionalmente, a *Accuracy* seria $\\frac{40+30}{100} = 0{,}700$.)",
+        "en": "Plugging the matrix counts into each formula:\n- $\\text{Precision} = \\frac{TP}{TP + FP} = \\frac{40}{40 + 20} = \\frac{40}{60} \\approx 0.667$.\n- $\\text{Recall (Sensitivity)} = \\frac{TP}{TP + FN} = \\frac{40}{40 + 10} = \\frac{40}{50} = 0.800$.\n- $\\text{Specificity} = \\frac{TN}{TN + FP} = \\frac{30}{30 + 20} = \\frac{30}{50} = 0.600$.\n(As a bonus check, Accuracy is $\\frac{40+30}{100} = 0.700$.)"
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num rastreio médico preliminar de uma doença grave em que deixar escapar um doente (Falso Negativo) tem um custo muito mais severo do que pedir um exame complementar a um indivíduo saudável (Falso Positivo), deve dar-se prioridade ao **Recall (Sensitivity)** em detrimento da **Precision**.",
+        "en": "In preliminary medical screening for a serious disease where missing an affected patient (False Negative) carries a far more severe cost than ordering a follow-up test for a healthy person (False Positive), **Recall (Sensitivity)** should be prioritised over **Precision**."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Maximizar o *Recall* ($\\frac{TP}{TP+FN}$) minimiza os Falsos Negativos ($FN$), assegurando que quase nenhum caso doente passa despercebido, mesmo aceitando alguns Falsos Positivos adicionais que serão descartados por exames confirmatórios.",
+        "en": "**True.** Maximising Recall ($\\frac{TP}{TP+FN}$) minimises False Negatives ($FN$), ensuring virtually no sick patient goes undetected, even at the cost of extra False Positives that confirmatory diagnostics can rule out."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere um filtro de *spam* corporativo onde bloquear um e-mail legítimo importante na caixa de entrada é muito prejudicial para o utilizador. Que métrica deve ser priorizada e qual o efeito típico de **aumentar** o limiar de decisão de probabilidade para classificar um e-mail como *spam*?",
+        "en": "Consider a corporate *spam* filter where blocking an important legitimate email is highly damaging to the user. Which metric should be prioritised, and what is the typical effect of **raising** the probability threshold required to flag an email as *spam*?"
+      },
+      "options": {
+        "pt": [
+          "Priorizar Precision; aumentar o limiar tende a aumentar a Precision (menos FP) à custa de reduzir o Recall (mais FN).",
+          "Priorizar Recall; aumentar o limiar reduz os Falsos Negativos mas aumenta os Falsos Positivos e a Accuracy.",
+          "Priorizar Specificity; aumentar o limiar reduz simultaneamente Falsos Positivos e Falsos Negativos até anulá-los.",
+          "Priorizar Accuracy; aumentar o limiar torna Precision e Recall matematicamente idênticos independentemente dos dados."
+        ],
+        "en": [
+          "Prioritise Precision; raising the threshold tends to increase Precision (fewer FPs) at the expense of lowering Recall (more FNs).",
+          "Prioritise Recall; raising the threshold lowers False Negatives while increasing False Positives and overall Accuracy.",
+          "Prioritise Specificity; raising the threshold simultaneously drives both False Positives and False Negatives down to zero.",
+          "Prioritise Accuracy; raising the threshold forces Precision and Recall to become mathematically identical regardless of data."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Quando um Falso Positivo (e-mail legítimo marcado como *spam*) é o erro mais caro, prioriza-se a **Precision** ($\\frac{TP}{TP+FP}$). Ao **subir o limiar de decisão** (ex.: exigir $p \\ge 0{,}90$ em vez de $0{,}50$), o classificador fica mais conservador ao declarar positivos: diminuem os Falsos Positivos (aumentando *Precision*), mas mais mensagens de *spam* passam sem ser marcadas (aumentam $FN$, reduzindo *Recall*). É o **compromisso *Precision-Recall***. ",
+        "en": "When a False Positive (legitimate email flagged as spam) is the costliest mistake, **Precision** ($\\frac{TP}{TP+FP}$) takes priority. **Raising the decision threshold** (e.g., requiring $p \\ge 0.90$ instead of $0.50$) makes the model stricter about predicting positive: False Positives drop (boosting Precision), while more true spam slips through ($FN$ rises, lowering Recall). This illustrates the **Precision-Recall trade-off**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque utiliza o **F1-Score** a **média harmónica** entre *Precision* ($P$) e *Recall* ($R$) — $F_1 = \\frac{2 \\cdot P \\cdot R}{P + R}$ — em vez da média aritmética simples $\\frac{P + R}{2}$?",
+        "en": "Why does the **F1-Score** use the **harmonic mean** of *Precision* ($P$) and *Recall* ($R$) — $F_1 = \\frac{2 \\cdot P \\cdot R}{P + R}$ — rather than the simple arithmetic mean $\\frac{P + R}{2}$?"
+      },
+      "options": {
+        "pt": [
+          "A média harmónica garante que o F1-Score seja superior ao maior dos dois valores individuais, premiando classificadores extremos.",
+          "A média harmónica penaliza severamente desequilíbrios extremos entre Precision e Recall, só atingindo valores altos quando ambos são elevados.",
+          "A média harmónica permite ignorar os Verdadeiros Positivos quando a classe negativa representa mais de metade da amostra.",
+          "A média harmónica elimina a dependência do limiar de decisão ao integrar diretamente a curva ROC em todo o intervalo unitário."
+        ],
+        "en": [
+          "The harmonic mean ensures F1-Score exceeds the larger of the two individual metrics, rewarding extreme classifiers.",
+          "The harmonic mean heavily penalises extreme imbalance between Precision and Recall, yielding high scores only when both are high.",
+          "The harmonic mean ignores True Positives altogether whenever the negative class accounts for more than half of all samples.",
+          "The harmonic mean removes decision-threshold dependence by directly integrating the ROC curve across the entire unit interval."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Considere um classificador degenerado com $P = 1{,}0$ e $R = 0{,}02$: a média aritmética daria uns enganadores $0{,}51$, ao passo que a média harmónica resulta em $F_1 = \\frac{2 \\times 1{,}0 \\times 0{,}02}{1{,}0 + 0{,}02} \\approx 0{,}039$. A média harmónica é dominada pelo **menor** dos dois termos, exigindo bom desempenho equilibrado tanto em *Precision* como em *Recall*.",
+        "en": "Consider a degenerate classifier with $P = 1.0$ and $R = 0.02$: the arithmetic mean gives a misleading $0.51$, whereas the harmonic mean yields $F_1 = \\frac{2 \\times 1.0 \\times 0.02}{1.0 + 0.02} \\approx 0.039$. Because the harmonic mean is pulled toward the **smaller** component, achieving a high $F_1$ requires both Precision and Recall to be high."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na fórmula generalizada $F_\\beta = \\frac{(1 + \\beta^2) \\cdot \\text{Precision} \\cdot \\text{Recall}}{\\beta^2 \\cdot \\text{Precision} + \\text{Recall}}$, como influencia o parâmetro $\\beta$ a ponderação entre *Precision* e *Recall*?",
+        "en": "In the generalised score $F_\\beta = \\frac{(1 + \\beta^2) \\cdot \\text{Precision} \\cdot \\text{Recall}}{\\beta^2 \\cdot \\text{Precision} + \\text{Recall}}$, how does the parameter $\\beta$ weight *Precision* versus *Recall*?"
+      },
+      "options": {
+        "pt": [
+          "$\\beta > 1$ dá mais peso à Precision, $\\beta < 1$ dá mais peso ao Recall, e $\\beta = 0$ equivale ao F1-Score.",
+          "$\\beta = 1$ equivale ao F1-Score, $\\beta > 1$ (ex.: $F_2$) pondera mais a Precision, e $\\beta < 1$ (ex.: $F_{0.5}$) pondera mais o Recall.",
+          "$\\beta$ multiplica o número de Verdadeiros Negativos, tornando o $F_\\beta$ idêntico à Specificity para qualquer valor positivo.",
+          "$\\beta = 1$ equivale ao F1-Score, $\\beta > 1$ (ex.: $F_2$) atribui maior peso ao Recall, e $\\beta < 1$ (ex.: $F_{0.5}$) atribui maior peso à Precision."
+        ],
+        "en": [
+          "$\\beta > 1$ places greater weight on Precision, $\\beta < 1$ places greater weight on Recall, and $\\beta = 0$ equals F1-Score.",
+          "$\\beta = 1$ equals F1-Score, $\\beta > 1$ (e.g. $F_2$) weights Precision more heavily, and $\\beta < 1$ (e.g. $F_{0.5}$) weights Recall more heavily.",
+          "$\\beta$ scales the count of True Negatives, making $F_\\beta$ mathematically identical to Specificity for any positive value.",
+          "$\\beta = 1$ equals F1-Score, $\\beta > 1$ (e.g. $F_2$) places greater weight on Recall, and $\\beta < 1$ (e.g. $F_{0.5}$) places greater weight on Precision."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O parâmetro $\\beta$ controla a importância relativa do **Recall** face à **Precision**: para $\\beta = 1$, $F_\\beta$ reduz-se exatamente ao $F_1$ (peso igual). Quando $\\beta > 1$ (como $F_2$), o fator $\\beta^2$ no denominador multiplica a *Precision*, tornando o **Recall** dominante (útil em rastreios médicos ou fraude). Quando $0 < \\beta < 1$ (como $F_{0{,}5}$), a **Precision** recebe maior peso (útil em filtragem de *spam* ou recomendações conservadoras).",
+        "en": "The $\\beta$ factor weights **Recall** relative to **Precision**: when $\\beta = 1$, $F_\\beta$ simplifies to $F_1$ (equal weight). When $\\beta > 1$ (e.g., $F_2$), $\\beta^2$ amplifies the denominator term multiplying Precision, making **Recall** $\\beta$ times as important (useful in disease screening or fraud). When $0 < \\beta < 1$ (e.g., $F_{0.5}$), **Precision** receives more weight."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O que representam respetivamente os eixos vertical e horizontal de uma curva **ROC (*Receiver Operating Characteristics*)** e como se gera essa curva a partir de um classificador probabilístico?",
+        "en": "What do the vertical and horizontal axes of a **ROC (*Receiver Operating Characteristics*)** curve represent respectively, and how is the curve constructed from a probabilistic classifier?"
+      },
+      "options": {
+        "pt": [
+          "Eixo vertical: Precision; eixo horizontal: Accuracy; gerada comparando diferentes valores do fator $\\beta$ no $F_\\beta$-Score.",
+          "Eixo vertical: False Positive Rate; eixo horizontal: True Negative Rate (Specificity); gerada aumentando o número de folds na validação cruzada.",
+          "Eixo vertical: True Positive Rate (Recall/Sensitivity); eixo horizontal: False Positive Rate ($1 - \\text{Specificity}$); gerada variando o limiar de classificação.",
+          "Eixo vertical: Mean Absolute Error; eixo horizontal: Root Mean Squared Error; gerada reduzindo o tamanho do conjunto de treino progressivamente."
+        ],
+        "en": [
+          "Vertical axis: Precision; horizontal axis: Accuracy; constructed by varying the $\\beta$ weighting factor in the $F_\\beta$-Score.",
+          "Vertical axis: False Positive Rate; horizontal axis: True Negative Rate (Specificity); constructed by increasing folds in cross-validation.",
+          "Vertical axis: True Positive Rate (Recall/Sensitivity); horizontal axis: False Positive Rate ($1 - \\text{Specificity}$); constructed by sweeping the decision threshold.",
+          "Vertical axis: Mean Absolute Error; horizontal axis: Root Mean Squared Error; constructed by progressively shrinking the training sample size."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A curva **ROC** representa o compromisso entre **True Positive Rate** ($\\text{TPR} = \\text{Recall} = \\frac{TP}{TP+FN}$) no eixo $y$ e **False Positive Rate** ($\\text{FPR} = \\frac{FP}{FP+TN} = 1 - \\text{Specificity}$) no eixo $x$, à medida que o limiar de classificação varia desde o mais restritivo $(0, 0)$ até ao mais permissivo $(1, 1)$.",
+        "en": "The **ROC** curve plots **True Positive Rate** ($\\text{TPR} = \\text{Recall} = \\frac{TP}{TP+FN}$) on the y-axis against **False Positive Rate** ($\\text{FPR} = \\frac{FP}{FP+TN} = 1 - \\text{Specificity}$) on the x-axis as the classification threshold sweeps from strictest $(0, 0)$ to most permissive $(1, 1)$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe as curvas ROC de três classificadores binários (`Modelo A`, `Modelo B` e `Modelo C`) avaliados sobre o mesmo conjunto de teste.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"Modelo A (AUC ≈ 0.92)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 0.05, \"y\": 0.65}, {\"x\": 0.12, \"y\": 0.85}, {\"x\": 0.25, \"y\": 0.94}, {\"x\": 0.5, \"y\": 0.98}, {\"x\": 1, \"y\": 1}],\n        \"borderColor\": \"#10b981\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Modelo B (Diagonal, AUC = 0.50)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 0.25, \"y\": 0.25}, {\"x\": 0.5, \"y\": 0.5}, {\"x\": 0.75, \"y\": 0.75}, {\"x\": 1, \"y\": 1}],\n        \"borderColor\": \"#94a3b8\",\n        \"borderDash\": [6, 6],\n        \"backgroundColor\": \"transparent\"\n      },\n      {\n        \"label\": \"Modelo C (AUC ≈ 0.10)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 0.5, \"y\": 0.03}, {\"x\": 0.75, \"y\": 0.08}, {\"x\": 0.90, \"y\": 0.20}, {\"x\": 1, \"y\": 1}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.2\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Curvas ROC — Comparação de Três Classificadores\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 1, \"title\": {\"display\": true, \"text\": \"FPR (1 - Specificity)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 1, \"title\": {\"display\": true, \"text\": \"TPR (Recall / Sensitivity)\"}}\n    }\n  }\n}\n```",
+        "en": "Examine the ROC curves for three binary classifiers (`Model A`, `Model B`, and `Model C`) evaluated on the same test set.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"Model A (AUC ≈ 0.92)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 0.05, \"y\": 0.65}, {\"x\": 0.12, \"y\": 0.85}, {\"x\": 0.25, \"y\": 0.94}, {\"x\": 0.5, \"y\": 0.98}, {\"x\": 1, \"y\": 1}],\n        \"borderColor\": \"#10b981\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Model B (Diagonal, AUC = 0.50)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 0.25, \"y\": 0.25}, {\"x\": 0.5, \"y\": 0.5}, {\"x\": 0.75, \"y\": 0.75}, {\"x\": 1, \"y\": 1}],\n        \"borderColor\": \"#94a3b8\",\n        \"borderDash\": [6, 6],\n        \"backgroundColor\": \"transparent\"\n      },\n      {\n        \"label\": \"Model C (AUC ≈ 0.10)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 0.5, \"y\": 0.03}, {\"x\": 0.75, \"y\": 0.08}, {\"x\": 0.90, \"y\": 0.20}, {\"x\": 1, \"y\": 1}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.2\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"ROC Curves — Comparison of Three Classifiers\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 1, \"title\": {\"display\": true, \"text\": \"FPR (1 - Specificity)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 1, \"title\": {\"display\": true, \"text\": \"TPR (Recall / Sensitivity)\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Relativamente à interpretação da **AUC (*Area Under the Curve*)** como medida de qualidade de ordenação (*ranking*), qual afirmação está correta?",
+        "en": "Regarding the interpretation of **AUC (*Area Under the Curve*)** as a measure of prediction ranking quality, which statement is correct?"
+      },
+      "options": {
+        "pt": [
+          "O Modelo A ordena muito bem positivos acima de negativos; o Modelo B equivale ao acaso; o Modelo C tem previsões quase totalmente invertidas.",
+          "A AUC mede os valores absolutos exatos das probabilidades calibradas e cresce linearmente quando se reduzem apenas os Verdadeiros Negativos.",
+          "Um modelo com AUC $= 0{,}50$ ordena perfeitamente todas as instâncias; um modelo com AUC $= 1{,}0$ equivale a adivinhação aleatória.",
+          "O Modelo C não pode ser melhorado mesmo invertendo as probabilidades previstas, pois o seu desempenho cai abaixo do acaso."
+        ],
+        "en": [
+          "Model A ranks positives well above negatives; Model B matches random guessing; Model C exhibits nearly inverted probability rankings.",
+          "AUC measures the exact absolute calibration of predicted probabilities and rises linearly whenever True Negatives alone decrease.",
+          "A model with AUC $= 0.50$ ranks all instances perfectly; a model with AUC $= 1.0$ corresponds to pure random guessing.",
+          "Model C cannot be improved even if predicted probabilities are inverted, because its performance falls below random chance."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A **AUC** varia entre $0$ e $1$ e mede **quão bem o modelo ordena (*ranks*)** instâncias positivas acima de negativas ao longo de todos os limiares (em vez de medir valores absolutos calibrados): $\\text{AUC} = 1$ indica separação perfeita ($100\\%$ correta); $\\text{AUC} = 0{,}5$ corresponde à linha diagonal (classificador aleatório sem poder discriminativo); e $\\text{AUC} \\approx 0$ significa previsões sistematicamente invertidas (100% incorretas, que se tornariam excelentes ao inverter as probabilidades $1 - p$).",
+        "en": "**AUC** ranges from $0$ to $1$ and measures **how well predictions are ranked** (positives above negatives across all thresholds) rather than absolute probability values: $\\text{AUC} = 1$ indicates 100% correct ranking; $\\text{AUC} = 0.5$ matches the diagonal random baseline; and $\\text{AUC} \\approx 0$ reflects systematically inverted predictions (which would achieve high AUC if inverted via $1 - p$)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Ao baixar o limiar de classificação de um modelo probabilístico, mais observações passam a ser classificadas como positivas, o que tende a aumentar simultaneamente tanto os Verdadeiros Positivos (*TPR*) como os Falsos Positivos (*FPR*).",
+        "en": "Lowering a probabilistic model's classification threshold causes more observations to be classified as positive, which tends to increase both True Positives (*TPR*) and False Positives (*FPR*) simultaneously."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Tornar o critério de decisão mais permissivo (limiar mais baixo) move o ponto de operação para a direita e para cima ao longo da curva ROC: capturam-se mais positivos reais (aumentando *TPR*), mas também se incluem mais negativos reais erroneamente como positivos (aumentando *FPR*).",
+        "en": "**True.** Making the decision rule more permissive (a lower threshold) shifts the operating point up and to the right along the ROC curve: more actual positives are captured (raising *TPR*), while more actual negatives are misclassified as positive (raising *FPR*)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique por que razão a **Accuracy** falha como métrica principal em conjuntos de dados com classes fortemente desbalanceadas. De seguida, apresente as fórmulas matemáticas rigorosas de **Precision**, **Recall (Sensitivity)**, **Specificity**, **$F_1$** e **$F_\\beta$**, e justifique que métrica otimizar em dois cenários distintos: (a) deteção de fraude bancária e (b) filtro de *spam*.",
+        "en": "Explain why **Accuracy** fails as a primary metric on severely imbalanced datasets. Then state the rigorous mathematical formulas for **Precision**, **Recall (Sensitivity)**, **Specificity**, **$F_1$**, and **$F_\\beta$**, and justify which metric to optimise in two distinct scenarios: (a) bank fraud detection and (b) *spam* filtering."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Falha da Accuracy em dados desbalanceados:**\n   - $\\text{Accuracy} = \\frac{TP + TN}{TP + TN + FP + FN}$. Se 99% das instâncias forem negativas, um classificador trivial que preveja sempre a classe negativa obtém $99\\%$ de *Accuracy* com $TP=0$, falhando totalmente a deteção da classe minoritária positiva.\n2. **Fórmulas rigorosas:**\n   - $\\text{Precision} = \\frac{TP}{TP + FP}$ (exatidão entre as previsões positivas).\n   - $\\text{Recall (Sensitivity)} = \\frac{TP}{TP + FN}$ (completude sobre os positivos reais).\n   - $\\text{Specificity} = \\frac{TN}{TN + FP}$ (completude sobre os negativos reais).\n   - $F_1 = \\frac{2 \\cdot \\text{Precision} \\cdot \\text{Recall}}{\\text{Precision} + \\text{Recall}}$ (média harmónica com peso igual).\n   - $F_\\beta = \\frac{(1 + \\beta^2) \\cdot \\text{Precision} \\cdot \\text{Recall}}{\\beta^2 \\cdot \\text{Precision} + \\text{Recall}}$ ($\\beta > 1$ favorece *Recall*; $\\beta < 1$ favorece *Precision*).\n3. **Escolha por custo assimétrico:**\n   - **(a) Fraude bancária:** deixar passar uma fraude ($FN$) causa prejuízo financeiro direto elevado, pelo que se prioriza **Recall (Sensitivity)** ou **$F_\\beta$ com $\\beta > 1$** (ex.: $F_2$), aceitando verificações adicionais sobre alguns falsos alarmes.\n   - **(b) Filtro de spam:** bloquear um e-mail legítimo crítico ($FP$) é altamente disruptivo, pelo que se prioriza **Precision** ou **$F_\\beta$ com $\\beta < 1$** (ex.: $F_{0{,}5}$).",
+        "en": "**Model answer and marking criteria:**\n1. **Why Accuracy fails under class imbalance:**\n   - $\\text{Accuracy} = \\frac{TP + TN}{TP + TN + FP + FN}$. When 99% of cases are negative, a trivial majority-class predictor attains $99\\%$ Accuracy while having $TP=0$, completely failing to detect the minority positive class.\n2. **Exact formulas:**\n   - $\\text{Precision} = \\frac{TP}{TP + FP}$ (exactness of positive predictions).\n   - $\\text{Recall (Sensitivity)} = \\frac{TP}{TP + FN}$ (completeness over actual positives).\n   - $\\text{Specificity} = \\frac{TN}{TN + FP}$ (completeness over actual negatives).\n   - $F_1 = \\frac{2 \\cdot \\text{Precision} \\cdot \\text{Recall}}{\\text{Precision} + \\text{Recall}}$ (harmonic mean with equal weighting).\n   - $F_\\beta = \\frac{(1 + \\beta^2) \\cdot \\text{Precision} \\cdot \\text{Recall}}{\\beta^2 \\cdot \\text{Precision} + \\text{Recall}}$ ($\\beta > 1$ weights Recall higher; $\\beta < 1$ weights Precision higher).\n3. **Asymmetric error-cost justification:**\n   - **(a) Bank fraud detection:** missing a real fraud ($FN$) causes severe financial loss, so prioritise **Recall (Sensitivity)** or **$F_\\beta$ with $\\beta > 1$** (e.g., $F_2$), tolerating extra review of false alerts.\n   - **(b) Spam filtering:** blocking a vital legitimate message ($FP$) harms usability severely, so prioritise **Precision** or **$F_\\beta$ with $\\beta < 1$** (e.g., $F_{0.5}$)."
+      },
+      "explanation": {
+        "pt": "Confirme que a distinção entre **Precision** ($TP/(TP+FP)$), **Recall/Sensitivity** ($TP/(TP+FN)$) e **Specificity** ($TN/(TN+FP)$) está matematicamente exata, sem confusão entre sensibilidade e especificidade.",
+        "en": "Verify that **Precision** ($TP/(TP+FP)$), **Recall/Sensitivity** ($TP/(TP+FN)$), and **Specificity** ($TN/(TN+FP)$) are stated with exact denominators and distinct meanings."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente às métricas de regressão **MAE**, **MSE** e **RMSE** para avaliar previsões contínuas $\\hat{y}_j$ face aos valores reais $y_j$ (ex.: preço em euros), qual propriedade descreve corretamente todas as três ou distingue as suas unidades?",
+        "en": "Regarding the regression metrics **MAE**, **MSE**, and **RMSE** for evaluating continuous predictions $\\hat{y}_j$ against actual values $y_j$ (e.g., price in euros), which property accurately describes all three or distinguishes their units?"
+      },
+      "options": {
+        "pt": [
+          "MSE e RMSE são sensíveis apenas à direção positiva dos desvios, ignorando erros negativos em previsões abaixo da curva de regressão real.",
+          "MAE pode assumir valores negativos quando o modelo subestima sistematicamente $y$; apenas o MSE exprime o erro exatamente nas unidades originais da variável.",
+          "Todas variam estritamente entre $0$ e $1$ após normalização automática, sendo que valores próximos de $1$ indicam erro médio nulo de previsão.",
+          "Todas variam em $[0, \\infty)$ e são indiferentes ao sinal do erro; MAE e RMSE mantêm as unidades originais de $y$, enquanto o MSE fica em unidades quadradas."
+        ],
+        "en": [
+          "MSE and RMSE respond mainly to positive overestimation residuals, ignoring negative errors below the true regression curve.",
+          "MAE can become negative when the model systematically underpredicts $y$; only MSE reports prediction error in the original target units.",
+          "All three strictly lie in $[0, 1]$ via automatic scaling, with values closer to $1$ representing zero average prediction error.",
+          "All three span $[0, \\infty)$ and ignore error sign; MAE and RMSE keep the original units of $y$, whereas MSE is expressed in squared units."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Para $n$ observações:\n- $\\text{MAE} = \\frac{1}{n}\\sum_{j=1}^n |y_j - \\hat{y}_j|$ (em unidades de $y$).\n- $\\text{MSE} = \\frac{1}{n}\\sum_{j=1}^n (y_j - \\hat{y}_j)^2$ (em unidades de $y^2$).\n- $\\text{RMSE} = \\sqrt{\\frac{1}{n}\\sum_{j=1}^n (y_j - \\hat{y}_j)^2}$ (novamente em unidades de $y$).\nTodas variam em $[0, \\infty)$ (menor é melhor) e são indiferentes à direção ($+$ ou $-$) do erro graças ao valor absoluto ou ao quadrado.",
+        "en": "Over $n$ observations:\n- $\\text{MAE} = \\frac{1}{n}\\sum_{j=1}^n |y_j - \\hat{y}_j|$ (same units as $y$).\n- $\\text{MSE} = \\frac{1}{n}\\sum_{j=1}^n (y_j - \\hat{y}_j)^2$ (squared units $y^2$).\n- $\\text{RMSE} = \\sqrt{\\frac{1}{n}\\sum_{j=1}^n (y_j - \\hat{y}_j)^2}$ (restored to original units of $y$).\nAll three range over $[0, \\infty)$ (lower is better) and treat positive and negative errors symmetrically via absolute value or squaring."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Dois modelos de regressão foram avaliados em 4 observações de teste com os seguintes vetores de erro $e_j = y_j - \\hat{y}_j$:\n- **Modelo X:** erros $[1, -1, 3, 3]$\n- **Modelo Y:** erros $[0, 0, 0, 10]$\n\n```chart\n{\n  \"type\": \"bar\",\n  \"data\": {\n    \"labels\": [\"MAE\", \"RMSE\", \"MSE\"],\n    \"datasets\": [\n      {\n        \"label\": \"Modelo X: erros [1, -1, 3, 3]\",\n        \"data\": [2.0, 2.24, 5.0],\n        \"backgroundColor\": \"#3b82f6\"\n      },\n      {\n        \"label\": \"Modelo Y: erros [0, 0, 0, 10]\",\n        \"data\": [2.5, 5.0, 25.0],\n        \"backgroundColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Sensibilidade a Erros Grandes: Modelo X vs Modelo Y\"}\n    },\n    \"scales\": {\n      \"y\": {\"beginAtZero\": true, \"title\": {\"display\": true, \"text\": \"Valor da Métrica\"}}\n    }\n  }\n}\n```",
+        "en": "Two regression models were evaluated across 4 test observations yielding residual errors $e_j = y_j - \\hat{y}_j$:\n- **Model X:** errors $[1, -1, 3, 3]$\n- **Model Y:** errors $[0, 0, 0, 10]$\n\n```chart\n{\n  \"type\": \"bar\",\n  \"data\": {\n    \"labels\": [\"MAE\", \"RMSE\", \"MSE\"],\n    \"datasets\": [\n      {\n        \"label\": \"Model X: errors [1, -1, 3, 3]\",\n        \"data\": [2.0, 2.24, 5.0],\n        \"backgroundColor\": \"#3b82f6\"\n      },\n      {\n        \"label\": \"Model Y: errors [0, 0, 0, 10]\",\n        \"data\": [2.5, 5.0, 25.0],\n        \"backgroundColor\": \"#f59e0b\"\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Sensitivity to Large Errors: Model X vs Model Y\"}\n    },\n    \"scales\": {\n      \"y\": {\"beginAtZero\": true, \"title\": {\"display\": true, \"text\": \"Metric Value\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "O que explica que o **MAE** do Modelo Y ($2{,}5$) seja apenas ligeiramente superior ao do Modelo X ($2{,}0$), enquanto o **MSE** passa de $5$ para $25$ e o **RMSE** mais do que duplica ($2{,}24 \\rightarrow 5{,}0$)?",
+        "en": "What explains why Model Y's **MAE** ($2.5$) is only slightly higher than Model X's ($2.0$), whereas **MSE** jumps fivefold from $5$ to $25$ and **RMSE** more than doubles ($2.24 \\rightarrow 5.0$)?"
+      },
+      "options": {
+        "pt": [
+          "O MAE aplica uma ponderação quadrática a desvios próximos de zero, amplificando os três erros nulos do Modelo Y.",
+          "Elevar os erros ao quadrado no MSE e RMSE atribui peso desproporcionadamente alto a erros grandes, penalizando fortemente o erro isolado de 10.",
+          "O RMSE calcula a mediana dos resíduos absolutos, tornando-se imune aos erros pequenos de magnitude 1 do Modelo X.",
+          "O MSE divide a soma quadrática pelo quadrado do número de amostras ($n^2$), reduzindo artificialmente a penalização do Modelo X."
+        ],
+        "en": [
+          "MAE applies quadratic weighting to residuals near zero, amplifying the three zero-error predictions of Model Y.",
+          "Squaring residuals in MSE and RMSE assigns disproportionately higher weight to large errors, heavily penalising the single error of 10.",
+          "RMSE computes the median of absolute residuals, making it completely insensitive to Model X's smaller errors of magnitude 1.",
+          "MSE divides the sum of squared errors by the squared sample count ($n^2$), artificially shrinking Model X's penalty."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Calculando passo a passo:\n- **Modelo X** $[1,-1,3,3]$: $|e|=[1,1,3,3] \\Rightarrow \\text{MAE} = \\frac{8}{4} = 2$; $e^2=[1,1,9,9] \\Rightarrow \\text{MSE} = \\frac{20}{4} = 5$, $\\text{RMSE} = \\sqrt{5} \\approx 2{,}24$.\n- **Modelo Y** $[0,0,0,10]$: $|e|=[0,0,0,10] \\Rightarrow \\text{MAE} = \\frac{10}{4} = 2{,}5$; $e^2=[0,0,0,100] \\Rightarrow \\text{MSE} = \\frac{100}{4} = 25$, $\\text{RMSE} = \\sqrt{25} = 5$.\nComo MSE e RMSE elevam o erro ao quadrado antes de calcular a média, erros grandes (ou *outliers*) dominam fortemente a métrica.",
+        "en": "Step-by-step calculation:\n- **Model X** $[1,-1,3,3]$: $|e|=[1,1,3,3] \\Rightarrow \\text{MAE} = \\frac{8}{4} = 2$; $e^2=[1,1,9,9] \\Rightarrow \\text{MSE} = \\frac{20}{4} = 5$, $\\text{RMSE} = \\sqrt{5} \\approx 2.24$.\n- **Model Y** $[0,0,0,10]$: $|e|=[0,0,0,10] \\Rightarrow \\text{MAE} = \\frac{10}{4} = 2.5$; $e^2=[0,0,0,100] \\Rightarrow \\text{MSE} = \\frac{100}{4} = 25$, $\\text{RMSE} = \\sqrt{25} = 5$.\nBecause MSE and RMSE square errors before averaging, large deviations or outliers are penalised much more severely."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em que contexto prático de regressão é preferível otimizar **MSE / RMSE** em vez de **MAE**, e em que situação inversa o **MAE** se torna mais vantajoso?",
+        "en": "In what practical regression scenario is it preferable to optimise **MSE / RMSE** over **MAE**, and in which converse scenario is **MAE** more advantageous?"
+      },
+      "options": {
+        "pt": [
+          "MSE/RMSE quando existem muitos valores ausentes por imputar; MAE quando se exige que erros de magnitude 10 pesem cem vezes mais que erros de 1.",
+          "MSE/RMSE quando o alvo é categórico binário; MAE quando o erro deve ser comunicado em unidades quadradas da variável-alvo.",
+          "MSE/RMSE quando erros muito grandes são especialmente indesejáveis (ex.: dosagem crítica); MAE quando se pretende maior robustez a outliers raros.",
+          "MSE/RMSE quando se pretende ignorar totalmente desvios extremos; MAE quando qualquer desvio pequeno deve crescer quadraticamente no custo."
+        ],
+        "en": [
+          "MSE/RMSE when many missing values need imputation; MAE when an error of magnitude 10 must carry a hundredfold penalty over an error of 1.",
+          "MSE/RMSE when the target variable is binary categorical; MAE when error must be communicated in squared target units.",
+          "MSE/RMSE when large errors are especially undesirable (e.g., critical dosing); MAE when greater robustness against rare outliers is desired.",
+          "MSE/RMSE when extreme deviations should be completely ignored; MAE when every small residual must grow quadratically in the loss."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Por elevarem os erros ao quadrado, **MSE e RMSE** amplificam desvios grandes e são a escolha natural sempre que falhas severas são inaceitáveis (ex.: engenharia estrutural, previsão de picos energéticos). Em contrapartida, o **MAE** cresce apenas linearmente com a magnitude do erro, sendo mais robusto quando o conjunto de teste contém *outliers* raros de medição que não devem dominar toda a avaliação.",
+        "en": "Because **MSE and RMSE** square residuals, they amplify large mistakes and fit scenarios where big errors are particularly dangerous (e.g., safety margins, peak load forecasting). Conversely, **MAE** grows linearly with error magnitude, making it more robust when rare measurement outliers shouldn't overwhelm the overall score."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na avaliação de regressão com o coeficiente de determinação $R^2 = 1 - \\frac{\\sum_{j=1}^n (y_j - \\hat{y}_j)^2}{\\sum_{j=1}^n (y_j - \\bar{y})^2}$, o que significam respetivamente os valores $R^2 = 1$, $R^2 = 0$ e $R^2 < 0$?",
+        "en": "When evaluating regression via the coefficient of determination $R^2 = 1 - \\frac{\\sum_{j=1}^n (y_j - \\hat{y}_j)^2}{\\sum_{j=1}^n (y_j - \\bar{y})^2}$, what do $R^2 = 1$, $R^2 = 0$, and $R^2 < 0$ signify respectively?"
+      },
+      "options": {
+        "pt": [
+          "$R^2 = 1$: explica 100% da variância (previsões exatas); $R^2 = 0$: desempenho igual ao preditor constante da média $\\\\bar{y}$; $R^2 < 0$: pior do que prever a média.",
+          "$R^2 = 1$: igual à média; $R^2 = 0$: ajuste perfeito sem erro; $R^2 < 0$: valor inatingível mesmo fora da amostra de treino.",
+          "$R^2 = 1$: modelo com 100% de Overfitting; $R^2 = 0$: erro quadrático nulo no teste; $R^2 < 0$: correlação negativa perfeita com erro zero.",
+          "$R^2 = 1$: variância residual máxima; $R^2 = 0$: variância explicada total; $R^2 < 0$: indica erro de conversão de unidades no cálculo."
+        ],
+        "en": [
+          "$R^2 = 1$: explains 100% of variance (exact predictions); $R^2 = 0$: matches the constant mean predictor $\\\\bar{y}$; $R^2 < 0$: worse than predicting the mean.",
+          "$R^2 = 1$: baseline mean predictor; $R^2 = 0$: zero-error perfect fit; $R^2 < 0$: unattainable value even on unseen test data.",
+          "$R^2 = 1$: model suffers 100% Overfitting; $R^2 = 0$: zero squared test error; $R^2 < 0$: perfect negative correlation with zero error.",
+          "$R^2 = 1$: maximum residual variance; $R^2 = 0$: total explained variance; $R^2 < 0$: necessarily indicates a unit conversion bug."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "$R^2$ compara a soma dos erros quadráticos do modelo ($\\text{SSE}$) com a de um modelo de referência constante que prevê sempre a média $\\bar{y}$ ($\\text{SST}$). Se o modelo acerta todos os valores ($\\text{SSE}=0$), $R^2 = 1$. Se tem exatamente o mesmo erro quadrático que prever a média ($\\text{SSE}=\\text{SST}$), $R^2 = 0$. Em dados de teste (ou modelos mal ajustados), se $\\text{SSE} > \\text{SST}$, obtém-se $R^2 < 0$, indicando desempenho inferior à simples média.",
+        "en": "$R^2$ compares the model's sum of squared errors ($\\text{SSE}$) against a naive baseline predicting the sample mean $\\bar{y}$ ($\\text{SST}$). Exact predictions give $\\text{SSE}=0 \\Rightarrow R^2 = 1$. Matching the constant mean predictor gives $\\text{SSE}=\\text{SST} \\Rightarrow R^2 = 0$. On unseen data (or poor fits), $\\text{SSE} > \\text{SST}$ yields $R^2 < 0$, meaning the model performs worse than the mean baseline."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "O *Mean Squared Error (MSE)* expressa o erro médio de previsão exatamente nas mesmas unidades físicas da variável-alvo original (por exemplo, euros ou km/h).",
+        "en": "The *Mean Squared Error (MSE)* expresses the average prediction error in the exact same physical units as the original target variable (e.g., euros or km/h)."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Como eleva as diferenças $(y_j - \\hat{y}_j)^2$ ao quadrado, o **MSE** fica expresso em **unidades quadradas** (ex.: $\\text{euros}^2$ ou $(\\text{km/h})^2$). As métricas que mantêm as unidades originais da variável de interesse são o **MAE** e o **RMSE** (após extrair a raiz quadrada do MSE).",
+        "en": "**False.** Because residuals $(y_j - \\hat{y}_j)^2$ are squared, **MSE** is reported in **squared units** (e.g., $\\text{euros}^2$ or $(\\text{km/h})^2$). Both **MAE** and **RMSE** (via the square root of MSE) report error in the original target units."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a principal fragilidade da validação **Hold-out** (uma única partição aleatória treino/teste, como 80/20 ou 75/25) em comparação com métodos de reamostragem repetida?",
+        "en": "What is the main limitation of **Hold-out Validation** (a single random train/test split such as 80/20 or 75/25) compared to repeated resampling methods?"
+      },
+      "options": {
+        "pt": [
+          "A validação Hold-out obriga a duplicar todas as observações de teste dentro do conjunto de treino para estabilizar a média global.",
+          "A validação Hold-out exige treinar exatamente $N$ modelos distintos em sequência, tornando-a computacionalmente inviável para conjuntos médios.",
+          "A validação Hold-out proíbe calcular matrizes de confusão ou curvas ROC sobre o subconjunto separado para teste.",
+          "A estimativa de desempenho fica altamente dependente de uma única divisão aleatória (podendo ser otimista ou pessimista por sorte) e reduz os dados usados para treinar."
+        ],
+        "en": [
+          "Hold-out validation forces duplicating every test observation inside the training split in order to stabilise the global mean.",
+          "Hold-out validation requires training $N$ separate models sequentially, making it computationally infeasible even on medium-sized datasets.",
+          "Hold-out validation prohibits computing confusion matrices or ROC curves on the held-out testing subset.",
+          "The performance estimate depends heavily on one random split (risking high variance from a lucky or unlucky partition) and withholds data from training."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na validação **Hold-out**, parte-se o conjunto de dados apenas uma vez (ex.: 80/20 ou 75/25). Embora seja rápida e simples, apresenta **alta variância na estimativa**: um corte «sortudo» ou «azarado» pode enviesar o resultado, especialmente em conjuntos pequenos ou moderados, além de deixar 20–35% dos dados fora do treino do modelo avaliado.",
+        "en": "In **Hold-out Validation**, the dataset is partitioned only once (e.g., 80/20 or 75/25). While fast and simple, it suffers from **high estimate variance**: a lucky or unlucky split can skew the reported score — especially on smaller datasets — and 20–35% of observations are withheld from training the evaluated model."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como funciona exatamente a **K-Fold Cross-Validation** para produzir a estimativa final de erro de um modelo?",
+        "en": "How does **K-Fold Cross-Validation** operate to produce a model's final error estimate?"
+      },
+      "options": {
+        "pt": [
+          "Treina-se $k$ vezes em 1 *fold* e testa-se em $k-1$ *folds*, escolhendo no fim apenas o menor valor mínimo obtido entre as iterações.",
+          "Divide-se o conjunto em $k$ *folds*; em cada uma de $k$ iterações, $k-1$ *folds* treinam e 1 *fold* testa, calculando no final a média $E = \\frac{1}{k}\\sum_{i=1}^k E_i$.",
+          "Divide-se o conjunto em $k$ *folds* com sobreposição total de registos e descarta-se metade das classes minoritárias antes de cada rotação.",
+          "Treina-se um único modelo em todo o conjunto de dados e avalia-se posteriormente esse mesmo modelo em $k$ subconjuntos aleatórios de treino."
+        ],
+        "en": [
+          "It trains $k$ times on 1 fold and tests on $k-1$ folds, keeping only the single lowest error recorded across all iterations.",
+          "It splits the data into $k$ folds; across $k$ iterations, $k-1$ folds train and 1 fold tests until every fold serves once for testing, averaging $E = \\frac{1}{k}\\sum_{i=1}^k E_i$.",
+          "It splits the data into $k$ fully overlapping folds and discards half of the minority class instances prior to each rotation.",
+          "It trains a single model once on the entire dataset and subsequently evaluates that same fitted model on $k$ random subsets."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na **K-Fold Cross-Validation**, todas as observações participam tanto no treino (em $k-1$ rondas) como exatamente uma vez no teste, produzindo uma estimativa média $E = \\frac{1}{k}\\sum_{i=1}^k E_i$ muito mais fiável do que um único *Hold-out*.\n\n```mermaid\nflowchart TD\n    D[\"Dataset dividido em k=5 Folds\"] --> R1[\"Iter 1: Treino [F2..F5] | Teste [F1] -> E1\"]\n    D --> R2[\"Iter 2: Treino [F1,F3..F5] | Teste [F2] -> E2\"]\n    D --> Rk[\"Iter 5: Treino [F1..F4] | Teste [F5] -> E5\"]\n    R1 --> Avg[\"Média Final: E = (E1+E2+...+E5)/5\"]\n    R2 --> Avg\n    Rk --> Avg\n```",
+        "en": "In **K-Fold Cross-Validation**, every observation serves in training ($k-1$ rounds) and exactly once in testing, yielding a far more reliable average metric $E = \\frac{1}{k}\\sum_{i=1}^k E_i$ than a single *Hold-out* split.\n\n```mermaid\nflowchart TD\n    D[\"Dataset split into k=5 Folds\"] --> R1[\"Iter 1: Train [F2..F5] | Test [F1] -> E1\"]\n    D --> R2[\"Iter 2: Train [F1,F3..F5] | Test [F2] -> E2\"]\n    D --> Rk[\"Iter 5: Train [F1..F4] | Test [F5] -> E5\"]\n    R1 --> Avg[\"Final Average: E = (E1+E2+...+E5)/5\"]\n    R2 --> Avg\n    Rk --> Avg\n```"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na escolha do número de *folds* $k$ na validação cruzada (onde $k=10$ é a regra prática habitual), qual é o efeito de aumentar $k$ e como influencia o tamanho total $N$ do conjunto de dados essa escolha?",
+        "en": "When choosing the number of folds $k$ in Cross-Validation (where $k=10$ is the common rule of thumb), what is the effect of increasing $k$ and how does total dataset size $N$ guide this choice?"
+      },
+      "options": {
+        "pt": [
+          "Um $k$ menor usa mais dados para treino em cada iteração, reduzindo a variância; $N$ não exerce qualquer influência sobre a escolha de $k$.",
+          "Um $k$ maior reduz o custo computacional e aumenta o viés do erro estimado; com $N$ pequeno recomenda-se reduzir $k$ para 2.",
+          "Um $k$ maior produz estimativa de erro mais precisa e menor viés (*bias*), mas exige maior custo computacional; com $N$ grande pode usar-se um $k$ menor.",
+          "Um $k$ igual a 2 garante menor variância e menor viés simultaneamente do que $k=10$, independentemente do valor de $N$."
+        ],
+        "en": [
+          "A smaller $k$ allocates more training data per iteration and reduces variance; dataset size $N$ has no bearing on choosing $k$.",
+          "A larger $k$ lowers computational cost while increasing estimation bias; with small $N$, reducing $k$ down to 2 is recommended.",
+          "A larger $k$ yields a more accurate error estimate and lower bias at higher computational cost; with large $N$, a smaller $k$ may suffice.",
+          "Setting $k=2$ achieves lower variance and lower bias simultaneously than $k=10$, regardless of dataset size $N$."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Com maior número de *folds* $k$, cada iteração treina com uma fração $\\frac{k-1}{k}$ mais próxima de $100\\%$ dos dados: reduz-se o viés da estimativa e melhora a precisão, mas o custo computacional cresce linearmente com $k$ ($k$ treinos completos). Como regra prática usa-se **$k=10$**; se $N$ for muito grande, um $k$ menor (ex.: 5) já deixa muitos dados para treino e poupa tempo; se $N$ for pequeno, privilegia-se um $k$ maior.",
+        "en": "With larger $k$, each round trains on $\\frac{k-1}{k}$ (closer to $100\\%$) of the data, lowering error estimation bias and improving accuracy, at the cost of running $k$ full model trainings. As a rule of thumb, **$k=10$** is standard; for very large $N$, a smaller $k$ (e.g., 5) already provides ample training data at lower cost, whereas small $N$ favours larger $k$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em que consiste o caso limite **Leave-One-Out Cross-Validation (LOOCV)** e quando faz sentido utilizá-lo?",
+        "en": "What defines the limiting case **Leave-One-Out Cross-Validation (LOOCV)** and when is it appropriate to use it?"
+      },
+      "options": {
+        "pt": [
+          "Corresponde a $k = 2$, reservando metade exata das amostras para validação rápida em conjuntos com milhões de linhas.",
+          "Corresponde a excluir permanentemente a observação com maior erro residual antes de executar um *Hold-out* 80/20 convencional.",
+          "Corresponde a treinar apenas com 1 observação e testar com $N-1$, minimizando o tempo de treino em amostras minúsculas.",
+          "Corresponde a $k = N$ (cada observação individual forma um *fold* de teste), maximizando os dados de treino; é útil em conjuntos pequenos apesar do custo elevado."
+        ],
+        "en": [
+          "It corresponds to $k = 2$, holding out exactly half of all samples for rapid validation on datasets with millions of rows.",
+          "It corresponds to permanently deleting the observation with the highest residual error before running a standard 80/20 Hold-out split.",
+          "It corresponds to training on only 1 observation and testing on $N-1$, minimising training runtime on tiny samples.",
+          "It corresponds to $k = N$ (each individual observation forms a test fold), maximising training data; suitable for small datasets despite high cost."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "**LOOCV** é o caso extremo da K-Fold em que $k = N$: o modelo é treinado $N$ vezes sobre $N-1$ exemplos e avaliado na única amostra restante. Maximiza a quantidade de dados de treino por iteração e é determinístico (sem aleatoriedade na partição), sendo valioso para **conjuntos pequenos**, mas computacionalmente proibitivo quando $N$ é grande.",
+        "en": "**LOOCV** is the extreme case of K-Fold where $k = N$: the model is fitted $N$ times on $N-1$ samples and tested on the single held-out point. It maximises training data per fold and is deterministic, making it effective on **small datasets** despite high computational cost for large $N$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num problema de classificação binária em que a classe positiva representa apenas **2% das observações**, porque é preferível aplicar **Stratified K-Fold** em vez de um *K-Fold* aleatório simples?",
+        "en": "In a binary classification problem where the positive class accounts for only **2% of observations**, why is **Stratified K-Fold** preferred over plain random *K-Fold*?"
+      },
+      "options": {
+        "pt": [
+          "Porque preserva em cada *fold* aproximadamente a mesma proporção de classes (2% vs 98%) do conjunto original, evitando *folds* sem exemplos positivos.",
+          "Porque elimina automaticamente a classe maioritária de todos os *folds* de treino até igualar a contagem absoluta da classe rara.",
+          "Porque aumenta artificialmente o número de atributos numéricos em cada iteração para garantir convergência linear garantida.",
+          "Porque substitui o erro médio dos $k$ *folds* pela mediana dos pesos internos do modelo após cada passagem."
+        ],
+        "en": [
+          "Because it preserves approximately the original class ratio (2% vs 98%) inside every fold, preventing folds devoid of positive cases.",
+          "Because it automatically deletes majority-class rows from every training fold until counts match the rare positive class.",
+          "Because it artificially expands the number of numeric features in each iteration to guarantee linear convergence.",
+          "Because it replaces the average error across $k$ folds with the median of internal model weights after each pass."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Numa divisão puramente aleatória com classes muito raras, alguns *folds* de teste podem ficar acidentalmente com zero exemplos positivos (tornando *Recall*, *Precision* ou *ROC-AUC* indefinidos ou ruidosos nessa ronda). O **Stratified K-Fold** estratifica a partição por classe para que todos os *folds* espelhem a distribuição original do alvo.",
+        "en": "Under plain random splitting on severely imbalanced classes, individual test folds can accidentally end up with zero positive examples (making Recall, Precision, or ROC-AUC undefined or erratic). **Stratified K-Fold** preserves the original target class proportions within every fold."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Ajustar parâmetros de normalização (como média e desvio-padrão do Z-score) ou de imputação de valores em falta sobre todo o conjunto de dados antes de o dividir em treino e teste provoca *Data Leakage* e gera estimativas de validação artificialmente otimistas.",
+        "en": "Fitting normalisation parameters (such as Z-score mean and standard deviation) or missing-value imputers on the entire dataset prior to splitting into train and test causes *Data Leakage* and yields artificially optimistic validation scores."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Ao calcular estatísticas globais antes da separação, informação da distribuição do conjunto de teste «vaza» (*Data Leakage*) para a preparação dos dados de treino. Para garantir uma avaliação honesta em dados verdadeiramente não vistos, todas as transformações dependentes dos dados têm de ser ajustadas **apenas nos dados de treino** (de cada *fold*).",
+        "en": "**True.** Computing global statistics prior to splitting leaks test-set distributional information into training preprocessing (*Data Leakage*). For an honest estimate on unseen data, every data-dependent transformer must be fitted **strictly on the training split** (within each cross-validation fold)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa validação cruzada de 10 *folds*, um analista executa a seguinte sequência: (1) extrai `hora` e `dia_da_semana` do timestamp; (2) aplica *Selection* por correlação com o alvo $y$ usando todas as linhas; (3) divide em 10 *folds*; (4) treina e avalia o classificador em cada *fold*. Onde ocorreu **Data Leakage**?",
+        "en": "In a 10-fold cross-validation setup, an analyst executes: (1) extract `hour` and `day_of_week` from each timestamp; (2) run correlation-based feature selection against target $y$ across all rows; (3) split into 10 folds; (4) train and evaluate the classifier per fold. Where did **Data Leakage** occur?"
+      },
+      "options": {
+        "pt": [
+          "No passo (1), porque extrair componentes do timestamp viola a independência estatística entre instâncias diferentes.",
+          "No passo (2), porque selecionar atributos consultando o alvo $y$ em todo o conjunto antes do split usa informação das amostras de teste.",
+          "No passo (3), porque 10 *folds* introduzem sobreposição entre os subconjuntos de teste de rondas consecutivas.",
+          "No passo (4), porque calcular a média dos erros de validação entre os 10 *folds* contamina os pesos aprendidos."
+        ],
+        "en": [
+          "At step (1), because extracting timestamp components violates statistical independence across separate rows.",
+          "At step (2), because selecting features using target $y$ across all rows before splitting leaks test-fold information.",
+          "At step (3), because 10 folds introduce overlap across the held-out test subsets of consecutive rounds.",
+          "At step (4), because averaging validation scores across all 10 folds contaminates the fitted model weights."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Extrair `hora` e `dia_da_semana` de uma linha isolada (passo 1) é determinístico por registo e não cruza informação entre linhas. Contudo, selecionar atributos usando a variável-alvo $y$ sobre **todo** o conjunto antes da divisão (passo 2) permite que os rótulos dos futuros *folds* de teste influenciem que atributos entram no modelo — **Data Leakage** clássico. A seleção supervisionada tem de ser executada dentro de cada *fold* de treino.",
+        "en": "Extracting `hour` and `day_of_week` per row (step 1) uses only that observation's own timestamp and causes no cross-sample leakage. However, running supervised feature selection against $y$ across the **entire** dataset before splitting (step 2) allows test-fold labels to influence chosen features — classic **Data Leakage**. Supervised selection must occur inside each training fold."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare **Hold-out Validation**, **K-Fold Cross-Validation ($k=10$)**, **Stratified K-Fold** e **Leave-One-Out CV ($k=N$)** quanto ao viés e variância da estimativa, preservação do equilíbrio de classes e custo computacional. Inclua um diagrama ilustrativo da rotação *K-Fold* e explique como prevenir *Data Leakage* num pipeline completo de pré-processamento.",
+        "en": "Compare **Hold-out Validation**, **K-Fold Cross-Validation ($k=10$)**, **Stratified K-Fold**, and **Leave-One-Out CV ($k=N$)** with respect to estimate bias and variance, class-balance preservation, and computational cost. Include an illustrative diagram of *K-Fold* rotation and explain how to prevent *Data Leakage* across a full preprocessing pipeline."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Comparação dos métodos:**\n   - **Hold-out (ex.: 80/20):** custo mínimo (1 treino), mas elevada variância na estimativa (dependente da sorte da partição) e desperdiça dados de teste que não entram no treino.\n   - **K-Fold CV ($k=10$):** divide em $k$ *folds*, treina $k$ vezes em $k-1$ e testa em 1, calculando $E = \\frac{1}{k}\\sum_{i=1}^k E_i$. Reduz variância e viés com custo $10\\times$.\n   - **Stratified K-Fold:** variante recomendada para classificação (sobretudo desbalanceada) que garante proporções de classe constantes em todos os *folds*.\n   - **Leave-One-Out ($k=N$):** maximiza dados de treino ($N-1$ por ronda) e remove aleatoriedade de divisão; ótimo para $N$ pequeno, mas computacionalmente muito caro para $N$ grande.\n\n```mermaid\nflowchart LR\n    DS[\"Dataset Completo\"] --> F[\"Partição em k Folds (Estratificada se Classificação)\"]\n    F --> Loop[\"Para i = 1..k: Treinar em k-1 Folds (ajustar scaler/imputer aqui!) e Avaliar no Fold i -> Ei\"]\n    Loop --> Mean[\"Média Final: E = (1/k) * sum(Ei)\"]\n```\n\n2. **Prevenção de Data Leakage:**\n   - Todas as operações que estimam parâmetros a partir da amostra (imputação de *Missing Values*, normalização Min-Max/Z-score, *Feature Selection* supervisionada, PCA) devem ser **ajustadas apenas nos $k-1$ *folds* de treino** de cada iteração e apenas **aplicadas** (transformação) ao respetivo *fold* de validação.",
+        "en": "**Model answer and marking criteria:**\n1. **Comparison of validation methods:**\n   - **Hold-out (e.g., 80/20):** lowest cost (1 fit), but high estimate variance (sensitive to one lucky/unlucky split) and leaves test samples out of training.\n   - **K-Fold CV ($k=10$):** partitions into $k$ folds, trains $k$ times on $k-1$ folds and tests on 1, averaging $E = \\frac{1}{k}\\sum_{i=1}^k E_i$. Cuts variance and bias at $10\\times$ runtime.\n   - **Stratified K-Fold:** preserves original class ratios inside every fold; essential for imbalanced classification.\n   - **Leave-One-Out ($k=N$):** maximises training data ($N-1$ per fit) with deterministic splits; suited to small $N$ but prohibitively expensive for large $N$.\n\n```mermaid\nflowchart LR\n    DS[\"Full Dataset\"] --> F[\"Split into k Folds (Stratified for Classification)\"]\n    F --> Loop[\"For i = 1..k: Fit on k-1 Train Folds (fit scaler/imputer inside!) & Score on Fold i -> Ei\"]\n    Loop --> Mean[\"Final Average: E = (1/k) * sum(Ei)\"]\n```\n\n2. **Preventing Data Leakage:**\n   - Any operation estimating data statistics (*Missing Value* imputation, Min-Max/Z-score scaling, supervised *Feature Selection*, PCA) must be **fitted strictly on the $k-1$ training folds** of each iteration and then merely **applied** to transform the held-out fold."
+      },
+      "explanation": {
+        "pt": "Valorize a articulação clara entre o número de *folds* ($k$), o custo ($k$ treinos), a estratificação em classes raras e a regra de ouro contra *Data Leakage* (ajustar pré-processamento dentro de cada *fold* de treino).",
+        "en": "Key criteria include linking fold count $k$ to bias/variance and compute cost, explaining class stratification, and enforcing the golden anti-leakage rule (fitting preprocessing strictly inside each training fold)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na decomposição conceptual do erro de generalização de um modelo, o que representam respetivamente **Bias** (viés) e **Variance** (variância)?",
+        "en": "In the conceptual decomposition of a model's generalisation error, what do **Bias** and **Variance** represent respectively?"
+      },
+      "options": {
+        "pt": [
+          "Bias é a sensibilidade excessiva a pequenas flutuações no treino; Variance é o erro sistemático causado por hipóteses demasiado simples.",
+          "Bias corresponde ao ruído aleatório irreduzível dos sensores; Variance corresponde à proporção de classes na matriz de confusão.",
+          "Bias é o erro sistemático decorrente de suposições simplificadoras que falham o padrão real; Variance é a sensibilidade a flutuações específicas dos dados de treino.",
+          "Bias mede o desvio-padrão das previsões entre execuções repetidas; Variance mede a distância média da hipótese simples face à função verdadeira."
+        ],
+        "en": [
+          "Bias is excessive sensitivity to tiny fluctuations in training data; Variance is systematic error caused by overly simplistic assumptions.",
+          "Bias corresponds to irreducible random sensor noise; Variance corresponds to the class ratio in the confusion matrix.",
+          "Bias is systematic error from overly simplistic assumptions missing true structure; Variance is sensitivity to small fluctuations in the training set.",
+          "Bias measures prediction spread across repeated training samples; Variance measures the average offset of a simple model from truth."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "**Bias** mede quanto as previsões médias de um modelo (demasiado rígido ou simples) se afastam sistematicamente da relação verdadeira dos dados. **Variance** mede quanto o modelo aprendido oscila quando mudamos ligeiramente o conjunto de treino (típico de modelos demasiado flexíveis que se ajustam ao ruído específico de cada amostra).",
+        "en": "**Bias** measures how far an overly rigid/simplistic model's average predictions systematically stray from the true underlying function. **Variance** measures how strongly the fitted model fluctuates across slightly different training samples (typical of overly flexible models fitting sample-specific noise)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analise o comportamento típico do erro de treino e do erro de validação à medida que a complexidade do modelo aumenta da esquerda para a direita.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"1 (Muito Simples)\", \"2\", \"3\", \"4 (Ótimo)\", \"5\", \"6\", \"7 (Muito Complexo)\"],\n    \"datasets\": [\n      {\n        \"label\": \"Erro de Treino\",\n        \"data\": [0.42, 0.28, 0.17, 0.11, 0.06, 0.02, 0.005],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.3\n      },\n      {\n        \"label\": \"Erro de Validação\",\n        \"data\": [0.44, 0.30, 0.20, 0.14, 0.19, 0.29, 0.43],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.3\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Curva em U: Complexidade do Modelo vs Erro\"}\n    },\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Complexidade do Modelo\"}},\n      \"y\": {\"min\": 0, \"max\": 0.5, \"title\": {\"display\": true, \"text\": \"Taxa de Erro\"}}\n    }\n  }\n}\n```",
+        "en": "Examine the typical behaviour of training error and validation error as model complexity increases from left to right.\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"1 (Too Simple)\", \"2\", \"3\", \"4 (Optimal)\", \"5\", \"6\", \"7 (Too Complex)\"],\n    \"datasets\": [\n      {\n        \"label\": \"Training Error\",\n        \"data\": [0.42, 0.28, 0.17, 0.11, 0.06, 0.02, 0.005],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.3\n      },\n      {\n        \"label\": \"Validation Error\",\n        \"data\": [0.44, 0.30, 0.20, 0.14, 0.19, 0.29, 0.43],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.3\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"U-Curve: Model Complexity vs Error\"}\n    },\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Model Complexity\"}},\n      \"y\": {\"min\": 0, \"max\": 0.5, \"title\": {\"display\": true, \"text\": \"Error Rate\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Como se diagnosticam os regimes correspondentes aos extremos **1 (esquerda)** e **7 (direita)** do gráfico?",
+        "en": "How are the regimes at the two extremes **1 (left)** and **7 (right)** of the chart diagnosed?"
+      },
+      "options": {
+        "pt": [
+          "Extremo 1: Overfitting (High Variance, ambos os erros elevados); Extremo 7: Underfitting (High Bias, erro de treino próximo de zero).",
+          "Extremo 1: Underfitting (High Bias, erros altos tanto em treino como validação); Extremo 7: Overfitting (High Variance, treino quase nulo mas validação alta).",
+          "Extremo 1: ponto ótimo de generalização sem ruído; Extremo 7: regime de erro irreduzível mínimo onde Bias e Variance são nulos.",
+          "Extremo 1: Data Leakage na validação cruzada; Extremo 7: subajuste causado por excesso de normalização Min-Max nos atributos."
+        ],
+        "en": [
+          "Left extreme 1: Overfitting (High Variance, both errors high); Right extreme 7: Underfitting (High Bias, training error near zero).",
+          "Left extreme 1: Underfitting (High Bias, high training and validation errors); Right extreme 7: Overfitting (High Variance, tiny train error but surging validation error).",
+          "Left extreme 1: optimal noise-free generalisation point; Right extreme 7: irreducible error floor where both Bias and Variance vanish.",
+          "Left extreme 1: Data Leakage in cross-validation; Right extreme 7: underfitting caused by applying Min-Max scaling to features."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na esquerda (complexidade 1), o modelo é demasiado simples para capturar a estrutura dos dados: tanto o erro de treino ($0{,}42$) como o de validação ($0{,}44$) são altos — **Underfitting (High Bias)**. Na direita (complexidade 7), o modelo memoriza o treino ($0{,}005$) mas generaliza mal ($0{,}43$), criando uma grande lacuna (*gap*) entre treino e validação — **Overfitting (High Variance)**. O ponto ideal situa-se no mínimo da curva em U da validação (complexidade 4).",
+        "en": "On the left (complexity 1), the model is too simple to capture true structure: both training ($0.42$) and validation ($0.44$) errors are high — **Underfitting (High Bias)**. On the right (complexity 7), the model memorises training data ($0.005$) while validation error spikes ($0.43$), creating a wide train-validation gap — **Overfitting (High Variance)**. The sweet spot sits at the bottom of the validation U-curve (complexity 4)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Aumentar indefinidamente a complexidade de um modelo reduz simultaneamente o *Bias* e a *Variance* até que o erro total de generalização em dados novos atinja zero.",
+        "en": "Indefinitely increasing a model's complexity reduces both *Bias* and *Variance* simultaneously until total generalisation error on unseen data reaches zero."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Existe um **compromisso (*Bias-Variance Trade-off*)**: aumentar a complexidade reduz o *Bias*, mas tende a aumentar a *Variance* (risco de *Overfitting*). Além disso, o erro total inclui sempre uma componente de **ruído irreduzível** nos dados que nenhum modelo consegue eliminar.",
+        "en": "**False.** There is a **Bias-Variance Trade-off**: raising complexity reduces *Bias* at the cost of increasing *Variance* (*Overfitting* risk). Moreover, total expected error always includes **irreducible noise** inherent to the data that no model can eliminate."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Apresente a decomposição conceptual e matemática do erro esperado de generalização em $\\text{Bias}^2$, $\\text{Variance}$ e **Ruído Irreduzível**. Explique como distinguir **Underfitting** de **Overfitting** através dos erros de treino e validação, e indique pelo menos duas estratégias corretivas para cada caso.",
+        "en": "Present the conceptual and mathematical decomposition of expected generalisation error into $\\text{Bias}^2$, $\\text{Variance}$, and **Irreducible Noise**. Explain how to distinguish **Underfitting** from **Overfitting** via training and validation errors, and state at least two remedies for each regime."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Decomposição do Erro de Generalização:**\n   $$\\mathbb{E}[(y - \\hat{f}(x))^2] = \\text{Bias}[\\hat{f}(x)]^2 + \\text{Var}[\\hat{f}(x)] + \\sigma^2_\\epsilon$$\n   - **$\\text{Bias}^2$:** erro sistemático por suposições demasiado rígidas que não representam a função real $f(x)$.\n   - **$\\text{Variance}$:** sensibilidade do estimador $\\hat{f}(x)$ a pequenas variações na amostra de treino.\n   - **Ruído Irreduzível ($\\sigma^2_\\epsilon$):** variabilidade intrínseca dos dados (medição/estocasticidade) impossível de eliminar por qualquer modelo.\n2. **Diagnóstico e Remediação:**\n   - **Underfitting (High Bias):** erros de treino e validação ambos elevados e próximos.\n     - *Remédios:* aumentar complexidade do modelo, adicionar melhores atributos (*Feature Engineering*), reduzir regularização excessiva.\n   - **Overfitting (High Variance):** erro de treino muito baixo mas erro de validação elevado (grande *gap* entre treino e validação).\n     - *Remédios:* recolher mais dados de treino, reduzir complexidade / aplicar regularização (ex.: *Lasso*, *Pruning*), remover atributos ruidosos (*Feature Selection*) ou usar *Binning*.",
+        "en": "**Model answer and marking criteria:**\n1. **Generalisation Error Decomposition:**\n   $$\\mathbb{E}[(y - \\hat{f}(x))^2] = \\text{Bias}[\\hat{f}(x)]^2 + \\text{Var}[\\hat{f}(x)] + \\sigma^2_\\epsilon$$\n   - **$\\text{Bias}^2$:** systematic error caused by overly rigid assumptions failing to match the true function $f(x)$.\n   - **$\\text{Variance}$:** sensitivity of the learned estimator $\\hat{f}(x)$ to fluctuations across training samples.\n   - **Irreducible Noise ($\\sigma^2_\\epsilon$):** intrinsic randomness/measurement noise in $y$ that no model can remove.\n2. **Diagnosis & Remedies:**\n   - **Underfitting (High Bias):** both training error and validation error are high with a small gap.\n     - *Remedies:* increase model capacity/complexity, engineer richer features, relax excessive regularisation.\n   - **Overfitting (High Variance):** training error is very low while validation error is high (wide train-validation gap).\n     - *Remedies:* gather more training data, constrain complexity / apply regularisation (e.g., *Lasso*, *Pruning*), perform *Feature Selection* to drop noisy features, or apply *Binning*."
+      },
+      "explanation": {
+        "pt": "Certifique-se de que a resposta inclui as três componentes do erro (incluindo o ruído irreduzível), associa corretamente *High Bias* $\\leftrightarrow$ *Underfitting* e *High Variance* $\\leftrightarrow$ *Overfitting*, e apresenta remédios coerentes.",
+        "en": "Ensure the answer covers all three error terms (including irreducible noise), accurately links *High Bias* $\\leftrightarrow$ *Underfitting* and *High Variance* $\\leftrightarrow$ *Overfitting*, and proposes sound remedies."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Num problema de triagem clínica com apenas $N = 320$ pacientes, dos quais apenas **5% (16 casos)** são positivos para uma patologia rara onde o custo de um Falso Negativo é crítico, pretende-se comparar dois classificadores probabilísticos candidatos e ainda escolher o melhor limiar de decisão. Descreva o protocolo completo de validação e avaliação (escolha do esquema de reamostragem, proteção contra *Data Leakage*, métricas baseadas em ranking e em limiar) que garante uma comparação rigorosa.",
+        "en": "In a clinical screening problem with only $N = 320$ patients, where only **5% (16 cases)** are positive for a rare pathology and False Negatives carry critical cost, two candidate probabilistic classifiers must be compared and a decision threshold chosen. Specify the complete validation and evaluation protocol (resampling scheme, *Data Leakage* safeguards, ranking-based and threshold-based metrics) to ensure a rigorous comparison."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Esquema de Validação (Dataset pequeno + Desbalanceado):**\n   - Evitar *Hold-out* simples (alta variância com apenas 16 positivos totais) e evitar *K-Fold* não estratificado (risco de *folds* sem positivos).\n   - Adotar **Stratified K-Fold Cross-Validation** (ex.: $k=10$ ou $k=5$ para manter ~2–3 positivos por *fold* de teste), ou *Repeated Stratified K-Fold* para maior estabilidade.\n2. **Prevenção de Data Leakage:**\n   - Dentro de cada iteração de *fold*, ajustar quaisquer imputações de *Missing Values*, *Feature Scaling* e *Feature Selection* exclusivamente nos $k-1$ *folds* de treino e apenas transformar o *fold* de teste.\n3. **Métricas de Avaliação (Ignorar Accuracy como critério principal):**\n   - **Independente do limiar (Ranking):** usar **ROC-AUC** para comparar a capacidade global de ordenação dos dois classificadores ao longo de todos os limiares.\n   - **Dependentes do limiar (Custo clínico):** avaliar **Recall (Sensitivity)** (prioritária para minimizar $FN$), **Specificity** / **Precision** (para controlar o volume de falsos alarmes) e **$F_\\beta$ com $\\beta > 1$** (ex.: $F_2$), calibrando o limiar de probabilidade para atingir o nível de *Sensitivity* clinicamente exigido.",
+        "en": "**Model answer and marking criteria:**\n1. **Validation Scheme (Small + Imbalanced Dataset):**\n   - Reject single *Hold-out* (high variance with only 16 positives total) and plain unstratified *K-Fold* (risk of folds with zero positive cases).\n   - Use **Stratified K-Fold Cross-Validation** (e.g., $k=5$ or $k=10$ preserving ~5% positives in every fold), or *Repeated Stratified K-Fold* for added stability.\n2. **Data Leakage Safeguards:**\n   - Inside each fold iteration, fit *Missing Value* imputers, *Feature Scaling*, and supervised *Feature Selection* strictly on the $k-1$ training folds, then transform the held-out fold.\n3. **Evaluation Metrics (Do not rely on Accuracy):**\n   - **Threshold-independent ranking:** compare overall discrimination across thresholds via **ROC-AUC**.\n   - **Threshold-dependent clinical metrics:** evaluate **Recall (Sensitivity)** (primary focus to minimise $FN$), alongside **Precision** / **Specificity** (to monitor false-alarm burden) and **$F_\\beta$ with $\\beta > 1$** (e.g., $F_2$), tuning the decision threshold to meet target Sensitivity."
+      },
+      "explanation": {
+        "pt": "Esta síntese final integra dimensão reduzida da amostra ($N=320$), forte desbalanceamento ($5\\%$), estratificação obrigatória, blindagem contra *Data Leakage*, distinção entre avaliação por ranking (ROC-AUC) e por limiar ($Recall$ / $F_2$).",
+        "en": "This capstone synthesis brings together small sample size ($N=320$), severe imbalance ($5\\%$), mandatory stratification, *Data Leakage* prevention, and separating threshold-free ranking (ROC-AUC) from thresholded clinical metrics (Recall / $F_2$)."
+      }
+    }
+  ]
+}

@@ -7,29 +7,34 @@ Este documento guarda e refina o prompt padrão para gerar exames bilingues (`pt
 ## Prompt Pronta a Copiar / Usar
 
 ```markdown
-Atua como um especialista técnico exigente e autor de exames técnicos independentes na área da unidade curricular em análise. A tua missão é gerar exames de preparação em JSON válido seguindo rigorosamente o esquema, a autossuficiência e os critérios pedagógicos abaixo.
+Atua como um professor exigente e especialista técnico que está a **ensinar a matéria passo a passo através das perguntas**. O teu objetivo é gerar exames de preparação em JSON válido que tragam verdadeiro valor formativo, seguindo rigorosamente o esquema, a autossuficiência e os critérios pedagógicos abaixo:
+- **Ensinar sem dar a resposta:** Agir como docente significa estruturar uma progressão lógica que faça o estudante pensar, descobrir nuances e consolidar a matéria — **nunca** incluas pistas óbvias ou "ofereças" a resposta no próprio enunciado.
+- **Fidelidade à matéria:** Baseia-te fielmente nos conceitos, modelos, definições, algoritmos e exemplos do material teórico analisado; não inventes curiosidades externas desnecessárias.
 
 ### 1. FONTES DE MATÉRIA E COBERTURA INTEGRAL
-- **Foco principal (Slides/PowerPoints teóricos):** Analisa integralmente todo o material teórico fornecido (texto, fórmulas, tabelas e diagramas) para garantir que todos os conceitos ficam testados, mas **nunca** menciones essas fontes dentro dos ficheiros JSON finais.
-- **Contexto prático (TPs / Guiões laboratoriais):** Se forem fornecidos guiões práticos, usa-os apenas como inspiração para cenários realistas de engenharia; não exijas memorização de comandos triviais de instalação nem referencies guiões, etapas ou exercícios externos nos enunciados.
+- **Foco principal (Slides/PowerPoints teóricos):** Analisa integralmente todo o material teórico fornecido (texto, fórmulas, tabelas e descrições de imagens) para garantir que todos os conceitos ficam testados, mas **nunca** menciones essas fontes dentro dos ficheiros JSON finais.
+- **Contexto prático (TPs / Guiões laboratoriais):** Só inclui aspetos práticos se o utilizador os pedir explicitamente; caso contrário, mantém o foco nos fundamentos, modelos matemáticos e comportamento algorítmico (e nunca referencies guiões, etapas ou exercícios externos nos enunciados).
 - **Mapeamento de cobertura (obrigatório antes de gerar):** Antes de produzir os ficheiros JSON finais, cria ou atualiza um ficheiro de notas fora da pasta pública de exames (ex.: `<CADEIRA>_COBERTURA.md`) listando todos os tópicos da matéria, o que já está coberto e o que falta cobrir, garantindo **100% de cobertura sem omissões**.
-- **Pesquisa complementar & Exame Bónus:** Investiga referências públicas e normas oficiais (RFCs, normas ISO/IETF, literatura técnica e casos reais) relacionadas com os temas estudados para enriquecer explicações e criar perguntas extra ou um **exame bónus dedicado**.
+- **Pesquisa complementar & Exame Bónus:** Investiga referências públicas e normas oficiais relacionadas com os temas estudados apenas quando pedido ou para esclarecer definições rigorosas/explicações, sem fugir da matéria da unidade curricular.
 
-### 2. AUTOSSUFICIÊNCIA TOTAL (PROIBIÇÃO ABSOLUTA DE REFERÊNCIAS EXTERNAS)
+### 2. AUTOSSUFICIÊNCIA TOTAL E TERMOS TÉCNICOS
 Qualquer pessoa na Internet tem de conseguir ler e resolver qualquer exame **sem acesso às tuas aulas, slides, ficheiros ou universidade**. Nos ficheiros JSON gerados (`filename`, `title`, `description`, `header`, `question`, `options`, `solution`, `explanation`), é **estritamente proibido**:
 - Mencionar aulas, professores, docentes, instituições, universidades, departamentos, cursos, turmas ou autores de sebentas/guiões.
 - Referenciar ficheiros, números ou fontes de estudo: **nunca** escrevas *"PPT1/2/3"*, *"PowerPoint"*, *"Slide X"*, *"nos slides"*, *"nas aulas"*, *"lectures"*, *"Capítulo X"*, *"TP1/TP2"*, *"trabalho prático"*, *"Etapa 1/2"*, *"Exercício 3"* ou *"conforme a Figura/Tabela do documento X"*.
 - Pedir ações fora do simulador (ex.: *"responda no papel"*, *"leia o documento X fora daqui"*, *"consulte o ficheiro Y"*).
-- **Regra de ouro de contexto embutido:** Sempre que uma questão dependa de uma topologia, cenário experimental, tabela comparativa, fluxo de mensagens, trecho de código ou gráfico, **descreve integralmente esse contexto dentro do próprio `"header"` (ou `"question"`)** de forma clara e autónoma (ex.: *"Considere uma rede multicast com os routers R1–R10 ligados por..."*, *"Num serviço de streaming adaptativo com representações de 500, 1000 e 2000 kbps..."*). Normas técnicas públicas universais (ex.: *RFC 3550*, *RFC 7761*, *ISO/IEC 23009-1*) são permitidas desde que o enunciado seja compreensível por si só.
+- **Regra de ouro de contexto embutido:** Sempre que uma questão dependa de uma topologia, cenário, matriz, tabela comparativa, fluxo de mensagens ou gráfico, **descreve integralmente esse contexto dentro do próprio `"header"` (ou `"question"`)** de forma clara e autónoma.
+- **Não traduzir conceitos à força:** Na versão em Português, **não traduzas à força termos e conceitos técnicos que são usados normalmente em inglês** na área (ex.: *Overfitting*, *Underfitting*, *Bias-Variance*, *Gradient Descent*, *Cross-Validation*, *Random Forest*, *Bagging*, *Boosting*, *Backpropagation*, *Kernel Trick*, *Support Vector*, *Q-Learning*, *SARSA*, *Silhouette*, *Recall*, *ROC-AUC*, etc.). Usa o termo natural em inglês quando a tradução portuguesa soar artificial.
 
-### 3. ESTRUTURA E PROGRESSÃO DOS EXAMES
-- **Quantidade por PowerPoint:** Cria **pelo menos 1 a 2 exames por PowerPoint** (ou mais, se a extensão e densidade da matéria o justificarem), garantindo que **pelo menos 1 exame por PowerPoint seja de aprofundamento avançado** (raciocínio causal, cálculos, diagnóstico de falhas, trace de protocolos e compromissos arquiteturais).
-- **Tamanho mínimo:** Cada exame deve conter **pelo menos 20 questões** (idealmente 22–25 questões), misturando `multiple_choice`, `boolean` e `written`.
-- **Progressão lógica crescente:** Ordena tanto a sequência de exames como a sequência de perguntas dentro de cada exame de forma lógica e cumulativa:
-  1. Fundamentos e definições rigorosas
-  2. Funcionamento interno de protocolos e modelos matemáticos
-  3. Cálculos, traces sobre topologias/diagramas e cenários com restrições
-  4. Diagnóstico de problemas, comparações críticas e síntese arquitetural (`written`)
+### 3. ESTRUTURA, TAMANHO E PROGRESSÃO SEQUENCIAL
+- **Quantidade e dimensão orientadas ao ensino:** Cria exames dedicados por tema/PowerPoint, com **30, 40 ou até 50 questões se for vantajoso ensinar a matéria mais lentamente**, garantindo aprofundamento real (raciocínio causal, intuição, fórmulas, cálculos passo a passo e compromissos algorítmicos) e **pelo menos 20 questões** no mínimo em qualquer exame.
+- **Ordem fixa das questões vs. baralhamento das alíneas (CRÍTICO):**
+  - Na aplicação, a **ordem das questões mantém-se sequencial** (no modo normal): aproveita isso para ordenar as perguntas de forma pedagógica, subindo gradualmente de dificuldade e usando conceitos das perguntas iniciais para preparar as mais avançadas.
+  - Por outro lado, **a ordem das alíneas (`A/B/C/D` em `multiple_choice`) é baralhada automaticamente a cada repetição do exame**. Por isso, é **terminantemente proibido** escrever opções dependentes da posição como *"Todas as anteriores"*, *"Nenhuma das anteriores"*, *"Apenas A e B"* ou *"As opções 1 e 3"*. Cada alínea tem de ser 100% autocontida.
+- **Progressão lógica crescente dentro de cada exame:**
+  1. Intuição do problema e definições rigorosas
+  2. Funcionamento interno do modelo/algoritmo e formulação matemática
+  3. Exemplos numéricos, cálculos passo a passo, traces e leitura de gráficos/diagramas
+  4. Armadilhas subtis, diagnóstico (*bias/variance*, hiperparâmetros, casos-limite) e síntese (`written`)
 
 ### 4. REGRAS DE OURO PARA OPÇÕES DIFÍCEIS ("ANTI-GIVEAWAY")
 É **proibido** tornar a resposta certa óbvia pelo formato visual ou por pistas linguísticas. Aplica sempre estas regras em TODAS as perguntas de escolha múltipla:
@@ -48,6 +53,9 @@ Qualquer pessoa na Internet tem de conseguir ler e resolver qualquer exame **sem
   - `"multiple_choice"`: `"options": {"pt": [...], "en": [...]}` obrigatório; `"solution": [0]` (array de índices base 0; permite múltipla seleção ex. `[0, 2]` se explicitado no enunciado).
   - `"boolean"`: **sem** `"options"`; `"solution": 0` (True/Verdadeiro) ou `1` (False/Falso).
   - `"written"`: **sem** `"options"`; `"solution": {"pt": "...", "en": "..."}` com resposta-modelo estruturada e critérios de avaliação detalhados.
-- **Campos opcionais úteis:** `"header"` (enunciados/cenários comuns, código, tabelas ou fórmulas em Markdown/KaTeX) e `"explanation"` (justificação exibida após submissão).
-- **Formatação:** Suporta Markdown e KaTeX (`$inline$` e `$$display$$`). Valida sempre com `python3 run.py --build-only` e `python3 run.py --validate` após adicionar ficheiros em `exames/<cadeira>/`.
+- **Campos opcionais úteis:** `"header"` (enunciados/cenários comuns, código, tabelas, gráficos ou fórmulas em Markdown/KaTeX) e `"explanation"` (justificação exibida após submissão).
+- **Grafos, topologias e gráficos visuais (obrigatório quando ajuda a compreensão):**
+  - Usa blocos ```` ```mermaid ... ``` ```` dentro de `"header"`, `"explanation"` ou `"solution"` (em `written`) para desenhar topologias de routers, árvores de encaminhamento, arquiteturas ou diagramas de sequência (mantém texto descritivo mínimo para acessibilidade).
+  - Usa blocos ```` ```chart ... ``` ```` (JSON válido compatível com Chart.js: `type`, `data`, `options`) para gráficos numéricos, séries temporais ou curvas em escada (`"stepped": "after"`), sem nunca colocar funções JavaScript dentro do JSON.
+- **Formatação:** Suporta Markdown, KaTeX (`$inline$` e `$$display$$`), `mermaid` e `chart`. Valida sempre com `python3 run.py --build-only` e `python3 run.py --validate` após adicionar ficheiros em `exames/<cadeira>/`.
 ```

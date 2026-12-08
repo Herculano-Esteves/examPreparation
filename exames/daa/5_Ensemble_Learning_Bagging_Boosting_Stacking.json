@@ -1,0 +1,729 @@
+{
+  "title": {
+    "pt": "Exame 5 - Ensemble Learning: Voting, Bagging, Boosting e Stacking",
+    "en": "Exam 5 - Ensemble Learning: Voting, Bagging, Boosting and Stacking"
+  },
+  "description": {
+    "pt": "Exame teórico progressivo sobre métodos de Ensemble Learning: motivação e diversidade, agregação por Voting e Averaging, Bagging e erro Out-of-Bag (OOB), Random Forest, Boosting sequencial (AdaBoost, Gradient Boosting e XGBoost), Stacking, Blending e compromissos entre Bias, Variance, custo e interpretabilidade.",
+    "en": "Progressive theoretical exam on Ensemble Learning methods: motivation and diversity, Voting and Averaging aggregation, Bagging and Out-of-Bag (OOB) error, Random Forest, sequential Boosting (AdaBoost, Gradient Boosting and XGBoost), Stacking, Blending and trade-offs across Bias, Variance, cost and interpretability."
+  },
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "createdAt": "2026-12-05",
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é o princípio fundamental subjacente aos métodos de Ensemble Learning em aprendizagem automática?",
+        "en": "What is the fundamental principle underlying Ensemble Learning methods in machine learning?"
+      },
+      "options": {
+        "pt": [
+          "Substituir um conjunto de atributos originais por um único componente principal antes de treinar um modelo linear simples.",
+          "Combinar as previsões de múltiplos modelos base distintos ou fracos para formar um único modelo forte com melhor generalização.",
+          "Treinar um único modelo com profundidade ilimitada sobre todo o conjunto de dados até anular o erro de treino.",
+          "Selecionar o algoritmo individual que obtém menor erro de treino sobre o conjunto completo."
+        ],
+        "en": [
+          "Replace a set of original features with a single principal component before training a simple linear model.",
+          "Combine the predictions of multiple distinct or weak base learners to form a single strong learner with better generalisation.",
+          "Train a single model with unlimited depth on the full dataset until the training error reaches zero.",
+          "Select the single individual algorithm that achieves the lowest training error on the full dataset."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Os métodos de Ensemble combinam múltiplos aprendizes base (*base learners*) num único modelo agregado (*strong learner*) para reduzir o *Bias*, reduzir a *Variance* ou melhorar a capacidade preditiva. As restantes opções descrevem redução de dimensionalidade, memorização (*Overfitting*) ou seleção simples de um único modelo.",
+        "en": "Ensemble methods combine multiple base learners into a single aggregated strong learner to reduce Bias, reduce Variance, or improve predictive performance. The other options describe dimensionality reduction, overfitting/memorisation, or selecting a single individual model."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Combinar vários modelos base quase idênticos que cometem exatamente os mesmos erros tende a produzir ganhos substanciais de generalização face ao uso de modelos fracos ou heterogéneos.",
+        "en": "Combining several nearly identical base models that make the exact same errors tends to yield substantial generalisation gains compared with combining weak or heterogeneous learners."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Se todos os modelos base forem muito semelhantes e errarem nos mesmos exemplos, a agregação apenas repete esses erros. Os ganhos de generalização surgem precisamente da diversidade: combinar técnicas heterogéneas ou modelos fracos variados faz com que os erros individuais não coincidam e possam ser compensados.",
+        "en": "False. If all base models are nearly identical and fail on the same instances, aggregation merely repeats those errors. Generalisation gains arise from diversity: combining heterogeneous techniques or varied weak learners ensures individual mistakes differ and can cancel out or be corrected."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as duas arquiteturas esquemáticas de *Ensemble Learning* representadas abaixo:\n```mermaid\nflowchart LR\n    subgraph P[\"Paradigma X\"]\n        D[\"Dados D\"] --> d1[\"d1\"] --> M1[\"Modelo 1\"]\n        D --> d2[\"d2\"] --> M2[\"Modelo 2\"]\n        D --> d3[\"d3\"] --> M3[\"Modelo 3\"]\n        M1 --> Agg[\"Agregação\"]\n        M2 --> Agg\n        M3 --> Agg\n    end\n    subgraph S[\"Paradigma Y\"]\n        S0[\"Dados D\"] --> SM1[\"Modelo 1\"] --> dp[\"d'\"] --> SM2[\"Modelo 2\"] --> dpp[\"d''\"] --> SM3[\"Modelo 3\"]\n    end\n```",
+        "en": "Consider the two schematic Ensemble Learning architectures shown below:\n```mermaid\nflowchart LR\n    subgraph P[\"Paradigm X\"]\n        D[\"Data D\"] --> d1[\"d1\"] --> M1[\"Model 1\"]\n        D --> d2[\"d2\"] --> M2[\"Model 2\"]\n        D --> d3[\"d3\"] --> M3[\"Model 3\"]\n        M1 --> Agg[\"Aggregation\"]\n        M2 --> Agg\n        M3 --> Agg\n    end\n    subgraph S[\"Paradigm Y\"]\n        S0[\"Data D\"] --> SM1[\"Model 1\"] --> dp[\"d'\"] --> SM2[\"Model 2\"] --> dpp[\"d''\"] --> SM3[\"Model 3\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Que propriedade estrutural distingue corretamente o Paradigma X do Paradigma Y?",
+        "en": "Which structural property correctly distinguishes Paradigm X from Paradigm Y?"
+      },
+      "options": {
+        "pt": [
+          "O Paradigma X explora a independência entre modelos paralelos para diluir erros por média, enquanto o Paradigma Y explora a dependência sequencial para corrigir erros anteriores.",
+          "O Paradigma X exige que cada modelo corrija os resíduos do modelo anterior em cadeia, enquanto o Paradigma Y treina um meta-modelo sobre previsões de validação.",
+          "O Paradigma X destina-se apenas a problemas de regressão contínua, enquanto o Paradigma Y se limita estritamente a classificação binária com pesos uniformes.",
+          "O Paradigma X utiliza todos os atributos em cada nó sem amostragem, enquanto o Paradigma Y descarta permanentemente os exemplos mal classificados."
+        ],
+        "en": [
+          "Paradigm X exploits independence among parallel models to average out errors, whereas Paradigm Y exploits sequential dependence to correct earlier mistakes.",
+          "Paradigm X requires each model to fit the residuals of the previous model in a chain, whereas Paradigm Y trains a meta-model on validation predictions.",
+          "Paradigm X applies to continuous regression via averaging, whereas Paradigm Y is limited to binary classifiers with uniform weights.",
+          "Paradigm X uses all features at every node without sampling, whereas Paradigm Y permanently discards any misclassified training examples."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O Paradigma X corresponde a *ensembles* paralelos (como *Bagging*/*Random Forest*), que tiram partido da independência entre modelos para reduzir erros aleatórios na agregação. O Paradigma Y corresponde a *ensembles* sequenciais (como *Boosting*), em que cada modelo depende do anterior ($d', d''$) para corrigir os seus erros. O Paradigma Y não descarta exemplos mal classificados — pelo contrário, atribui-lhes maior peso ou ajusta resíduos.",
+        "en": "Paradigm X represents parallel ensembles (such as Bagging and Random Forest), leveraging independence among learners so individual mistakes average out. Paradigm Y represents sequential ensembles (such as Boosting), where each learner depends on its predecessor ($d', d''$) to correct previous mistakes rather than discarding misclassified examples."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na taxonomia clássica dos métodos de *Ensemble Learning*, como se enquadram respetivamente o *Random Forest*, o *AdaBoost* e o *Stacking*?",
+        "en": "In the classical taxonomy of Ensemble Learning methods, how are Random Forest, AdaBoost and Stacking respectively classified?"
+      },
+      "options": {
+        "pt": [
+          "O Random Forest é sequencial por pesos, o AdaBoost é paralelo por bootstrap e o Stacking dispensa qualquer modelo de nível superior.",
+          "Todos os três métodos constroem os seus modelos base de forma estritamente sequencial, ajustando resíduos por gradiente descendente.",
+          "O Random Forest é paralelo (modelos independentes), o AdaBoost é sequencial (modelos dependentes) e o Stacking é hierárquico em dois níveis.",
+          "O Random Forest e o AdaBoost são ambos paralelos e independentes, enquanto o Stacking substitui a agregação por uma única árvore podada."
+        ],
+        "en": [
+          "Random Forest is sequential via weights, AdaBoost is parallel via bootstrap and Stacking dispenses with any upper-level model.",
+          "All three methods construct their base learners strictly sequentially by fitting residuals with gradient descent.",
+          "Random Forest is parallel (independent models), AdaBoost is sequential (dependent models) and Stacking is a two-level hierarchical method.",
+          "Random Forest and AdaBoost are both parallel and independent, whereas Stacking replaces aggregation with a single pruned tree."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "*Random Forest* treina árvores de forma paralela e independente sobre amostras *bootstrap*. *AdaBoost* treina aprendizes fracos sequencialmente, reponderando erros. *Stacking* organiza múltiplos modelos heterogéneos no nível 0 (que podem correr em paralelo) cujas saídas alimentam sequencialmente um *meta-learner* no nível 1.",
+        "en": "Random Forest trains trees in parallel and independently on bootstrap samples. AdaBoost trains weak learners sequentially by re-weighting errors. Stacking organises multiple heterogeneous Level-0 learners (which can run in parallel) whose outputs feed sequentially into a Level-1 meta-learner."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em problemas de classificação com *Max Voting*, qual é a diferença essencial entre *Hard Voting* e *Soft Voting*?",
+        "en": "In classification tasks using Max Voting, what is the essential difference between Hard Voting and Soft Voting?"
+      },
+      "options": {
+        "pt": [
+          "O Hard Voting requer classificadores base lineares treinados em série, ao passo que o Soft Voting funciona com árvores binárias.",
+          "O Hard Voting atribui pesos exponenciais aos erros anteriores, ao passo que o Soft Voting treina uma regressão logística sobre os dados originais.",
+          "O Hard Voting calcula a mediana numérica das variáveis de entrada, ao passo que o Soft Voting seleciona o atributo com menor entropia.",
+          "O Hard Voting escolhe a classe mais votada pelas decisões discretas dos modelos, ao passo que o Soft Voting calcula a média das probabilidades previstas por classe."
+        ],
+        "en": [
+          "Hard Voting requires sequential linear base classifiers, whereas Soft Voting operates with binary decision trees.",
+          "Hard Voting assigns exponential weights to earlier errors, whereas Soft Voting trains a logistic regression on the original features.",
+          "Hard Voting computes the numerical median of input features, whereas Soft Voting selects the attribute with the lowest entropy.",
+          "Hard Voting selects the majority discrete class predicted by the models, whereas Soft Voting averages the predicted class probabilities."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "No *Hard Voting*, cada classificador emite um voto discreto (a sua classe prevista) e vence a maioria. No *Soft Voting*, cada modelo fornece probabilidades estimadas por classe (ponderadas ou não) e o *ensemble* escolhe a classe com maior probabilidade média, capturando o grau de confiança de cada modelo.",
+        "en": "In Hard Voting, each classifier casts a discrete vote for its predicted class and the majority wins. In Soft Voting, each model provides estimated class probabilities (weighted or unweighted) and the ensemble selects the class with the highest average probability, accounting for prediction confidence."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Três classificadores avaliam uma instância num problema binário (`Classe A` vs `Classe B`) com pesos iguais `[1, 1, 1]`:\n```\nClassificador 1: P(A) = 99% | P(B) =  1%  -> Classe prevista: A\nClassificador 2: P(A) = 49% | P(B) = 51%  -> Classe prevista: B\nClassificador 3: P(A) = 49% | P(B) = 51%  -> Classe prevista: B\n```",
+        "en": "Three classifiers evaluate an instance in a binary problem (`Class A` vs `Class B`) with equal weights `[1, 1, 1]`:\n```\nClassifier 1: P(A) = 99% | P(B) =  1%  -> Predicted class: A\nClassifier 2: P(A) = 49% | P(B) = 51%  -> Predicted class: B\nClassifier 3: P(A) = 49% | P(B) = 51%  -> Predicted class: B\n```"
+      },
+      "question": {
+        "pt": "Quais serão as decisões finais do *ensemble* sob *Hard Voting* e sob *Soft Voting*, respetivamente?",
+        "en": "What will be the final ensemble decisions under Hard Voting and Soft Voting, respectively?"
+      },
+      "options": {
+        "pt": [
+          "Hard Voting escolhe Classe A (maior confiança individual); Soft Voting escolhe Classe B (probabilidade média de 51,00% para B).",
+          "Hard Voting escolhe Classe B (2 em 3 votos); Soft Voting escolhe Classe A (probabilidade média de 65,67% para A).",
+          "Hard Voting escolhe Classe B (2 em 3 votos); Soft Voting escolhe Classe B (dois modelos superam o limiar de 50%).",
+          "Hard Voting resulta em empate técnico entre A e B; Soft Voting escolhe Classe A (probabilidade média de 99,00% para A)."
+        ],
+        "en": [
+          "Hard Voting selects Class A (highest single confidence); Soft Voting selects Class B (average probability of 51.00% for B).",
+          "Hard Voting selects Class B (2 out of 3 votes); Soft Voting selects Class A (average probability of 65.67% for A).",
+          "Hard Voting selects Class B (2 out of 3 votes); Soft Voting selects Class B (two models exceed the 50% threshold).",
+          "Hard Voting results in a tie between A and B; Soft Voting selects Class A (average probability of 99.00% for A)."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em *Hard Voting*, os votos discretos são `{A, B, B}`, vencendo a **Classe B** ($2/3$). Em *Soft Voting*, calcula-se a média das probabilidades: $P_{\\text{média}}(A) = (99 + 49 + 49) / 3 = 65{,}67\\%$ e $P_{\\text{média}}(B) = (1 + 51 + 51) / 3 = 34{,}33\\%$. Assim, o *Soft Voting* escolhe a **Classe A** porque a forte confiança do Classificador 1 compensa as margens mínimas dos outros dois.",
+        "en": "Under Hard Voting, the discrete votes are `{A, B, B}`, so **Class B** wins ($2/3$). Under Soft Voting, probabilities are averaged: $P_{\\text{avg}}(A) = (99 + 49 + 49) / 3 = 65.67\\%$ and $P_{\\text{avg}}(B) = (1 + 51 + 51) / 3 = 34.33\\%$. Thus Soft Voting selects **Class A**, as Classifier 1's high confidence outweighs the razor-thin margins of the other two."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Se três classificadores igualmente ponderados previrem para a Classe A as probabilidades 0,90, 0,45 e 0,45 num problema binário, o método de *Soft Voting* decidirá pela Classe A mesmo que dois dos três classificadores prefiram individualmente a Classe B.",
+        "en": "If three equally weighted classifiers predict probabilities of 0.90, 0.45 and 0.45 for Class A in a binary task, Soft Voting will select Class A even though two of the three classifiers individually favour Class B."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. A probabilidade média para a Classe A é $(0{,}90 + 0{,}45 + 0{,}45) / 3 = 1{,}80 / 3 = 0{,}60$, superior a $0{,}40$ para a Classe B. Apesar de dois modelos atribuírem $0{,}55$ à Classe B, a confiança agregada favorece a Classe A.",
+        "en": "True. The average probability for Class A is $(0.90 + 0.45 + 0.45) / 3 = 1.80 / 3 = 0.60$, exceeding the $0.40$ average for Class B. Even though two models assign $0.55$ to Class B, the aggregated confidence favours Class A."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num *ensemble* de regressão que combina vários modelos heterogéneos, qual é a principal motivação teórica para substituir a média simples (*Averaging*) por uma média ponderada (*Weighted Average*)?",
+        "en": "In a regression ensemble combining heterogeneous models, what is the main theoretical motivation for replacing simple Averaging with a Weighted Average?"
+      },
+      "options": {
+        "pt": [
+          "Eliminar a necessidade de calcular previsões para cada modelo base no conjunto de teste, mantendo apenas o melhor regressor.",
+          "Garantir que modelos com pior desempenho global recebam pesos mais altos para aumentar artificialmente a variância do conjunto.",
+          "Permitir que modelos com melhor desempenho geral contribuam mais para a previsão final, ajudando a reduzir o *Bias* e melhorar a generalização.",
+          "Converter automaticamente previsões numéricas contínuas em probabilidades discretas normalizadas entre zero e um."
+        ],
+        "en": [
+          "Eliminate the need to compute predictions for each base model on the test set by keeping only the single best regressor.",
+          "Ensure that models with worse overall performance receive higher weights in order to artificially increase ensemble variance.",
+          "Allow models with stronger overall performance to contribute more to the final prediction, helping reduce Bias and improve generalisation.",
+          "Automatically convert continuous numerical predictions into discrete probabilities normalised between zero and one."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na média simples todos os modelos pesam igualmente, pelo que um modelo mais fraco pode degradar a estimativa conjunta. Ao atribuir pesos maiores aos modelos que apresentam melhor desempenho global no problema, a média ponderada (*Weighted Average*) ajuda a reduzir o *Bias* e melhora o desempenho global.",
+        "en": "In simple averaging every model has equal influence, so a weaker regressor can drag down the combined estimate. Assigning higher weights to models that perform better overall allows a Weighted Average to reduce Bias and improve overall generalisation."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Um *ensemble* de regressão combina três modelos (`SVR`, `DecisionTreeRegressor` e `LinearRegression`) para prever o preço de um imóvel (em milhares de euros). Num caso de teste, as previsões individuais e os respetivos pesos atribuídos segundo o desempenho global são:\n```\nSVR:                 100  (peso = 3)\nDecisionTreeReg.:    120  (peso = 1)\nLinearRegression:    110  (peso = 1)\n```",
+        "en": "A regression ensemble combines three models (`SVR`, `DecisionTreeRegressor` and `LinearRegression`) to predict a property price (in thousands of euros). On a test instance, the individual predictions and weights assigned by overall performance are:\n```\nSVR:                 100  (weight = 3)\nDecisionTreeReg.:    120  (weight = 1)\nLinearRegression:    110  (weight = 1)\n```"
+      },
+      "question": {
+        "pt": "Qual é a diferença numérica entre a previsão por média ponderada (*Weighted Average*) e a média simples (*Averaging*) para este exemplo?",
+        "en": "What is the numerical difference between the Weighted Average prediction and the simple Averaging prediction for this example?"
+      },
+      "options": {
+        "pt": [
+          "A média ponderada resulta em 106, ao passo que a média simples resulta em 110.",
+          "A média ponderada resulta em 110, ao passo que a média simples resulta em 106.",
+          "A média ponderada resulta em 108, ao passo que a média simples resulta em 112.",
+          "A média ponderada resulta em 104, ao passo que a média simples resulta em 110."
+        ],
+        "en": [
+          "The weighted average yields 106, whereas simple averaging yields 110.",
+          "The weighted average yields 110, whereas simple averaging yields 106.",
+          "The weighted average yields 108, whereas simple averaging yields 112.",
+          "The weighted average yields 104, whereas simple averaging yields 110."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A média simples é $(100 + 120 + 110) / 3 = 330 / 3 = 110$. A média ponderada calcula-se dividindo pela soma dos pesos ($3 + 1 + 1 = 5$): $(3 \\times 100 + 1 \\times 120 + 1 \\times 110) / 5 = 530 / 5 = 106$. O maior peso do `SVR` aproxima a previsão final de $100$.",
+        "en": "Simple averaging gives $(100 + 120 + 110) / 3 = 330 / 3 = 110$. The weighted average divides by the sum of weights ($3 + 1 + 1 = 5$): $(3 \\times 100 + 1 \\times 120 + 1 \\times 110) / 5 = 530 / 5 = 106$. The higher weight on `SVR` pulls the final estimate closer to $100$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O termo *Bagging* deriva de *Bootstrapped Aggregating*. Quais são as duas etapas centrais que definem este algoritmo?",
+        "en": "The term Bagging stands for Bootstrapped Aggregating. Which two core steps define this algorithm?"
+      },
+      "options": {
+        "pt": [
+          "Ordenar os exemplos por dificuldade crescente e treinar um único classificador com paragem antecipada no conjunto de teste.",
+          "Dividir o conjunto de treino em partições disjuntas sem repetição e treinar um meta-modelo sobre os erros residuais acumulados.",
+          "Selecionar as variáveis com maior correlação linear e aplicar uma média ponderada com pesos otimizados por gradiente descendente.",
+          "Gerar múltiplas amostras de treino por reamostragem com reposição e agregar as previsões de modelos treinados independentemente sobre cada amostra."
+        ],
+        "en": [
+          "Sort examples by increasing difficulty and train a single classifier with early stopping on the test set.",
+          "Partition the training set into disjoint subsets without replacement and train a meta-model on accumulated residual errors.",
+          "Select features with the highest linear correlation and apply a weighted average with weights optimised by gradient descent.",
+          "Generate multiple training subsets via resampling with replacement and aggregate predictions from models trained independently on each subset."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O *Bagging* consiste em: (1) *Bootstrapping* — criar múltiplos conjuntos de treino a partir dos dados originais por amostragem aleatória **com reposição** (onde a mesma amostra pode aparecer várias vezes); e (2) *Aggregation* — treinar um modelo independente para cada amostra e agregar as suas saídas (por votação na classificação ou média na regressão).",
+        "en": "Bagging consists of: (1) Bootstrapping — creating multiple training sets from the original data by random sampling **with replacement** (allowing duplicate instances); and (2) Aggregation — training an independent model on each bootstrap sample and aggregating their outputs (voting for classification or averaging for regression)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao criar subconjuntos *bootstrap* de dimensão $N$ a partir de um conjunto de treino com $N$ exemplos no *Bagging*, por que razão é indispensável amostrar **com reposição**?",
+        "en": "When constructing bootstrap subsets of size $N$ from a training set of $N$ examples in Bagging, why is sampling **with replacement** indispensable?"
+      },
+      "options": {
+        "pt": [
+          "Para assegurar que cada exemplo original aparece exatamente uma única vez em todos os modelos base, garantindo igualdade estrita entre árvores.",
+          "Para impedir que exemplos repetidos alterem os limiares de corte das árvores, mantendo todas as fronteiras de decisão idênticas.",
+          "Para introduzir variação entre os conjuntos de treino dos modelos base; sem reposição, todas as amostras de tamanho N seriam idênticas.",
+          "Para garantir que o conjunto de teste original seja incluído parcialmente dentro de cada subconjunto de treino durante a agregação."
+        ],
+        "en": [
+          "To ensure every original instance appears exactly once across all base models, guaranteeing strict equality among trees.",
+          "To prevent repeated instances from shifting tree split thresholds, keeping every decision boundary identical.",
+          "To introduce variation across the base models' training sets; without replacement, every sample of size N would be identical.",
+          "To guarantee that the original test set is partially included inside each training subset during aggregation."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Se retirássemos $N$ elementos de um conjunto de tamanho $N$ **sem reposição**, obteríamos sempre exatamente os mesmos $N$ exemplos (apenas permutados), pelo que os modelos determinísticos aprenderiam exatamente da mesma forma. Com reposição, alguns exemplos repetem-se e outros ficam de fora, gerando diversidade entre modelos e reduzindo a *Variance*.",
+        "en": "Drawing $N$ items from a set of size $N$ **without replacement** always yields the exact same $N$ examples, causing deterministic base learners to produce identical models. Sampling with replacement repeats some instances and omits others, creating diversity across learners so aggregation reduces Variance."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa amostra *bootstrap* de tamanho $N$ obtida por sorteio aleatório com reposição a partir de $N$ exemplos originais, que fração aproximada dos dados originais fica tipicamente excluída dessa amostra (constituindo o conjunto *Out-of-Bag*)?",
+        "en": "In a bootstrap sample of size $N$ drawn randomly with replacement from $N$ original examples, roughly what fraction of the original data is typically excluded from that sample (forming the Out-of-Bag dataset)?"
+      },
+      "options": {
+        "pt": [
+          "Cerca de 1/3 (aproximadamente 36,8%), uma vez que $(1 - 1/N)^N$ converge para $e^{-1}$.",
+          "Cerca de 1/2 (exatamente 50%), uma vez que cada exemplo tem igual probabilidade de ser descartado antes do sorteio.",
+          "Cerca de 1/10 (aproximadamente 10%), uma vez que apenas os exemplos atípicos ficam excluídos após $N$ sorteios.",
+          "Cerca de 2/3 (aproximadamente 63,2%), uma vez que apenas um terço dos exemplos pode ser selecionado em cada iteração."
+        ],
+        "en": [
+          "Roughly 1/3 (approximately 36.8%), since $(1 - 1/N)^N$ converges to $e^{-1}$.",
+          "Roughly 1/2 (exactly 50%), since each instance has equal probability of being discarded prior to sampling.",
+          "Roughly 1/10 (approximately 10%), since only outlier instances are excluded after $N$ draws.",
+          "Roughly 2/3 (approximately 63.2%), since only one third of instances can be selected in each iteration."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Em cada sorteio com reposição, a probabilidade de um exemplo específico **não** ser escolhido é $1 - 1/N$. Após $N$ sorteios independentes, a probabilidade de não ser escolhido nenhuma vez é $(1 - 1/N)^N \\approx e^{-1} \\approx 0{,}368$ (cerca de $1/3$). Os restantes $\\approx 63{,}2\\%$ entram na amostra *bootstrap*, enquanto esse $1/3$ forma o conjunto *Out-of-Bag (OOB)*.",
+        "en": "In each draw with replacement, the probability that a specific instance is **not** picked is $1 - 1/N$. Over $N$ independent draws, the probability of never being selected is $(1 - 1/N)^N \\approx e^{-1} \\approx 0.368$ (roughly $1/3$). The remaining $\\approx 63.2\\%$ enter the bootstrap sample, while that excluded $\\approx 1/3$ forms the Out-of-Bag (OOB) set."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "O erro *Out-of-Bag (OOB)* é calculado avaliando cada exemplo original apenas nos modelos do *ensemble* cujo conjunto *bootstrap* não o incluiu no treino, funcionando como uma estimativa interna de validação sem exigir um conjunto de validação separado.",
+        "en": "The Out-of-Bag (OOB) error is computed by evaluating each original example solely on those ensemble models whose bootstrap sample excluded it from training, providing an internal validation estimate without requiring a separate validation split."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Como cada amostra original fica fora de cerca de um terço das árvores (*OOB*), essas árvores nunca a viram durante o treino. Agregando as previsões apenas desse subconjunto de árvores para cada instância e medindo a proporção de erros obtém-se o *Out-of-Bag Error*, uma estimativa imparcial e gratuita do erro de generalização.",
+        "en": "True. Because each original instance is omitted from roughly one third of the trees (its OOB trees), those trees never saw it during training. Aggregating predictions from just those trees for each instance and computing the proportion of errors yields the Out-of-Bag Error, an unbiased built-in validation estimate."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique o funcionamento completo do *Bagging* (desde a criação das amostras *bootstrap* até à agregação), justifique por que razão modelos de elevada variância como Árvores de Decisão não podadas beneficiam particularmente desta técnica e descreva como se calcula o *Out-of-Bag (OOB) Error*.",
+        "en": "Explain the full workflow of Bagging (from bootstrap sampling to aggregation), justify why high-variance models such as unpruned Decision Trees particularly benefit from this technique, and describe how the Out-of-Bag (OOB) Error is computed."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Workflow do Bagging (*Bootstrapped Aggregating*):**\n   - **Bootstrapping:** A partir do conjunto de treino original com $N$ instâncias, geram-se $K$ novos conjuntos de treino de dimensão $N$ por amostragem aleatória **com reposição** (algumas instâncias repetem-se e cerca de $1/3$ fica de fora).\n   - **Treino paralelo e independente:** Treina-se um modelo base independente em cada uma das $K$ amostras.\n   - **Agregação:** As previsões dos $K$ modelos são combinadas por voto maioritário (classificação) ou média (regressão).\n2. **Por que beneficia modelos de alta *Variance*:**\n   - Árvores de decisão profundas sem poda são muito sensíveis a pequenas perturbações nos dados de treino (baixo *Bias*, mas elevada *Variance*). Como cada amostra *bootstrap* perturba os dados, cada árvore produz erros diferentes e pouco correlacionados; ao fazer a média/votação, essas flutuações cancelam-se parcialmente, reduzindo drasticamente a *Variance* sem aumentar significativamente o *Bias*.\n3. **Cálculo do *Out-of-Bag (OOB) Error*:**\n   - Para cada instância original $x_i$, identificam-se apenas os modelos nos quais $x_i$ **não** entrou no respetivo conjunto *bootstrap* (~$1/3$ dos modelos).\n   - Agrega-se a previsão dessas árvores OOB para $x_i$ e compara-se com o rótulo real $y_i$. A proporção (ou taxa) de instâncias OOB incorretamente previstas em todo o conjunto de treino constitui o *OOB Error*, servindo como validação interna gratuita.",
+        "en": "**Model answer and marking criteria:**\n1. **Bagging Workflow (*Bootstrapped Aggregating*):**\n   - **Bootstrapping:** From the original training set of $N$ instances, $K$ bootstrap datasets of size $N$ are generated via random sampling **with replacement** (some instances repeat while roughly $1/3$ are omitted).\n   - **Parallel independent training:** An independent base model is trained on each of the $K$ bootstrap samples.\n   - **Aggregation:** Predictions across the $K$ models are aggregated via majority voting (classification) or averaging (regression).\n2. **Why high-variance learners benefit:**\n   - Deep, unpruned Decision Trees are unstable under small perturbations of the training data (low Bias, high Variance). Bootstrapping perturbs the data seen by each tree so individual errors differ; averaging or voting smooths out those fluctuations, sharply reducing Variance without substantially increasing Bias.\n3. **Computing *Out-of-Bag (OOB) Error*:**\n   - For each original instance $x_i$, select only the trees whose bootstrap sample excluded $x_i$ (roughly $1/3$ of the ensemble).\n   - Aggregate the predictions of those OOB trees for $x_i$ and compare against the true target $y_i$. The proportion of misclassified (or error rate across) OOB instances forms the OOB Error, providing a built-in validation estimate."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O que distingue fundamentalmente uma *Random Forest* de um conjunto clássico de árvores de decisão obtido apenas por *Bagging*?",
+        "en": "What fundamentally distinguishes a Random Forest from a standard ensemble of Decision Trees built solely with Bagging?"
+      },
+      "options": {
+        "pt": [
+          "A Random Forest substitui a amostragem bootstrap de linhas por treino sequencial baseado no gradiente do erro residual.",
+          "Além da amostragem bootstrap das linhas, cada divisão de nó considera apenas um subconjunto aleatório de atributos (tipicamente $\\sqrt{n}$).",
+          "A Random Forest utiliza apenas árvores de profundidade 1 (decision stumps) ponderadas exponencialmente conforme os erros cometidos.",
+          "A Random Forest exige que todas as árvores partilhem exatamente o mesmo atributo na raiz para assegurar consistência hierárquica."
+        ],
+        "en": [
+          "Random Forest replaces row bootstrap sampling with sequential training based on the gradient of residual errors.",
+          "In addition to row bootstrap sampling, each node split considers only a random subset of features (typically $\\sqrt{n}$).",
+          "Random Forest uses only depth-1 trees (decision stumps) weighted exponentially according to past mistakes.",
+          "Random Forest forces all trees to share the exact same root attribute in order to guarantee hierarchical consistency."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Uma *Random Forest* combina duas fontes de aleatoriedade: (1) amostragem *bootstrap* das instâncias (linhas) para cada árvore e (2) seleção aleatória de um subconjunto de atributos candidatos em cada divisão (*split*) de cada nó (frequentemente cerca de $\\sqrt{n}$ atributos em classificação, onde $n$ é o total de atributos).",
+        "en": "Random Forest combines two sources of randomness: (1) bootstrap sampling of rows for each tree and (2) selecting a random subset of candidate features at every node split (commonly around $\\sqrt{n}$ features for classification, where $n$ is the total number of features)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a razão teórica pela qual a *Random Forest* restringe cada divisão (*split*) a um subconjunto aleatório de atributos em vez de testar todos os $n$ atributos disponíveis?",
+        "en": "What is the theoretical reason Random Forest restricts each split to a random subset of features instead of evaluating all $n$ available features?"
+      },
+      "options": {
+        "pt": [
+          "Para maximizar a correlação estrutural entre todas as árvores da floresta e reduzir o número total de nós criados.",
+          "Para garantir que cada árvore utilize apenas um atributo distinto em toda a sua profundidade, transformando a floresta num modelo linear.",
+          "Para aumentar deliberadamente o *Bias* das árvores individuais até igualar o erro de um classificador aleatório uniforme.",
+          "Para descorrelacionar as árvores quando existem poucos atributos muito dominantes, evitando que todas escolham as mesmas divisões de topo."
+        ],
+        "en": [
+          "To maximise structural correlation across all trees in the forest and minimise the total number of created nodes.",
+          "To ensure each tree uses only one distinct feature throughout its entire depth, turning the forest into a linear model.",
+          "To deliberately increase individual tree Bias until it matches the error of a uniform random classifier.",
+          "To decorrelate the trees when a few dominant features exist, preventing every tree from picking the exact same top splits."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Se existir um ou dois atributos fortemente preditivos, no *Bagging* simples quase todas as árvores escolherão esses mesmos atributos no nó raiz e nos primeiros níveis, tornando as árvores altamente correlacionadas. Ao restringir os candidatos por *split*, outros atributos têm oportunidade de formar divisões, descorrelacionando as árvores e potenciando a redução de *Variance* na agregação.",
+        "en": "If one or two features are strongly predictive, plain Bagging tends to place those same features at the root and top splits of nearly every tree, yielding highly correlated trees. Restricting candidate features at each split lets other features be tested, decorrelating the trees and enabling much stronger Variance reduction."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como se deve afinar o número de atributos aleatórios considerados por divisão numa *Random Forest*, tipicamente iniciado em torno de $\\sqrt{n}$?",
+        "en": "How should the number of random features considered per split in a Random Forest, typically initialised around $\\sqrt{n}$, be tuned?"
+      },
+      "options": {
+        "pt": [
+          "Fixando o valor em 1 atributo por divisão para reduzir completamente qualquer dependência entre folhas adjacentes.",
+          "Aumentando o número de atributos até igualar $n$ para garantir que o erro de treino atinja exatamente zero em todas as árvores.",
+          "Testando valores ligeiramente acima e abaixo de $\\sqrt{n}$ em sucessivas iterações e escolhendo a configuração que minimiza o *Out-of-Bag Error*.",
+          "Calculando a diferença entre a precisão de treino e de teste apenas numa única árvore antes de aplicar qualquer amostragem *bootstrap*."
+        ],
+        "en": [
+          "Always fixing the value to 1 feature per split to completely eliminate any dependence between adjacent leaves.",
+          "Increasing the feature count until it equals $n$ so that training error reaches exactly zero across all trees.",
+          "Testing several settings slightly above and below $\\sqrt{n}$ across iterations and selecting the setting that minimises the Out-of-Bag Error.",
+          "Computing the gap between training and test accuracy on a single tree prior to applying any bootstrap sampling."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O procedimento clássico consiste em partir de um valor de referência (como $\\sqrt{n}$) e iterar a construção da floresta variando esse número ligeiramente acima e abaixo de $\\sqrt{n}$, selecionando o valor que minimiza o *Out-of-Bag (OOB) Error*. Valores demasiado baixos podem produzir divisões fracas; valores próximos de $n$ aumentam a correlação entre árvores.",
+        "en": "The standard procedure starts near $\\sqrt{n}$ and iterates forest construction across values slightly above and below $\\sqrt{n}$, picking the setting that minimises the Out-of-Bag (OOB) Error. Too few candidate features can weaken individual splits, whereas values near $n$ increase correlation among trees."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa *Random Forest*, aumentar o número de árvores de 100 para 1000 agrava severamente o *Overfitting* porque a média de mais árvores independentes aumenta progressivamente a variância do *ensemble*.",
+        "en": "In a Random Forest, increasing the number of trees from 100 to 1000 severely worsens overfitting because averaging more independent trees progressively increases the ensemble's variance."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Ao contrário do aumento excessivo de iterações no *Boosting* sem regularização, adicionar mais árvores independentes numa *Random Forest* reduz ou estabiliza a *Variance* da média/votação (convergindo para um patamar), não causando *Overfitting* pelo mero aumento do número de árvores.",
+        "en": "False. Unlike excessive unregularised iterations in Boosting, adding more independent trees to a Random Forest reduces or stabilises the variance of the averaged prediction (converging toward an asymptote) rather than causing overfitting solely from having more trees."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o fluxo sequencial esquemático abaixo:\n```mermaid\nflowchart LR\n    D[\"Dados de Treino\"] --> M1[\"Modelo Fraco 1\"]\n    M1 -->|\"Enfatiza erros cometidos\"| M2[\"Modelo Fraco 2\"]\n    M2 -->|\"Enfatiza erros remanescentes\"| M3[\"Modelo Fraco 3\"]\n    M1 --> C[\"Combinação Ponderada\"]\n    M2 --> C\n    M3 --> C\n```",
+        "en": "Observe the schematic sequential flow below:\n```mermaid\nflowchart LR\n    D[\"Training Data\"] --> M1[\"Weak Learner 1\"]\n    M1 -->|\"Emphasises past mistakes\"| M2[\"Weak Learner 2\"]\n    M2 -->|\"Emphasises remaining mistakes\"| M3[\"Weak Learner 3\"]\n    M1 --> C[\"Weighted Combination\"]\n    M2 --> C\n    M3 --> C\n```"
+      },
+      "question": {
+        "pt": "Qual é o objetivo principal e o efeito dominante desta estratégia de *Boosting* sobre o compromisso *Bias-Variance*?",
+        "en": "What is the primary objective and dominant effect of this Boosting strategy on the Bias-Variance trade-off?"
+      },
+      "options": {
+        "pt": [
+          "Treinar modelos sequencialmente focando cada novo modelo nos erros dos anteriores, convertendo aprendizes fracos em um modelo forte sobretudo pela redução do *Bias*.",
+          "Treinar modelos independentes em paralelo sobre amostras bootstrap disjuntas, mantendo o *Bias* elevado constante e reduzindo apenas a *Variance*.",
+          "Substituir as previsões dos modelos iniciais pelas saídas de uma regressão logística treinada sobre as variáveis originais.",
+          "Aumentar o peso dos exemplos já classificados com máxima confiança para que os últimos modelos ignorem os casos de fronteira mais difíceis."
+        ],
+        "en": [
+          "Train learners sequentially so each new learner focuses on previous errors, turning weak learners into a strong model primarily by reducing Bias.",
+          "Train independent learners in parallel on disjoint bootstrap samples, keeping high Bias constant while reducing only Variance.",
+          "Replace initial model predictions with the outputs of a logistic regression trained on the untransformed input features.",
+          "Increase the weight of examples already classified with maximum confidence so later learners ignore difficult boundary instances."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "No *Boosting*, cada modelo subsequente concentra-se nos erros cometidos pelos modelos anteriores (reponderando amostras mal classificadas ou ajustando resíduos), corrigindo gradualmente as falhas de aproximação. Como os modelos base são tipicamente aprendizes fracos (de elevado *Bias*), a soma sequencial reduz sobretudo o **Bias**.",
+        "en": "In Boosting, each subsequent model concentrates on the mistakes made by earlier models (by re-weighting misclassified points or fitting residuals), progressively refining the decision boundary. Because base estimators are typically weak learners with high Bias, sequential combination primarily reduces **Bias**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como atua o algoritmo *AdaBoost* (Adaptive Boosting) ao longo das suas iterações sequenciais de treino?",
+        "en": "How does the AdaBoost (Adaptive Boosting) algorithm operate across its sequential training iterations?"
+      },
+      "options": {
+        "pt": [
+          "Constrói todas as árvores em paralelo usando subconjuntos aleatórios de atributos e agrega apenas os exemplos *Out-of-Bag*.",
+          "Combina aprendizes fracos (como pequenas árvores) atribuindo maior peso às instâncias mal classificadas para que o modelo seguinte as priorize.",
+          "Calcula a derivada segunda de uma função de perda contínua e treina todas as árvores diretamente sobre os valores alvo originais com pesos fixos.",
+          "Divide o conjunto de treino em duas metades fixas, usando a segunda metade apenas para treinar um meta-classificador linear final."
+        ],
+        "en": [
+          "Builds all trees in parallel using random feature subsets and aggregates the Out-of-Bag training instances.",
+          "Combines weak learners (such as shallow trees) by assigning higher weights to misclassified instances so the next learner prioritises them.",
+          "Computes the second derivative of a continuous loss function and trains all trees directly on original target labels with fixed uniform weights.",
+          "Splits the training set into two fixed halves, using the second half to train a final linear meta-classifier."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O *AdaBoost* treina sequencialmente aprendizes fracos (frequentemente árvores muito rasas / *decision stumps*), aumentando o peso dos pontos mal classificados a cada passo para que o aprendiz seguinte dê maior atenção a esses casos difíceis, e combina as decisões ponderando cada modelo segundo a sua exatidão. Caracteriza-se também por ter poucos hiperparâmetros.",
+        "en": "AdaBoost trains weak learners (often shallow trees / decision stumps) sequentially, increasing the weights of misclassified training points after each step so subsequent learners focus on those hard cases, and combines predictions with learner weights. It also features relatively few hyperparameters."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a ideia distintiva do *Gradient Boosting* em comparação com o mecanismo de reponderação de amostras do *AdaBoost*?",
+        "en": "What is the distinctive idea of Gradient Boosting compared with AdaBoost's sample re-weighting mechanism?"
+      },
+      "options": {
+        "pt": [
+          "O Gradient Boosting substitui completamente as árvores sequenciais por uma média simples de florestas aleatórias independentes.",
+          "O Gradient Boosting elimina a função de perda global e ajusta apenas os pesos de votação usando validação cruzada estratificada.",
+          "O Gradient Boosting treina cada novo estimador com o objetivo exclusivo de maximizar a entropia das amostras bem classificadas.",
+          "O Gradient Boosting utiliza gradiente descendente para otimizar cada novo estimador adicionado sequencialmente, ajustando-o aos erros residuais da função de perda."
+        ],
+        "en": [
+          "Gradient Boosting completely replaces sequential trees with a simple average of independent random forests.",
+          "Gradient Boosting removes the global loss function and adjusts only voting weights using stratified cross-validation.",
+          "Gradient Boosting trains each new estimator to maximise the entropy of instances already classified correctly.",
+          "Gradient Boosting uses gradient descent to optimise each newly added sequential estimator, fitting it to the residual errors of a loss function."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Enquanto o *AdaBoost* adapta os pesos das observações mal classificadas entre iterações, o *Gradient Boosting* formula a construção sequencial do *ensemble* como otimização por *Gradient Descent* num espaço de funções: cada novo estimador é treinado para minimizar a função de perda global seguindo o gradiente negativo (os resíduos/pseudo-resíduos dos erros acumulados).",
+        "en": "While AdaBoost adapts the weights of misclassified observations across iterations, Gradient Boosting casts sequential ensemble building as Gradient Descent in function space: each new estimator is trained to minimise a differentiable loss function by fitting the negative gradient (residuals/pseudo-residuals) of prior errors."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quais características adicionais distinguem o *XGBoost* como uma evolução prática sobre o *AdaBoost* e o *Gradient Boosting* básico?",
+        "en": "Which additional features distinguish XGBoost as a practical evolution over AdaBoost and basic Gradient Boosting?"
+      },
+      "options": {
+        "pt": [
+          "A eliminação total de qualquer crescimento sequencial de árvores, passando a construir apenas uma única árvore não podada por classe.",
+          "A substituição do gradiente descendente por amostragem bootstrap pura sem termos de penalização sobre a complexidade das árvores.",
+          "A combinação de crescimento sequencial por gradiente descendente com parâmetros explícitos de regularização e processamento paralelo.",
+          "A restrição exclusiva a classificadores base heterogéneos combinados por uma regressão logística sobre um conjunto de validação separado."
+        ],
+        "en": [
+          "Complete removal of sequential tree growing, building instead a single unpruned tree per target class.",
+          "Replacement of gradient descent with pure bootstrap sampling without any penalty terms on tree complexity.",
+          "Combining sequential tree growing via gradient descent with explicit regularisation parameters and parallel processing.",
+          "Restricting base estimators to heterogeneous models combined via logistic regression on a separate validation set."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O *XGBoost* reúne os pontos fortes do crescimento sequencial por *Gradient Boosting* (minimizando a função de perda com *Gradient Descent*) e incorpora **regularização** explícita (para controlar o *Overfitting*) bem como otimizações de **processamento paralelo** (ex. na procura dos melhores pontos de divisão das árvores) para elevada eficiência.",
+        "en": "XGBoost combines sequential tree growing via Gradient Descent to minimise the loss function with explicit **regularisation** parameters (to control overfitting) and **parallel processing** optimisations (e.g. during split finding) for high computational efficiency."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Trace a evolução conceptual desde uma única Árvore de Decisão até ao *XGBoost* (passando por *Bagging*, *Random Forest*, *AdaBoost* e *Gradient Boosting*), explicando que limitação da etapa anterior cada método procura resolver.",
+        "en": "Trace the conceptual evolution from a single Decision Tree to XGBoost (through Bagging, Random Forest, AdaBoost and Gradient Boosting), explaining which limitation of the previous stage each method addresses."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Árvore de Decisão simples:** Fácil de interpretar e não linear, mas instável e propensa a elevada *Variance* (*Overfitting*) face a pequenas variações nos dados.\n2. **Bagging:** Aplica amostragem *bootstrap* com agregação paralela de múltiplas árvores independentes, reduzindo fortemente a *Variance*.\n3. **Random Forest:** Resolve a limitação de árvores correlacionadas no *Bagging* (quando existem atributos dominantes) introduzindo seleção aleatória de um subconjunto de atributos em cada divisão de nó, descorrelacionando as árvores.\n4. **Boosting / AdaBoost:** Em vez de árvores independentes de alta variância, passa a treinar aprendizes fracos **sequencialmente**, aumentando o peso dos erros anteriores para reduzir sobretudo o *Bias*.\n5. **Gradient Boosting:** Generaliza o *Boosting* utilizando *Gradient Descent* para ajustar cada nova árvore ao gradiente negativo (resíduos) de uma função de perda arbitrária diferenciável.\n6. **XGBoost:** Refina o *Gradient Boosting* acrescentando **regularização** explícita na função objetivo (controlo de complexidade/overfitting) e **processamento paralelo** altamente otimizado.",
+        "en": "**Model answer and marking criteria:**\n1. **Single Decision Tree:** Non-linear and interpretable, yet unstable with high Variance (prone to overfitting small data changes).\n2. **Bagging:** Introduces bootstrap resampling and parallel aggregation of independent trees to markedly reduce Variance.\n3. **Random Forest:** Addresses tree correlation in plain Bagging (caused by dominant features) by sampling a random subset of features at every node split, decorrelating trees.\n4. **Boosting / AdaBoost:** Shifts from independent parallel trees to **sequential** training of weak learners, up-weighting misclassified instances to primarily reduce Bias.\n5. **Gradient Boosting:** Generalises Boosting via Gradient Descent in function space, fitting each new tree to the negative gradient (residuals) of a differentiable loss function.\n6. **XGBoost:** Advances Gradient Boosting by embedding explicit **regularisation** (controlling tree complexity and overfitting) and **parallel processing** optimisations."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Por treinar modelos sequencialmente para corrigir erros anteriores, o *Boosting* é intrinsecamente imune a ruído nos rótulos de treino e nunca sofre de *Overfitting* mesmo quando se adiciona um número arbitrariamente grande de árvores sem regularização.",
+        "en": "Because Boosting trains models sequentially to correct earlier mistakes, it is inherently immune to noisy training labels and never suffers from overfitting even when an arbitrarily large number of trees are added without regularisation."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Como o *Boosting* foca progressivamente os modelos seguintes nos exemplos com maior erro ou resíduo, rótulos ruidosos ou *outliers* podem receber peso excessivo, levando o conjunto a memorizar ruído (*Overfitting*) se o número de iterações ou a profundidade das árvores não forem controlados por regularização ou paragem antecipada.",
+        "en": "False. Because Boosting progressively focuses later models on high-error or high-residual examples, noisy labels or outliers can receive excessive emphasis, causing the ensemble to memorise noise (overfitting) unless tree complexity and iteration count are controlled via regularisation or early stopping."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere o diagrama de fluxo de um método *Ensemble* em dois níveis:\n```mermaid\nflowchart TB\n    D[\"Dados de Treino\"] --> L0A[\"Level 0: Decision Tree\"]\n    D --> L0B[\"Level 0: Random Forest\"]\n    D --> L0C[\"Level 0: KNN\"]\n    D --> L0D[\"Level 0: XGBoost\"]\n    L0A -->|\"Previsão p1\"| Meta[\"Level 1 Meta-Learner (Logistic Regression)\"]\n    L0B -->|\"Previsão p2\"| Meta\n    L0C -->|\"Previsão p3\"| Meta\n    L0D -->|\"Previsão p4\"| Meta\n    Meta --> Out[\"Previsão Final\"]\n```",
+        "en": "Consider the two-level workflow diagram of an Ensemble method:\n```mermaid\nflowchart TB\n    D[\"Training Data\"] --> L0A[\"Level 0: Decision Tree\"]\n    D --> L0B[\"Level 0: Random Forest\"]\n    D --> L0C[\"Level 0: KNN\"]\n    D --> L0D[\"Level 0: XGBoost\"]\n    L0A -->|\"Prediction p1\"| Meta[\"Level 1 Meta-Learner (Logistic Regression)\"]\n    L0B -->|\"Prediction p2\"| Meta\n    L0C -->|\"Prediction p3\"| Meta\n    L0D -->|\"Prediction p4\"| Meta\n    Meta --> Out[\"Final Prediction\"]\n```"
+      },
+      "question": {
+        "pt": "No método de *Stacking* ilustrado acima, o que constitui os dados de entrada usados para treinar e testar o modelo de Nível 1 (*Meta-Learner*)?",
+        "en": "In the Stacking method illustrated above, what constitutes the input data used to train and test the Level-1 model (Meta-Learner)?"
+      },
+      "options": {
+        "pt": [
+          "As previsões produzidas pelos modelos de Nível 0 sobre o conjunto de dados, usadas como novos atributos para treinar e avaliar o modelo de Nível 1.",
+          "Apenas os exemplos que todos os modelos de Nível 0 classificaram incorretamente em conjunto, ponderados de forma exponencial.",
+          "Um subconjunto aleatório de $\\sqrt{n}$ atributos originais sorteados sem utilização das previsões dos modelos base.",
+          "Os resíduos de regressão obtidos após subtrair a média aritmética das variáveis numéricas originais do conjunto de treino."
+        ],
+        "en": [
+          "The predictions produced by the Level-0 base models on the dataset, used as new input features to train and evaluate the Level-1 model.",
+          "Solely the examples that every Level-0 model misclassified simultaneously, re-weighted exponentially across iterations.",
+          "A random subset of $\\sqrt{n}$ original features drawn without using any predictions from the Level-0 base learners.",
+          "The regression residuals obtained after subtracting the arithmetic mean of the original numerical training features."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "No *Stacking*, em vez de aplicar uma simples votação ou média fixa, treina-se um modelo de Nível 1 (*meta-learner*, por exemplo uma regressão logística) que recebe como novos atributos de entrada as previsões geradas pelos vários modelos de Nível 0 (tanto para formar os novos dados de treino do meta-modelo como os novos dados de teste na inferência).",
+        "en": "In Stacking, instead of a fixed vote or average, a Level-1 meta-learner (such as Logistic Regression) is trained using the predictions emitted by the Level-0 base models as its input features—both to construct the meta-learner's training inputs and to produce test-time inputs for final predictions."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Por que razão o *Stacking* privilegia normalmente modelos heterogéneos no Nível 0 (como *Decision Tree*, *KNN*, *SVM* e *XGBoost*) em vez de combinar apenas instâncias idênticas do mesmo algoritmo com os mesmos dados?",
+        "en": "Why does Stacking typically favour heterogeneous Level-0 base models (such as Decision Tree, KNN, SVM and XGBoost) rather than combining identical instances of the same algorithm on the same data?"
+      },
+      "options": {
+        "pt": [
+          "Porque modelos idênticos não conseguem gerar previsões numéricas compatíveis com modelos lineares de Nível 1.",
+          "Porque algoritmos diferentes eliminam a necessidade de treinar qualquer modelo de Nível 1 sobre as previsões geradas.",
+          "Porque o uso de famílias distintas garante automaticamente que todas as previsões base têm exatamente 100% de exatidão.",
+          "Porque famílias algorítmicas distintas possuem vieses indutivos diferentes e erram em regiões distintas, dando ao meta-modelo sinais complementares."
+        ],
+        "en": [
+          "Because identical models cannot produce numerical predictions compatible with linear Level-1 meta-learners.",
+          "Because different algorithms eliminate the need to train any Level-1 meta-model on the generated base predictions.",
+          "Because combining distinct model families automatically guarantees that every base prediction achieves 100% accuracy.",
+          "Because distinct algorithmic families carry different inductive biases and err in different regions, giving the meta-model complementary signals."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Se todos os modelos base forem homogéneos e treinados de forma semelhante, as suas previsões serão altamente colineares e o *meta-learner* não terá informação nova para explorar. Modelos heterogéneos analisam o espaço de atributos de formas distintas (fronteiras ortogonais, distâncias locais, hiperplanos, etc.), permitindo ao meta-modelo aprender em que circunstâncias confiar mais em cada um.",
+        "en": "If all base models are homogeneous and trained similarly, their predictions are highly collinear and the meta-learner gains little useful signal. Heterogeneous models partition the feature space differently (orthogonal splits, local distances, margins, etc.), allowing the meta-model to learn when to trust each base learner."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a distinção operacional característica do *Blending* face ao *Stacking* clássico?",
+        "en": "What is the characteristic operational distinction of Blending compared with classical Stacking?"
+      },
+      "options": {
+        "pt": [
+          "No Blending, o meta-modelo é treinado apenas sobre as variáveis originais sem incluir previsões dos modelos base.",
+          "No Blending, o meta-modelo é treinado exclusivamente sobre as previsões dos modelos base num conjunto de validação reservado (*hold-out*).",
+          "No Blending, todos os modelos base são treinados sequencialmente sobre os resíduos do meta-modelo anterior.",
+          "No Blending, as previsões finais resultam de uma votação maioritária discreta sem qualquer modelo de Nível 1."
+        ],
+        "en": [
+          "In Blending, the meta-model is trained directly on the original input features without including any base predictions.",
+          "In Blending, the meta-model is trained exclusively on the base models' predictions made on a held-out validation set.",
+          "In Blending, all base models are trained sequentially on the residual errors of the preceding meta-model.",
+          "In Blending, final predictions are produced by discrete majority voting without training any Level-1 meta-model."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O *Blending* pode ser visto como uma variante simplificada de *Stacking* em que os dados de desenvolvimento são divididos em treino e validação (*hold-out*). Os modelos base são treinados no conjunto de treino e geram previsões sobre o conjunto de validação; essas previsões de validação tornam-se os dados de treino do meta-modelo, evitando *data leakage* sem exigir validação cruzada *out-of-fold*.",
+        "en": "Blending can be viewed as a variant of Stacking where development data is split into train and hold-out validation sets. Base models are fitted on the train split and generate predictions on the validation split; those validation predictions become the meta-model's training data, avoiding data leakage without requiring out-of-fold cross-validation."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num problema tabular com ruído moderado, um modelo de Árvore de Decisão muito profunda apresenta exatidão de 99% no treino mas apenas 72% na validação (alta *Variance*), sendo dominado por dois atributos muito fortes que aparecem sempre no topo. Que estratégia de *Ensemble* responde mais diretamente a ambos os sintomas?",
+        "en": "In a moderately noisy tabular task, a very deep Decision Tree achieves 99% training accuracy but only 72% validation accuracy (high Variance), dominated by two very strong features that always appear at the root. Which Ensemble strategy most directly addresses both symptoms?"
+      },
+      "options": {
+        "pt": [
+          "Substituir a árvore profunda por *Hard Voting* entre três cópias idênticas da mesma árvore treinadas sobre todo o conjunto.",
+          "Aplicar *AdaBoost* mantendo árvores igualmente profundas sem qualquer limite de profundidade ou regularização.",
+          "Aplicar *Random Forest*, combinando amostragem *bootstrap* das instâncias para reduzir a *Variance* e subamostragem de atributos para descorrelacionar as árvores.",
+          "Utilizar *Averaging* simples sobre regressões lineares idênticas para forçar todas as árvores a partilhar o mesmo nó raiz."
+        ],
+        "en": [
+          "Replace the deep tree with Hard Voting across three identical copies of the same tree trained on the entire dataset.",
+          "Apply AdaBoost while keeping the trees equally deep without any depth restriction or regularisation.",
+          "Apply Random Forest, combining instance bootstrap sampling to reduce Variance and feature subsampling to decorrelate the trees.",
+          "Use simple Averaging over identical linear regressions to force all trees to share the exact same root split."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O problema exibe alta *Variance* (99% treino vs 72% validação) e dominância de poucos atributos. A *Random Forest* ataca exatamente os dois pontos: a amostragem *bootstrap* com agregação reduz a *Variance*, e a restrição a um subconjunto aleatório de atributos por nó evita que os dois atributos dominantes tornem todas as árvores idênticas.",
+        "en": "The scenario exhibits high Variance (99% train vs 72% validation) and dominance by a couple of features. Random Forest tackles both issues directly: bootstrap sampling with aggregation reduces Variance, and random feature subsampling at each split prevents the two dominant features from making all trees correlated."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare *Stacking* e *Blending* explicando: (1) como são gerados os atributos de treino para o *meta-learner*, (2) que risco de *Data Leakage* ocorre se os modelos base forem avaliados diretamente nos mesmos dados em que foram treinados para gerar essas meta-características, e (3) qual é o compromisso do *Blending* em termos de aproveitamento de dados.",
+        "en": "Compare Stacking and Blending by explaining: (1) how training features for the meta-learner are generated, (2) what Data Leakage risk arises if base models are evaluated on the very same data they were trained on to produce those meta-features, and (3) what data-efficiency trade-off Blending introduces."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Geração das meta-características:**\n   - No *Stacking* (forma rigorosa), os modelos base de Nível 0 geram previsões fora da amostra (tipicamente via validação cruzada *K-Fold out-of-fold*) sobre o treino, que passam a ser as colunas de entrada do modelo de Nível 1 (*meta-learner*).\n   - No *Blending*, divide-se o conjunto de treino num subconjunto de treino puro e num conjunto de validação *hold-out*; os modelos base são treinados apenas no primeiro e preveem sobre o conjunto de validação, formando os dados de treino do *meta-learner*.\n2. **Risco de *Data Leakage*:**\n   - Se os modelos base gerarem previsões sobre os **mesmos** exemplos em que foram treinados (in-sample), modelos flexíveis (ex. árvore profunda ou *Random Forest*) terão desempenho artificialmente perfeito nessas previsões, levando o *meta-learner* a sobrevalorizá-los e a falhar na generalização em teste.\n3. **Compromisso do *Blending*:**\n   - O *Blending* é mais simples de implementar e isento de fuga de informação entre treino base e meta-treino, mas **desperdiça parte dos dados**: nem os modelos base veem o conjunto de validação, nem o meta-modelo treina sobre o subconjunto usado pelos modelos base, o que pode prejudicar conjuntos de dados pequenos.",
+        "en": "**Model answer and marking criteria:**\n1. **Meta-feature generation:**\n   - In Stacking (rigorous formulation), Level-0 base learners produce out-of-sample predictions (typically via *K-Fold* out-of-fold cross-validation) on the training data, which serve as input columns for the Level-1 meta-learner.\n   - In Blending, training data is split into a base-train subset and a hold-out validation subset; base models fit only on the former and predict on the hold-out validation set to create the meta-learner's training data.\n2. **Data Leakage risk:**\n   - If base models generate meta-features on the **exact same** rows they were trained on (in-sample), flexible models (e.g. deep trees or Random Forests) appear artificially accurate, causing the meta-learner to over-trust them and overfit on unseen test data.\n3. **Data-efficiency trade-off in Blending:**\n   - Blending is simpler and avoids leakage cleanly, yet **uses fewer data per stage**: base learners cannot train on the hold-out validation slice, and the meta-learner trains only on that smaller validation slice, reducing efficiency on small datasets."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Sintetize os compromissos arquiteturais entre **Bagging / Random Forest**, **Boosting (AdaBoost / Gradient Boosting / XGBoost)** e **Stacking**, comparando as três famílias quanto a: (1) topologia de treino, (2) efeito predominante no *Bias* e na *Variance*, (3) paralelização computacional e (4) interpretabilidade face a uma única Árvore de Decisão.",
+        "en": "Synthesise the architectural trade-offs among **Bagging / Random Forest**, **Boosting (AdaBoost / Gradient Boosting / XGBoost)** and **Stacking**, comparing the three families across: (1) training topology, (2) dominant effect on Bias and Variance, (3) computational parallelisation and (4) interpretability relative to a single Decision Tree."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Topologia de treino:**\n   - *Bagging / Random Forest:* **Paralela**, com modelos base independentes treinados sobre amostras *bootstrap* (e subconjuntos aleatórios de atributos na *Random Forest*).\n   - *Boosting:* **Sequencial**, onde cada novo aprendiz depende dos erros/resíduos acumulados pelos modelos anteriores.\n   - *Stacking:* **Hierárquica em dois níveis** (modelos heterogéneos de Nível 0 em paralelo alimentando um *meta-learner* de Nível 1).\n2. **Efeito predominante em *Bias* e *Variance*:**\n   - *Bagging / Random Forest:* Reduz sobretudo a **Variance** de modelos complexos e instáveis mantendo o *Bias* baixo.\n   - *Boosting:* Reduz sobretudo o **Bias** de aprendizes fracos ao corrigir erros iterativamente (embora exija regularização/paragem para não elevar a *Variance*).\n   - *Stacking:* Melhora a capacidade preditiva combinando vieses indutivos heterogéneos, podendo reduzir tanto *Bias* como *Variance* consoante os modelos de Nível 0 e a regularização do Nível 1.\n3. **Paralelização:**\n   - *Bagging / Random Forest* e o Nível 0 do *Stacking* são altamente paralelizáveis entre modelos independentes; no *Boosting*, as árvores são intrinsecamente sequenciais (o *XGBoost* paraleliza sobretudo operações internas como a procura de *splits* dentro de cada árvore).\n4. **Interpretabilidade:**\n   - Todos os métodos de *ensemble* sacrificam a transparência direta de uma única Árvore de Decisão (onde um único caminho raiz-folha explica a regra), pois a decisão final resulta da agregação de dezenas/centenas de árvores ou de múltiplas famílias heterogéneas.",
+        "en": "**Model answer and marking criteria:**\n1. **Training topology:**\n   - *Bagging / Random Forest:* **Parallel**, with independent base learners trained on bootstrap samples (plus random feature subsets in Random Forest).\n   - *Boosting:* **Sequential**, where each new learner depends on the errors or residuals of prior learners.\n   - *Stacking:* **Two-level hierarchical** (heterogeneous Level-0 learners trained independently, feeding a Level-1 meta-learner).\n2. **Dominant effect on Bias and Variance:**\n   - *Bagging / Random Forest:* Primarily reduces **Variance** of complex, unstable models while preserving low Bias.\n   - *Boosting:* Primarily reduces **Bias** of weak learners through iterative error correction (requiring regularisation/shrinkage to avoid Variance growth).\n   - *Stacking:* Leverages complementary inductive biases across heterogeneous learners, potentially lowering both Bias and Variance depending on Level-0 diversity and Level-1 regularisation.\n3. **Computational parallelisation:**\n   - *Bagging / Random Forest* and Level-0 of *Stacking* parallelise embarrassingly across learners; *Boosting* is inherently sequential across trees (XGBoost achieves parallelism primarily inside individual tree construction, such as split finding).\n4. **Interpretability:**\n   - All three ensemble families sacrifice the direct rule-path interpretability of a single Decision Tree, because predictions emerge from aggregating many trees or multi-stage heterogeneous models."
+      }
+    }
+  ]
+}

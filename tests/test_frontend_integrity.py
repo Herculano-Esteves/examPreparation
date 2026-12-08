@@ -952,6 +952,44 @@ class TestFrontendIntegrity(unittest.TestCase):
         self.assertEqual(parsed_exam['title'], 'Exame Teste 1')
         self.assertEqual(len(parsed_exam['questions']), 1)
 
+    def test_diagram_and_chart_vendors_offline_compliance(self):
+        """
+        Verifies self-hosted Mermaid and Chart.js vendor assets, CREDITS attribution,
+        renderer/diagram wiring, and zero external CDN references.
+        """
+        required_vendor_files = [
+            os.path.join(PROJECT_ROOT, 'static', 'vendor', 'mermaid', 'mermaid.min.js'),
+            os.path.join(PROJECT_ROOT, 'static', 'vendor', 'mermaid', 'LICENSE'),
+            os.path.join(PROJECT_ROOT, 'static', 'vendor', 'chartjs', 'chart.umd.min.js'),
+            os.path.join(PROJECT_ROOT, 'static', 'vendor', 'chartjs', 'LICENSE.md'),
+        ]
+        for vfile in required_vendor_files:
+            self.assertTrue(os.path.isfile(vfile), f"Missing self-hosted vendor file: {vfile}")
+
+        credits_path = os.path.join(PROJECT_ROOT, 'CREDITS.md')
+        with open(credits_path, 'r', encoding='utf-8') as f:
+            credits_text = f.read()
+        self.assertIn('Mermaid', credits_text)
+        self.assertIn('Chart.js', credits_text)
+
+        renderer_path = os.path.join(STATIC_JS_DIR, 'renderer.js')
+        with open(renderer_path, 'r', encoding='utf-8') as f:
+            renderer_code = f.read()
+        self.assertIn('diagram-card', renderer_code)
+        self.assertIn('renderDiagrams', renderer_code)
+
+        diagrams_path = os.path.join(STATIC_JS_DIR, 'diagrams.js')
+        with open(diagrams_path, 'r', encoding='utf-8') as f:
+            diagrams_code = f.read()
+        self.assertIn("securityLevel: 'strict'", diagrams_code)
+        for forbidden_cdn in ('fonts.googleapis', 'cdn.jsdelivr', 'unpkg.com', 'cdnjs.'):
+            self.assertNotIn(forbidden_cdn, diagrams_code)
+
+        question_path = os.path.join(STATIC_JS_DIR, 'question.js')
+        with open(question_path, 'r', encoding='utf-8') as f:
+            question_code = f.read()
+        self.assertIn('renderDiagrams', question_code)
+
 
 if __name__ == '__main__':
     unittest.main()

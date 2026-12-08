@@ -10,6 +10,7 @@ import { State } from './state.js';
 import { elements } from './elements.js';
 import { getLocalizedText, showToast, NotificationType } from './utils.js';
 import { renderMarkdown, renderMath } from './renderer.js';
+import { renderDiagrams } from './diagrams.js';
 import { toggleDifficultQuestion, isQuestionDifficult } from './storage.js';
 import { t } from './i18n.js';
 import { Events, APP_EVENTS } from './events.js';
@@ -126,6 +127,7 @@ export function renderQuestion() {
     }
 
     renderMath();
+    renderDiagrams();
     syncExamSplitLayout();
 }
 

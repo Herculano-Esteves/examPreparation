@@ -327,5 +327,11 @@ export const pt = {
         btn_confirm_delete_cadeira: 'Apagar Cadeira',
         modal_delete_exam_title: 'Apagar Exame',
         modal_delete_exam_desc: 'Tem a certeza de que deseja apagar o exame <strong class="danger-item-highlight">{title}</strong>? Esta ação é irreversível.',
-        btn_confirm_delete_exam: 'Apagar Exame'
+        btn_confirm_delete_exam: 'Apagar Exame',
+
+        // Diagramas e Gráficos (Mermaid & Chart.js)
+        diagram_loading: 'A renderizar diagrama...',
+        diagram_render_error: 'Não foi possível renderizar o gráfico. A mostrar código fonte.',
+        diagram_chart_aria: 'Gráfico ilustrativo da questão',
+        diagram_mermaid_aria: 'Diagrama ilustrativo da questão'
     };

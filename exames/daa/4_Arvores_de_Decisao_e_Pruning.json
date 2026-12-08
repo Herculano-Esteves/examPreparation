@@ -1,0 +1,745 @@
+{
+  "title": {
+    "pt": "Exame 4 — Árvores de Decisão, Impureza, Regressão e Pruning",
+    "en": "Exam 4 — Decision Trees, Impurity Metrics, Regression, and Pruning"
+  },
+  "description": {
+    "pt": "Exame teórico bilingue sobre Árvores de Decisão em aprendizagem supervisionada. Cobre a anatomia das árvores (raiz, nós internos, ramos e folhas), Classification Trees com métricas de impureza (Gini Impurity, Entropy e Information Gain), cálculos passo a passo para atributos categóricos e contínuos, algoritmos clássicos (ID3, C4.5, J48, CART e CHAID), Regression Trees (minimização de SSE, médias nas folhas, critério de paragem e múltiplos atributos), Overfitting em árvores profundas, Pre-pruning vs. Post-pruning (Cost-Complexity Pruning) e compromissos práticos.",
+    "en": "Bilingual theoretical exam on supervised Decision Trees. Covers tree anatomy (root, internal nodes, branches, and leaves), Classification Trees and impurity metrics (Gini Impurity, Entropy, and Information Gain), worked calculations for categorical and continuous attributes, classic algorithms (ID3, C4.5, J48, CART, and CHAID), Regression Trees (SSE minimisation, leaf averages, stopping criteria, and multiple attributes), Overfitting in deep trees, Pre-pruning vs. Post-pruning (Cost-Complexity Pruning), and practical strengths and weaknesses."
+  },
+  "createdAt": "2026-12-05",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a estrutura de uma árvore de decisão utilizada para prever risco cardíaco (Classification Tree):\n\n```mermaid\nflowchart TD\n    Root[\"Good Blood Circulation?\"] -->|\"No\"| Internal1[\"Blocked Arteries?\"]\n    Root -->|\"Yes\"| Internal2[\"Chest Pain?\"]\n    Internal1 -->|\"Yes\"| Leaf1[\"Heart Disease: Yes\"]\n    Internal1 -->|\"No\"| Leaf2[\"Heart Disease: No\"]\n    Internal2 -->|\"Yes\"| Leaf3[\"Heart Disease: Yes\"]\n    Internal2 -->|\"No\"| Leaf4[\"Heart Disease: No\"]\n    style Root fill:#1e1b2e,stroke:#3b82f6,stroke-width:2px,color:#f4f4f5\n    style Internal1 fill:#1e1b2e,stroke:#3b82f6,color:#f4f4f5\n    style Internal2 fill:#1e1b2e,stroke:#3b82f6,color:#f4f4f5\n    style Leaf1 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style Leaf2 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style Leaf3 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style Leaf4 fill:#14532d,stroke:#10b981,color:#f4f4f5\n```",
+        "en": "Consider the structure of a decision tree used to predict heart disease (Classification Tree):\n\n```mermaid\nflowchart TD\n    Root[\"Good Blood Circulation?\"] -->|\"No\"| Internal1[\"Blocked Arteries?\"]\n    Root -->|\"Yes\"| Internal2[\"Chest Pain?\"]\n    Internal1 -->|\"Yes\"| Leaf1[\"Heart Disease: Yes\"]\n    Internal1 -->|\"No\"| Leaf2[\"Heart Disease: No\"]\n    Internal2 -->|\"Yes\"| Leaf3[\"Heart Disease: Yes\"]\n    Internal2 -->|\"No\"| Leaf4[\"Heart Disease: No\"]\n    style Root fill:#1e1b2e,stroke:#3b82f6,stroke-width:2px,color:#f4f4f5\n    style Internal1 fill:#1e1b2e,stroke:#3b82f6,color:#f4f4f5\n    style Internal2 fill:#1e1b2e,stroke:#3b82f6,color:#f4f4f5\n    style Leaf1 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style Leaf2 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style Leaf3 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style Leaf4 fill:#14532d,stroke:#10b981,color:#f4f4f5\n```"
+      },
+      "question": {
+        "pt": "Qual descrição distingue corretamente os papéis dos componentes desta árvore e a diferença fundamental entre uma **Classification Tree** e uma **Regression Tree**?",
+        "en": "Which description accurately distinguishes the roles of the tree components and the fundamental difference between a **Classification Tree** and a **Regression Tree**?"
+      },
+      "options": {
+        "pt": [
+          "Os nós raiz e internos testam atributos nos ramos, enquanto as folhas emitem a decisão final; Classification Trees preveem rótulos discretos e Regression Trees preveem valores numéricos contínuos.",
+          "As folhas testam as condições de entrada nos atributos e a raiz agrega todas as médias finais; Classification Trees operam apenas com entradas contínuas e Regression Trees apenas com binárias.",
+          "Os ramos contêm os pesos da regressão logística e os nós internos calculam probabilidades Sigmoid; Classification Trees minimizam SSE e Regression Trees maximizam a Gini Impurity.",
+          "Os nós internos e as folhas executam exatamente o mesmo teste de limiar, diferenciando-se Classification e Regression Trees apenas pelo uso de podas na última."
+        ],
+        "en": [
+          "The root and internal nodes test attribute conditions along branches while leaves emit predictions; Classification Trees predict discrete labels whereas Regression Trees predict continuous numeric values.",
+          "Leaves evaluate input attribute tests while the root aggregates final sample averages; Classification Trees accept continuous inputs whereas Regression Trees accept binary ones.",
+          "Branches store logistic regression weights while internal nodes compute Sigmoid scores; Classification Trees minimise SSE whereas Regression Trees maximise Gini Impurity.",
+          "Internal nodes and leaves perform identical threshold tests, with Classification and Regression Trees differing in whether pruning is enabled on the latter."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Numa árvore de decisão, a raiz e os nós internos representam testes sobre atributos, os ramos representam os resultados desses testes e os nós folha fornecem a previsão terminal. Quando o alvo é categórico/discreto (ex.: `Yes`/`No`) trata-se de uma Classification Tree; quando o alvo é contínuo (ex.: eficácia em `%`) trata-se de uma Regression Tree.",
+        "en": "In a decision tree, the root and internal nodes represent attribute tests, branches represent test outcomes, and leaf nodes yield the terminal prediction. When the target is discrete/categorical (e.g., `Yes`/`No`), it is a Classification Tree; when the target is continuous (e.g., effectiveness `%`), it is a Regression Tree."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Durante a inferência sobre uma nova observação, uma Árvore de Decisão avalia sequencialmente os testes desde o nó raiz até atingir exatamente um único nó folha que determina a previsão final.",
+        "en": "During inference on a new observation, a Decision Tree sequentially evaluates attribute tests starting at the root node until reaching one unique leaf node that determines the final prediction."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Os ramos que saem de cada nó interno particionam mutuamente o espaço de decisões, garantindo que qualquer instância percorre um único caminho determinístico da raiz até uma folha.",
+        "en": "True. Outgoing branches from each internal node form a mutually exclusive partition, ensuring that every observation follows a single deterministic path from the root to one leaf."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa Classification Tree binária com proporções de classe $p_{\\text{yes}}$ e $p_{\\text{no}} = 1 - p_{\\text{yes}}$, a **Gini Impurity** de um nó é dada por $G = 1 - p_{\\text{yes}}^2 - p_{\\text{no}}^2$. Que valores de $G$ caracterizam respetivamente um nó totalmente puro e um nó com máxima mistura binária (50%/50%)?",
+        "en": "In a binary Classification Tree with class proportions $p_{\\text{yes}}$ and $p_{\\text{no}} = 1 - p_{\\text{yes}}$, the **Gini Impurity** of a node is $G = 1 - p_{\\text{yes}}^2 - p_{\\text{no}}^2$. Which values of $G$ correspond respectively to a completely pure node and a maximally mixed binary node (50%/50%)?"
+      },
+      "options": {
+        "pt": [
+          "Nó puro: $G = 1{,}0$; nó 50%/50%: $G = 0{,}0$.",
+          "Nó puro: $G = 0{,}0$; nó 50%/50%: $G = 0{,}5$.",
+          "Nó puro: $G = 0{,}5$; nó 50%/50%: $G = 1{,}0$.",
+          "Nó puro: $G = 0{,}25$; nó 50%/50%: $G = 0{,}75$."
+        ],
+        "en": [
+          "Pure node: $G = 1.0$; 50%/50% node: $G = 0.0$.",
+          "Pure node: $G = 0.0$; 50%/50% node: $G = 0.5$.",
+          "Pure node: $G = 0.5$; 50%/50% node: $G = 1.0$.",
+          "Pure node: $G = 0.25$; 50%/50% node: $G = 0.75$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Se todas as instâncias pertencem à mesma classe ($p_1 = 1, p_2 = 0$), então $G = 1 - 1^2 - 0^2 = 0$. Se estiverem divididas igualmente ($p_1 = 0{,}5, p_2 = 0{,}5$), então $G = 1 - 0{,}25 - 0{,}25 = 0{,}5$, que é a impureza máxima possível para duas classes.",
+        "en": "If every observation belongs to one class ($p_1 = 1, p_2 = 0$), then $G = 1 - 1^2 - 0^2 = 0$. If observations are split evenly ($p_1 = 0.5, p_2 = 0.5$), then $G = 1 - 0.25 - 0.25 = 0.5$, the maximum possible Gini Impurity for two classes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Ao avaliar o atributo categórico `Chest Pain` para dividir um conjunto de 303 pacientes quanto à presença de doença cardíaca (`Heart Disease`), obtêm-se duas folhas candidatas:\n- **Folha Esquerda (`Chest Pain = Yes`):** $105$ casos `Yes` e $39$ casos `No` (total $= 144$ pacientes).\n- **Folha Direita (`Chest Pain = No`):** $34$ casos `Yes` e $125$ casos `No` (total $= 159$ pacientes).",
+        "en": "When evaluating the categorical attribute `Chest Pain` to split a dataset of 303 patients regarding `Heart Disease`, two candidate leaves are formed:\n- **Left Leaf (`Chest Pain = Yes`):** $105$ `Yes` cases and $39$ `No` cases (total $= 144$ patients).\n- **Right Leaf (`Chest Pain = No`):** $34$ `Yes` cases and $125$ `No` cases (total $= 159$ patients)."
+      },
+      "question": {
+        "pt": "Qual é o valor exato (arredondado a três casas decimais) da **Gini Impurity** da folha esquerda (`Chest Pain = Yes`)?",
+        "en": "What is the exact **Gini Impurity** (rounded to three decimal places) of the left leaf (`Chest Pain = Yes`)?"
+      },
+      "options": {
+        "pt": [
+          "$G_{\\text{esquerda}} \\approx 0{,}271$",
+          "$G_{\\text{esquerda}} \\approx 0{,}336$",
+          "$G_{\\text{esquerda}} \\approx 0{,}395$",
+          "$G_{\\text{esquerda}} \\approx 0{,}500$"
+        ],
+        "en": [
+          "$G_{\\text{left}} \\approx 0.271$",
+          "$G_{\\text{left}} \\approx 0.336$",
+          "$G_{\\text{left}} \\approx 0.395$",
+          "$G_{\\text{left}} \\approx 0.500$"
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na folha esquerda há $144$ pacientes, com $p_{\\text{yes}} = \\frac{105}{144} \\approx 0{,}7292$ e $p_{\\text{no}} = \\frac{39}{144} \\approx 0{,}2708$. Logo:\n$$G_{\\text{esquerda}} = 1 - \\left(\\frac{105}{144}\\right)^2 - \\left(\\frac{39}{144}\\right)^2 \\approx 1 - 0{,}5317 - 0{,}0734 = 0{,}395$$",
+        "en": "In the left leaf there are $144$ patients, with $p_{\\text{yes}} = \\frac{105}{144} \\approx 0.7292$ and $p_{\\text{no}} = \\frac{39}{144} \\approx 0.2708$. Therefore:\n$$G_{\\text{left}} = 1 - \\left(\\frac{105}{144}\\right)^2 - \\left(\\frac{39}{144}\\right)^2 \\approx 1 - 0.5317 - 0.0734 = 0.395$$"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Prosseguindo com a divisão candidata pelo atributo `Chest Pain` sobre os $303$ pacientes:\n- **Folha Esquerda (`Chest Pain = Yes`, $n_L = 144$):** $G_L = 0{,}395$.\n- **Folha Direita (`Chest Pain = No`, $n_R = 159$):** $34$ `Yes` e $125$ `No`, correspondendo a $G_R = 1 - (34/159)^2 - (125/159)^2 = 0{,}336$.",
+        "en": "Continuing with the candidate split on `Chest Pain` over the $303$ patients:\n- **Left Leaf (`Chest Pain = Yes`, $n_L = 144$):** $G_L = 0.395$.\n- **Right Leaf (`Chest Pain = No`, $n_R = 159$):** $34$ `Yes` and $125$ `No`, yielding $G_R = 1 - (34/159)^2 - (125/159)^2 = 0.336$."
+      },
+      "question": {
+        "pt": "Como se calcula a **Total Gini Impurity** da divisão por `Chest Pain` e qual é o seu valor aproximado?",
+        "en": "How is the **Total Gini Impurity** of the `Chest Pain` split computed, and what is its approximate value?"
+      },
+      "options": {
+        "pt": [
+          "Soma direta das impurezas individuais de ambas as folhas: $0{,}395 + 0{,}336 = 0{,}731$.",
+          "Média aritmética simples entre as duas folhas candidatas: $(0{,}395 + 0{,}336)/2 = 0{,}366$.",
+          "Mínimo das impurezas medidas nas duas folhas resultantes: $\\min(0{,}395, 0{,}336) = 0{,}336$.",
+          "Média ponderada pelas amostras: $0{,}395\\left(\\frac{144}{303}\\right) + 0{,}336\\left(\\frac{159}{303}\\right) = 0{,}364$."
+        ],
+        "en": [
+          "Direct sum of the individual Gini impurities of both leaves: $0.395 + 0.336 = 0.731$.",
+          "Unweighted arithmetic mean across both candidate leaves: $(0.395 + 0.336)/2 = 0.366$.",
+          "Minimum of the Gini impurities across the two child leaves: $\\min(0.395, 0.336) = 0.336$.",
+          "Weighted mean by sample size: $0.395\\left(\\frac{144}{303}\\right) + 0.336\\left(\\frac{159}{303}\\right) = 0.364$."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Como as folhas raramente têm o mesmo número de observações, a Impureza Total de Gini é a média ponderada das impurezas das folhas pelo respetivo peso amostral: $TG = \\frac{144}{303}(0{,}395) + \\frac{159}{303}(0{,}336) \\approx 0{,}1877 + 0{,}1763 = 0{,}364$.",
+        "en": "Because child leaves generally contain different sample sizes, Total Gini Impurity is the weighted average of leaf Gini scores by sample proportion: $TG = \\frac{144}{303}(0.395) + \\frac{159}{303}(0.336) \\approx 0.1877 + 0.1763 = 0.364$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Para escolher o nó raiz da árvore de classificação de doença cardíaca (`Heart Disease`), avaliam-se os três atributos categóricos candidatos no conjunto completo (que possui impureza inicial de raiz $G_{\\text{pai}} = 0{,}497$):\n\n- **`Chest Pain`:** Total Gini Impurity $= 0{,}364$\n- **`Good Blood Circulation`:** Total Gini Impurity $= 0{,}360$\n- **`Blocked Arteries`:** Total Gini Impurity $= 0{,}381$",
+        "en": "To select the root node for the `Heart Disease` classification tree, three candidate categorical attributes are evaluated on the full dataset (whose parent Gini impurity is $G_{\\text{parent}} = 0.497$):\n\n- **`Chest Pain`:** Total Gini Impurity $= 0.364$\n- **`Good Blood Circulation`:** Total Gini Impurity $= 0.360$\n- **`Blocked Arteries`:** Total Gini Impurity $= 0.381$"
+      },
+      "question": {
+        "pt": "Qual atributo é escolhido para o nó raiz da árvore e que regra governa os passos recursivos seguintes nos nós filhos?",
+        "en": "Which attribute is selected as the root node of the tree, and what rule governs the subsequent recursive splits on child nodes?"
+      },
+      "options": {
+        "pt": [
+          "Escolhe-se `Good Blood Circulation` (menor Total Gini Impurity $= 0{,}360$); nos níveis seguintes escolhe-se a divisão que mais reduz a impureza ou transforma-se o nó em folha se nenhuma divisão melhorar a pontuação.",
+          "Escolhe-se `Blocked Arteries` (maior Total Gini Impurity $= 0{,}381$); nos níveis seguintes alternam-se os restantes atributos por ordem alfabética até esgotar todas as colunas.",
+          "Escolhe-se `Chest Pain` por corresponder exatamente à mediana das três impurezas ($0{,}364$); nos níveis seguintes para-se apenas quando cada folha contiver exatamente um paciente.",
+          "Escolhe-se qualquer um dos três atributos porque todos têm Gini inferior a $0{,}400$; nos níveis seguintes seleciona-se o ramo com maior número absoluto de pacientes positivos."
+        ],
+        "en": [
+          "`Good Blood Circulation` is selected (lowest Total Gini Impurity $= 0.360$); subsequent levels pick the split reducing impurity the most, or make the node a leaf if no split improves its score.",
+          "`Blocked Arteries` is selected (highest Total Gini Impurity $= 0.381$); subsequent levels cycle through the remaining attributes alphabetically until all feature columns are exhausted.",
+          "`Chest Pain` is selected as it equals the median impurity score ($0.364$); subsequent levels stop splitting only once every terminal leaf contains exactly one single patient.",
+          "Any of the three attributes can be chosen since all fall below $0.400$; subsequent levels pick the branch containing the highest raw count of positive patients."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O algoritmo escolhe sempre o atributo que produz a **menor** Impureza Total de Gini (maior redução de impureza). Aqui, $0{,}360 < 0{,}364 < 0{,}381$, logo `Good Blood Circulation` torna-se o nó raiz. Recursivamente, se dividir um nó reduzir a sua impureza, aplica-se a melhor divisão; se o nó já tiver a pontuação mais baixa (ou nenhuma divisão melhorar), torna-se um nó folha.",
+        "en": "The algorithm always picks the attribute yielding the **lowest** Total Gini Impurity (largest impurity reduction). Here $0.360 < 0.364 < 0.381$, so `Good Blood Circulation` becomes the root. Recursively, if splitting lowers impurity, pick the best split; if the node already has the lowest score (no split improves it), it becomes a leaf."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Além da Gini Impurity, as Classification Trees também utilizam a **Entropia** $H(S) = -\\sum_k p_k \\log_2(p_k)$ e o **Information Gain (IG)**. Num nó pai com $4$ exemplos `Yes` e $4$ `No` ($H(S)=1{,}0$ bit), compara-se uma divisão em dois filhos equilibrados de $4$ exemplos cada: Filho 1 com ($3$ `Yes`, $1$ `No`, $H = 0{,}811$) e Filho 2 com ($1$ `Yes`, $3$ `No`, $H = 0{,}811$). Qual é o Information Gain desta divisão?",
+        "en": "Besides Gini Impurity, Classification Trees also use **Entropy** $H(S) = -\\sum_k p_k \\log_2(p_k)$ and **Information Gain (IG)**. In a parent node with $4$ `Yes` and $4$ `No` examples ($H(S)=1.0$ bit), consider a split into two equal children of $4$ instances each: Child 1 has ($3$ `Yes`, $1$ `No`, $H = 0.811$) and Child 2 has ($1$ `Yes`, $3$ `No`, $H = 0.811$). What is the Information Gain of this split?"
+      },
+      "options": {
+        "pt": [
+          "$\\text{IG} = 0{,}811$ bits",
+          "$\\text{IG} = 0{,}189$ bits",
+          "$\\text{IG} = 0{,}622$ bits",
+          "$\\text{IG} = 1{,}000$ bits"
+        ],
+        "en": [
+          "$\\text{IG} = 0.811$ bits",
+          "$\\text{IG} = 0.189$ bits",
+          "$\\text{IG} = 0.622$ bits",
+          "$\\text{IG} = 1.000$ bits"
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O Information Gain mede a redução na entropia esperada após a divisão: $\\text{IG} = H(\\text{pai}) - \\sum_v \\frac{|S_v|}{|S|} H(S_v)$. A entropia ponderada dos filhos é $\\frac{4}{8}(0{,}811) + \\frac{4}{8}(0{,}811) = 0{,}811$. Subtraindo da entropia do pai ($1{,}000$), obtém-se $\\text{IG} = 1{,}000 - 0{,}811 = 0{,}189$ bits.",
+        "en": "Information Gain measures the drop in expected entropy after splitting: $\\text{IG} = H(\\text{parent}) - \\sum_v \\frac{|S_v|}{|S|} H(S_v)$. The weighted child entropy is $\\frac{4}{8}(0.811) + \\frac{4}{8}(0.811) = 0.811$. Subtracting from parent entropy ($1.000$) gives $\\text{IG} = 1.000 - 0.811 = 0.189$ bits."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Se todas as divisões candidatas disponíveis num nó interno produzirem uma Impureza Total de Gini igual ou superior à própria Gini Impurity desse nó, o algoritmo não efetua qualquer divisão e transforma o nó numa folha.",
+        "en": "If every available candidate split at an internal node produces a Total Gini Impurity greater than or equal to the node's own Gini Impurity, the algorithm rejects all splits and turns that node into a leaf."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Uma divisão só é aceite quando reduz efetivamente a impureza face ao nó atual; caso contrário, o nó já tem a melhor pontuação possível localmente e torna-se uma folha.",
+        "en": "True. A split is only accepted when it improves (lowers) impurity relative to the current node; otherwise, the node already achieves the best local score and becomes a leaf."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é o procedimento padrão numa Classification Tree para determinar o melhor limiar de divisão (split) sobre um **atributo numérico contínuo** (como o peso ou a pressão arterial)?",
+        "en": "What is the standard procedure in a Classification Tree for finding the best split threshold on a **continuous numerical attribute** (such as weight or blood pressure)?"
+      },
+      "options": {
+        "pt": [
+          "Arredondar o atributo contínuo para o inteiro múltiplo de $10$ mais próximo e aplicar diretamente a fórmula de entropia categórica.",
+          "Dividir o atributo pela média global da coluna inteira, evitando testar qualquer outro ponto de corte candidato.",
+          "Ordenar os valores do menor para o maior, calcular os pontos médios entre valores adjacentes, avaliar a impureza de cada limiar e escolher o de menor impureza.",
+          "Transformar o atributo contínuo em tantas folhas individuais quantos valores decimais distintos existirem no conjunto de treino."
+        ],
+        "en": [
+          "Round the continuous attribute to the nearest integer multiple of $10$ and directly apply categorical entropy scoring.",
+          "Split the attribute at the global arithmetic mean of the entire column without evaluating any other candidate cutoff.",
+          "Sort values from lowest to highest, compute the average (midpoint) between adjacent values, score impurity at each threshold, and pick the lowest-impurity split.",
+          "Convert the continuous attribute directly into as many separate leaf branches as there are distinct decimal values in the training set."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Para atributos contínuos, o método consiste em: (1) ordenar os valores crescentemente; (2) calcular a média de cada par de valores adjacentes como limiar candidato ($< \\text{limiar}$ vs. $\\ge \\text{limiar}$); (3) calcular a impureza ponderada de cada limiar; e (4) selecionar o limiar com menor impureza se melhorar o nó pai.",
+        "en": "For continuous attributes, the 4-step method is: (1) sort the values ascending; (2) compute the midpoint average between every pair of adjacent values as candidate thresholds; (3) calculate weighted impurity for each midpoint; and (4) select the lowest-impurity threshold if it improves over the parent."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere 5 pacientes ordenados pelo atributo contínuo `Weight` (em libras) e a respetiva classe `Heart Disease`:\n\n| Paciente | `Weight` | `Heart Disease` |\n|---|---|---|\n| A | $125$ | `No` |\n| B | $160$ | `No` |\n| C | $185$ | `Yes` |\n| D | $210$ | `No` |\n| E | $240$ | `Yes` |",
+        "en": "Consider 5 patients sorted by the continuous attribute `Weight` (in lbs) and their `Heart Disease` label:\n\n| Patient | `Weight` | `Heart Disease` |\n|---|---|---|\n| A | $125$ | `No` |\n| B | $160$ | `No` |\n| C | $185$ | `Yes` |\n| D | $210$ | `No` |\n| E | $240$ | `Yes` |"
+      },
+      "question": {
+        "pt": "Calculando a Impureza Total de Gini ponderada para os limiares adjacentes (`Weight < 142.5`, `Weight < 172.5`, `Weight < 197.5`, `Weight < 225.0`), qual divisão candidata obtém a **menor** Impureza Total de Gini?",
+        "en": "Computing the weighted Total Gini Impurity across the adjacent midpoint thresholds (`Weight < 142.5`, `Weight < 172.5`, `Weight < 197.5`, `Weight < 225.0`), which candidate split achieves the **lowest** Total Gini Impurity?"
+      },
+      "options": {
+        "pt": [
+          "`Weight < 142.5` ($TG = 0{,}400$)",
+          "`Weight < 197.5` ($TG = 0{,}467$)",
+          "`Weight < 225.0` ($TG = 0{,}300$)",
+          "`Weight < 172.5` ($TG = 0{,}267$)"
+        ],
+        "en": [
+          "`Weight < 142.5` ($TG = 0.400$)",
+          "`Weight < 197.5` ($TG = 0.467$)",
+          "`Weight < 225.0` ($TG = 0.300$)",
+          "`Weight < 172.5` ($TG = 0.267$)"
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Avaliando `Weight < 172.5`:\n- Esquerda ($< 172{,}5$): $\\{125\\text{ No}, 160\\text{ No}\\}$ ($n=2$, pura: $G_L = 0$).\n- Direita ($\\ge 172{,}5$): $\\{185\\text{ Yes}, 210\\text{ No}, 240\\text{ Yes}\\}$ ($n=3$: $G_R = 1 - (2/3)^2 - (1/3)^2 = 4/9 \\approx 0{,}444$).\n- Impureza Total: $TG = \\frac{2}{5}(0) + \\frac{3}{5}(0{,}444) = 0{,}267$, inferior a $0{,}400$ ($142{,}5$), $0{,}467$ ($197{,}5$) e $0{,}300$ ($225{,}0$).",
+        "en": "Evaluating `Weight < 172.5`:\n- Left ($< 172.5$): $\\{125\\text{ No}, 160\\text{ No}\\}$ ($n=2$, pure: $G_L = 0$).\n- Right ($\\ge 172.5$): $\\{185\\text{ Yes}, 210\\text{ No}, 240\\text{ Yes}\\}$ ($n=3$: $G_R = 1 - (2/3)^2 - (1/3)^2 = 4/9 \\approx 0.444$).\n- Total Gini: $TG = \\frac{2}{5}(0) + \\frac{3}{5}(0.444) = 0.267$, lower than $0.400$ ($142.5$), $0.467$ ($197.5$), and $0.300$ ($225.0$)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O algoritmo **ID3 (Iterative Dichotomiser 3)**, proposto por Ross Quinlan, foi um dos pioneiros na indução de Árvores de Decisão. Qual conjunto de características descreve rigorosamente o seu funcionamento?",
+        "en": "The **ID3 (Iterative Dichotomiser 3)** algorithm, introduced by Ross Quinlan, was one of the foundational Decision Tree induction methods. Which set of characteristics accurately describes how it operates?"
+      },
+      "options": {
+        "pt": [
+          "Constrói a árvore de cima para baixo (da raiz até às folhas) selecionando em cada nó o atributo que maximiza o Information Gain (ou minimiza a Entropia).",
+          "Constrói a árvore de baixo para cima a partir das folhas, utilizando testes estatísticos qui-quadrado para fundir ramos em divisões estritamente binárias.",
+          "Ajusta modelos de regressão polinomial em cada nó interno e recorre nativamente ao pruning por complexidade de custo após o treino completo.",
+          "Utiliza a métrica Sum of Squared Errors (SSE) para construir árvores de regressão contínuas com suporte nativo para valores omissos."
+        ],
+        "en": [
+          "It builds the tree top-down (from root to leaves) by greedily selecting at each node the attribute with maximum Information Gain (or minimum Entropy).",
+          "It builds the tree bottom-up starting from leaf nodes, using chi-square statistical tests to merge branches into binary splits.",
+          "It fits polynomial regression equations inside each internal node and natively applies cost-complexity pruning after training a full tree.",
+          "It relies on Sum of Squared Errors (SSE) to grow continuous regression trees with built-in handling for missing values."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O ID3 (Ross Quinlan) constrói a árvore de decisão *top-down* da raiz para as folhas de forma gulosa, selecionando o melhor atributo em cada passo através da maximização do Information Gain (equivalente à minimização da Entropia). O suporte nativo a atributos contínuos, pesos, valores omissos e poda foi introduzido posteriormente no C4.5.",
+        "en": "ID3 (Ross Quinlan) grows decision trees top-down from root to leaves in a greedy fashion, selecting the best attribute at each step by maximising Information Gain (equivalently minimising Entropy). Built-in handling of continuous features, weights, missing values, and pruning arrived in its successor C4.5."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Comparando a evolução histórica e estrutural dos algoritmos clássicos **ID3**, **C4.5 / J48**, **CART** e **CHAID**, qual afirmação estabelece corretamente as diferenças entre eles?",
+        "en": "Comparing the historical and structural features of the classic algorithms **ID3**, **C4.5 / J48**, **CART**, and **CHAID**, which statement accurately contrasts their capabilities?"
+      },
+      "options": {
+        "pt": [
+          "O CART foi desenvolvido para atributos categóricos em problemas de marketing, enquanto o CHAID realiza divisões binárias com base na métrica Gini Impurity.",
+          "O C4.5 (e a sua implementação Java J48 no WEKA) estende o ID3 para atributos contínuos, valores omissos e pruning, enquanto o CART unifica classificação e regressão em divisões binárias e o CHAID usa divisões multi-nível.",
+          "O J48 substituiu completamente o uso de árvores por máquinas de vetores de suporte, enquanto o C4.5 removeu a capacidade do ID3 de aceitar variáveis discretas no nó raiz.",
+          "Tanto o ID3 como o CART realizam divisões multi-ramo arbitrárias baseadas no teste Qui-Quadrado, sendo a única diferença entre ambos a linguagem de programação utilizada."
+        ],
+        "en": [
+          "CART was designed for categorical attributes in marketing segmentation, whereas CHAID performs binary splits driven by the Gini Impurity criterion.",
+          "C4.5 (and its open-source Java implementation J48 in WEKA) extends ID3 to continuous attributes, missing values, and pruning, whereas CART unifies classification and regression via binary splits and CHAID uses multi-level splits.",
+          "J48 completely replaced tree branching with support vector margins, whereas C4.5 removed ID3's ability to evaluate discrete categorical variables at the root node.",
+          "Both ID3 and CART generate arbitrary multi-way splits driven by Chi-square hypothesis tests, differing in the programming language of their reference implementations."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "- **C4.5** (Quinlan) / **J48** (implementação open-source em Java no WEKA): melhora o ID3 ao lidar com atributos contínuos e discretos, valores omissos, pesos e pruning.\n- **CART** (Breiman): algoritmo unificado para Classificação e Regressão que usa divisões **binárias**.\n- **CHAID** (*Chi-square Automatic Interaction Detection*): realiza separação em modo **multi-nível** (adequado a grandes conjuntos de dados e segmentação).",
+        "en": "- **C4.5** (Quinlan) / **J48** (open-source Java implementation in WEKA): improves ID3 by supporting continuous/discrete attributes, missing values, weighted attributes, and pruning.\n- **CART** (Breiman): unified framework for Classification and Regression using **binary** splits.\n- **CHAID** (*Chi-square Automatic Interaction Detection*): performs **multi-level** (multi-way) splits, often used on large datasets and market segmentation."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Enquanto o algoritmo CART restringe todas as partições dos nós internos a divisões binárias, o algoritmo CHAID realiza separação de dados em modo multi-nível (multi-ramo), sendo frequentemente aplicado em grandes conjuntos de dados para segmentação.",
+        "en": "While the CART algorithm restricts internal node partitions to binary splits, the CHAID algorithm separates data in multi-level (multi-way) mode and is commonly applied to large datasets for segmentation."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Uma distinção arquitetural direta entre CART e CHAID reside precisamente na ramificação: CART gera árvores estritamente binárias (2 ramos por nó), enquanto CHAID suporta divisões multi-nível baseadas em testes qui-quadrado.",
+        "en": "True. A key architectural distinction between CART and CHAID lies in branching factor: CART constructs strictly binary splits (2 branches per node), whereas CHAID supports multi-level splits using chi-square tests."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Num ensaio farmacológico que relaciona `Dosage (mg)` com `Drug Effectiveness (%)`, os dados formam quatro patamares não lineares distintos: eficácia muito baixa para doses baixas, eficácia máxima em doses médias-baixas, eficácia intermédia em doses médias-altas e eficácia novamente baixa em doses tóxicas. A árvore de regressão obtida é:\n\n```mermaid\nflowchart TD\n    N1[\"Dosage < 14.5?\"] -->|\"Yes\"| L1[\"4.2%\"]\n    N1 -->|\"No\"| N2[\"Dosage >= 29?\"]\n    N2 -->|\"Yes\"| L2[\"2.5%\"]\n    N2 -->|\"No\"| N3[\"Dosage >= 23.5?\"]\n    N3 -->|\"Yes\"| L3[\"52.8%\"]\n    N3 -->|\"No\"| L4[\"100%\"]\n    style N1 fill:#1e1b2e,stroke:#3b82f6,stroke-width:2px,color:#f4f4f5\n    style N2 fill:#1e1b2e,stroke:#3b82f6,color:#f4f4f5\n    style N3 fill:#1e1b2e,stroke:#3b82f6,color:#f4f4f5\n    style L1 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style L2 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style L3 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style L4 fill:#14532d,stroke:#10b981,color:#f4f4f5\n```",
+        "en": "In a pharmacological trial relating `Dosage (mg)` to `Drug Effectiveness (%)`, the data exhibits four non-linear plateaus: very low effectiveness at low doses, peak effectiveness at low-moderate doses, moderate effectiveness at medium-high doses, and low effectiveness again at excessive doses. The resulting Regression Tree is:\n\n```mermaid\nflowchart TD\n    N1[\"Dosage < 14.5?\"] -->|\"Yes\"| L1[\"4.2%\"]\n    N1 -->|\"No\"| N2[\"Dosage >= 29?\"]\n    N2 -->|\"Yes\"| L2[\"2.5%\"]\n    N2 -->|\"No\"| N3[\"Dosage >= 23.5?\"]\n    N3 -->|\"Yes\"| L3[\"52.8%\"]\n    N3 -->|\"No\"| L4[\"100%\"]\n    style N1 fill:#1e1b2e,stroke:#3b82f6,stroke-width:2px,color:#f4f4f5\n    style N2 fill:#1e1b2e,stroke:#3b82f6,color:#f4f4f5\n    style N3 fill:#1e1b2e,stroke:#3b82f6,color:#f4f4f5\n    style L1 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style L2 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style L3 fill:#14532d,stroke:#10b981,color:#f4f4f5\n    style L4 fill:#14532d,stroke:#10b981,color:#f4f4f5\n```"
+      },
+      "question": {
+        "pt": "Como é que esta Regression Tree supera a falha de uma reta única de Regressão Linear e que valor prevê para uma dosagem de $20\\text{ mg}$?",
+        "en": "How does this Regression Tree overcome the failure of a single Linear Regression line, and what effectiveness value does it predict for a dosage of $20\\text{ mg}$?"
+      },
+      "options": {
+        "pt": [
+          "Ajusta uma reta inclinada separada dentro de cada ramo e prevê $52{,}8\\%$ para $20\\text{ mg}$ após interpolar os limites $14{,}5$ e $23{,}5$.",
+          "Utiliza a função Sigmoid em cada nó interno para suavizar os patamares, prevendo $4{,}2\\%$ para $20\\text{ mg}$ por estar abaixo de $23{,}5$.",
+          "Particiona o espaço em regiões constantes por troços previstas pela média das amostras em cada folha, prevendo $100\\%$ para $20\\text{ mg}$.",
+          "Agrupa as dosagens por Gini Impurity e aplica votação maioritária discreta na folha, prevendo $2{,}5\\%$ para $20\\text{ mg}$."
+        ],
+        "en": [
+          "It fits a separate sloped straight line inside each branch and predicts $52.8\\%$ for $20\\text{ mg}$ after interpolating between $14.5$ and $23.5$.",
+          "It applies a Sigmoid activation inside every internal node to smooth the plateaus, predicting $4.2\\%$ for $20\\text{ mg}$ as it lies below $23.5$.",
+          "It partitions the space into piecewise-constant regions predicted by each leaf's sample mean, predicting $100\\%$ for $20\\text{ mg}$.",
+          "It groups dosages using Gini Impurity and applies discrete majority voting at the leaf, predicting $2.5\\%$ for $20\\text{ mg}$."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Uma única reta de Regressão Linear não consegue captar uma relação em patamares não monótonos (que sobe para 100% e depois cai novamente para 2,5%). A Regression Tree divide o eixo em intervalos e atribui a média constante das observações de cada folha. Para $20\\text{ mg}$: não é $< 14{,}5$ (vai para `No`), não é $\\ge 29$ (`No`), não é $\\ge 23{,}5$ (`No`) $\\implies$ atinge a folha `100%`.",
+        "en": "A single Linear Regression line cannot fit a non-monotonic plateau relationship (rising to 100% and dropping back to 2.5%). The Regression Tree partitions the feature axis into intervals and predicts each leaf's sample mean. For $20\\text{ mg}$: not $< 14.5$ (`No`), not $\\ge 29$ (`No`), not $\\ge 23.5$ (`No`) $\\implies$ reaches leaf `100%`."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao construir uma **Regression Tree**, a Gini Impurity deixa de se aplicar porque a variável alvo é contínua. Que critério matemático orienta a escolha do melhor limiar de corte (split) num nó?",
+        "en": "When building a **Regression Tree**, Gini Impurity no longer applies because the target variable is continuous. Which mathematical criterion guides the selection of the best split threshold at a node?"
+      },
+      "options": {
+        "pt": [
+          "Para cada limiar candidato, ajusta-se a Equação Normal $(X^T X)^{-1} X^T y$ e escolhe-se o corte cujo declive $\\theta_1$ é mais próximo de zero.",
+          "Para cada limiar candidato, calcula-se a mediana global das amostras e seleciona-se o limiar que **maximiza** a distância entre as médias dos dois filhos.",
+          "Para cada limiar candidato, calcula-se a entropia diferencial e escolhe-se o limiar que mantém exatamente igual o número de observações nos dois ramos.",
+          "Para cada limiar candidato, calcula-se a média das amostras à esquerda e à direita e seleciona-se o limiar que **minimiza** a soma dos quadrados dos resíduos (SSE / SSR)."
+        ],
+        "en": [
+          "For each candidate threshold, fit the Normal Equation $(X^T X)^{-1} X^T y$ and pick the cutoff whose linear slope coefficient $\\theta_1$ is closest to zero.",
+          "For each candidate threshold, compute the global median of all observations and select the split that **maximises** the gap between left and right averages.",
+          "For each candidate threshold, evaluate differential entropy and select the split that forces both child branches to contain identical sample counts.",
+          "For each candidate threshold, compute the sample averages on the left and right sides and choose the split that **minimises** the total Sum of Squared Errors (SSE / SSR)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Em cada limiar candidato, as previsões constantes da subárvore esquerda e direita são as respetivas médias amostrais ($\\bar{y}_L$ e $\\bar{y}_R$). O algoritmo calcula os resíduos $y_i - \\bar{y}_{\\text{ramo}}$, eleva-os ao quadrado, soma todos os erros quadráticos (SSE/SSR) e escolhe o limiar que minimiza esse valor total.",
+        "en": "At each candidate threshold, the constant predictions for the left and right sides are their respective sample means ($\\bar{y}_L$ and $\\bar{y}_R$). The algorithm computes residuals $y_i - \\bar{y}_{\\text{branch}}$, squares and sums them across both branches (SSE/SSR), and picks the threshold minimising that total."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere 6 observações ordenadas de um ensaio `(Dosage mg, Effectiveness %)` para escolher o corte raiz de uma Regression Tree:\n\n| `Dosage` | `Effectiveness (%)` |\n|---|---|\n| $5$ | $10$ |\n| $10$ | $14$ |\n| $20$ | $48$ |\n| $25$ | $52$ |\n| $30$ | $56$ |\n| $35$ | $95$ |\n\nOs limiares médios candidatos e o gráfico resultante da Soma dos Erros Quadráticos (SSE) em função do limiar estão representados abaixo:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"7.5\", \"15.0\", \"22.5\", \"27.5\", \"32.5\"],\n    \"datasets\": [\n      {\n        \"label\": \"Total SSE (Sum of Squared Errors)\",\n        \"data\": [3320.0, 1426.75, 2000.67, 2220.5, 1960.0],\n        \"borderColor\": \"#ec4899\",\n        \"backgroundColor\": \"#ec489933\",\n        \"pointRadius\": 5,\n        \"tension\": 0.1\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"SSE Total por Limiar Candidato de Dosagem\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Limiar de Dosagem (mg)\"\n        }\n      },\n      \"y\": {\n        \"min\": 1000,\n        \"max\": 3600,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Sum of Squared Errors (SSE)\"\n        }\n      }\n    }\n  }\n}\n```",
+        "en": "Consider 6 sorted observations from a trial `(Dosage mg, Effectiveness %)` to pick the root split of a Regression Tree:\n\n| `Dosage` | `Effectiveness (%)` |\n|---|---|\n| $5$ | $10$ |\n| $10$ | $14$ |\n| $20$ | $48$ |\n| $25$ | $52$ |\n| $30$ | $56$ |\n| $35$ | $95$ |\n\nThe candidate midpoint thresholds and the resulting Sum of Squared Errors (SSE) curve are shown below:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"7.5\", \"15.0\", \"22.5\", \"27.5\", \"32.5\"],\n    \"datasets\": [\n      {\n        \"label\": \"Total SSE (Sum of Squared Errors)\",\n        \"data\": [3320.0, 1426.75, 2000.67, 2220.5, 1960.0],\n        \"borderColor\": \"#ec4899\",\n        \"backgroundColor\": \"#ec489933\",\n        \"pointRadius\": 5,\n        \"tension\": 0.1\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\n        \"display\": true,\n        \"text\": \"Total SSE across Candidate Dosage Thresholds\"\n      }\n    },\n    \"scales\": {\n      \"x\": {\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Dosage Threshold (mg)\"\n        }\n      },\n      \"y\": {\n        \"min\": 1000,\n        \"max\": 3600,\n        \"title\": {\n          \"display\": true,\n          \"text\": \"Sum of Squared Errors (SSE)\"\n        }\n      }\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Qual limiar é escolhido como corte ótimo e quais são as respetivas médias previstas nos ramos esquerdo (`< limiar`) e direito (`>= limiar`)?",
+        "en": "Which threshold is selected as the optimal split, and what are the corresponding predicted averages on the left (`< threshold`) and right (`>= threshold`) branches?"
+      },
+      "options": {
+        "pt": [
+          "Limiar `15.0` ($\\text{SSE} = 1426{,}75$): média esquerda $= 12{,}00\\%$, média direita $= 62{,}75\\%$.",
+          "Limiar `32.5` ($\\text{SSE} = 1960{,}00$): média esquerda $= 36{,}00\\%$, média direita $= 95{,}00\\%$.",
+          "Limiar `22.5` ($\\text{SSE} = 2000{,}67$): média esquerda $= 24{,}00\\%$, média direita $= 67{,}67\\%$.",
+          "Limiar `7.5` ($\\text{SSE} = 3320{,}00$): média esquerda $= 10{,}00\\%$, média direita $= 53{,}00\\%$."
+        ],
+        "en": [
+          "Threshold `15.0` ($\\text{SSE} = 1426.75$): left mean $= 12.00\\%$, right mean $= 62.75\\%$.",
+          "Threshold `32.5` ($\\text{SSE} = 1960.00$): left mean $= 36.00\\%$, right mean $= 95.00\\%$.",
+          "Threshold `22.5` ($\\text{SSE} = 2000.67$): left mean $= 24.00\\%$, right mean $= 67.67\\%$.",
+          "Threshold `7.5` ($\\text{SSE} = 3320.00$): left mean $= 10.00\\%$, right mean $= 53.00\\%$."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O mínimo global do gráfico ocorre em `Dosage < 15.0` com $\\text{SSE} = 1426{,}75$. Para este corte:\n- Ramo esquerdo ($5, 10$): média $= (10 + 14)/2 = 12{,}00\\%$, $\\text{SSE}_L = (10-12)^2 + (14-12)^2 = 8$.\n- Ramo direito ($20, 25, 30, 35$): média $= (48 + 52 + 56 + 95)/4 = 62{,}75\\%$, $\\text{SSE}_R = (-14{,}75)^2 + (-10{,}75)^2 + (-6{,}75)^2 + (32{,}25)^2 = 1418{,}75$.\n- Total $\\text{SSE} = 8 + 1418{,}75 = 1426{,}75$.",
+        "en": "The global minimum occurs at `Dosage < 15.0` with $\\text{SSE} = 1426.75$. For this split:\n- Left branch ($5, 10$): mean $= (10 + 14)/2 = 12.00\\%$, $\\text{SSE}_L = (10-12)^2 + (14-12)^2 = 8$.\n- Right branch ($20, 25, 30, 35$): mean $= (48 + 52 + 56 + 95)/4 = 62.75\\%$, $\\text{SSE}_R = (-14.75)^2 + (-10.75)^2 + (-6.75)^2 + (32.25)^2 = 1418.75$.\n- Total $\\text{SSE} = 8 + 1418.75 = 1426.75$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Por que razão uma Regression Tree impõe um número mínimo predefinido de observações num nó (por exemplo, exigir um mínimo de $7$ ou $20$ elementos antes de tentar um novo corte)?",
+        "en": "Why does a Regression Tree enforce a predefined minimum number of observations inside a node (for instance, requiring at least $7$ or $20$ samples before attempting a new split)?"
+      },
+      "options": {
+        "pt": [
+          "Para garantir que todas as folhas finais possuam exatamente o mesmo número de amostras de treino, tornando a árvore perfeitamente simétrica.",
+          "Para impedir que a árvore continue a dividir até isolar pontos individuais de ruído (Overfitting), convertendo nós pequenos em folhas com a média local.",
+          "Para converter automaticamente a variável alvo contínua em classes discretas quando o número de amostras desce abaixo de um certo limiar.",
+          "Para forçar a árvore a utilizar exatamente o mesmo atributo em todos os ramos da subárvore esquerda e da subárvore direita."
+        ],
+        "en": [
+          "To guarantee that all terminal leaves contain the exact same number of training observations so the tree remains symmetric.",
+          "To prevent the tree from splitting all the way down to individual noisy points (Overfitting), turning small nodes into leaves that output the sample mean.",
+          "To automatically convert the continuous target output into discrete class categories whenever sample counts drop below that threshold.",
+          "To force the tree to select the exact same splitting attribute across every level of both the left and right subtrees."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Sem um critério de paragem por dimensão mínima do nó, a Regression Tree continuaria a fazer cortes até cada observação isolada formar uma folha ($\text{SSE} = 0$ no treino), memorizando completamente o ruído. Quando o número de amostras fica abaixo do mínimo predefinido (ex.: $< 7$ ou $< 20$), o nó torna-se uma folha cuja previsão é a média dessas amostras.",
+        "en": "Without a minimum-samples stopping threshold, a Regression Tree would keep splitting until every single training point sits in its own leaf ($\text{SSE} = 0$ on training data), completely memorising noise. Once sample count falls below the threshold (e.g., $< 7$ or $< 20$), splitting halts and the node becomes a leaf predicting the sample average."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a construção de uma Regression Tree para prever `Drug Effectiveness (%)` a partir de múltiplos atributos (`Dosage`, `Age`, `Sex`). Para o nó atual, após testar todos os limiares possíveis de cada atributo isoladamente, o melhor corte de cada atributo produziu:\n- **`Dosage < 14.5`:** menor $\\text{SSR} = 19\\,564$\n- **`Age > 50`:** menor $\\text{SSR} = 12\\,017$\n- **`Sex = Female`:** menor $\\text{SSR} = 20\\,738$",
+        "en": "Consider fitting a Regression Tree to predict `Drug Effectiveness (%)` from multiple input attributes (`Dosage`, `Age`, `Sex`). At the current node, after testing all candidate splits within each feature independently, the best split for each attribute yields:\n- **`Dosage < 14.5`:** lowest $\\text{SSR} = 19\\,564$\n- **`Age > 50`:** lowest $\\text{SSR} = 12\\,017$\n- **`Sex = Female`:** lowest $\\text{SSR} = 20\\,738$"
+      },
+      "question": {
+        "pt": "Como seleciona o algoritmo o próximo corte quando existem múltiplos atributos de entrada e qual destes três cortes é escolhido?",
+        "en": "How does the algorithm select the next split when multiple input attributes exist, and which of these three splits is chosen?"
+      },
+      "options": {
+        "pt": [
+          "Calcula-se a soma dos erros quadráticos médios dos três atributos e divide-se primeiro pelo atributo numérico com maior escala (`Dosage < 14.5`).",
+          "Combina-se `Dosage`, `Age` e `Sex` numa combinação linear múltipla dentro do nó raiz e seleciona-se o corte com menor SSR ponderado pelo número de níveis (`Sex = Female`).",
+          "Encontra-se o mínimo de SSE/SSR para cada atributo separadamente e seleciona-se o par atributo-limiar com o menor valor global (`Age > 50`, $\\text{SSR} = 12\\,017$).",
+          "Ordenam-se os atributos por correlação de Pearson com a eficácia e descarta-se `Age > 50` por ter o menor SSR residual no ramo direito."
+        ],
+        "en": [
+          "Average the SSR values across all attributes and split first on the continuous attribute having the largest numerical scale (`Dosage < 14.5`).",
+          "Combine `Dosage`, `Age`, and `Sex` into a single multiple linear combination at the root and pick the split with lowest SSR per level (`Sex = Female`).",
+          "Find the minimum SSE/SSR independently for each attribute and choose the (attribute, threshold) pair with the lowest global score (`Age > 50`, $\\text{SSR} = 12\\,017$).",
+          "Rank the attributes by Pearson correlation with effectiveness and reject `Age > 50` because its right branch shows the smallest residual sum."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Com múltiplos atributos, repete-se a procura do melhor limiar dentro de cada atributo separadamente e compara-se a menor Soma dos Quadrados dos Resíduos (SSE/SSR) obtida por cada um. Como $12\\,017 < 19\\,564 < 20\\,738$, o nó divide-se por `Age > 50`.",
+        "en": "With multiple attributes, the algorithm searches for the best split within each attribute independently and compares their best SSE/SSR scores. Since $12\\,017 < 19\\,564 < 20\\,738$, the node splits on `Age > 50`."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa Regression Tree padrão, duas observações distintas que percorram os ramos até à mesma folha recebem previsões ligeiramente diferentes obtidas por regressão linear local dentro dessa folha.",
+        "en": "In a standard Regression Tree, two distinct observations that traverse down to the same leaf node receive slightly different predictions computed via a local linear regression inside that leaf."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Numa Regression Tree padrão, cada folha armazena um único valor escalar constante — a média das amostras de treino que nela caíram. Logo, quaisquer duas observações que terminem na mesma folha recebem exatamente a mesma previsão.",
+        "en": "False. In a standard Regression Tree, each leaf stores a single constant scalar — the sample mean of training observations assigned to that leaf. Thus, any two inputs ending in the same leaf receive the exact same prediction."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O que acontece inevitavelmente a uma Árvore de Decisão se for deixada crescer livremente até à sua profundidade máxima sem qualquer mecanismo de poda (Pruning)?",
+        "en": "What inevitably happens to a Decision Tree if it is allowed to grow freely to its maximum depth without any pruning mechanism?"
+      },
+      "options": {
+        "pt": [
+          "Sofre de Underfitting severo porque o aumento da profundidade dilui a importância do nó raiz sobre as decisões finais.",
+          "Converge para um hiperplano linear equivalente ao da Regressão Logística ao equilibrar os erros de todas as folhas puras.",
+          "Reduz automaticamente a variância do modelo em dados de teste à medida que o número total de folhas puras se aproxima do número de amostras.",
+          "Sofre de Overfitting aos dados de treino, pois cria folhas demasiado específicas que memorizam ruído e outliers individuais."
+        ],
+        "en": [
+          "It suffers from severe Underfitting because deeper branches dilute the predictive influence of the root attribute on final labels.",
+          "It converges to a single linear hyperplane equivalent to Logistic Regression as pure leaves balance out training residuals.",
+          "It automatically reduces test-set variance as the total number of pure leaves approaches the number of training instances.",
+          "It overfits the training data by creating overly specific leaves that memorise random training noise and isolated outliers."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Uma árvore de decisão crescerá sempre até ajustar 100% os dados de treino (ou quase, salvo exemplos contraditórios idênticos) se não for limitada, criando ramos muito profundos dedicados a casos particulares ou ruído — um exemplo clássico de Overfitting (baixo viés, variância muito elevada).",
+        "en": "An unconstrained decision tree will keep growing until it fits the training data almost perfectly (except identical contradictory points), creating deep, narrow branches tailored to training noise and outliers — a classic Overfitting regime (low bias, very high variance)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No **Pre-pruning (early stopping)** de Árvores de Decisão, controlam-se hiperparâmetros como `max_depth`, `min_samples_split` e `min_samples_leaf` durante o crescimento. Qual é a definição correta entre `min_samples_split` e `min_samples_leaf`, e qual é a limitação típica do pre-pruning?",
+        "en": "In Decision Tree **Pre-pruning (early stopping)**, hyperparameters such as `max_depth`, `min_samples_split`, and `min_samples_leaf` are enforced during tree growth. What correctly distinguishes `min_samples_split` from `min_samples_leaf`, and what is a typical limitation of pre-pruning?"
+      },
+      "options": {
+        "pt": [
+          "`min_samples_split` exige um mínimo de amostras para tentar dividir um nó interno e `min_samples_leaf` exige um mínimo de amostras em cada folha resultante; a limitação é poder parar demasiado cedo antes de interações úteis.",
+          "`min_samples_split` define a profundidade máxima permitida e `min_samples_leaf` define o número máximo total de folhas; a limitação é exigir validação cruzada após gerar todas as subárvores.",
+          "`min_samples_split` controla o parâmetro $\\alpha$ de complexidade de custo e `min_samples_leaf` limita o número de atributos testados; a limitação é causar divergência no treino.",
+          "`min_samples_split` aplica-se a Regression Trees e `min_samples_leaf` a Classification Trees; a limitação é impedir o uso de atributos contínuos."
+        ],
+        "en": [
+          "`min_samples_split` is the minimum samples required to split an internal node and `min_samples_leaf` is the minimum samples required to form a leaf; its limitation is stopping too early before uncovering useful interactions.",
+          "`min_samples_split` caps maximum tree depth and `min_samples_leaf` caps total leaf count; its limitation is requiring post-hoc cross-validation over every subtree.",
+          "`min_samples_split` controls the cost-complexity parameter $\\alpha$ and `min_samples_leaf` restricts candidate features per split; its limitation is causing training divergence.",
+          "`min_samples_split` applies to Regression Trees and `min_samples_leaf` to Classification Trees; its limitation is disabling continuous attributes."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "`min_samples_split` define o número mínimo de amostras necessário para que um nó seja candidato a ser dividido, enquanto `min_samples_leaf` garante que qualquer folha resultante após um corte contenha pelo menos esse número mínimo de amostras. A sua limitação clássica (efeito horizonte) é interromper a árvore cedo demais quando uma primeira divisão parece fraca mas abriria caminho a uma segunda divisão muito informativa.",
+        "en": "`min_samples_split` specifies the minimum number of samples required to attempt splitting a node, whereas `min_samples_leaf` enforces a minimum sample count in every resulting child leaf. A well-known limitation (horizon effect) is halting growth prematurely when an initially weak split would have unlocked a highly informative subsequent split."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O **Post-pruning (Cost-Complexity Pruning)** parte de uma árvore completa não podada e gera uma sequência de subárvores avaliada por validação cruzada segundo a função objetivo $R_\\alpha(T_t) = R(T_t) + \\alpha |T_t|$ (ou $\\text{TreeScore} = \\text{SSE} + \\alpha |T_t|$). O que representam $R(T_t)$, $|T_t|$ e $\\alpha$?",
+        "en": "**Post-pruning (Cost-Complexity Pruning)** starts from a fully grown unpruned tree and produces a sequence of subtrees selected via cross-validation using $R_\\alpha(T_t) = R(T_t) + \\alpha |T_t|$ (or $\\text{TreeScore} = \\text{SSE} + \\alpha |T_t|$). What do $R(T_t)$, $|T_t|$, and $\\alpha$ represent?"
+      },
+      "options": {
+        "pt": [
+          "$R(T_t)$ é a profundidade máxima atingida, $|T_t|$ é o número de atributos da base de dados e $\\alpha$ é o Learning Rate usado na descida do gradiente.",
+          "$R(T_t)$ é a impureza/erro total de treino nos nós folha, $|T_t|$ é o número de folhas da subárvore e $\\alpha$ é o parâmetro de penalização de complexidade.",
+          "$R(T_t)$ é o número total de nós internos removidos, $|T_t|$ é a variância das folhas e $\\alpha$ é a proporção de dados reservados para teste.",
+          "$R(T_t)$ é o erro médio no conjunto de validação externa, $|T_t|$ é o total de ramos binários podados e $\\alpha$ é a entropia mínima exigida."
+        ],
+        "en": [
+          "$R(T_t)$ is the maximum tree depth reached, $|T_t|$ is the dataset feature count, and $\\alpha$ is the Learning Rate governing gradient descent updates.",
+          "$R(T_t)$ is the total training error/impurity across leaf nodes, $|T_t|$ is the number of leaf nodes, and $\\alpha$ is the complexity penalty hyperparameter.",
+          "$R(T_t)$ is the count of removed internal nodes, $|T_t|$ is leaf prediction variance, and $\\alpha$ is the fraction of samples held out for testing.",
+          "$R(T_t)$ is the external validation error rate, $|T_t|$ is the count of pruned binary branches, and $\\alpha$ is the minimum entropy required per split."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na fórmula de Cost-Complexity Pruning, $R(T_t)$ mede o erro total de treino acumulado nas folhas (por exemplo, $\\text{SSE}$ na regressão ou impureza total na classificação), $|T_t|$ conta quantos nós folha existem na subárvore e $\\alpha \\ge 0$ penaliza cada folha adicional. Quanto maior for $\\alpha$, mais caro se torna manter folhas extra, resultando numa árvore menor.",
+        "en": "In Cost-Complexity Pruning, $R(T_t)$ measures total training error across all leaf nodes (e.g., $\\text{SSE}$ in regression or total leaf impurity in classification), $|T_t|$ counts the leaf nodes in the subtree, and $\\alpha \\ge 0$ penalises each additional leaf. Larger $\\alpha$ penalises extra leaves more heavily, yielding smaller trees."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "No processo de Cost-Complexity Post-Pruning com penalização $\\text{TreeScore} = \\text{SSE} + \\alpha |T|$ e parâmetro de complexidade fixado em $\\alpha = 20$, comparam-se duas subárvores candidatas obtidas durante o caminho de poda:\n- **Árvore A (não podada):** $|T| = 5$ nós folha e $\\text{SSE} = 100$.\n- **Árvore B (podada):** $|T| = 3$ nós folha e $\\text{SSE} = 130$.",
+        "en": "During Cost-Complexity Post-Pruning with objective $\\text{TreeScore} = \\text{SSE} + \\alpha |T|$ and complexity parameter fixed at $\\alpha = 20$, two candidate subtrees along the pruning path are compared:\n- **Tree A (unpruned):** $|T| = 5$ leaf nodes and $\\text{SSE} = 100$.\n- **Tree B (pruned):** $|T| = 3$ leaf nodes and $\\text{SSE} = 130$."
+      },
+      "question": {
+        "pt": "Quais são os valores de `TreeScore` de ambas as árvores para $\\alpha = 20$ e qual subárvore é preferida pelo critério?",
+        "en": "What are the `TreeScore` values of both trees for $\\alpha = 20$, and which subtree is preferred under this criterion?"
+      },
+      "options": {
+        "pt": [
+          "Árvore A: $105$; Árvore B: $133$ — prefere-se a Árvore A por ter menor `TreeScore`.",
+          "Árvore A: $120$; Árvore B: $150$ — prefere-se a Árvore A por ter menor erro $\\text{SSE}$.",
+          "Árvore A: $200$; Árvore B: $190$ — prefere-se a Árvore B por ter menor `TreeScore`.",
+          "Árvore A: $500$; Árvore B: $390$ — prefere-se a Árvore B apesar de ter menor $\\text{SSE}$."
+        ],
+        "en": [
+          "Tree A: $105$; Tree B: $133$ — Tree A is preferred for having the lower `TreeScore`.",
+          "Tree A: $120$; Tree B: $150$ — Tree A is preferred for having the lower raw $\\text{SSE}$.",
+          "Tree A: $200$; Tree B: $190$ — Tree B is preferred for having the lower `TreeScore`.",
+          "Tree A: $500$; Tree B: $390$ — Tree B is preferred despite having lower raw $\\text{SSE}$."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Calculando $\\text{TreeScore} = \\text{SSE} + \\alpha |T|$:\n- Árvore A: $100 + 20 \\times 5 = 100 + 100 = 200$.\n- Árvore B: $130 + 20 \\times 3 = 130 + 60 = 190$.\nComo $190 < 200$, a redução de complexidade (menos 2 folhas, poupando $40$ na penalização) compensa o aumento de $30$ no $\\text{SSE}$, logo escolhe-se a Árvore B podada.",
+        "en": "Evaluating $\\text{TreeScore} = \\text{SSE} + \\alpha |T|$:\n- Tree A: $100 + 20 \\times 5 = 100 + 100 = 200$.\n- Tree B: $130 + 20 \\times 3 = 130 + 60 = 190$.\nSince $190 < 200$, removing 2 leaves saves $40$ in complexity penalty, outweighing the $+30$ rise in $\\text{SSE}$, so the pruned Tree B wins."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No Cost-Complexity Pruning ($R_\\alpha(T_t) = R(T_t) + \\alpha |T_t|$), aumentar o parâmetro de complexidade $\\alpha$ reduz o peso penalizador sobre o número de folhas $|T_t|$, incentivando árvores maiores e mais profundas.",
+        "en": "In Cost-Complexity Pruning ($R_\\alpha(T_t) = R(T_t) + \\alpha |T_t|$), increasing the complexity parameter $\\alpha$ reduces the penalty weight on the leaf count $|T_t|$, encouraging larger and deeper trees."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Como o termo de penalização é $+\\alpha |T_t|$, valores maiores de $\\alpha$ penalizam **mais** fortemente cada folha extra, levando à remoção de mais ramos e produzindo árvores **menores** (em $\\alpha = 0$ mantém-se a árvore completa sem poda).",
+        "en": "False. Because the penalty term is $+\\alpha |T_t|$, larger $\\alpha$ values penalise extra leaves **more** heavily, pruning away more branches and yielding **smaller** trees (whereas $\\alpha = 0$ keeps the full unpruned tree)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao preparar um conjunto de dados com atributos em escalas muito distintas (ex.: idade em $[18, 80]$ e salário em $[10\\,000, 150\\,000]$) para treinar uma Árvore de Decisão, qual afirmação descreve corretamente as vantagens de pré-processamento e interpretabilidade deste modelo?",
+        "en": "When preparing a dataset whose features span vastly different scales (e.g., age in $[18, 80]$ and salary in $[10\\,000, 150\\,000]$) for a Decision Tree, which statement accurately describes the preprocessing and interpretability advantages of this model?"
+      },
+      "options": {
+        "pt": [
+          "As Árvores de Decisão exigem estandardização ($\\mu=0, \\sigma=1$) antes de calcular a Gini Impurity, mas dispensam qualquer afinação de hiperparâmetros de profundidade.",
+          "As Árvores de Decisão requerem normalização prévia para $[0, 1]$ em todas as variáveis contínuas para evitar que atributos grandes dominem os cortes por SSE na raiz.",
+          "As Árvores de Decisão funcionam como caixas negras opacas para equipas não técnicas, compensando essa falta de interpretabilidade pela necessidade nula de limpar dados.",
+          "As Árvores de Decisão requerem menor esforço de pré-processamento porque não necessitam de normalização nem escalamento de dados, além de serem intuitivas e fáceis de explicar."
+        ],
+        "en": [
+          "Decision Trees require standardisation ($\\mu=0, \\sigma=1$) before computing Gini Impurity, though they avoid any need to tune depth hyperparameters.",
+          "Decision Trees require prior Min-Max normalisation into $[0, 1]$ for all continuous features to stop large-magnitude attributes from dominating root SSE splits.",
+          "Decision Trees operate as opaque black boxes for non-technical stakeholders, offsetting this lack of interpretability by requiring zero data preparation.",
+          "Decision Trees require less preprocessing effort because they need neither data normalisation nor scaling, while remaining intuitive and easy to explain to stakeholders."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Como cada nó testa um atributo individualmente por ordem de grandeza ($x_j < \\text{limiar}$), transformações monótonas ou escalas diferentes não alteram a ordenação dos valores nem a qualidade dos cortes. Por isso, Árvores de Decisão dispensam normalização e escalamento (ao contrário do Gradient Descent ou KNN) e produzem regras transparentes fáceis de comunicar.",
+        "en": "Because each node splits on a single feature via order comparisons ($x_j < \\text{threshold}$), rescaling features does not change value ordering or split impurity. Hence, Decision Trees require no normalisation or scaling (unlike Gradient Descent or distance-based models) and yield transparent, easily explainable decision rules."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Apesar das suas vantagens práticas, as Árvores de Decisão isoladas apresentam fragilidades estruturais bem conhecidas. Qual opção identifica corretamente as principais **fraquezas** (weaknesses) das Árvores de Decisão?",
+        "en": "Despite their practical strengths, single Decision Trees exhibit well-known structural vulnerabilities. Which option accurately identifies the main **weaknesses** of Decision Trees?"
+      },
+      "options": {
+        "pt": [
+          "Pequenas variações nos dados podem alterar drasticamente a estrutura (instabilidade), há dificuldade perante muitas interações entre atributos e risco de replicação de subárvores.",
+          "Incapacidade total de lidar com atributos categóricos discretos sem codificação prévia e dependência absoluta de matrizes inversas $n \\times n$ durante a inferência.",
+          "Necessidade obrigatória de calcular derivadas parciais contínuas em cada folha e incapacidade de modelar qualquer relação não linear entre entrada e saída.",
+          "Convergência garantida para o mínimo global ótimo independentemente da ordem dos exemplos, à custa de tornar difícil interpretar as regras geradas nos ramos."
+        ],
+        "en": [
+          "Small perturbations in training data can radically alter tree structure (instability), alongside difficulty with high feature interactions and subtree replication.",
+          "Complete inability to process discrete categorical attributes without prior encoding and strict reliance on inverting $n \\times n$ matrices during inference.",
+          "Mandatory evaluation of continuous partial derivatives inside every leaf node and inability to model any non-linear relationship between inputs and targets.",
+          "Guaranteed convergence to the globally optimal tree regardless of data perturbations, at the cost of making every branch rule difficult to interpret."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "As fraquezas clássicas das Árvores de Decisão incluem: (1) elevada **instabilidade** (alta variância: uma pequena mudança nos dados pode escolher outro atributo na raiz e mudar toda a árvore); (2) inadequação para problemas com fortes **interações** diagonais/lineares entre múltiplos atributos (devido aos cortes gulosos paralelos aos eixos); (3) **replicação de subárvores** repetidas em vários ramos; e (4) complexidade/tempo de treino potencialmente elevado.",
+        "en": "Classic Decision Tree weaknesses include: (1) high **instability** (high variance: small data changes can alter the root split and reshape the entire tree); (2) poor suitability for strong multi-feature **interactions** or diagonal boundaries (due to greedy axis-aligned splits); (3) **subtree replication** across separate branches; and (4) potentially higher training complexity/cost."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique o mecanismo de construção gulosa de uma **Classification Tree**: compare **Gini Impurity** e **Entropia / Information Gain** (escrevendo as respetivas expressões), descreva passo a passo como atributos **contínuos** são convertidos em limiares candidatos e indique em que condição exata um nó deixa de ser dividido e se transforma em folha.",
+        "en": "Explain the greedy construction mechanism of a **Classification Tree**: compare **Gini Impurity** and **Entropy / Information Gain** (writing their formulas), describe step by step how **continuous** attributes are converted into candidate split thresholds, and state the exact stopping condition under which a node becomes a leaf."
+      },
+      "solution": {
+        "pt": "**1. Métricas de Impureza (Atributos Categóricos e Avaliação de Splits):**\n- **Gini Impurity:** $G(S) = 1 - \\sum_{k} p_k^2$ (varia entre $0$ num nó puro e $0{,}5$ num nó binário 50/50).\n- **Entropia:** $H(S) = -\\sum_{k} p_k \\log_2(p_k)$ (varia entre $0$ num nó puro e $1$ bit num nó binário 50/50).\n- **Information Gain:** $\\text{IG}(S, A) = H(S) - \\sum_v \\frac{|S_v|}{|S|} H(S_v)$. Enquanto o critério Gini escolhe a divisão com **menor** Impureza Total ponderada das folhas ($TG = \\sum_v \\frac{|S_v|}{|S|} G(S_v)$), o critério de Entropia escolhe a que **maximiza** o Information Gain.\n\n**2. Tratamento de Atributos Contínuos (4 passos):**\n1. Ordenar os valores observados do atributo do menor para o maior.\n2. Calcular o ponto médio (média aritmética) de cada par de valores adjacentes como limiar candidato.\n3. Avaliar a impureza total ponderada para cada limiar candidato ($< \\text{limiar}$ vs. $\\ge \\text{limiar}$).\n4. Escolher o limiar com menor impureza, caso represente melhoria face ao nó atual.\n\n**3. Condição de Paragem (Folha):**\n- Se o nó atual já for puro ($G = 0$), não existirem divisões que reduzam a impureza abaixo da pontuação do próprio nó (ou se critérios de paragem como profundidade/amostras mínimas forem atingidos), o nó não se divide e torna-se uma folha com a classe maioritária.\n\n**CRITÉRIOS DE AVALIAÇÃO — 20 pontos:**\n- Fórmulas e interpretação de Gini Impurity, Entropia e Information Gain (incluindo ponderação das folhas): 8 pontos.\n- Procedimento completo em 4 passos para atributos contínuos: 7 pontos.\n- Condição de paragem por ausência de melhoria de impureza / nó puro: 5 pontos.",
+        "en": "**1. Impurity Metrics (Categorical Splits and Scoring):**\n- **Gini Impurity:** $G(S) = 1 - \\sum_{k} p_k^2$ (ranges from $0$ for a pure node to $0.5$ for a 50/50 binary split).\n- **Entropy:** $H(S) = -\\sum_{k} p_k \\log_2(p_k)$ (ranges from $0$ for a pure node to $1$ bit for a 50/50 binary split).\n- **Information Gain:** $\\text{IG}(S, A) = H(S) - \\sum_v \\frac{|S_v|}{|S|} H(S_v)$. Gini selection picks the split with the **lowest** weighted Total Gini ($TG = \\sum_v \\frac{|S_v|}{|S|} G(S_v)$), while Entropy selection picks the split that **maximises** Information Gain.\n\n**2. Handling Continuous Attributes (4 steps):**\n1. Sort observed attribute values from lowest to highest.\n2. Compute the midpoint average between every pair of adjacent values.\n3. Compute the weighted impurity score for each candidate midpoint threshold.\n4. Pick the threshold with the lowest impurity score if it improves over the parent node.\n\n**3. Stopping Condition (Leaf Formation):**\n- When a node is already pure ($G = 0$), when no candidate split achieves a lower impurity score than the node itself (or when stopping criteria like min samples/max depth trigger), splitting halts and the node becomes a leaf predicting the majority class.\n\n**GRADING CRITERIA — 20 points:**\n- Formulas and meaning of Gini Impurity, Entropy, and Information Gain (including sample-weighted averaging): 8 points.\n- Complete 4-step continuous attribute thresholding procedure: 7 points.\n- Stopping rule when no split improves impurity / pure node becomes a leaf: 5 points."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Contraste o funcionamento interno de uma **Regression Tree** face à **Regressão Linear** e às **Classification Trees**: explique como a Regression Tree determina um corte ótimo sobre um ou vários atributos, como calcula a previsão final nas folhas e qual o papel do critério de número mínimo de observações por nó.",
+        "en": "Contrast the internal mechanics of a **Regression Tree** against **Linear Regression** and **Classification Trees**: explain how a Regression Tree chooses an optimal split across one or multiple input attributes, how leaf predictions are computed, and the role of the minimum observations per node stopping rule."
+      },
+      "solution": {
+        "pt": "**1. Regression Tree vs. Regressão Linear e Classification Trees:**\n- Ao contrário da Regressão Linear (que ajusta uma única relação linear global sobre os dados e falha perante padrões não lineares por patamares), a Regression Tree divide o espaço em regiões retangulares disjuntas.\n- Ao contrário das Classification Trees (que usam Gini/Entropia e preveem rótulos discretos), a Regression Tree prevê valores numéricos contínuos e mede a qualidade das divisões através da **Soma dos Erros Quadráticos (SSE / SSR)**.\n\n**2. Escolha do Corte Ótimo (1 e Múltiplos Atributos):**\n- Para um atributo: para cada limiar candidato, calcula-se a média das amostras do ramo esquerdo ($\\bar{y}_L$) e do ramo direito ($\\bar{y}_R$) e soma-se os erros quadráticos $\\text{SSE} = \\sum_{i \\in L}(y_i - \\bar{y}_L)^2 + \\sum_{i \\in R}(y_i - \\bar{y}_R)^2$. Escolhe-se o limiar com menor SSE.\n- Para múltiplos atributos: executa-se esse processo independentemente para cada atributo candidato e escolhe-se o par `(atributo, limiar)` com o menor SSE global.\n\n**3. Previsão nas Folhas e Critério de Paragem:**\n- Quando um nó contém menos observações do que um limiar predefinido (ex.: mínimo de $7$ ou $20$ elementos para tentar um corte), a subdivisão termina e o nó torna-se uma folha que prevê a **média aritmética** das amostras de treino contidas nessa folha, evitando que a árvore memorize ruído ponto a ponto.\n\n**CRITÉRIOS DE AVALIAÇÃO — 20 pontos:**\n- Contraste conceptual com Regressão Linear (patamares não lineares) e Classification Trees (SSE vs. Gini/Entropia): 6 pontos.\n- Cálculo da SSE em divisões simples e seleção global entre múltiplos atributos: 8 pontos.\n- Previsão pela média da folha e função anti-overfitting do mínimo de amostras por nó: 6 pontos.",
+        "en": "**1. Regression Tree vs. Linear Regression and Classification Trees:**\n- Unlike Linear Regression (which fits a single global linear trend and fails on non-linear stepped relationships), a Regression Tree partitions feature space into disjoint axis-aligned regions.\n- Unlike Classification Trees (which minimise Gini/Entropy and output discrete class labels), a Regression Tree predicts continuous numeric targets and evaluates splits using **Sum of Squared Errors (SSE / SSR)**.\n\n**2. Optimal Split Selection (Single & Multiple Attributes):**\n- Single attribute: for each candidate threshold, compute left and right sample means ($\\bar{y}_L$, $\\bar{y}_R$) and total $\\text{SSE} = \\sum_{i \\in L}(y_i - \\bar{y}_L)^2 + \\sum_{i \\in R}(y_i - \\bar{y}_R)^2$. Select the threshold yielding minimum SSE.\n- Multiple attributes: compute the minimum SSE split independently for each feature and select the `(attribute, threshold)` pair with the lowest global SSE.\n\n**3. Leaf Prediction and Minimum-Sample Stopping Criterion:**\n- When a node has fewer samples than a predefined threshold (e.g., minimum $7$ or $20$ samples before attempting a split), partitioning stops and the node becomes a leaf predicting the **sample average** of training values in that leaf, preventing point-by-point memorisation of noise.\n\n**GRADING CRITERIA — 20 points:**\n- Conceptual contrast with Linear Regression (non-linear plateaus) and Classification Trees (SSE vs. Gini/Entropy): 6 points.\n- SSE calculation for candidate splits and global minimum selection across multiple attributes: 8 points.\n- Leaf mean prediction and anti-overfitting role of the minimum observations stopping threshold: 6 points."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique por que razão as Árvores de Decisão não podadas sofrem inevitavelmente de **Overfitting**. Compare **Pre-pruning (early stopping)** e **Post-pruning (Cost-Complexity Pruning)**, detalhando os hiperparâmetros envolvidos, a equação $R_\\alpha(T_t) = R(T_t) + \\alpha |T_t|$ e o papel da validação cruzada na escolha da subárvore ótima.",
+        "en": "Explain why unpruned Decision Trees inevitably suffer from **Overfitting**. Compare **Pre-pruning (early stopping)** and **Post-pruning (Cost-Complexity Pruning)**, detailing the hyperparameters involved, the equation $R_\\alpha(T_t) = R(T_t) + \\alpha |T_t|$, and the role of cross-validation in selecting the optimal subtree."
+      },
+      "solution": {
+        "pt": "**1. Causa do Overfitting em Árvores Profundas:**\n- Se não houver restrição de crescimento, uma árvore continua a criar divisões até obter folhas praticamente puras (frequentemente com 1 ou poucas amostras). Isso faz o modelo memorizar ruído e casos anómalos do treino, degradando a capacidade de generalização.\n\n**2. Pre-pruning (Early Stopping):**\n- Interrompe o crescimento da árvore antes de atingir profundidade máxima, através de restrições como `max_depth` (profundidade máxima), `min_samples_split` (mínimo de amostras para dividir um nó) e `min_samples_leaf` (mínimo de amostras em cada folha).\n- Vantagem: rápido computacionalmente. Risco: parar prematuramente (*horizon effect*) antes de descobrir combinações de divisões úteis.\n\n**3. Post-pruning (Cost-Complexity Pruning):**\n- Deixa-se primeiro crescer a árvore completa (para não perder interações úteis) e podam-se ramos de baixo para cima gerando uma sequência de subárvores.\n- Cada subárvore $T_t$ é avaliada por $R_\\alpha(T_t) = R(T_t) + \\alpha |T_t|$ (ou $\\text{TreeScore} = \\text{SSE} + \\alpha |T_t|$), onde $R(T_t)$ é o erro total de treino nas folhas, $|T_t|$ é o número de folhas e $\\alpha \\ge 0$ (`ccp_alpha`) penaliza a complexidade.\n- Valores maiores de $\\alpha$ favorecem árvores mais pequenas. A escolha do $\\alpha$ ótimo (e da respetiva subárvore) faz-se por **validação cruzada**, equilibrando ajuste e generalização.\n\n**CRITÉRIOS DE AVALIAÇÃO — 20 pontos:**\n- Explicação do Overfitting por crescimento até folhas puras/ruído: 4 pontos.\n- Pre-pruning (`max_depth`, `min_samples_split`, `min_samples_leaf`) e risco de paragem prematura: 6 pontos.\n- Post-pruning, fórmula $R_\\alpha(T_t) = R(T_t) + \\alpha |T_t|$, efeito de $\\alpha$ e seleção por validação cruzada: 10 pontos.",
+        "en": "**1. Why Unpruned Trees Overfit:**\n- Left unconstrained, a tree keeps splitting until leaves become pure (often holding 1 or very few samples). This memorises training noise and outliers, severely hurting test generalisation.\n\n**2. Pre-pruning (Early Stopping):**\n- Halts tree growth prematurely via constraints such as `max_depth` (maximum depth), `min_samples_split` (minimum samples required to split a node), and `min_samples_leaf` (minimum samples allowed in a leaf).\n- Advantage: faster training. Risk: stopping too early (horizon effect) before discovering informative multi-step attribute interactions.\n\n**3. Post-pruning (Cost-Complexity Pruning):**\n- First grows the full unpruned tree (capturing deep interactions), then prunes weak subtrees sequentially from bottom up.\n- Each candidate subtree $T_t$ is scored by $R_\\alpha(T_t) = R(T_t) + \\alpha |T_t|$ (or $\\text{TreeScore} = \\text{SSE} + \\alpha |T_t|$), where $R(T_t)$ is total leaf training error, $|T_t|$ is the leaf count, and $\\alpha \\ge 0$ (`ccp_alpha`) penalises tree size.\n- Larger $\\alpha$ favours smaller trees. The optimal $\\alpha$ and subtree along the pruning path are selected via **cross-validation** to maximise generalisation.\n\n**GRADING CRITERIA — 20 points:**\n- Explaining Overfitting via unconstrained growth to pure/noisy leaves: 4 points.\n- Pre-pruning (`max_depth`, `min_samples_split`, `min_samples_leaf`) and premature stopping risk: 6 points.\n- Post-pruning, $R_\\alpha(T_t) = R(T_t) + \\alpha |T_t|$ equation, effect of $\\alpha$, and cross-validation selection: 10 points."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Faça uma síntese comparativa dos algoritmos **ID3, C4.5, J48, CART e CHAID** e avalie criticamente as **vantagens** (preparação de dados, escala e interpretabilidade) e as **limitações** (instabilidade, interações entre atributos e replicação de subárvores) das Árvores de Decisão individuais.",
+        "en": "Synthesise and compare the **ID3, C4.5, J48, CART, and CHAID** algorithms, and critically evaluate the **strengths** (data preparation, scaling, and interpretability) and **weaknesses** (instability, attribute interactions, and subtree replication) of single Decision Trees."
+      },
+      "solution": {
+        "pt": "**1. Panorama dos Algoritmos:**\n- **ID3 (Quinlan):** indução *top-down* da raiz às folhas maximizando Information Gain (minimizando Entropia).\n- **C4.5 (Quinlan) e J48 (implementação open-source em Java no WEKA):** estendem o ID3 para atributos contínuos e discretos, valores omissos, pesos nos atributos e poda (*pruning*).\n- **CART (Breiman):** algoritmo unificado para Classificação e Regressão baseado em divisões estritamente **binárias**.\n- **CHAID:** realiza separação em modo **multi-nível** (multi-ramo) via testes qui-quadrado, frequente em grandes bases de dados e segmentação.\n\n**2. Vantagens (Strengths):**\n- **Configuração simples e baixo esforço de pré-processamento:** não exige normalização nem estandardização de escalas (cortes dependem apenas de ordenações).\n- **Tolerância a valores omissos** (em implementações modernas/variantes).\n- **Elevada interpretabilidade:** modelo intuitivo em regras legíveis para equipas técnicas e decisores de negócio.\n\n**3. Limitações (Weaknesses):**\n- **Instabilidade (alta variância):** pequenas alterações nos dados de treino podem alterar o corte da raiz e modificar radicalmente toda a árvore.\n- **Dificuldade com interações complexas entre atributos:** cortes gulosos paralelos aos eixos não captam naturalmente fronteiras diagonais ou relações aditivas múltiplas.\n- **Replicação de subárvores:** a mesma subestrutura de decisão pode ser duplicada em múltiplos ramos distintos.\n- **Custo computacional:** cálculo e tempo de treino podem tornar-se elevados em conjuntos extensos.\n\n**CRITÉRIOS DE AVALIAÇÃO — 20 pontos:**\n- Distinção rigorosa entre ID3, C4.5/J48, CART (binário) e CHAID (multi-nível): 8 pontos.\n- Pontos fortes (sem normalização/escalamento, pouco pré-processamento, interpretabilidade): 6 pontos.\n- Pontos fracos (instabilidade/variância, interações entre atributos, replicação de subárvores, tempo de treino): 6 pontos.",
+        "en": "**1. Algorithmic Landscape:**\n- **ID3 (Quinlan):** greedy top-down tree induction from root to leaves maximising Information Gain (minimising Entropy).\n- **C4.5 (Quinlan) & J48 (open-source Java implementation in WEKA):** extend ID3 to continuous and discrete features, missing values, weighted features, and post-pruning.\n- **CART (Breiman):** unified framework for Classification and Regression trees using strictly **binary** splits.\n- **CHAID:** performs **multi-level** (multi-way) splits driven by chi-square tests, widely used on large datasets and segmentation.\n\n**2. Strengths:**\n- **Simple configuration & minimal data preparation:** does not require feature normalisation or scaling (splits rely only on value ordering).\n- **Resilience to missing values** (in extended variants).\n- **High interpretability:** produces transparent, intuitive decision rules easily explained to both technical teams and stakeholders.\n\n**3. Weaknesses:**\n- **Instability (high variance):** small changes in training data can alter early splits and radically reshape the entire tree.\n- **Weak handling of complex attribute interactions:** greedy axis-aligned splits struggle with diagonal boundaries or multi-feature interactions.\n- **Subtree replication:** identical subtrees may be duplicated across separate branches.\n- **Training cost:** split evaluation and training time can become complex on large datasets.\n\n**GRADING CRITERIA — 20 points:**\n- Accurate comparison across ID3, C4.5/J48, CART (binary), and CHAID (multi-level): 8 points.\n- Strengths (no scaling/normalisation needed, minimal preprocessing, interpretability): 6 points.\n- Weaknesses (instability/high variance, feature interactions, subtree replication, training complexity): 6 points."
+      }
+    }
+  ]
+}

@@ -7,6 +7,7 @@
  */
 
 import { escapeHTML } from './utils.js';
+import { renderDiagrams } from './diagrams.js';
 
 /**
  * Standard KaTeX delimiter configuration.
@@ -18,6 +19,7 @@ export const KATEX_CONFIG = Object.freeze({
         { left: '\\[', right: '\\]', display: true },
         { left: '\\(', right: '\\)', display: false }
     ],
+    ignoredClasses: ['diagram-card'],
     throwOnError: false,
     errorColor: '#ef4444'
 });
@@ -61,11 +63,16 @@ export function parseMarkdown(text, isPreformatted = false) {
                 }
             }
 
-            const headerHTML = lang
-                ? `<div class="code-block-header"><span class="code-lang-label">${escapeHTML(lang.toLowerCase())}</span></div>`
-                : '';
+            const normalizedLang = lang.toLowerCase();
+            if (normalizedLang === 'mermaid' || normalizedLang === 'chart') {
+                result += `<div class="diagram-card diagram-${normalizedLang}-card" data-diagram-type="${normalizedLang}"><div class="diagram-status"></div><pre class="diagram-fallback-code"><code>${escapeHTML(code.trim())}</code></pre></div>`;
+            } else {
+                const headerHTML = lang
+                    ? `<div class="code-block-header"><span class="code-lang-label">${escapeHTML(normalizedLang)}</span></div>`
+                    : '';
 
-            result += `<pre class="code-block${lang ? ` lang-${escapeHTML(lang)}` : ''}">${headerHTML}<code>${escapeHTML(code.trim())}</code></pre>`;
+                result += `<pre class="code-block${lang ? ` lang-${escapeHTML(lang)}` : ''}">${headerHTML}<code>${escapeHTML(code.trim())}</code></pre>`;
+            }
         } else {
             let partText = escapeHTML(parts[i]);
 
@@ -138,10 +145,14 @@ export function renderRichText(rawText, targetElement, options = {}) {
 
     const isPreformatted = options.isPreformatted || false;
     const shouldRenderMath = options.renderMath !== undefined ? options.renderMath : true;
+    const shouldRenderDiagrams = options.renderDiagrams !== undefined ? options.renderDiagrams : true;
 
     targetElement.innerHTML = parseMarkdown(rawText, isPreformatted);
 
     if (shouldRenderMath) {
         renderMath(targetElement);
+    }
+    if (shouldRenderDiagrams) {
+        renderDiagrams(targetElement);
     }
 }

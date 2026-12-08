@@ -236,3 +236,64 @@ def test_exam_completion_and_results_screen(page: Page, base_url: str):
 
     expect(page.locator("#screen-menu")).to_be_visible()
     expect(results_screen).not_to_be_visible()
+
+
+def test_render_mermaid_diagram_and_chart_offline(page: Page, base_url: str):
+    """
+    Verifies lazy-loaded offline rendering of Mermaid topologies (Exam 10)
+    and Chart.js step plots (Exam 11 Q5) with zero external network requests.
+    """
+    external_requests = []
+    page.on(
+        "request",
+        lambda req: external_requests.append(req.url)
+        if not req.url.startswith(base_url) and not req.url.startswith("data:") and not req.url.startswith("blob:")
+        else None,
+    )
+
+    page.goto(base_url)
+
+    esr_card = page.locator("#cadeiras-grid .exam-list-row:has-text('ESR')")
+    expect(esr_card).to_be_visible(timeout=5000)
+    esr_card.click()
+
+    # 1. Exam 10 Q1: Mermaid topology in header + explanation SVG on answer confirmation
+    exam10 = page.locator("#exams-grid .exam-list-row:has-text('Exame 10 —')").first
+    expect(exam10).to_be_visible(timeout=5000)
+    exam10.click()
+
+    expect(page.locator("#screen-exam")).to_be_visible()
+    header_svg = page.locator("#question-cabecalho .diagram-mermaid-visual svg")
+    expect(header_svg).to_be_visible(timeout=10000)
+    expect(page.locator("#question-cabecalho .diagram-card.is-error")).to_have_count(0)
+
+    page.locator(".option-btn").first.click()
+    page.locator(".btn-confirm-answer").click()
+    feedback_svg = page.locator("#answer-feedback .diagram-mermaid-visual svg")
+    expect(feedback_svg).to_be_visible(timeout=10000)
+    expect(page.locator("#answer-feedback .diagram-card.is-error")).to_have_count(0)
+
+    # Return to ESR exam list
+    page.locator("#btn-exit").click()
+    expect(page.locator("#screen-menu")).to_be_visible()
+
+    # 2. Exam 11 Q5: Chart.js cumulative data staircase plot
+    exam11 = page.locator("#exams-grid .exam-list-row:has-text('Exame 11 —')").first
+    expect(exam11).to_be_visible(timeout=5000)
+    exam11.click()
+    expect(page.locator("#screen-exam")).to_be_visible()
+
+    page.evaluate("""async () => {
+        const { renderQuestion } = await import('./static/js/question.js');
+        const { State } = await import('./static/js/state.js');
+        State.question.index = 4;
+        renderQuestion();
+    }""")
+
+    chart_canvas = page.locator("#question-cabecalho .diagram-chart-wrapper canvas")
+    expect(chart_canvas).to_be_visible(timeout=10000)
+    expect(page.locator("#question-cabecalho .diagram-card.is-error")).to_have_count(0)
+    box = chart_canvas.bounding_box()
+    assert box is not None and box["width"] > 100 and box["height"] > 100
+
+    assert external_requests == [], f"Unexpected external network calls: {external_requests}"
