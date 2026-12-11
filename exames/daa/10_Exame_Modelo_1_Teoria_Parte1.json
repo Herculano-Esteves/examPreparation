@@ -1,0 +1,727 @@
+{
+  "title": {
+    "pt": "Exame Modelo 1 (Teoria) — Fundamentos, Dados, Métricas, Regressão, Árvores e Ensembles",
+    "en": "Mock Exam 1 (Theory) — Foundations, Data Preparation, Metrics, Regression, Trees, and Ensembles"
+  },
+  "description": {
+    "pt": "Exame modelo integral no formato de prova escrita teórica (sem código), com questões de preenchimento de lacunas, desenvolvimento estruturado, verdadeiro/falso com justificação e escolha múltipla (simples e múltipla seleção). Cobre paradigmas de ML, metodologias CRISP-DM e SEMMA, preparação de dados, boxplots, métricas, validação, fine-tuning de hiperparâmetros, regressão/otimização, árvores de decisão e ensembles.",
+    "en": "Comprehensive theoretical mock exam (no code) mirroring written exam formats: fill-in-the-blanks, structured essay prompts, true/false with justification, and single/multi-select multiple choice. Covers ML paradigms, CRISP-DM and SEMMA methodologies, data preparation, boxplots, metrics, validation, hyperparameter fine-tuning, regression/optimisation, decision trees, and ensembles."
+  },
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "createdAt": "2026-12-09",
+  "questions": [
+    {
+      "type": "written",
+      "question": {
+        "pt": "Ao contrário da programação tradicional, em que regras explícitas e **(1)** _______ produzem saídas, na Aprendizagem Automática (*Machine Learning*) fornecem-se dados e exemplos para que o algoritmo induza um **(2)** _______, melhorando o desempenho numa tarefa com a **(3)** _______ sem ser explicitamente programado para cada caso.",
+        "en": "Unlike traditional programming, where explicit rules and **(1)** _______ produce outputs, in Machine Learning data and examples are supplied so the algorithm induces a **(2)** _______, improving performance on a task through **(3)** _______ without being explicitly programmed for every case."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** dados (ou entradas / *inputs*)\n- **(2)** modelo (ou programa / função hipótese)\n- **(3)** experiência (ou dados de treino / exemplos)",
+        "en": "**Correct completion:**\n- **(1)** data (or inputs)\n- **(2)** model (or learned program / hypothesis function)\n- **(3)** experience (or training data / examples)"
+      },
+      "explanation": {
+        "pt": "Na programação tradicional combinam-se **dados** e **regras/programa** para obter resultados; no paradigma de *Machine Learning* (Tom Mitchell), combinam-se dados e resultados/sinais para aprender automaticamente um **modelo**, melhorando o desempenho $P$ numa tarefa $T$ com a **experiência** $E$.",
+        "en": "In traditional programming, **data** and **human-written rules** produce outputs; in Machine Learning (Tom Mitchell's definition), data and targets/signals induce a **model**, improving performance $P$ on task $T$ with **experience** $E$."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Na metodologia **CRISP-DM**, o ciclo de desenvolvimento é composto por seis etapas iterativas: Compreensão do Negócio, **(1)** _______, Preparação dos Dados, **(2)** _______, Avaliação e **(3)** _______.",
+        "en": "In the **CRISP-DM** methodology, the development lifecycle comprises six iterative phases: Business Understanding, **(1)** _______, Data Preparation, **(2)** _______, Evaluation, and **(3)** _______."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** Compreensão dos Dados (*Data Understanding*)\n- **(2)** Modelação (*Modeling*)\n- **(3)** Implementação / Colocação em Produção (*Deployment*)",
+        "en": "**Correct completion:**\n- **(1)** Data Understanding\n- **(2)** Modeling\n- **(3)** Deployment"
+      },
+      "explanation": {
+        "pt": "As 6 fases do **CRISP-DM** (*Cross-Industry Standard Process for Data Mining*) são, por ordem: *Business Understanding* $\\rightarrow$ *Data Understanding* $\\rightarrow$ *Data Preparation* $\\rightarrow$ *Modeling* $\\rightarrow$ *Evaluation* $\\rightarrow$ *Deployment*, com setas de retorno iterativo entre fases.",
+        "en": "The six phases of **CRISP-DM** (*Cross-Industry Standard Process for Data Mining*) are, in order: *Business Understanding* $\\rightarrow$ *Data Understanding* $\\rightarrow$ *Data Preparation* $\\rightarrow$ *Modeling* $\\rightarrow$ *Evaluation* $\\rightarrow$ *Deployment*, with iterative feedback loops across phases."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "A metodologia de extração de conhecimento **SEMMA** desenvolve-se em cinco etapas sequenciais: **(1)** _______, **(2)** _______, **(3)** _______, **(4)** _______ e **(5)** _______.",
+        "en": "The **SEMMA** knowledge discovery methodology progresses through five sequential stages: **(1)** _______, **(2)** _______, **(3)** _______, **(4)** _______, and **(5)** _______."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *Sample* (Amostragem)\n- **(2)** *Explore* (Exploração)\n- **(3)** *Modify* (Modificação)\n- **(4)** *Model* (Modelação)\n- **(5)** *Assess* (Avaliação)",
+        "en": "**Correct completion:**\n- **(1)** Sample\n- **(2)** Explore\n- **(3)** Modify\n- **(4)** Model\n- **(5)** Assess"
+      },
+      "explanation": {
+        "pt": "**SEMMA** corresponde exatamente ao acrónimo *Sample $\\rightarrow$ Explore $\\rightarrow$ Modify $\\rightarrow$ Model $\\rightarrow$ Assess*. Ao contrário do CRISP-DM, foca-se na componente técnica de modelação e análise estatística, sem etapas explícitas de compreensão do negócio nem de *deployment*.",
+        "en": "**SEMMA** stands for *Sample $\\rightarrow$ Explore $\\rightarrow$ Modify $\\rightarrow$ Model $\\rightarrow$ Assess*. Unlike CRISP-DM, it centres on technical modelling and statistical preparation without explicit Business Understanding or Deployment phases."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Na preparação de dados recolhidos em ambientes reais, a ausência de valores em determinados campos designa-se por **(1)** _______, a distorção aleatória dos registos originais denomina-se **(2)** _______, e as observações extremas muito afastadas da distribuição principal designam-se por **(3)** _______.",
+        "en": "When preparing real-world data, absent entries in certain fields are referred to as **(1)** _______, random distortions of original measurements are called **(2)** _______, and extreme observations far from the main distribution are known as **(3)** _______."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *missing values* (valores omissos / nulos)\n- **(2)** *noise* (ruído)\n- **(3)** *outliers* (valores anómalos)",
+        "en": "**Correct completion:**\n- **(1)** missing values\n- **(2)** noise\n- **(3)** outliers"
+      },
+      "explanation": {
+        "pt": "Os três defeitos clássicos de qualidade de dados descritos correspondem respetivamente a **missing values** (campos ausentes), **noise** (ruído/distorção da medição) e **outliers** (valores anómalos extremos).",
+        "en": "The three classic data-quality defects described correspond respectively to **missing values** (absent fields), **noise** (measurement distortion), and **outliers** (extreme anomalous values)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "No escalamento de atributos numéricos, a técnica que projeta os valores para um intervalo fixo como $[0, 1]$ é a **(1)** _______, enquanto a técnica que centra os dados em média $0$ e desvio padrão $1$ é a **(2)** _______, sendo esta última mais robusta na presença de **(3)** _______.",
+        "en": "In numerical feature scaling, the technique that maps values into a fixed bounded interval such as $[0, 1]$ is **(1)** _______, whereas the technique that centres data at mean $0$ and standard deviation $1$ is **(2)** _______, with the latter being more robust in the presence of **(3)** _______."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** Normalização *Min-Max* (*Min-Max Normalization*)\n- **(2)** Padronização *Z-score* (*Standardization*)\n- **(3)** *outliers* (moderados)",
+        "en": "**Correct completion:**\n- **(1)** Min-Max Normalisation\n- **(2)** Z-score Standardisation\n- **(3)** (moderate) outliers"
+      },
+      "explanation": {
+        "pt": "**Min-Max** comprime todas as observações entre $\\min$ e $\\max$ (tipicamente $[0, 1]$), pelo que um único *outlier* extremo esmaga os restantes valores num intervalo minúsculo. A **Padronização Z-score** ($\\frac{x - \\mu}{\\sigma}$) garante $\\mu=0, \\sigma=1$ sem limite rígido, preservando melhor a dispersão relativa.",
+        "en": "**Min-Max Normalisation** scales all observations between $\\min$ and $\\max$ (typically $[0, 1]$), so a single extreme outlier compresses regular points into a tiny sub-interval. **Z-score Standardisation** ($\\frac{x - \\mu}{\\sigma}$) yields $\\mu=0, \\sigma=1$ without hard bounds, better preserving relative spread."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "A técnica de **(1)** _______ converte um atributo numérico **(2)** _______ num conjunto finito de categorias ordinais, podendo os cortes ser definidos por intervalos de igual amplitude ou de igual **(3)** _______.",
+        "en": "The **(1)** _______ technique converts a **(2)** _______ numerical attribute into a finite set of ordered categories, with cut-offs defined either by equal width or equal **(3)** _______."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *Binning* (ou discretização)\n- **(2)** contínuo\n- **(3)** frequência (ou número de instâncias por intervalo)",
+        "en": "**Correct completion:**\n- **(1)** Binning (or discretisation)\n- **(2)** continuous\n- **(3)** frequency (or sample count per bin)"
+      },
+      "explanation": {
+        "pt": "O **Binning** (discretização) agrupa valores numéricos **contínuos** em intervalos discretos (*equal-width* ou *equal-frequency*/quantis). Ajuda a suavizar ruído e captar não-linearidades simples, mas **não acrescenta informação nova** — pelo contrário, descarta detalhe numérico fino.",
+        "en": "**Binning** (discretisation) groups **continuous** numerical values into discrete intervals (equal-width or equal-frequency/quantiles). It can smooth noise and help linear models capture non-linearities, but **adds no new information** and discards fine numerical detail."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Na validação de modelos, o método **(1)** _______ particiona o conjunto de dados em $k$ subconjuntos disjuntos, realizando $k$ iterações em que $k-1$ subconjuntos servem para treino e $1$ para validação. Quando as classes estão desbalanceadas, recomenda-se a variante **(2)** _______ para manter a proporção das classes em cada partição, ao passo que o caso extremo $k = N$ se designa por **(3)** _______.",
+        "en": "In model validation, **(1)** _______ partitions the dataset into $k$ disjoint subsets, running $k$ iterations where $k-1$ subsets are used for training and $1$ for validation. When classes are imbalanced, the **(2)** _______ variant is recommended to preserve class proportions in each fold, whereas the extreme case $k = N$ is known as **(3)** _______."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *K-Fold Cross-Validation* (validação cruzada em $k$ *folds*)\n- **(2)** *Stratified K-Fold*\n- **(3)** *Leave-One-Out Cross-Validation (LOOCV)*",
+        "en": "**Correct completion:**\n- **(1)** K-Fold Cross-Validation\n- **(2)** Stratified K-Fold\n- **(3)** Leave-One-Out Cross-Validation (LOOCV)"
+      },
+      "explanation": {
+        "pt": "**K-Fold Cross-Validation** divide os dados em $k$ partições; **Stratified K-Fold** preserva a distribuição das classes em cada *fold*; e **Leave-One-Out (LOOCV)** corresponde ao caso particular $k = N$ (uma instância de validação por ronda).",
+        "en": "**K-Fold Cross-Validation** splits data into $k$ folds; **Stratified K-Fold** preserves class ratios across folds; and **Leave-One-Out (LOOCV)** is the limiting case $k = N$ (one validation sample per round)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Enquanto a **(1)** _______ estima um valor contínuo através de uma combinação linear das entradas minimizando o erro quadrático médio, a **(2)** _______ aplica a função **(3)** _______ à combinação linear para modelar probabilidades no intervalo $(0, 1)$ em problemas de classificação binária.",
+        "en": "Whereas **(1)** _______ estimates a continuous quantity via a linear combination of inputs by minimising mean squared error, **(2)** _______ applies the **(3)** _______ function to the linear score to model probabilities in $(0, 1)$ for binary classification tasks."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** Regressão Linear (*Linear Regression*)\n- **(2)** Regressão Logística (*Logistic Regression*)\n- **(3)** *Sigmoid* (Logística)",
+        "en": "**Correct completion:**\n- **(1)** Linear Regression\n- **(2)** Logistic Regression\n- **(3)** Sigmoid"
+      },
+      "explanation": {
+        "pt": "A **Regressão Linear** prevê valores reais contínuos $\\hat{y} \\in \\mathbb{R}$ (otimizando MSE); a **Regressão Logística** é um modelo de classificação que passa $z = w^T x + b$ pela função **Sigmoid** $\\sigma(z) = \\frac{1}{1+e^{-z}} \\in (0, 1)$.",
+        "en": "**Linear Regression** predicts continuous values $\\hat{y} \\in \\mathbb{R}$ (minimising MSE); **Logistic Regression** is a classification model that feeds $z = w^T x + b$ through the **Sigmoid** function $\\sigma(z) = \\frac{1}{1+e^{-z}} \\in (0, 1)$."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "O algoritmo **Random Forest** combina várias árvores de decisão utilizando a técnica de **(1)** _______ para reduzir a variância. Já algoritmos como o *Gradient Boosting* recorrem à técnica de **(2)** _______, treinando modelos de forma **(3)** _______ em que cada novo estimador corrige os erros residuais dos anteriores.",
+        "en": "The **Random Forest** algorithm combines multiple decision trees using **(1)** _______ to reduce variance. By contrast, algorithms such as Gradient Boosting rely on **(2)** _______, training models **(3)** _______ so that each new estimator corrects the residual errors of preceding ones."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *Bagging* (ou *Bootstrap Aggregating*)\n- **(2)** *Boosting*\n- **(3)** sequencial (ou iterativa / dependente)",
+        "en": "**Correct completion:**\n- **(1)** Bagging (or Bootstrap Aggregating)\n- **(2)** Boosting\n- **(3)** sequentially (or iteratively)"
+      },
+      "explanation": {
+        "pt": "**Random Forest** estende o **Bagging** (treino paralelo e independente sobre amostras *bootstrap*, reduzindo *variance*). O **Boosting** (AdaBoost, Gradient Boosting, XGBoost) treina estimadores de forma **sequencial**, focando sucessivamente nos erros/gradientes residuais para reduzir *bias*.",
+        "en": "**Random Forest** extends **Bagging** (parallel, independent training on bootstrap samples, reducing variance). **Boosting** (AdaBoost, Gradient Boosting, XGBoost) trains estimators **sequentially**, successively targeting residual errors/gradients to reduce bias."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Considere os principais paradigmas de Aprendizagem Automática (*Machine Learning*):\n\na) Caracterize formalmente a **Aprendizagem Supervisionada**, a **Aprendizagem Não-Supervisionada** e a **Aprendizagem por Reforço** quanto aos dados de entrada e ao mecanismo de retroalimentação.\nb) Apresente dois exemplos de técnicas concretas de cada paradigma, associando cada uma a um caso de aplicação real.\nc) Explique se é possível aplicar uma técnica de aprendizagem não-supervisionada a um conjunto de dados que originalmente possui rótulos de classe.",
+        "en": "Consider the main paradigms of Machine Learning:\n\na) Formally characterise **Supervised Learning**, **Unsupervised Learning**, and **Reinforcement Learning** in terms of input data and feedback mechanism.\nb) Provide two concrete example techniques for each paradigm, linking each to a real-world application.\nc) Explain whether an unsupervised learning technique can be applied to a dataset that originally includes target labels."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n- **a) Caracterização dos paradigmas:**\n  - **Supervisionada:** utiliza pares rotulados $(x, y)$ para aprender um mapeamento $f(x) \\approx y$ guiado por um sinal de erro face às respostas corretas (Classificação se $y$ é discreto; Regressão se $y$ é contínuo).\n  - **Não-Supervisionada:** recebe apenas entradas não rotuladas $x$ (sem $y$ e sem supervisor), procurando descobrir estruturas, agrupamentos ou representações compactas nos dados.\n  - **Por Reforço:** um agente interage sequencialmente com um ambiente, recebendo estados $s$ e sinais escalares de recompensa/penalização $r$ (frequentemente atrasados) que avaliam as ações tomadas, sem rótulos diretos da ação ótima em cada estado.\n- **b) Exemplos e aplicações:**\n  - *Supervisionada:* Regressão Linear (previsão do preço de imóveis), *Random Forest* / *XGBoost* (deteção de fraude bancária ou diagnóstico clínico).\n  - *Não-Supervisionada:* *K-Means* / *DBSCAN* (segmentação de clientes), *PCA* / *Autoencoders* (redução de dimensionalidade ou deteção de anomalias industriais).\n  - *Por Reforço:* *Q-Learning* / *SARSA* / *Deep Q-Learning* (navegação autónoma de robôs, controlo de tráfego ou agentes em jogos).\n- **c) Uso de não-supervisionada em dados rotulados:**\n  - Sim, é perfeitamente possível: basta **omitir/ignorar a coluna-alvo $y$** durante o ajuste do algoritmo não-supervisionado (por exemplo, aplicar *PCA* apenas sobre as *features* $X$ para visualização/compressão ou *clustering* sobre $X$ para descobrir subgrupos internos antes da modelação supervisionada).",
+        "en": "**Model answer and marking criteria:**\n- **a) Paradigm characterisation:**\n  - **Supervised:** trains on labelled pairs $(x, y)$ to learn $f(x) \\approx y$ guided by error against ground-truth labels (Classification for discrete $y$; Regression for continuous $y$).\n  - **Unsupervised:** receives only unlabelled inputs $x$ (no $y$, no supervisor), aiming to model latent structure, clusters, or compact representations.\n  - **Reinforcement:** an agent interacts sequentially with an environment, observing states $s$ and scalar reward/penalty signals $r$ (often delayed) rather than explicit action labels.\n- **b) Examples and applications:**\n  - *Supervised:* Linear Regression (house price prediction), Random Forest / XGBoost (fraud detection or medical diagnosis).\n  - *Unsupervised:* K-Means / DBSCAN (customer segmentation), PCA / Autoencoders (dimensionality reduction or industrial anomaly detection).\n  - *Reinforcement:* Q-Learning / SARSA / Deep Q-Learning (autonomous robot navigation, traffic signal control, or game-playing agents).\n- **c) Unsupervised learning on labelled datasets:**\n  - Yes: one simply **withholds/drops the target column $y$** and feeds only the input features $X$ (e.g., applying PCA on $X$ for visualisation/compression or clustering $X$ to discover latent sub-populations)."
+      },
+      "explanation": {
+        "pt": "Na alínea (c), um erro comum é confundir *ter rótulos no ficheiro* com *ser obrigado a usá-los*: qualquer método não supervisionado pode operar apenas sobre a matriz $X$, ignorando $y$ (tendo cuidado para nunca incluir $y$ como *feature* de entrada se o objetivo for descobrir estrutura independente do alvo).",
+        "en": "In part (c), a common misconception is thinking existing labels force supervised learning: any unsupervised algorithm can run on $X$ alone by omitting $y$."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Relativamente à preparação de dados e **Feature Engineering**:\n\na) Defina *Feature Engineering* no contexto de um projeto de Aprendizagem Automática.\nb) Enumere e descreva brevemente três (3) técnicas concretas de preparação ou criação de *features*.\nc) Apresente um exemplo prático em que *Feature Engineering* melhora significativamente o desempenho de um modelo, e explique o risco de **Data Leakage** durante esta etapa.",
+        "en": "Regarding data preparation and **Feature Engineering**:\n\na) Define Feature Engineering in the context of a Machine Learning project.\nb) List and briefly describe three (3) concrete feature preparation or creation techniques.\nc) Give a practical example where Feature Engineering substantially improves model performance, and explain the risk of **Data Leakage** during this stage."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n- **a) Definição:** Processo de usar conhecimento do domínio e transformações matemáticas/estatísticas sobre os dados em bruto para construir ou representar atributos (*features*) mais informativos, facilitando a aprendizagem do algoritmo.\n- **b) Três técnicas (quaisquer 3 válidas):**\n  1. **Codificação de variáveis categóricas (*One-Hot Encoding* / *Binary Encoding*):** converte categorias nominais sem ordem em colunas binárias sem impor relações ordinais artificiais.\n  2. **Decomposição temporal / criação de rácios de domínio:** extrair `dia_da_semana` ou `hora_de_ponta` de um *timestamp*, ou calcular rácios como `dívida / rendimento`.\n  3. ***Binning* ou transformações não lineares (ex.: $\\log(x)$, interações polinomiais):** captam relações curvas mesmo em modelos lineares.\n  4. ***Feature Scaling* (Min-Max / Z-score):** coloca variáveis em escalas comparáveis para modelos sensíveis a distâncias ou gradientes.\n- **c) Exemplo prático e *Data Leakage*:**\n  - *Exemplo:* Na previsão de consumo elétrico ou atraso de transportes a partir de um *timestamp* completo (ex.: `2026-12-09 18:30`), um modelo tabular simples não extrai padrões de hora de ponta diretamente do texto bruto; criar atributos como `hora`, `fim_de_semana` e `feriado` aumenta drasticamente a capacidade preditiva.\n  - ***Data Leakage*:** se estatísticas usadas na transformação (média/desvio padrão de *Z-score*, medianas de imputação, seleção supervisionada ou codificação alvo) forem calculadas sobre **todo o dataset** antes de separar treino e teste, informação do conjunto de teste vaza para o treino, inflacionando artificialmente a métrica de validação.",
+        "en": "**Model answer and marking criteria:**\n- **a) Definition:** The process of applying domain knowledge and mathematical/statistical transformations to raw data to construct or re-represent more informative input features for predictive algorithms.\n- **b) Three techniques (any 3 valid):**\n  1. **Categorical encoding (One-Hot / Binary Encoding):** converts unordered nominal labels into binary indicators without introducing false ordinal ordering.\n  2. **Temporal decomposition / domain ratios:** extracting `day_of_week` or `rush_hour` from timestamps, or computing domain ratios like `debt / income`.\n  3. **Binning or non-linear transforms (e.g., $\\log(x)$, polynomial interactions):** help linear models capture non-linear patterns.\n  4. **Feature Scaling (Min-Max / Z-score):** harmonises feature magnitudes for distance- and gradient-based models.\n- **c) Practical example and Data Leakage:**\n  - *Example:* Predicting electricity demand from raw timestamps (`2026-12-09 18:30`) fails if passed as raw strings; extracting `hour`, `is_weekend`, and `season` dramatically improves accuracy.\n  - **Data Leakage:** computing transformation parameters (scaling $\\mu, \\sigma$, imputation medians, or supervised feature selection) on the **entire dataset** prior to train/test splitting leaks test information into training and yields overly optimistic estimates."
+      },
+      "explanation": {
+        "pt": "A regra de ouro para evitar *Data Leakage* é ajustar (`fit`) todas as transformações dependentes dos dados exclusivamente no conjunto (ou *folds*) de treino e apenas aplicá-las (`transform`) à validação/teste.",
+        "en": "The golden rule against Data Leakage is fitting all data-dependent transformations strictly on the training split/folds and only transforming validation/test splits."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "O algoritmo **Gradient Descent** (Descida do Gradiente) é amplamente utilizado para otimizar parâmetros em modelos de Aprendizagem Automática.\n\na) Explique o papel do gradiente da função de custo durante a atualização dos parâmetros.\nb) Indique três (3) motivos distintos pelos quais o *Gradient Descent* pode convergir lentamente ou falhar a convergência.\nc) Indique dois (2) algoritmos de *Machine Learning* que utilizam este método de otimização (e um caso em que exista alternativa analítica exata).",
+        "en": "The **Gradient Descent** algorithm is widely used to optimise parameters in Machine Learning models.\n\na) Explain the role of the cost function gradient during parameter updates.\nb) State three (3) distinct reasons why Gradient Descent may converge slowly or fail to converge.\nc) Name two (2) Machine Learning algorithms that rely on this optimisation method (and one case where an exact analytical alternative exists)."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n- **a) Papel do gradiente:** O gradiente $\\nabla J(\\theta)$ indica a direção (e taxa) de **maior crescimento** da função de custo/erro $J(\\theta)$. Para minimizar o erro, os parâmetros são atualizados iterativamente na **direção oposta** ao gradiente: $\\theta \\leftarrow \\theta - \\alpha \\nabla J(\\theta)$, onde $\\alpha$ é a taxa de aprendizagem (*learning rate*).\n- **b) Motivos de convergência lenta ou divergência (3 motivos):**\n  1. ***Learning rate* ($\\alpha$) demasiado pequeno:** os passos são minúsculos e requerem um número excessivo de iterações (convergência muito lenta).\n  2. ***Learning rate* ($\\alpha$) demasiado grande:** o algoritmo ultrapassa o mínimo (*overshooting*), oscila violentamente ou diverge ($J(\\theta) \\to +\\infty$).\n  3. **Falta de *Feature Scaling*:** atributos em escalas muito díspares geram superfícies de custo alongadas (elipses estreitas), provocando trajetórias em zigue-zague lentas.\n  4. *(Adicional válido)* **Superfícies não convexas** (como em Redes Neuronais) podem aprisionar a otimização em mínimos locais ou planaltos (*saddle points*).\n- **c) Algoritmos e alternativa analítica:**\n  - *Exemplos:* **Regressão Linear**, **Regressão Logística**, **Redes Neuronais Artificiais (com Backpropagation)** e **Gradient Boosting** (no espaço das funções).\n  - *Alternativa analítica:* Na **Regressão Linear** com função de custo MSE, existe solução fechada exata via Equação Normal $\\theta = (X^T X)^{-1} X^T y$ (embora seja custosa quando o número de *features* $n$ é muito elevado).",
+        "en": "**Model answer and marking criteria:**\n- **a) Role of the gradient:** The gradient $\\nabla J(\\theta)$ points in the direction of **steepest ascent** of the cost function $J(\\theta)$. To minimise error, parameters are updated in the **opposite direction**: $\\theta \\leftarrow \\theta - \\alpha \\nabla J(\\theta)$, where $\\alpha$ is the learning rate.\n- **b) Causes of slow convergence or divergence (3 reasons):**\n  1. **Too small learning rate ($\\alpha$):** tiny steps require far too many iterations.\n  2. **Too large learning rate ($\\alpha$):** overshoots the minimum, oscillating wildly or diverging.\n  3. **Unscaled features:** wildly different feature magnitudes create elongated cost contours, causing slow zig-zag trajectories.\n  4. *(Also valid)* **Non-convex surfaces** (e.g., Neural Networks) can trap optimisation in local minima or saddle plateaus.\n- **c) Algorithms and analytical alternative:**\n  - *Examples:* **Linear Regression**, **Logistic Regression**, **Artificial Neural Networks (Backpropagation)**, and **Gradient Boosting** (in function space).\n  - *Analytical alternative:* For **Linear Regression** with MSE, the Normal Equation $\\theta = (X^T X)^{-1} X^T y$ provides a closed-form solution (though expensive for very large feature count $n$)."
+      },
+      "explanation": {
+        "pt": "Repare na distinção crítica: a Regressão Linear tem função de custo convexa e admite solução analítica fechada, enquanto a Regressão Logística (também convexa) e as Redes Neuronais (não convexas) dependem de otimização iterativa.",
+        "en": "Note the key distinction: Linear Regression has a convex cost with a closed-form solution, whereas Logistic Regression (convex, no closed form) and Neural Networks (non-convex) require iterative optimisation."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Relativamente ao **Fine-Tuning de Hiperparâmetros** em modelos de Aprendizagem Automática:\n\na) Distinga claramente **parâmetros do modelo** de **hiperparâmetros**, dando um exemplo de cada.\nb) Discuta a importância do *fine-tuning* de hiperparâmetros para a capacidade de generalização do modelo.\nc) Enumere e explique sucintamente dois (2) métodos sistemáticos utilizados para realizar *fine-tuning* de hiperparâmetros.",
+        "en": "Regarding **Hyperparameter Fine-Tuning** in Machine Learning models:\n\na) Clearly distinguish **model parameters** from **hyperparameters**, giving one example of each.\nb) Discuss the importance of hyperparameter fine-tuning for model generalisation.\nc) Name and briefly explain two (2) systematic methods used to perform hyperparameter fine-tuning."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n- **a) Parâmetros vs. Hiperparâmetros:**\n  - **Parâmetros do modelo:** valores internos **aprendidos automaticamente a partir dos dados** durante o treino (ex.: pesos $w$ e *bias* $b$ numa Regressão Linear/Logística ou numa Rede Neuronal).\n  - **Hiperparâmetros:** configurações **externas definidas manualmente antes do treino** que controlam a estrutura ou o processo de aprendizagem (ex.: `max_depth` ou `ccp_alpha` numa Árvore de Decisão, $C$ e $\\gamma$ numa SVM, *learning rate* $\\alpha$ ou número de estimadores `n_estimators`).\n- **b) Importância do *fine-tuning*:**\n  - Os valores por omissão raramente são ótimos para um problema específico. Ajustar hiperparâmetros permite encontrar o equilíbrio ideal entre **Underfitting** (modelo demasiado simples, *high bias*) e **Overfitting** (modelo demasiado complexo que memoriza ruído, *high variance*), maximizando o desempenho em dados nunca vistos (avaliado em conjunto de validação ou por *Cross-Validation*).\n- **c) Dois métodos de *fine-tuning*:**\n  1. **Grid Search (Procura em Grelha):** define um conjunto discreto de valores candidatos para cada hiperparâmetro e avalia **exaustivamente todas as combinações possíveis** (produto cartesiano), tipicamente combinada com *Cross-Validation* (*GridSearchCV*). Garante encontrar o ótimo na grelha, mas torna-se computacionalmente caro quando o número de hiperparâmetros cresce.\n  2. **Random Search (Procura Aleatória):** amostra aleatoriamente um número fixo $N$ de combinações a partir de distribuições especificadas para cada hiperparâmetro (*RandomizedSearchCV*). É muito mais eficiente em espaços de alta dimensão porque explora valores distintos mesmo quando apenas alguns hiperparâmetros têm grande impacto.\n  *(Também válido: **Otimização Bayesiana**, que constrói um modelo probabilístico substituto para escolher as próximas combinações promissoras com base nos resultados anteriores.)*",
+        "en": "**Model answer and marking criteria:**\n- **a) Parameters vs Hyperparameters:**\n  - **Model parameters:** internal variables **learned automatically from training data** (e.g., weights $w$ and bias $b$ in Linear/Logistic Regression or Neural Networks).\n  - **Hyperparameters:** external configuration settings **set prior to training** that govern model architecture or learning dynamics (e.g., `max_depth` or `ccp_alpha` in Decision Trees, $C$ and $\\gamma$ in SVMs, learning rate $\\alpha$, or `n_estimators`).\n- **b) Importance of fine-tuning:**\n  - Default settings rarely suit a given dataset optimally. Tuning hyperparameters balances **Underfitting** (high bias) against **Overfitting** (high variance) using validation/cross-validation scores, directly improving out-of-sample generalisation.\n- **c) Two systematic tuning methods:**\n  1. **Grid Search:** specifies discrete candidate sets per hyperparameter and **exhaustively evaluates every combination** (Cartesian product), typically via cross-validation (`GridSearchCV`). Thorough on small grids, but scales poorly as dimensionality increases.\n  2. **Random Search:** samples a fixed budget of $N$ combinations randomly from hyperparameter distributions (`RandomizedSearchCV`). Much more efficient in high-dimensional spaces when only a subset of hyperparameters strongly affects performance.\n  *(Also valid: **Bayesian Optimisation**, which builds a surrogate probabilistic model from past trials to focus evaluations on promising regions.)*"
+      },
+      "explanation": {
+        "pt": "Este tema aparece frequentemente associado ao uso de *Cross-Validation* (`GridSearchCV` / `RandomizedSearchCV`): nunca se afina hiperparâmetros no conjunto de teste final, para não contaminar a estimativa de generalização.",
+        "en": "Hyperparameter tuning must use a validation split or Cross-Validation (`GridSearchCV` / `RandomizedSearchCV`)—never the final test set—to avoid overfitting to the test set."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Relativamente à aprendizagem por conjuntos (**Ensemble Learning**):\n\na) Defina o conceito e explique por que razão combinar modelos diversos tende a superar modelos idênticos.\nb) Compare e distinga as estratégias de **Bagging** e **Boosting** quanto ao modo de treino, ao tratamento dos dados/erros e ao efeito sobre *Bias* e *Variance*.\nc) Descreva um caso prático em que a aplicação de um *ensemble* seja particularmente benéfica e justifique.",
+        "en": "Regarding **Ensemble Learning**:\n\na) Define the concept and explain why combining diverse models outperforms combining identical models.\nb) Compare and contrast **Bagging** and **Boosting** regarding training workflow, sample/error handling, and impact on Bias and Variance.\nc) Describe a practical use case where an ensemble is particularly beneficial and justify why."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n- **a) Definição e motivação:** *Ensemble Learning* consiste em treinar e combinar múltiplos modelos base (frequentemente modelos fracos) para obter uma previsão agregada mais robusta e precisa do que qualquer modelo individual. Combinar modelos idênticos reproduz exatamente os mesmos erros; a **diversidade** (seja por subconjuntos de dados distintos, subconjuntos de *features* ou famílias diferentes de algoritmos, como em *Stacking*) permite que erros não correlacionados se cancelem mutuamente.\n- **b) Bagging vs. Boosting:**\n  - **Bagging (*Bootstrap Aggregating*):** treina modelos **em paralelo e de forma independente** sobre amostras *bootstrap* (amostragem com reposição do treino). Todos os modelos têm peso igual na agregação (votação ou média). Reduz sobretudo a **Variance** (*overfitting*), sendo ideal para modelos instáveis e profundos como Árvores de Decisão não podadas (ex.: *Random Forest*).\n  - **Boosting:** treina modelos **sequencialmente**, onde cada novo modelo dá maior peso às instâncias mal classificadas (*AdaBoost*) ou ajusta os resíduos/gradientes do erro acumulado (*Gradient Boosting* / *XGBoost*). Na agregação final os modelos são ponderados pelo seu desempenho. Reduz sobretudo o **Bias** (*underfitting*), transformando aprendizes fracos (*weak learners*, ex.: *stumps*) num preditor forte.\n- **c) Caso prático:**\n  - **Deteção de fraude financeira / diagnóstico clínico tabular:** conjuntos com relações não lineares complexas e ruído beneficiam de *Random Forest* ou *XGBoost*, pois capturam interações de alta ordem, resistem melhor ao *overfitting* do que uma única árvore e alcançam elevada precisão preditiva.",
+        "en": "**Model answer and marking criteria:**\n- **a) Definition and motivation:** Ensemble Learning combines predictions from multiple base learners to achieve stronger generalisation and robustness than any single model. Combining identical models yields identical errors; **diversity** (via different data subsets, feature subsets, or distinct model families as in Stacking) lets uncorrelated errors cancel out.\n- **b) Bagging vs Boosting:**\n  - **Bagging (Bootstrap Aggregating):** trains base learners **independently in parallel** on bootstrap samples (sampling with replacement), combining outputs equally (majority vote or average). Primarily reduces **Variance** (mitigating overfitting) and pairs well with high-variance learners like deep Decision Trees (e.g., Random Forest).\n  - **Boosting:** trains learners **sequentially**, where each model focuses on previously misclassified samples (AdaBoost) or fits residual gradients (Gradient Boosting / XGBoost), combining models via weighted sums. Primarily reduces **Bias**, turning weak learners (e.g., shallow stumps) into strong predictors.\n- **c) Practical case:**\n  - **Credit card fraud detection or tabular medical triage:** noisy tabular datasets with complex non-linear interactions benefit strongly from Random Forest or XGBoost, delivering higher accuracy and stability than any single Decision Tree."
+      },
+      "explanation": {
+        "pt": "Lembre-se da síntese clássica: **Bagging $\\rightarrow$ paralelo, reduz Variance**; **Boosting $\\rightarrow$ sequencial, reduz Bias**; **Stacking $\\rightarrow$ meta-modelo treinado sobre as previsões de modelos heterogéneos**.",
+        "en": "Key summary: **Bagging $\\rightarrow$ parallel, reduces Variance**; **Boosting $\\rightarrow$ sequential, reduces Bias**; **Stacking $\\rightarrow$ meta-learner trained on predictions from heterogeneous base models**."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num projeto de Aprendizagem Automática, uma fase rigorosa de preparação de dados garante a eliminação total de qualquer problema de qualidade (como ruído, *outliers* ou enviesamentos de recolha), tornando irrelevante a qualidade original dos dados para o desempenho final do modelo.",
+        "en": "In a Machine Learning project, a thorough data preparation phase guarantees the complete elimination of all data quality issues (such as noise, outliers, or collection bias), rendering the original data quality irrelevant to final model performance."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Embora a preparação de dados mitigue erros, trate valores omissos e atenue *outliers*, não consegue recuperar informação perdida nem corrigir enviesamentos estruturais graves de recolha (*garbage in, garbage out*). Por exemplo, imputar valores ou limitar *outliers* altera a distribuição original e não substitui dados reais fiáveis.",
+        "en": "**False.** While data preparation mitigates formatting errors, missing values, and extreme outliers, it cannot recover lost signal or cure severe collection bias (*garbage in, garbage out*). Imputation or capping alters the original distribution and cannot fully compensate for poor raw data."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "O tratamento de valores omissos (*missing values*) num conjunto de dados pode envolver quer a eliminação de registos/atributos com elevada ausência de dados, quer técnicas de imputação (como média, mediana ou moda).",
+        "en": "Handling missing values in a dataset can involve either dropping records/features with excessive missingness or applying imputation techniques (such as mean, median, or mode)."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Existem duas famílias principais: eliminação (descartar linhas incompletas se forem poucas, ou colunas inteiras se ultrapassarem um limiar elevado de valores em falta) e imputação (substituir por média, mediana — preferível quando há *outliers* —, moda para categóricas, ou interpolação em séries temporais).",
+        "en": "**True.** There are two main strategies: deletion (dropping affected rows if few, or dropping entire features above a high missingness threshold) and imputation (filling with mean, median—preferred under outliers—mode for categoricals, or interpolation for time series)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Considere a estrutura padrão de um diagrama de caixa (**Boxplot**) segundo o critério de Tukey ($\\text{IQR} = Q_3 - Q_1$):\n- Limite inferior dos bigodes: $\\max(\\min(x),\\; Q_1 - 1{,}5 \\cdot \\text{IQR})$\n- Limite superior dos bigodes: $\\min(\\max(x),\\; Q_3 + 1{,}5 \\cdot \\text{IQR})$",
+        "en": "Consider the standard **Boxplot** structure under Tukey's rule ($\\text{IQR} = Q_3 - Q_1$):\n- Lower whisker bound: $\\max(\\min(x),\\; Q_1 - 1.5 \\cdot \\text{IQR})$\n- Upper whisker bound: $\\min(\\max(x),\\; Q_3 + 1.5 \\cdot \\text{IQR})$"
+      },
+      "question": {
+        "pt": "Num *boxplot*, a linha no interior da caixa representa sempre a **média aritmética** dos dados, enquanto a altura da caixa delimita o intervalo entre o mínimo e o máximo absolutos do conjunto de dados.",
+        "en": "In a boxplot, the line inside the box always represents the **arithmetic mean** of the data, while the box boundaries span the absolute minimum and maximum of the dataset."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** A linha no interior da caixa representa a **mediana ($Q_2$, percentil 50%)** — não a média. A caixa delimita o **intervalo interquartil ($\\text{IQR} = Q_3 - Q_1$)**, contendo os **50% centrais** das observações (entre o 1.º quartil $Q_1$ e o 3.º quartil $Q_3$). Os bigodes estendem-se até aos pontos mais extremos dentro das cercas de Tukey ($1{,}5 \\cdot \\text{IQR}$), e os pontos fora dessas cercas são assinalados individualmente como ***outliers***.",
+        "en": "**False.** The line inside the box represents the **median ($Q_2$, 50th percentile)**, not the mean. The box spans the **interquartile range ($\\text{IQR} = Q_3 - Q_1$)**, enclosing the **middle 50%** of observations (between $Q_1$ and $Q_3$). Whiskers extend to the furthest non-outlier observations within $1.5 \\cdot \\text{IQR}$, and points beyond them are plotted individually as **outliers**."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A métrica **Precision** mede a proporção de todas as instâncias realmente positivas presentes no conjunto de dados que o modelo conseguiu identificar com sucesso, incluindo no seu denominador os falsos negativos ($FN$).",
+        "en": "The **Precision** metric measures the proportion of all actual positive instances in the dataset that the model successfully identified, including false negatives ($FN$) in its denominator."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** A afirmação descreve o **Recall (Sensitivity)**, dado por $\\frac{TP}{TP + FN}$. Já a **Precision** mede a fiabilidade das previsões positivas feitas pelo modelo, incluindo os **falsos positivos ($FP$)** no denominador: $\\text{Precision} = \\frac{TP}{TP + FP}$.",
+        "en": "**False.** The statement describes **Recall (Sensitivity)**, defined as $\\frac{TP}{TP + FN}$. **Precision** instead measures the accuracy of positive predictions and includes **false positives ($FP$)** in its denominator: $\\text{Precision} = \\frac{TP}{TP + FP}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num problema de classificação binária em que $98\\%$ das amostras pertencem à classe negativa e apenas $2\\%$ à classe positiva, treinar um modelo sem qualquer ajuste de pesos, reamostragem ou escolha criteriosa de métrica pode levá-lo a ignorar a classe minoritária mantendo ainda assim uma *Accuracy* enganadoramente elevada.",
+        "en": "In a binary classification problem where $98\\%$ of samples belong to the negative class and only $2\\%$ to the positive class, training a model without class weights, resampling, or appropriate metrics can cause it to ignore the minority class while still displaying a misleadingly high Accuracy."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** O desbalanceamento severo enviesa a função de perda padrão para a classe maioritária: um classificador trivial que preveja sempre «negativo» atinge $98\\%$ de *Accuracy* mas $0\\%$ de *Recall* na classe positiva. Para mitigar o problema no treino recorre-se a ***oversampling* (ex.: SMOTE)**, ***undersampling*** ou **pesos ajustados por classe (`class_weight`)**, avaliando com *Precision*, *Recall*, $F_1$ ou *ROC-AUC* (e validação via *Stratified K-Fold*).",
+        "en": "**True.** Severe class imbalance biases standard loss functions toward the majority class: predicting «negative» for everything achieves $98\\%$ Accuracy with $0\\%$ minority Recall. Mitigation during training includes **oversampling (e.g., SMOTE)**, **undersampling**, or **adjusted class weights**, paired with Precision, Recall, $F_1$, or ROC-AUC (and Stratified K-Fold validation)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num conjunto de dados com $120$ atributos preditivos dos quais apenas $6$ influenciam efetivamente a variável-alvo contínua, a regularização **Ridge ($L_2$)** é mais eficaz do que a **Lasso ($L_1$)** para anular exatamente para zero os coeficientes dos $114$ atributos irrelevantes.",
+        "en": "In a dataset with $120$ predictive features where only $6$ genuinely influence the continuous target variable, **Ridge ($L_2$)** regularisation is more effective than **Lasso ($L_1$)** at driving the coefficients of the $114$ irrelevant features strictly to zero."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Quem promove esparsidade e **seleção automática de características** anulando exatamente coeficientes para zero ($\\theta_j = 0$) é a regularização **Lasso ($L_1$)** (cujo termo de penalização $\\lambda \\sum |\\theta_j|$ forma um losango com vértices nos eixos). A regularização **Ridge ($L_2$)** encolhe todos os coeficientes suavemente em direção a zero, mas raramente os anula por completo.",
+        "en": "**False.** **Lasso ($L_1$)** regularisation ($\\lambda \\sum |\\theta_j|$) performs automatic **feature selection** by shrinking irrelevant coefficients strictly to zero due to its diamond-shaped constraint geometry. **Ridge ($L_2$)** shrinks coefficients smoothly toward zero without eliminating them completely."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Para prever se um cliente irá ou não cancelar uma subscrição (`Sim` / `Não`) com base na idade e na antiguidade do contrato, a **Regressão Linear** é o modelo mais indicado porque a saída binária pode ser tratada diretamente como um valor numérico contínuo ilimitado.",
+        "en": "To predict whether a customer will churn (`Yes` / `No`) based on age and contract tenure, **Linear Regression** is the most suitable model because the binary target can be treated directly as an unbounded continuous number."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Prever uma categoria binária (`Sim`/`Não`) é um problema de **classificação binária**, não de regressão. A Regressão Linear produz previsões ilimitadas em $(-\\infty, +\\infty)$ que não correspondem a probabilidades válidas nem se ajustam à distribuição discreta de classes; o modelo linear adequado é a **Regressão Logística** (com saída probabilística via *Sigmoid*).",
+        "en": "**False.** Predicting a binary label (`Yes`/`No`) is a **binary classification** task, not regression. Linear Regression emits unbounded outputs in $(-\\infty, +\\infty)$ rather than valid class probabilities; the appropriate linear model is **Logistic Regression** (mapping linear scores through the Sigmoid function)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "O *tuning* de hiperparâmetros ocorre internamente de forma automática durante uma única execução de ajuste (`fit`) do modelo sobre os dados de treino, não necessitando de avaliação iterativa em conjuntos de validação.",
+        "en": "Hyperparameter tuning takes place automatically inside a single `fit` pass over the training data, requiring no iterative evaluation across validation sets."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** O que se ajusta automaticamente dentro de um único `fit` são os **parâmetros aprendidos** do modelo. O **tuning de hiperparâmetros** é um ciclo iterativo externo (ex.: *Grid Search*, *Random Search*) que treina o modelo com múltiplas configurações candidatas e compara o respetivo desempenho em validação (ou *Cross-Validation*).",
+        "en": "**False.** Only **learned model parameters** are optimised inside a single training pass. **Hyperparameter tuning** is an external iterative search (e.g., Grid Search, Random Search) that trains candidate configurations and evaluates them on validation sets or Cross-Validation."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "As **Árvores de Decisão** são limitadas exclusivamente a problemas de classificação com variáveis numéricas contínuas, sendo incapazes de lidar com atributos categóricos ou tarefas de regressão.",
+        "en": "**Decision Trees** are strictly restricted to classification tasks with continuous numerical features, being incapable of handling categorical attributes or regression problems."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** As Árvores de Decisão funcionam tanto para **Classificação** (minimizando impureza de *Gini* ou *Entropia* / maximizando *Information Gain*) como para **Regressão** (minimizando *SSE* e prevendo a média nas folhas). Além disso, algoritmos como ID3, C4.5 e CART lidam nativamente com **atributos categóricos e numéricos**.",
+        "en": "**False.** Decision Trees handle both **Classification** (minimising Gini Impurity or Entropy / maximising Information Gain) and **Regression** (minimising SSE and predicting leaf averages), and classic induction algorithms natively support both **categorical and numerical** features."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Uma **Árvore de Decisão** individual deixada crescer sem restrições de profundidade tende a apresentar menor *overfitting* e melhor capacidade de generalização do que uma **Random Forest** treinada sobre o mesmo conjunto de dados.",
+        "en": "A single **Decision Tree** grown without depth constraints tends to exhibit less overfitting and better generalisation performance than a **Random Forest** trained on the same dataset."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Árvores individuais não podadas têm **alta variância** e crescem até isolar folhas puras, memorizando ruído (*overfitting*). A **Random Forest** agrega múltiplas árvores treinadas em amostras *bootstrap* com subconjuntos aleatórios de *features* em cada divisão, reduzindo drasticamente a variância e melhorando a generalização.",
+        "en": "**False.** Unpruned single Decision Trees exhibit **high variance** and grow until they memorise training noise (overfitting). A **Random Forest** averages/votes across many trees trained on bootstrap samples with random feature subsets per split, substantially reducing variance and improving generalisation."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Em *Ensemble Learning*, tanto o **Bagging** como o **Boosting** seguem o mesmo princípio subjacente: treinar todos os modelos base em paralelo sobre reamostragens independentes para reduzir exclusivamente a variância do estimador.",
+        "en": "In Ensemble Learning, both **Bagging** and **Boosting** follow the exact same underlying principle: training all base models in parallel on independent resamples solely to reduce estimator variance."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Apenas o **Bagging** treina modelos em paralelo sobre amostras *bootstrap* independentes para reduzir *variance*. O **Boosting** treina modelos **sequencialmente**, ajustando pesos de amostras ou gradientes residuais dos erros anteriores para reduzir sobretudo o **bias**.",
+        "en": "**False.** Only **Bagging** trains models independently in parallel on bootstrap samples to reduce variance. **Boosting** trains models **sequentially**, reweighting misclassified examples or fitting residual gradients to primarily reduce **bias**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a seguinte matriz de confusão obtida na avaliação de um modelo de rastreio clínico ($N = 200$ pacientes):\n\n| | Previsto Positivo | Previsto Negativo |\n|---|---|---|\n| **Real Positivo** | $TP = 45$ | $FN = 15$ |\n| **Real Negativo** | $FP = 5$ | $TN = 135$ |",
+        "en": "Consider the following confusion matrix from evaluating a clinical screening model ($N = 200$ patients):\n\n| | Predicted Positive | Predicted Negative |\n|---|---|---|\n| **Actual Positive** | $TP = 45$ | $FN = 15$ |\n| **Actual Negative** | $FP = 5$ | $TN = 135$ |"
+      },
+      "question": {
+        "pt": "Quais são os valores exatos de **Accuracy**, **Precision** e **Recall (Sensitivity)** obtidos pelo modelo?",
+        "en": "What are the exact values of **Accuracy**, **Precision**, and **Recall (Sensitivity)** achieved by the model?"
+      },
+      "options": {
+        "pt": [
+          "$\\text{Accuracy} = 90{,}0\\%$, $\\text{Precision} = 90{,}0\\%$, $\\text{Recall} = 75{,}0\\%$",
+          "$\\text{Accuracy} = 90{,}0\\%$, $\\text{Precision} = 75{,}0\\%$, $\\text{Recall} = 90{,}0\\%$",
+          "$\\text{Accuracy} = 75{,}0\\%$, $\\text{Precision} = 90{,}0\\%$, $\\text{Recall} = 96{,}4\\%$",
+          "$\\text{Accuracy} = 85{,}0\\%$, $\\text{Precision} = 80{,}0\\%$, $\\text{Recall} = 75{,}0\\%$"
+        ],
+        "en": [
+          "$\\text{Accuracy} = 90.0\\%$, $\\text{Precision} = 90.0\\%$, $\\text{Recall} = 75.0\\%$",
+          "$\\text{Accuracy} = 90.0\\%$, $\\text{Precision} = 75.0\\%$, $\\text{Recall} = 90.0\\%$",
+          "$\\text{Accuracy} = 75.0\\%$, $\\text{Precision} = 90.0\\%$, $\\text{Recall} = 96.4\\%$",
+          "$\\text{Accuracy} = 85.0\\%$, $\\text{Precision} = 80.0\\%$, $\\text{Recall} = 75.0\\%$"
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "$\\text{Accuracy} = \\frac{TP + TN}{N} = \\frac{45 + 135}{200} = \\frac{180}{200} = 90{,}0\\%$.\n$\\text{Precision} = \\frac{TP}{TP + FP} = \\frac{45}{45 + 5} = \\frac{45}{50} = 90{,}0\\%$.\n$\\text{Recall} = \\frac{TP}{TP + FN} = \\frac{45}{45 + 15} = \\frac{45}{60} = 75{,}0\\%$.",
+        "en": "$\\text{Accuracy} = \\frac{TP + TN}{N} = \\frac{45 + 135}{200} = 90.0\\%$.\n$\\text{Precision} = \\frac{TP}{TP + FP} = \\frac{45}{45 + 5} = 90.0\\%$.\n$\\text{Recall} = \\frac{TP}{TP + FN} = \\frac{45}{45 + 15} = 75.0\\%$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Num conjunto de 10 registos de candidatos a crédito (`Aprovado` vs. `Recusado`), avaliam-se duas divisões candidatas na raiz de uma Árvore de Decisão:\n\n| Divisão Candidata | Ramo Esquerdo | Ramo Direito |\n|---|---|---|\n| **Atributo 1** | $4$ `Aprovado`, $0$ `Recusado` | $2$ `Aprovado`, $4$ `Recusado` |\n| **Atributo 2** | $3$ `Aprovado`, $2$ `Recusado` | $3$ `Aprovado`, $2$ `Recusado` |",
+        "en": "In a dataset of 10 credit applicants (`Approved` vs `Rejected`), two candidate root splits are evaluated for a Decision Tree:\n\n| Candidate Split | Left Branch | Right Branch |\n|---|---|---|\n| **Feature 1** | $4$ `Approved`, $0$ `Rejected` | $2$ `Approved`, $4$ `Rejected` |\n| **Feature 2** | $3$ `Approved`, $2$ `Rejected` | $3$ `Approved`, $2$ `Rejected` |"
+      },
+      "question": {
+        "pt": "Calculando a Impureza Total de Gini ponderada ($TG = \\sum \\frac{n_i}{N} G_i$, onde $G = 1 - \\sum p_c^2$), qual é o valor de $TG$ da melhor divisão?",
+        "en": "Computing the weighted Total Gini Impurity ($TG = \\sum \\frac{n_i}{N} G_i$, where $G = 1 - \\sum p_c^2$), what is the $TG$ value of the better split?"
+      },
+      "options": {
+        "pt": [
+          "**Atributo 1**, com Impureza Total de Gini $TG = 0{,}444$",
+          "**Atributo 1**, com Impureza Total de Gini $TG = 0{,}267$",
+          "**Atributo 2**, com Impureza Total de Gini $TG = 0{,}480$",
+          "**Atributo 2**, com Impureza Total de Gini $TG = 0{,}240$"
+        ],
+        "en": [
+          "**Feature 1**, with Total Gini Impurity $TG = 0.444$",
+          "**Feature 1**, with Total Gini Impurity $TG = 0.267$",
+          "**Feature 2**, with Total Gini Impurity $TG = 0.480$",
+          "**Feature 2**, with Total Gini Impurity $TG = 0.240$"
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "**Atributo 1:**\n- Ramo esquerdo ($n=4$, puro): $G_L = 1 - 1^2 - 0^2 = 0$.\n- Ramo direito ($n=6$): $G_R = 1 - (2/6)^2 - (4/6)^2 = 1 - 1/9 - 4/9 = 4/9 \\approx 0{,}444$.\n- $TG_1 = \\frac{4}{10}(0) + \\frac{6}{10}(\\frac{4}{9}) = \\frac{24}{90} \\approx 0{,}267$.\n\n**Atributo 2:** ambas as folhas têm $(3/5, 2/5)$, logo $G_L = G_R = 1 - 0{,}36 - 0{,}16 = 0{,}480$ e $TG_2 = 0{,}480$. Assim, o **Atributo 1** vence por obter menor impureza.",
+        "en": "**Feature 1:**\n- Left branch ($n=4$, pure): $G_L = 0$.\n- Right branch ($n=6$): $G_R = 1 - (2/6)^2 - (4/6)^2 = 4/9 \\approx 0.444$.\n- $TG_1 = \\frac{4}{10}(0) + \\frac{6}{10}(\\frac{4}{9}) \\approx 0.267$.\n\n**Feature 2:** both leaves have $(3/5, 2/5)$, giving $TG_2 = 0.480$. Therefore, **Feature 1** achieves the lowest impurity."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe as curvas **ROC** (*Receiver Operating Characteristic*) de três classificadores binários avaliados sobre o mesmo conjunto de teste:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"0.0\", \"0.2\", \"0.4\", \"0.6\", \"0.8\", \"1.0\"],\n    \"datasets\": [\n      {\"label\": \"Modelo A (AUC = 0.91)\", \"data\": [0.0, 0.78, 0.90, 0.96, 0.99, 1.0], \"borderColor\": \"#10b981\", \"tension\": 0.3, \"fill\": false},\n      {\"label\": \"Modelo B (AUC = 0.50)\", \"data\": [0.0, 0.20, 0.40, 0.60, 0.80, 1.0], \"borderColor\": \"#94a3b8\", \"borderDash\": [5, 5], \"tension\": 0.0, \"fill\": false},\n      {\"label\": \"Modelo C (AUC = 0.68)\", \"data\": [0.0, 0.38, 0.58, 0.74, 0.88, 1.0], \"borderColor\": \"#a855f7\", \"tension\": 0.3, \"fill\": false}\n    ]\n  },\n  \"options\": {\n    \"responsive\": true,\n    \"maintainAspectRatio\": false,\n    \"animation\": false,\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"False Positive Rate (FPR = 1 - Specificity)\"}},\n      \"y\": {\"min\": 0, \"max\": 1, \"title\": {\"display\": true, \"text\": \"True Positive Rate (TPR = Recall)\"}}\n    }\n  }\n}\n```",
+        "en": "Inspect the **ROC** (*Receiver Operating Characteristic*) curves of three binary classifiers evaluated on the same test set:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"0.0\", \"0.2\", \"0.4\", \"0.6\", \"0.8\", \"1.0\"],\n    \"datasets\": [\n      {\"label\": \"Model A (AUC = 0.91)\", \"data\": [0.0, 0.78, 0.90, 0.96, 0.99, 1.0], \"borderColor\": \"#10b981\", \"tension\": 0.3, \"fill\": false},\n      {\"label\": \"Model B (AUC = 0.50)\", \"data\": [0.0, 0.20, 0.40, 0.60, 0.80, 1.0], \"borderColor\": \"#94a3b8\", \"borderDash\": [5, 5], \"tension\": 0.0, \"fill\": false},\n      {\"label\": \"Model C (AUC = 0.68)\", \"data\": [0.0, 0.38, 0.58, 0.74, 0.88, 1.0], \"borderColor\": \"#a855f7\", \"tension\": 0.3, \"fill\": false}\n    ]\n  },\n  \"options\": {\n    \"responsive\": true,\n    \"maintainAspectRatio\": false,\n    \"animation\": false,\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"False Positive Rate (FPR = 1 - Specificity)\"}},\n      \"y\": {\"min\": 0, \"max\": 1, \"title\": {\"display\": true, \"text\": \"True Positive Rate (TPR = Recall)\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Qual interpretação traduz rigorosamente o significado das curvas ROC e da métrica **AUC** apresentadas?",
+        "en": "Which interpretation accurately reflects the ROC curves and **AUC** metric shown?"
+      },
+      "options": {
+        "pt": [
+          "O **Modelo B** garante o melhor equilíbrio porque mantém a taxa de verdadeiros positivos estritamente proporcional à taxa de falsos positivos.",
+          "Um **AUC** elevado implica necessariamente que a *Accuracy* é igual a $0{,}91$ independentemente da prevalência das classes e do limiar escolhido.",
+          "O **Modelo A** domina o compromisso TPR/FPR em todos os limiares de decisão, enquanto o **Modelo B** equivale a uma escolha aleatória sem poder discriminativo.",
+          "A curva ROC traça *Precision* no eixo vertical contra *Recall* no eixo horizontal para um único limiar fixo de probabilidade igual a $0{,}5$."
+        ],
+        "en": [
+          "**Model B** achieves the best balance because it keeps True Positive Rate strictly proportional to False Positive Rate.",
+          "A high **AUC** necessarily implies that Accuracy equals $0.91$ regardless of class prevalence or chosen threshold.",
+          "**Model A** dominates the TPR/FPR trade-off across decision thresholds, whereas **Model B** corresponds to random guessing with zero discriminative power.",
+          "The ROC curve plots Precision on the vertical axis against Recall on the horizontal axis at a single fixed threshold of $0.5$."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A curva ROC traça $TPR$ (*Recall*) vs. $FPR$ ($1 - \\text{Specificity}$) ao longo de **todos os limiares de decisão** possíveis. Quanto mais próxima do canto superior esquerdo ($TPR=1, FPR=0$), maior o **AUC** e melhor a capacidade de ordenação entre positivos e negativos; a diagonal ($\\text{AUC}=0{,}5$) representa desempenho aleatório.",
+        "en": "An ROC curve plots $TPR$ (Recall) vs $FPR$ ($1 - \\text{Specificity}$) across **all decision thresholds**. Curves closer to the top-left corner ($TPR=1, FPR=0$) achieve higher **AUC** (better ranking of positives above negatives); the diagonal ($\\text{AUC}=0.5$) represents random guessing."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente à exploração e preparação de dados, **assinale todas as afirmações corretas** (múltipla seleção):",
+        "en": "Regarding data exploration and preparation, **select all correct statements** (multi-select):"
+      },
+      "options": {
+        "pt": [
+          "A seleção de *features* remove atributos redundantes ou irrelevantes, ajudando a reduzir o *overfitting*, a complexidade do modelo e o tempo de treino.",
+          "O *One-Hot Encoding* cria colunas binárias para categorias nominais sem impor nenhuma relação artificial de ordem numérica entre elas.",
+          "Aplicar *Binning* sobre um atributo contínuo aumenta a informação estatística disponível no conjunto de dados, eliminando qualquer perda de detalhe.",
+          "A padronização *Z-score* é particularmente indicada para dados aproximadamente gaussianos ou quando existem *outliers*, centrando a distribuição em média $0$ e desvio padrão $1$."
+        ],
+        "en": [
+          "Feature selection removes redundant or irrelevant attributes, helping to reduce overfitting, model complexity, and training time.",
+          "One-Hot Encoding creates binary indicator columns for nominal categories without imposing artificial numeric ordering between them.",
+          "Applying Binning to a continuous attribute increases the statistical information in the dataset, eliminating any loss of detail.",
+          "Z-score standardisation is well suited for approximately Gaussian data or in the presence of outliers, centring features at mean $0$ and standard deviation $1$."
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        3
+      ],
+      "explanation": {
+        "pt": "**Corretas:** as afirmações sobre **Feature Selection**, **One-Hot Encoding** e **Padronização Z-score**.\n**Incorreta:** o **Binning** *discretiza* valores contínuos em intervalos e reduz a granularidade (perde informação fina, nunca a aumenta).",
+        "en": "**Correct:** the statements on **Feature Selection**, **One-Hot Encoding**, and **Z-score Standardisation**.\n**Incorrect:** **Binning** discretises continuous values into intervals and reduces granularity (losing fine detail rather than adding information)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente aos tipos de variáveis e à natureza de atributos categóricos em Ciência dos Dados, **assinale todas as afirmações corretas** (múltipla seleção):",
+        "en": "Regarding variable types and the nature of categorical attributes in Data Science, **select all correct statements** (multi-select):"
+      },
+      "options": {
+        "pt": [
+          "Uma variável categórica nominal (ex.: `Cidade` ou `Cor`) não possui ordem natural nem pode ser tratada diretamente como quantidade aritmética.",
+          "Atributos ordinais (ex.: `Escolaridade`: Básico < Secundário < Superior) possuem relação de ordenação entre categorias, embora a distância numérica entre níveis não seja necessariamente uniforme.",
+          "Uma variável categórica nunca pode ser utilizada como variável dependente (*target*) num problema de Aprendizagem Supervisionada.",
+          "Mesmo quando categorias nominais são codificadas como inteiros (`0, 1, 2`), algoritmos lineares ou baseados em distância não devem assumir que a categoria `2` vale o dobro da categoria `1`."
+        ],
+        "en": [
+          "A nominal categorical variable (e.g., `City` or `Colour`) has no natural order and cannot be used directly as a numeric quantity.",
+          "Ordinal attributes (e.g., `Education`: Primary < Secondary < Tertiary) exhibit ordering across categories, though intervals between levels need not be uniform.",
+          "A categorical variable can never serve as the dependent target variable in a Supervised Learning problem.",
+          "Even when nominal categories are integer-encoded (`0, 1, 2`), linear or distance-based models must not treat category `2` as twice category `1`."
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        3
+      ],
+      "explanation": {
+        "pt": "**Corretas:** propriedades das variáveis nominais, ordinais e cuidado com *Label Encoding* em nominais.\n**Incorreta:** variáveis categóricas podem perfeitamente ser a variável-alvo ($y$) — é exatamente o que define problemas de **Classificação**!",
+        "en": "**Correct:** properties of nominal and ordinal variables, and pitfalls of Label Encoding nominal features.\n**Incorrect:** categorical variables frequently serve as the target variable ($y$)—that is the very definition of **Classification**!"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente às métricas de avaliação para problemas de **Regressão**, **assinale todas as afirmações corretas** (múltipla seleção):",
+        "en": "Regarding evaluation metrics for **Regression** tasks, **select all correct statements** (multi-select):"
+      },
+      "options": {
+        "pt": [
+          "O **MSE** e o **RMSE** elevam os erros ao quadrado, penalizando erros grandes (*outliers*) de forma muito mais severa do que o **MAE**.",
+          "O **RMSE** tem a vantagem de regressar às mesmas unidades físicas da variável-alvo $y$, facilitando a interpretação prática face ao MSE.",
+          "O coeficiente de determinação **$R^2$** assume obrigatoriamente valores positivos no intervalo $[0, 1]$ em qualquer conjunto de teste.",
+          "O **MAE** (*Mean Absolute Error*) mede a média das magnitudes absolutas dos erros, atribuindo peso linear proporcional a cada desvio."
+        ],
+        "en": [
+          "**MSE** and **RMSE** square errors, penalising large residuals (outliers) much more heavily than **MAE**.",
+          "**RMSE** restores the same physical units as the target variable $y$, making it easier to interpret in practice than MSE.",
+          "The coefficient of determination **$R^2$** must always take positive values in $[0, 1]$ on any test set.",
+          "**MAE** (*Mean Absolute Error*) averages absolute error magnitudes, weighting each deviation linearly."
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        3
+      ],
+      "explanation": {
+        "pt": "**Corretas:** penalização quadrática de MSE/RMSE, unidades de RMSE e linearidade do MAE.\n**Incorreta:** num conjunto de teste, **$R^2 = 1 - \\frac{SS_{\\text{res}}}{SS_{\\text{tot}}}$ pode ser negativo** sempre que o modelo prevê pior do que prever constantemente a média $\\bar{y}$ ($SS_{\\text{res}} > SS_{\\text{tot}}$).",
+        "en": "**Correct:** quadratic penalty of MSE/RMSE, RMSE units, and linear weighting of MAE.\n**Incorrect:** on test data, **$R^2$ can become negative** whenever model predictions are worse than simply predicting the sample mean $\\bar{y}$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente ao compromisso **Bias-Variance** e à validação de modelos, **assinale todas as afirmações corretas** (múltipla seleção):",
+        "en": "Regarding the **Bias-Variance** trade-off and model validation, **select all correct statements** (multi-select):"
+      },
+      "options": {
+        "pt": [
+          "**High Bias** está associado a modelos demasiado simples (*Underfitting*), produzindo erro elevado tanto no treino como na validação.",
+          "**High Variance** ocorre quando um modelo excessivamente complexo memoriza particularidades/ruído do conjunto de treino (*Overfitting*), exibindo grande discrepância entre erro de treino baixo e erro de validação alto.",
+          "O **Hold-out** (uma única partição aleatória treino/teste) pode gerar estimativas com variância elevada em conjuntos pequenos, desperdiçando os dados de teste durante o treino.",
+          "Ajustar um normalizador `Min-Max` ou imputador no conjunto completo antes da divisão *K-Fold* evita completamente qualquer forma de *Data Leakage*."
+        ],
+        "en": [
+          "**High Bias** is associated with overly simplistic models (Underfitting), causing high error on both training and validation sets.",
+          "**High Variance** occurs when an overly complex model memorises training noise (Overfitting), showing a large gap between low training error and high validation error.",
+          "**Hold-out** validation (a single random split) can suffer from high estimate variance on small datasets and withholds test data from training.",
+          "Fitting a `Min-Max` scaler or imputer on the full dataset before K-Fold splitting completely prevents Data Leakage."
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        2
+      ],
+      "explanation": {
+        "pt": "**Corretas:** definições de *High Bias* (*Underfitting*), *High Variance* (*Overfitting*) e limitação do *Hold-out*.\n**Incorreta:** ajustar o normalizador no conjunto completo **provoca** *Data Leakage*, pois o mínimo/máximo dos *folds* de validação influencia a escala usada no treino.",
+        "en": "**Correct:** definitions of High Bias (Underfitting), High Variance (Overfitting), and Hold-out limitations.\n**Incorrect:** fitting a scaler on the full dataset **causes** Data Leakage because validation fold statistics leak into training."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente às **Árvores de Decisão**, **assinale todas as afirmações corretas** (múltipla seleção):",
+        "en": "Regarding **Decision Trees**, **select all correct statements** (multi-select):"
+      },
+      "options": {
+        "pt": [
+          "Para dividir atributos numéricos contínuos, ordenam-se os valores e testam-se limiares candidatos dados pelos pontos médios entre valores adjacentes.",
+          "Em *Regression Trees*, cada divisão escolhe o atributo e ponto de corte que minimizam a Soma dos Erros Quadráticos (*SSE*), e as folhas preveem a média dos valores de treino nessa região.",
+          "O **Pre-pruning** (*early stopping*) limita o crescimento da árvore antes da conclusão (ex.: via `max_depth` ou `min_samples_leaf`), enquanto o **Post-pruning** (*Cost-Complexity Pruning*) poda a árvore completa penalizando o número de folhas $|T|$ via $R_\\alpha(T) = R(T) + \\alpha |T|$.",
+          "As Árvores de Decisão exigem obrigatoriamente que todos os atributos numéricos sejam normalizados via *Z-score* antes do treino para que os testes de limiar funcionem."
+        ],
+        "en": [
+          "To split continuous numerical attributes, values are sorted and candidate thresholds are tested at midpoints between adjacent values.",
+          "In Regression Trees, splits minimise the Sum of Squared Errors (SSE), and leaf nodes predict the average target value of training samples falling in that leaf.",
+          "**Pre-pruning** (early stopping) constrains growth during construction (e.g., `max_depth`, `min_samples_leaf`), whereas **Post-pruning** (Cost-Complexity Pruning) trims a full tree by penalising leaf count $|T|$ via $R_\\alpha(T) = R(T) + \\alpha |T|$.",
+          "Decision Trees strictly require all numerical attributes to be Z-score standardised prior to training for threshold splits to work."
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        2
+      ],
+      "explanation": {
+        "pt": "**Corretas:** tratamento de atributos contínuos, critério SSE + média nas folhas em regressão, e distinção entre *Pre-pruning* e *Post-pruning*.\n**Incorreta:** Árvores de Decisão baseiam-se em cortes monotónicos por atributo individual e **são invariantes a escalamento monotónico** (não exigem normalização).",
+        "en": "**Correct:** midpoint splitting for continuous attributes, SSE + leaf averages in Regression Trees, and Pre- vs Post-pruning.\n**Incorrect:** Decision Trees split individual features via order-preserving thresholds and are **invariant to monotonic feature scaling**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente a **Ensemble Learning**, **assinale todas as afirmações corretas** (múltipla seleção):",
+        "en": "Regarding **Ensemble Learning**, **select all correct statements** (multi-select):"
+      },
+      "options": {
+        "pt": [
+          "No **Max Voting** (*Hard Voting*), cada modelo do conjunto vota numa classe e a classe com maior número de votos é escolhida como previsão final.",
+          "No **Bagging**, cerca de um terço das instâncias ($\\approx 36{,}8\\%$) fica naturalmente de fora de cada amostra *bootstrap*, permitindo estimar o erro **Out-of-Bag (OOB)** sem um conjunto de validação separado.",
+          "O **Gradient Boosting** utiliza a descida do gradiente no espaço das funções para ajustar novos estimadores sequenciais aos pseudo-resíduos (erros) do conjunto acumulado.",
+          "O **Stacking** combina exclusivamente árvores de decisão idênticas usando média simples, sem necessidade de treinar qualquer meta-modelo."
+        ],
+        "en": [
+          "In **Max Voting** (Hard Voting), each base model casts a class vote and the class with the most votes becomes the final prediction.",
+          "In **Bagging**, roughly one-third of samples ($\\approx 36.8\\%$) are naturally omitted from each bootstrap draw, enabling **Out-of-Bag (OOB)** error estimation without a separate validation split.",
+          "**Gradient Boosting** applies gradient descent in function space to fit sequential estimators onto the pseudo-residuals of the accumulated ensemble.",
+          "**Stacking** combines exclusively identical decision trees via simple averaging without training any meta-learner."
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        2
+      ],
+      "explanation": {
+        "pt": "**Corretas:** *Max Voting*, *OOB* em *Bagging* ($\\lim_{N\\to\\infty}(1-1/N)^N = e^{-1} \\approx 36{,}8\\%$) e *Gradient Boosting*.\n**Incorreta:** o **Stacking** combina tipicamente **modelos base heterogéneos** usando um **meta-modelo** (*meta-learner*) treinado sobre as previsões geradas fora da amostra (*out-of-fold*).",
+        "en": "**Correct:** Max Voting, Bagging OOB estimation ($e^{-1} \\approx 36.8\\%$), and Gradient Boosting.\n**Incorrect:** **Stacking** combines **heterogeneous base models** via a trained **meta-learner** over out-of-fold base predictions."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Durante a análise exploratória de dados, pretende-se verificar: (1) se existe dependência estatística entre duas variáveis **categóricas** nominais, e (2) se existe associação linear entre duas variáveis **numéricas contínuas**. Que par de testes/ferramentas é mais adequado?",
+        "en": "During exploratory data analysis, an analyst wants to assess: (1) whether two nominal **categorical** variables are statistically dependent, and (2) whether two **continuous numerical** variables exhibit linear association. Which pair of tools is most appropriate?"
+      },
+      "options": {
+        "pt": [
+          "(1) Coeficiente de Correlação de Pearson e (2) Teste do Qui-quadrado ($\\chi^2$) sobre histogramas.",
+          "(1) Regressão Linear Simples e (2) *One-Hot Encoding* com distância de Manhattan.",
+          "(1) Intervalo Interquartil (IQR) isolado e (2) Função *Log-Loss* sobre rótulos nominais.",
+          "(1) Teste do Qui-quadrado ($\\chi^2$) sobre tabela de contingência e (2) Coeficiente de Correlação de Pearson."
+        ],
+        "en": [
+          "(1) Pearson Correlation Coefficient and (2) Chi-square ($\\chi^2$) test over histograms.",
+          "(1) Simple Linear Regression and (2) One-Hot Encoding with Manhattan distance.",
+          "(1) Isolated Interquartile Range (IQR) and (2) Log-Loss evaluated on nominal labels.",
+          "(1) Chi-square ($\\chi^2$) test on a contingency table and (2) Pearson Correlation Coefficient."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O **teste do Qui-quadrado ($\\chi^2$)** avalia independência entre variáveis categóricas (comparando frequências observadas e esperadas), enquanto a **correlação de Pearson** mede a força e o sentido da relação linear entre variáveis numéricas contínuas.",
+        "en": "The **Chi-square ($\\chi^2$) test** evaluates independence between categorical variables, whereas **Pearson's correlation coefficient** measures the strength and direction of linear association between continuous numerical variables."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere o resumo estatístico de uma variável de latência (em ms) representada num **Boxplot** construído com a regra de Tukey ($1{,}5 \\cdot \\text{IQR}$):\n\n| Estatística | Valor (ms) |\n|---|---|\n| Mínimo observado | $12$ |\n| $Q_1$ (1.º quartil) | $30$ |\n| Mediana ($Q_2$) | $42$ |\n| $Q_3$ (3.º quartil) | $50$ |\n| Máximo observado | $95$ |",
+        "en": "Consider the summary statistics of a latency variable (in ms) plotted as a **Boxplot** using Tukey's $1.5 \\cdot \\text{IQR}$ rule:\n\n| Statistic | Value (ms) |\n|---|---|\n| Observed minimum | $12$ |\n| $Q_1$ (1st quartile) | $30$ |\n| Median ($Q_2$) | $42$ |\n| $Q_3$ (3rd quartile) | $50$ |\n| Observed maximum | $95$ |"
+      },
+      "question": {
+        "pt": "Qual é o valor de $\\text{IQR}$, qual é o limite superior de Tukey e como é classificado o valor máximo observado ($95\\text{ ms}$) no *boxplot*?",
+        "en": "What is the $\\text{IQR}$, what is Tukey's upper fence, and how is the observed maximum ($95\\text{ ms}$) classified in the boxplot?"
+      },
+      "options": {
+        "pt": [
+          "$\\text{IQR} = 83\\text{ ms}$, cerca superior $= 174{,}5\\text{ ms}$, sendo $95\\text{ ms}$ o limite natural do bigode superior sem *outliers*.",
+          "$\\text{IQR} = 20\\text{ ms}$, cerca superior $= 80\\text{ ms}$, sendo $95\\text{ ms}$ representado como ***outlier*** acima do bigode superior.",
+          "$\\text{IQR} = 20\\text{ ms}$, cerca superior $= 72\\text{ ms}$, sendo $95\\text{ ms}$ incluído no interior da caixa principal.",
+          "$\\text{IQR} = 12\\text{ ms}$, cerca superior $= 68\\text{ ms}$, sendo a mediana igual à média aritmética de $42\\text{ ms}$."
+        ],
+        "en": [
+          "$\\text{IQR} = 83\\text{ ms}$, upper fence $= 174.5\\text{ ms}$, so $95\\text{ ms}$ sits inside the upper whisker with no outliers.",
+          "$\\text{IQR} = 20\\text{ ms}$, upper fence $= 80\\text{ ms}$, so $95\\text{ ms}$ is plotted as an **outlier** beyond the upper whisker.",
+          "$\\text{IQR} = 20\\text{ ms}$, upper fence $= 72\\text{ ms}$, with $95\\text{ ms}$ drawn inside the central box.",
+          "$\\text{IQR} = 12\\text{ ms}$, upper fence $= 68\\text{ ms}$, and the median guarantees an arithmetic mean of $42\\text{ ms}$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "$\\text{IQR} = Q_3 - Q_1 = 50 - 30 = 20\\text{ ms}$. A cerca superior de Tukey é $Q_3 + 1{,}5 \\cdot \\text{IQR} = 50 + 1{,}5(20) = 80\\text{ ms}$ (e a inferior é $30 - 30 = 0\\text{ ms}$, logo $12\\text{ ms}$ está dentro do bigode inferior). Como $95 > 80$, o ponto $95\\text{ ms}$ surge como ***outlier***.",
+        "en": "$\\text{IQR} = Q_3 - Q_1 = 50 - 30 = 20\\text{ ms}$. Tukey's upper fence is $Q_3 + 1.5 \\cdot \\text{IQR} = 50 + 30 = 80\\text{ ms}$ (lower fence is $0\\text{ ms}$, so $12\\text{ ms}$ lies inside the lower whisker). Since $95 > 80$, $95\\text{ ms}$ is flagged as an **outlier**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente ao dilema de tratamento de *Outliers* (**Drop vs. Cap**), qual é a consequência direta de optar por **limitar (*Capping*)** os valores extremos aos limites aceitáveis em vez de eliminar os registos (*Dropping*)?",
+        "en": "Regarding the **Drop vs. Cap** outlier treatment dilemma, what is the direct consequence of choosing to **cap** extreme values at acceptable bounds instead of dropping the records?"
+      },
+      "options": {
+        "pt": [
+          "Elimina definitivamente qualquer distorção na variância e garante que todos os modelos lineares se tornam invariantes à escala.",
+          "Reduz o tamanho da amostra na proporção exata dos *outliers* detetados, prevenindo o risco de sub-representação de casos raros.",
+          "Preserva o número total de observações do conjunto de dados, mas altera a forma real da distribuição ao concentrar extremos na fronteira.",
+          "Converte automaticamente atributos contínuos em variáveis nominais disjuntas compatíveis com testes do Qui-quadrado."
+        ],
+        "en": [
+          "It completely eliminates any variance distortion and ensures all linear models become scale-invariant.",
+          "It shrinks the sample size in exact proportion to detected outliers, preventing under-representation of rare events.",
+          "It preserves the total sample size of the dataset, but alters the true data distribution by piling extreme values onto the boundary.",
+          "It automatically converts continuous attributes into disjoint nominal categories suitable for Chi-square tests."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O dilema **Drop vs. Cap** resume-se a este compromisso: remover (*drop*) reduz o tamanho da amostra (arriscando perder dados valiosos), enquanto limitar (*cap*) conserva o número de linhas, mas empilha valores na fronteira e distorce a forma original da distribuição.",
+        "en": "The **Drop vs Cap** dilemma is this exact trade-off: dropping shrinks the dataset, whereas capping keeps all rows at the cost of piling observations at the cap boundary and distorting the distribution."
+      }
+    }
+  ]
+}

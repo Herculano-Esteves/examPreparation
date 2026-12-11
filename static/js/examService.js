@@ -173,14 +173,16 @@ export class ExamService {
     }
 
     /**
-     * Fetches exams for a subject index file and merges with local user exams.
+     * Fetches exams for a subject index file and merges with optional extra index paths
+     * (e.g. gitignored local real exams) and localStorage user exams.
      * If indexPath is null/absent or subject is local, remote fetch is skipped.
      * @param {string|null} indexPath
      * @param {string} currentCadeiraId
      * @param {object[]} localExams
+     * @param {string[]} [extraIndexPaths=[]]
      * @returns {Promise<object[]>}
      */
-    static async fetchExamsForSubject(indexPath, currentCadeiraId, localExams = []) {
+    static async fetchExamsForSubject(indexPath, currentCadeiraId, localExams = [], extraIndexPaths = []) {
         let serverExams = [];
         if (indexPath && indexPath !== 'local') {
             const response = await fetch(indexPath, { cache: 'no-cache' });
@@ -188,6 +190,23 @@ export class ExamService {
                 throw new Error('Não foi possível carregar os exames desta cadeira.');
             }
             serverExams = await response.json();
+        }
+
+        if (Array.isArray(extraIndexPaths) && extraIndexPaths.length > 0) {
+            for (const extraPath of extraIndexPaths) {
+                if (!extraPath) continue;
+                try {
+                    const extraResp = await fetch(extraPath, { cache: 'no-cache' });
+                    if (extraResp.ok) {
+                        const extraExams = await extraResp.json();
+                        if (Array.isArray(extraExams)) {
+                            serverExams = [...serverExams, ...extraExams];
+                        }
+                    }
+                } catch (_) {
+                    // Optional local-only real tests index
+                }
+            }
         }
 
         const matchingLocal = (localExams || []).filter(e => e.cadeira_id === currentCadeiraId);

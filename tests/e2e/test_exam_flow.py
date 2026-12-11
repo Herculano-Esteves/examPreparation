@@ -297,3 +297,61 @@ def test_render_mermaid_diagram_and_chart_offline(page: Page, base_url: str):
     assert box is not None and box["width"] > 100 and box["height"] > 100
 
     assert external_requests == [], f"Unexpected external network calls: {external_requests}"
+
+
+def test_render_markdown_tables_and_multiline_headers(page: Page, base_url: str):
+    """
+    Verifies that Markdown tables in question headers and explanations render as
+    semantic HTML tables (instead of flat pipe-separated text), preserve multiline
+    headers, escape HTML safely, and leave fenced code blocks untouched.
+    """
+    page.goto(base_url)
+
+    daa_card = page.locator("#cadeiras-grid .exam-list-row:has-text('DAA')")
+    expect(daa_card).to_be_visible(timeout=5000)
+    daa_card.click()
+
+    exam4 = page.locator("#exams-grid .exam-list-row:has-text('Exame 4 —')").first
+    expect(exam4).to_be_visible(timeout=5000)
+    exam4.click()
+    expect(page.locator("#screen-exam")).to_be_visible()
+
+    # Jump to Q10 (index 9): contains intro text + Markdown table with inline code and KaTeX
+    page.evaluate("""async () => {
+        const { renderQuestion } = await import('./static/js/question.js');
+        const { State } = await import('./static/js/state.js');
+        State.question.index = 9;
+        renderQuestion();
+    }""")
+
+    table = page.locator("#question-cabecalho table.md-table")
+    expect(table).to_be_visible(timeout=5000)
+    expect(table.locator("thead th")).to_have_count(3)
+    expect(table.locator("tbody tr")).to_have_count(5)
+    expect(table.locator("thead th").nth(0)).to_have_text("Paciente")
+    expect(table.locator("thead th").nth(1)).to_have_text("Weight")
+    expect(table.locator("tbody tr").first.locator("td").nth(0)).to_have_text("A")
+    expect(table.locator("tbody tr").first.locator("td").nth(1).locator(".katex")).to_be_visible()
+    assert "|---|" not in page.locator("#question-cabecalho").inner_text()
+
+    # Verify parseMarkdown edge cases: alignments, inline formatting, XSS escaping, and code fences
+    edge_results = page.evaluate("""async () => {
+        const { parseMarkdown } = await import('./static/js/renderer.js');
+        return {
+            aligned: parseMarkdown('| Col1 | Col2 | Col3 |\\n| :--- | :---: | ---: |\\n| **A** | `x | y` | <script>alert(1)</script> |'),
+            fenced: parseMarkdown('```text\\n| A | B |\\n|---|---|\\n| 1 | 2 |\\n```'),
+            multiline: parseMarkdown('Linha 1\\nLinha 2')
+        };
+    }""")
+
+    assert '<table class="md-table">' in edge_results["aligned"]
+    assert 'text-align: center;' in edge_results["aligned"]
+    assert 'text-align: right;' in edge_results["aligned"]
+    assert '<strong>A</strong>' in edge_results["aligned"]
+    assert '<code class="inline-code">x | y</code>' in edge_results["aligned"]
+    assert '&lt;script&gt;alert(1)&lt;/script&gt;' in edge_results["aligned"]
+    assert '<script>' not in edge_results["aligned"]
+
+    assert '<table class="md-table">' not in edge_results["fenced"]
+    assert '<pre class="code-block lang-text">' in edge_results["fenced"]
+    assert 'Linha 1<br>Linha 2' == edge_results["multiline"]

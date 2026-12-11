@@ -24,6 +24,50 @@ function scheduleRenderCadeirasMenu() {
 }
 
 /**
+ * Checks whether the app is running in a local development environment where
+ * gitignored real-exam overrides (testes_reais/) may exist.
+ * @returns {boolean}
+ */
+function isLocalDevHost() {
+    if (typeof window === 'undefined' || !window.location) return false;
+    const host = window.location.hostname;
+    return host === '127.0.0.1' || host === 'localhost' || host === '';
+}
+
+/**
+ * Merges optional local-only real exam catalogs (testes_reais/cadeiras.json)
+ * into the primary cadeiras list without polluting tracked manifests.
+ * @param {object[]} baseCadeiras
+ * @param {object[]} realCadeiras
+ * @returns {object[]}
+ */
+function mergeRealTestCadeiras(baseCadeiras, realCadeiras) {
+    if (!Array.isArray(realCadeiras) || realCadeiras.length === 0) {
+        return baseCadeiras;
+    }
+
+    const merged = baseCadeiras.map(c => ({ ...c }));
+    const byId = new Map(merged.map(c => [c.id, c]));
+
+    for (const rc of realCadeiras) {
+        const existing = byId.get(rc.id);
+        if (existing) {
+            const extras = Array.isArray(existing.extra_index_paths) ? [...existing.extra_index_paths] : [];
+            if (rc.index_path && !extras.includes(rc.index_path)) {
+                extras.push(rc.index_path);
+            }
+            existing.extra_index_paths = extras;
+            existing.exames_count = (existing.exames_count || 0) + (rc.exames_count || 0);
+        } else {
+            const added = { ...rc };
+            merged.push(added);
+            byId.set(added.id, added);
+        }
+    }
+    return merged;
+}
+
+/**
  * Fetch the static cadeiras list from the server and render the menu.
  * Displays a retry button on failure.
  */
@@ -31,7 +75,21 @@ export async function fetchCadeiras() {
     await safeAsync(async () => {
         const response = await fetch('exames/cadeiras.json', { cache: 'no-cache' });
         if (!response.ok) throw new Error('Não foi possível carregar as cadeiras.');
-        State.cadeiras = await response.json();
+        let cadeiras = await response.json();
+
+        if (isLocalDevHost()) {
+            try {
+                const realResp = await fetch('testes_reais/cadeiras.json', { cache: 'no-cache' });
+                if (realResp.ok) {
+                    const realCadeiras = await realResp.json();
+                    cadeiras = mergeRealTestCadeiras(cadeiras, realCadeiras);
+                }
+            } catch (_) {
+                // Optional local-only catalog; ignore if absent
+            }
+        }
+
+        State.cadeiras = cadeiras;
         renderCadeirasMenu();
     }, {
         context: 'cadeiras',

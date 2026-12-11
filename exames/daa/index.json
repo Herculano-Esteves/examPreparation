@@ -250,5 +250,61 @@
     },
     "path": "exames/daa/9_Reinforcement_Learning_QLearning_SARSA.json",
     "createdAt": "2026-12-05"
+  },
+  {
+    "id": "10_Exame_Modelo_1_Teoria_Parte1",
+    "title": {
+      "pt": "Exame Modelo 1 (Teoria) — Fundamentos, Dados, Métricas, Regressão, Árvores e Ensembles",
+      "en": "Mock Exam 1 (Theory) — Foundations, Data Preparation, Metrics, Regression, Trees, and Ensembles"
+    },
+    "description": {
+      "pt": "Exame modelo integral no formato de prova escrita teórica (sem código), com questões de preenchimento de lacunas, desenvolvimento estruturado, verdadeiro/falso com justificação e escolha múltipla (simples e múltipla seleção). Cobre paradigmas de ML, metodologias CRISP-DM e SEMMA, preparação de dados, boxplots, métricas, validação, fine-tuning de hiperparâmetros, regressão/otimização, árvores de decisão e ensembles.",
+      "en": "Comprehensive theoretical mock exam (no code) mirroring written exam formats: fill-in-the-blanks, structured essay prompts, true/false with justification, and single/multi-select multiple choice. Covers ML paradigms, CRISP-DM and SEMMA methodologies, data preparation, boxplots, metrics, validation, hyperparameter fine-tuning, regression/optimisation, decision trees, and ensembles."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 37,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "written": 14,
+      "boolean": 11,
+      "multiple_choice": 12
+    },
+    "path": "exames/daa/10_Exame_Modelo_1_Teoria_Parte1.json",
+    "createdAt": "2026-12-09"
+  },
+  {
+    "id": "11_Exame_Modelo_2_Teoria_Parte2",
+    "title": {
+      "pt": "Exame Modelo 2 (Teoria) — Redes Neuronais, SVMs, Não-Supervisionada e Reinforcement Learning",
+      "en": "Mock Exam 2 (Theory) — Neural Networks, SVMs, Unsupervised Learning, and Reinforcement Learning"
+    },
+    "description": {
+      "pt": "Exame modelo integral no formato de prova escrita teórica (sem código), complementando o Exame Modelo 1 para cobrir 100% da matéria restante: Redes Neuronais Artificiais (Perceptron, XOR, ativações, Backpropagation, curvas de treino, Tensores/PFNs), Support Vector Machines e SVR (margem, Kernel Trick, C/Gamma, OvO/OvR), Aprendizagem Não-Supervisionada (PCA, Manifold Learning, Autoencoders, Anomalias e Clustering completo), Reinforcement Learning (MDP, Q-Learning vs SARSA, Deep Q-Learning) e síntese de seleção de modelos.",
+      "en": "Comprehensive theoretical mock exam (no code) complementing Mock Exam 1 to cover 100% of remaining syllabus topics: Artificial Neural Networks (Perceptron, XOR, activations, Backpropagation, learning curves, Tensors/PFNs), Support Vector Machines and SVR (margins, Kernel Trick, C/Gamma, OvO/OvR), Unsupervised Learning (PCA, Manifold Learning, Autoencoders, Anomaly Detection, and all Clustering families), Reinforcement Learning (MDP, Q-Learning vs SARSA, Deep Q-Learning), and cross-topic model selection synthesis."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 36,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "written": 14,
+      "boolean": 10,
+      "multiple_choice": 12
+    },
+    "path": "exames/daa/11_Exame_Modelo_2_Teoria_Parte2.json",
+    "createdAt": "2026-12-09"
   }
 ]

@@ -94,7 +94,10 @@ export async function fetchExams(indexPath) {
     await safeAsync(async () => {
         loadLocalData(State);
         const currentCadeiraId = State.activeCadeira ? State.activeCadeira.id : null;
-        State.exams = await ExamService.fetchExamsForSubject(indexPath, currentCadeiraId, State.localExames);
+        const extraIndexPaths = State.activeCadeira && Array.isArray(State.activeCadeira.extra_index_paths)
+            ? State.activeCadeira.extra_index_paths
+            : [];
+        State.exams = await ExamService.fetchExamsForSubject(indexPath, currentCadeiraId, State.localExames, extraIndexPaths);
 
         const maxQ = Math.max(1, ...State.exams.map(e => ExamService.getQuestionsCount(e)));
         State.examSearch = '';

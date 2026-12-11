@@ -90,7 +90,7 @@ export function renderQuestion() {
     // --- Header / Cabecalho (optional scenario block) ---
     const headerText = getLocalizedText(q.header || q.cabecalho);
     if (headerText) {
-        elements.questionCabecalho.innerHTML = renderMarkdown(headerText, true);
+        elements.questionCabecalho.innerHTML = renderMarkdown(headerText);
         elements.questionCabecalho.classList.remove('hidden');
     } else {
         elements.questionCabecalho.innerHTML = '';

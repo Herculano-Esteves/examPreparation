@@ -346,6 +346,63 @@
     overflow-x: auto;
 }
 
+/* Markdown Tables (Rendered in Question Headers & Explanations) */
+.md-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin: 0.75rem 0;
+    border: 1px solid var(--card-border);
+    border-radius: var(--border-radius-sm);
+    background: rgba(0, 0, 0, 0.32);
+}
+
+.md-table-wrapper:first-child {
+    margin-top: 0;
+}
+
+.md-table-wrapper:last-child {
+    margin-bottom: 0;
+}
+
+.md-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    text-align: left;
+}
+
+.md-table th,
+.md-table td {
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid var(--divider-subtle);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    vertical-align: top;
+}
+
+.md-table th:last-child,
+.md-table td:last-child {
+    border-right: none;
+}
+
+.md-table thead th {
+    background: var(--primary-bg-subtle);
+    color: var(--text-primary);
+    font-weight: 700;
+    border-bottom: 1px solid var(--primary-border);
+    white-space: nowrap;
+}
+
+.md-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.md-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
 /* Inline Split Copy Button Group (===|===) */
 .btn-copy-group {
     display: inline-flex;

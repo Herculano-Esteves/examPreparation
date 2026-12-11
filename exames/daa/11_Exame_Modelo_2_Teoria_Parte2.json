@@ -1,0 +1,709 @@
+{
+  "title": {
+    "pt": "Exame Modelo 2 (Teoria) — Redes Neuronais, SVMs, Não-Supervisionada e Reinforcement Learning",
+    "en": "Mock Exam 2 (Theory) — Neural Networks, SVMs, Unsupervised Learning, and Reinforcement Learning"
+  },
+  "description": {
+    "pt": "Exame modelo integral no formato de prova escrita teórica (sem código), complementando o Exame Modelo 1 para cobrir 100% da matéria restante: Redes Neuronais Artificiais (Perceptron, XOR, ativações, Backpropagation, curvas de treino, Tensores/PFNs), Support Vector Machines e SVR (margem, Kernel Trick, C/Gamma, OvO/OvR), Aprendizagem Não-Supervisionada (PCA, Manifold Learning, Autoencoders, Anomalias e Clustering completo), Reinforcement Learning (MDP, Q-Learning vs SARSA, Deep Q-Learning) e síntese de seleção de modelos.",
+    "en": "Comprehensive theoretical mock exam (no code) complementing Mock Exam 1 to cover 100% of remaining syllabus topics: Artificial Neural Networks (Perceptron, XOR, activations, Backpropagation, learning curves, Tensors/PFNs), Support Vector Machines and SVR (margins, Kernel Trick, C/Gamma, OvO/OvR), Unsupervised Learning (PCA, Manifold Learning, Autoencoders, Anomaly Detection, and all Clustering families), Reinforcement Learning (MDP, Q-Learning vs SARSA, Deep Q-Learning), and cross-topic model selection synthesis."
+  },
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "createdAt": "2026-12-09",
+  "questions": [
+    {
+      "type": "written",
+      "question": {
+        "pt": "Um único **Perceptron** calcula uma combinação linear das entradas acrescida de um termo de **(1)** _______ e aplica uma função de ativação, definindo apenas uma fronteira de decisão **(2)** _______. Por isso, para resolver problemas não linearmente separáveis como a porta lógica **XOR**, é indispensável adicionar pelo menos uma **(3)** _______ com funções de ativação não lineares.",
+        "en": "A single **Perceptron** computes a weighted linear combination of inputs plus a **(1)** _______ term and applies an activation function, defining only a **(2)** _______ decision boundary. Consequently, to solve non-linearly separable problems such as **XOR**, it is essential to include at least one **(3)** _______ equipped with non-linear activation functions."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *bias* (desvio / termo independente)\n- **(2)** linear (hiperplano / reta em 2D)\n- **(3)** camada escondida (*hidden layer*)",
+        "en": "**Correct completion:**\n- **(1)** bias\n- **(2)** linear (hyperplane / straight line in 2D)\n- **(3)** hidden layer"
+      },
+      "explanation": {
+        "pt": "Um neurónio isolado implementa $h(w^T x + b)$, gerando apenas um hiperplano separador linear. O problema XOR não é linearmente separável no plano $(x_1, x_2)$, exigindo uma **camada escondida** com ativação não linear (como *ReLU*, *Sigmoid* ou *Tanh*) para combinar fronteiras lineares.",
+        "en": "A single neuron computes $h(w^T x + b)$, producing only a linear hyperplane. XOR is not linearly separable in $(x_1, x_2)$ and requires a **hidden layer** with non-linear activations to compose multiple linear boundaries."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Na camada de saída de uma Rede Neuronal Artificial, para **regressão** contínua ilimitada usa-se ativação **(1)** _______; para classificação **binária** probabilística usa-se a função **(2)** _______; e para classificação **multiclasse** com classes mutuamente exclusivas usa-se a função **(3)** _______, cujas saídas somam $1$.",
+        "en": "At the output layer of an Artificial Neural Network, unbounded continuous **regression** uses a **(1)** _______ activation; probabilistic **binary** classification uses the **(2)** _______ function; and mutually exclusive **multiclass** classification uses the **(3)** _______ function, whose outputs sum to $1$."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** Linear (ou identidade)\n- **(2)** *Sigmoid* (Logística)\n- **(3)** *Softmax*",
+        "en": "**Correct completion:**\n- **(1)** Linear (or identity)\n- **(2)** Sigmoid (Logistic)\n- **(3)** Softmax"
+      },
+      "explanation": {
+        "pt": "A correspondência padrão na camada de saída é: **Linear** $\\rightarrow$ regressão contínua; **Sigmoid** $\\rightarrow$ probabilidade binária em $(0, 1)$; **Softmax** $\\rightarrow$ distribuição de probabilidade sobre $K > 2$ classes mutuamente exclusivas.",
+        "en": "Standard output activation mapping: **Linear** $\\rightarrow$ continuous regression; **Sigmoid** $\\rightarrow$ binary probability in $(0, 1)$; **Softmax** $\\rightarrow$ probability distribution across $K > 2$ mutually exclusive classes."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Durante o treino de uma rede neuronal *feedforward*, a fase de **(1)** _______ calcula as ativações da entrada até à saída para obter o erro, enquanto o algoritmo de **(2)** _______ aplica a regra da cadeia de trás para a frente para calcular os gradientes e atualizar os **(3)** _______ na direção que reduz a perda.",
+        "en": "During training of a feedforward neural network, **(1)** _______ computes activations from input to output to measure the loss, whereas **(2)** _______ applies the chain rule backwards to compute gradients and update **(3)** _______ in the loss-minimising direction."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *Forward Propagation* (propagação para a frente)\n- **(2)** *Backpropagation* (retropropagação)\n- **(3)** pesos e *biases* (parâmetros)",
+        "en": "**Correct completion:**\n- **(1)** Forward Propagation\n- **(2)** Backpropagation\n- **(3)** weights and biases (parameters)"
+      },
+      "explanation": {
+        "pt": "**Forward Propagation** propaga entradas até às previsões; **Backpropagation** propaga o gradiente do erro da saída para as camadas anteriores via regra da cadeia para atualizar os **pesos e biases**.",
+        "en": "**Forward Propagation** computes predictions from inputs; **Backpropagation** propagates error gradients backward via the chain rule to update **weights and biases**."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "A *Support Vector Machine* (SVM) é uma técnica de aprendizagem **(1)** _______ utilizada tanto em problemas de classificação como de regressão (*SVR*). O seu objetivo consiste em determinar o **(2)** _______ que maximiza a margem entre as classes, dependendo apenas dos pontos de treino mais próximos da fronteira de decisão, designados por **(3)** _______.",
+        "en": "A Support Vector Machine (SVM) is a **(1)** _______ learning technique applicable to both classification and regression (SVR) problems. Its objective is to find the **(2)** _______ that maximises the margin between classes, determined solely by the training samples closest to the decision boundary, known as **(3)** _______."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** supervisionada\n- **(2)** hiperplano (separador)\n- **(3)** vetores de suporte (*support vectors*)",
+        "en": "**Correct completion:**\n- **(1)** supervised\n- **(2)** separating hyperplane\n- **(3)** support vectors"
+      },
+      "explanation": {
+        "pt": "A SVM é um método **supervisionado** que maximiza a margem geométrica em torno do **hiperplano** separador, sendo a posição desse hiperplano definida unicamente pelos **vetores de suporte**.",
+        "en": "An SVM is a **supervised** algorithm maximising the geometric margin around the separating **hyperplane**, whose position depends solely on the **support vectors**."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Quando os dados não são linearmente separáveis no espaço original, uma SVM recorre ao **(1)** _______ para projetar implicitamente os dados para um espaço de maior dimensão. Num kernel *RBF*, aumentar o parâmetro de regularização **(2)** _______ estreita a margem para reduzir erros de treino, enquanto um valor muito elevado de **(3)** _______ restringe a influência de cada ponto à sua vizinhança imediata, aumentando o risco de *overfitting*.",
+        "en": "When data are not linearly separable in the original space, an SVM uses the **(1)** _______ to implicitly project samples into a higher-dimensional space. With an RBF kernel, increasing regularisation parameter **(2)** _______ narrows the margin to penalise training errors, whereas a very high **(3)** _______ restricts each point's influence to its immediate neighbourhood, raising overfitting risk."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *Kernel Trick* (função *kernel*)\n- **(2)** $C$\n- **(3)** $\\gamma$ (*Gamma*)",
+        "en": "**Correct completion:**\n- **(1)** Kernel Trick (kernel function)\n- **(2)** $C$\n- **(3)** $\\gamma$ (Gamma)"
+      },
+      "explanation": {
+        "pt": "O **Kernel Trick** permite separação linear em espaços transformados de maior dimensão; **$C$** controla a penalização de violações da margem (*C* alto = margem estreita, menos erros no treino); **$\\gamma$** no kernel RBF controla o raio de influência de cada ponto (*$\\gamma$* alto = fronteira muito sinuosa e local).",
+        "en": "The **Kernel Trick** enables linear separation in higher-dimensional spaces; **$C$** controls margin violation penalties (high $C$ = narrower margin); **$\\gamma$** in RBF controls each support vector's reach (high $\\gamma$ = tight, wiggly boundaries)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Algoritmos de *Clustering*, como o *K-Means* e o **(1)** _______, implementam técnicas de aprendizagem **(2)** _______ com o objetivo de particionar observações em grupos de modo a que objetos no mesmo grupo apresentem maior **(3)** _______ entre si do que face a objetos de outros grupos.",
+        "en": "Clustering algorithms, such as K-Means and **(1)** _______, implement **(2)** _______ learning techniques aimed at grouping observations so that objects within the same cluster exhibit greater **(3)** _______ to one another than to objects in different clusters."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *DBSCAN* (ou *K-Medoids* / *Hierarchical Clustering* / *Mean Shift* / *Spectral Clustering*)\n- **(2)** não-supervisionada\n- **(3)** similaridade (ou proximidade / homogeneidade)",
+        "en": "**Correct completion:**\n- **(1)** DBSCAN (or K-Medoids / Hierarchical Clustering / Mean Shift / Spectral Clustering)\n- **(2)** unsupervised\n- **(3)** similarity (or proximity / homogeneity)"
+      },
+      "explanation": {
+        "pt": "O *Clustering* é uma tarefa clássica de aprendizagem **não-supervisionada** (sem rótulos $y$) que procura maximizar a **similaridade** intra-cluster e minimizar a similaridade inter-cluster.",
+        "en": "Clustering is a core **unsupervised** learning task (no labels $y$) that maximises intra-cluster **similarity** while minimising inter-cluster similarity."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Em redução de dimensionalidade, o **(1)** _______ projeta os dados em combinações lineares ortogonais de variância máxima; para estruturas curvas não lineares usam-se técnicas de *Manifold Learning* como **(2)** _______; e em todos os métodos baseados em distância ou variância é obrigatório realizar previamente o **(3)** _______ das variáveis.",
+        "en": "In dimensionality reduction, **(1)** _______ projects data onto orthogonal linear combinations of maximum variance; for curved non-linear structures, Manifold Learning methods such as **(2)** _______ are used; and across all variance- or distance-based methods, prior **(3)** _______ of features is mandatory."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *PCA* (Análise de Componentes Principais)\n- **(2)** *t-SNE*, *Isomap* ou *LLE*\n- **(3)** *Feature Scaling* (escalamento / normalização ou padronização)",
+        "en": "**Correct completion:**\n- **(1)** PCA (Principal Component Analysis)\n- **(2)** t-SNE, Isomap, or LLE\n- **(3)** Feature Scaling (normalisation / standardisation)"
+      },
+      "explanation": {
+        "pt": "O **PCA** encontra componentes principais lineares de variância máxima (sensíveis à escala das variáveis, exigindo **Feature Scaling** prévio). Para variedades (*manifolds*) não lineares usam-se **LLE**, **Isomap** ou **t-SNE** (ou *Autoencoders* não lineares).",
+        "en": "**PCA** finds linear orthogonal axes of maximum variance (scale-sensitive, requiring **Feature Scaling**). Non-linear manifolds are handled by **LLE**, **Isomap**, or **t-SNE** (or non-linear Autoencoders)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Na atualização por diferenças temporais em Aprendizagem por Reforço, o algoritmo **Q-Learning** é classificado como **(1)** _______ porque atualiza $Q(s_t, a_t)$ usando o valor máximo $\\max_a Q(s_{t+1}, a)$, independentemente da ação escolhida pela política de exploração. Já o algoritmo **(2)** _______ é classificado como **(3)** _______ porque atualiza $Q(s_t, a_t)$ usando $Q(s_{t+1}, a_{t+1})$ correspondente à ação efetivamente executada pela política corrente.",
+        "en": "In temporal-difference updates in Reinforcement Learning, **Q-Learning** is classified as **(1)** _______ because it updates $Q(s_t, a_t)$ using $\\max_a Q(s_{t+1}, a)$, regardless of the exploratory action taken. By contrast, **(2)** _______ is classified as **(3)** _______ because it updates $Q(s_t, a_t)$ using $Q(s_{t+1}, a_{t+1})$ from the action actually selected by the current policy."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *off-policy*\n- **(2)** *SARSA* (*State-Action-Reward-State-Action*)\n- **(3)** *on-policy*",
+        "en": "**Correct completion:**\n- **(1)** off-policy\n- **(2)** SARSA (State-Action-Reward-State-Action)\n- **(3)** on-policy"
+      },
+      "explanation": {
+        "pt": "A distinção central entre ambos reside no alvo de atualização: **Q-Learning** é *off-policy* ($\\max_a Q(s_{t+1}, a)$), aprendendo o valor da política ótima; **SARSA** é *on-policy* ($Q(s_{t+1}, a_{t+1})$), avaliando a política efetivamente seguida (incluindo passos exploratórios).",
+        "en": "The core difference lies in the TD target: **Q-Learning** is *off-policy* ($\\max_a Q(s_{t+1}, a)$), evaluating the optimal greedy policy; **SARSA** is *on-policy* ($Q(s_{t+1}, a_{t+1})$), evaluating the executed policy including exploration."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Em Aprendizagem por Reforço, uma política puramente **(1)** _______ escolhe sempre a ação de maior valor estimado, realizando apenas **(2)** _______ e podendo ficar presa em soluções subótimas. A estratégia **(3)** _______ resolve esse dilema escolhendo com pequena probabilidade $\\varepsilon$ uma ação aleatória para descobrir recompensas desconhecidas.",
+        "en": "In Reinforcement Learning, a purely **(1)** _______ policy always picks the highest-valued action, performing only **(2)** _______ and risking sub-optimal convergence. The **(3)** _______ strategy balances this trade-off by picking a random exploratory action with small probability $\\varepsilon$."
+      },
+      "solution": {
+        "pt": "**Preenchimento correto:**\n- **(1)** *Greedy* (gananciosa)\n- **(2)** *Exploitation* (aproveitamento)\n- **(3)** $\\varepsilon$-*greedy*",
+        "en": "**Correct completion:**\n- **(1)** Greedy\n- **(2)** Exploitation\n- **(3)** $\\varepsilon$-greedy"
+      },
+      "explanation": {
+        "pt": "Escolher sempre a melhor ação conhecida é uma política **Greedy** (*Exploitation* pura). A estratégia **$\\varepsilon$-greedy** introduz *Exploration* com probabilidade $\\varepsilon$, equilibrando descoberta de novos estados/ações com aproveitamento do conhecimento atual.",
+        "en": "Always picking the best known action is a **Greedy** policy (pure **Exploitation**). **$\\varepsilon$-greedy** injects **Exploration** with probability $\\varepsilon$ to avoid overlooking higher-reward paths."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Relativamente às **Redes Neuronais Artificiais (ANNs)** e *Deep Learning*:\n\na) Explique por que razão é indispensável usar funções de ativação **não lineares** nas camadas escondidas de uma rede multicamada (MLP).\nb) Compare **Sigmoid**, **Tanh** e **ReLU** quanto ao seu contradomínio e vantagens/problemas práticos.\nc) Indique quatro (4) hiperparâmetros ajustáveis numa MLP e explique como distinguir visualmente *Underfitting* de *Overtraining* nas curvas de erro de treino e validação ao longo das épocas.",
+        "en": "Regarding **Artificial Neural Networks (ANNs)** and Deep Learning:\n\na) Explain why **non-linear** activation functions are indispensable in hidden layers of a Multi-Layer Perceptron (MLP).\nb) Compare **Sigmoid**, **Tanh**, and **ReLU** in terms of output range and practical strengths/weaknesses.\nc) Name four (4) tunable hyperparameters of an MLP and explain how to visually distinguish Underfitting from Overtraining in training vs validation loss curves over epochs."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n- **a) Necessidade de não-linearidade:** A composição de múltiplas camadas com ativações apenas lineares reduz-se matematicamente a uma única transformação linear ($W_2(W_1 x + b_1) + b_2 = W'x + b'$). Sem não-linearidade, uma rede profunda não tem maior poder expressivo do que um modelo linear simples e não consegue aprender fronteiras curvas nem o problema XOR.\n- **b) Comparação de ativações:**\n  - **Sigmoid:** $\\sigma(z) \\in (0, 1)$. Útil na saída binária como probabilidade, mas em camadas escondidas sofre de saturação/desvanecimento do gradiente (*vanishing gradient*) e não é centrada em zero.\n  - **Tanh:** $\\tanh(z) \\in (-1, 1)$. Centrada em zero (facilitando frequentemente a convergência face à Sigmoid), mas ainda satura nos extremos.\n  - **ReLU:** $\\max(0, z) \\in [0, +\\infty)$. Computacionalmente rápida, não satura para $z > 0$ (atenua o *vanishing gradient* em redes profundas), embora possa sofrer de *dying ReLU* para $z < 0$.\n- **c) Hiperparâmetros e curvas de treino/validação:**\n  - *4 hiperparâmetros:* número de camadas escondidas, número de neurónios por camada, função de ativação, taxa de aprendizagem (*learning rate*), tamanho do *batch* (`batch_size`), número de épocas, otimizador (SGD/Adam) ou regularização/*Dropout*.\n  - *Underfitting:* tanto o erro de treino como o de validação mantêm-se **elevados** e estabilizam sem melhorar (capacidade insuficiente ou poucas épocas).\n  - *Overtraining:* o erro de treino continua a **descer**, mas a partir de certa época o erro de validação **inverte a tendência e começa a subir** (divergência crescente entre treino e validação), indicando memorização e justificando *early stopping*.",
+        "en": "**Model answer and marking criteria:**\n- **a) Why non-linearity is required:** Composing purely linear layers collapses algebraically into a single linear map ($W_2(W_1 x + b_1) + b_2 = W'x + b'$). Without non-linear activations, a deep network cannot learn curved boundaries or solve XOR.\n- **b) Activation comparison:**\n  - **Sigmoid:** range $(0, 1)$; ideal for binary probability output, but suffers from saturation/vanishing gradients and non-zero-centred outputs in hidden layers.\n  - **Tanh:** range $(-1, 1)$; zero-centred (often converging faster than Sigmoid), yet still saturates at large $|z|$.\n  - **ReLU:** range $[0, +\\infty)$; computationally cheap and non-saturating for $z > 0$ (mitigating vanishing gradients), though prone to dying neurons when $z < 0$.\n- **c) Hyperparameters and learning curves:**\n  - *4 hyperparameters:* number of hidden layers, neurons per layer, activation function, learning rate, batch size, epochs, optimiser, or regularisation/Dropout.\n  - *Underfitting:* both training and validation losses remain **high** and plateau poorly.\n  - *Overtraining:* training loss keeps **decreasing** while validation loss hits a minimum and then **rises**, indicating overfitting and signalling when to apply early stopping."
+      },
+      "explanation": {
+        "pt": "Lembre-se ainda do papel dos **Tensores** (generalização multidimensional: escalar 0D, vetor 1D, matriz 2D, tensor $n$D para imagens/vídeo) e das *Prior-Fitted Networks (PFNs)* para dados tabulares.",
+        "en": "Also recall **Tensors** (multidimensional data containers: 0D scalar, 1D vector, 2D matrix, $n$D tensors for images/video) and Prior-Fitted Networks (PFNs) for tabular data."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Relativamente às **Support Vector Machines (SVM)** e **Support Vector Regression (SVR)**:\n\na) Explique os conceitos de **margem máxima**, **vetores de suporte** e **Hinge Loss** na classificação binária.\nb) Explique como funciona o **Kernel Trick** em dados não linearmente separáveis e qual o efeito dos hiperparâmetros **$C$** e **$\\gamma$** num kernel RBF.\nc) Indique duas (2) limitações importantes das SVMs face a outros modelos em cenários de grande escala ou necessidade de probabilidades calibradas.",
+        "en": "Regarding **Support Vector Machines (SVM)** and **Support Vector Regression (SVR)**:\n\na) Explain **maximum margin**, **support vectors**, and **Hinge Loss** in binary classification.\nb) Explain how the **Kernel Trick** handles non-linearly separable data and describe the effects of hyperparameters **$C$** and **$\\gamma$** in an RBF kernel.\nc) State two (2) important limitations of SVMs compared to other models on large datasets or when calibrated probabilities are required."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n- **a) Margem, Vetores de Suporte e Hinge Loss:**\n  - Entre infinitos hiperplanos que separam duas classes, a SVM escolhe o que **maximiza a margem** (distância equidistante até aos exemplos mais próximos de cada classe), melhorando a generalização.\n  - Apenas os pontos que tocam ou violam as linhas da margem — os **vetores de suporte** — determinam a posição final do hiperplano (tornando o modelo eficiente em memória).\n  - A **Hinge Loss**, $\\max(0, 1 - y_i f(x_i))$ com $y_i \\in \\{-1, +1\\}$, atribui perda $0$ a pontos corretamente classificados fora da margem ($y_i f(x_i) \\ge 1$), perda positiva crescente a pontos dentro da margem ($0 < y_i f(x_i) < 1$) e penalização elevada a pontos mal classificados ($y_i f(x_i) < 0$).\n- **b) Kernel Trick, $C$ e $\\gamma$:**\n  - O **Kernel Trick** calcula produtos internos num espaço transformado de maior dimensão (ex.: anéis concêntricos em 2D mapeados via $z = x^2 + y^2$) sem construir explicitamente as coordenadas de alta dimensão, permitindo separar classes não lineares através de um hiperplano no novo espaço.\n  - **$C$ (Regularização / Soft Margin):** $C$ baixo aceita margem mais larga tolerando algumas violações/erros (*underfitting* se extremo); $C$ alto impõe penalização severa a erros, estreitando a margem (*overfitting* se houver ruído/*outliers*).\n  - **$\\gamma$ (Kernel RBF):** $\\gamma$ baixo dá alcance largo aos pontos gerando fronteiras suaves; $\\gamma$ alto restringe a influência à vizinhança imediata, formando ilhas fechadas em torno de pontos individuais (*overfitting*).\n- **c) Duas limitações:**\n  1. **Elevado tempo de treino em datasets grandes ($N$ grande):** a complexidade cresce rapidamente com o número de instâncias, tornando SVMs pouco adequadas para milhões de registos.\n  2. **Ausência de probabilidades diretas:** SVMs devolvem distâncias ao hiperplano; estimar probabilidades exige validação cruzada dispendiosa (*Platt scaling* / *n-fold CV*). *(Adicional válido: sensibilidade à escala das features, exigindo escalamento prévio, e risco de overfitting quando $d \\gg n$ sem ajuste cuidadoso de $C$ e do kernel.)*",
+        "en": "**Model answer and marking criteria:**\n- **a) Margin, Support Vectors, and Hinge Loss:**\n  - Among infinitely many separating hyperplanes, SVM picks the one **maximising the margin** to the nearest points of both classes.\n  - Only points touching or violating the margin — **support vectors** — define the final hyperplane.\n  - **Hinge Loss** $\\max(0, 1 - y_i f(x_i))$ gives $0$ loss outside the margin ($y_i f(x_i) \\ge 1$), positive loss inside the margin ($0 < y_i f(x_i) < 1$), and large loss when misclassified ($y_i f(x_i) < 0$).\n- **b) Kernel Trick, $C$, and $\\gamma$:**\n  - The **Kernel Trick** computes inner products in higher-dimensional feature spaces (e.g., 2D concentric circles mapped via $z = x^2 + y^2$) without explicit coordinate expansion, finding linear hyperplanes in the transformed space.\n  - **$C$:** low $C$ favours wider margins tolerating misclassifications; high $C$ enforces tight margins to classify training points correctly.\n  - **$\\gamma$ (RBF):** low $\\gamma$ produces broad, smooth boundaries; high $\\gamma$ yields local influence and tight islands around training points (overfitting).\n- **c) Two limitations:**\n  1. **Poor scalability to large sample counts ($N$):** training time grows steeply, making SVMs unsuitable for massive datasets.\n  2. **No native calibrated probabilities:** probabilities require expensive *n*-fold cross-validation calibration. *(Also valid: requires feature scaling, and careful regularisation when $d \\gg n$.)*"
+      },
+      "explanation": {
+        "pt": "Em SVR (*Support Vector Regression*), o mesmo princípio procura ajustar uma função dentro de um **tubo de tolerância $\\varepsilon$**, onde erros menores que $\\varepsilon$ não são penalizados e apenas os pontos fora do tubo funcionam como vetores de suporte.",
+        "en": "In SVR (Support Vector Regression), the analogous goal fits a function inside an **$\\varepsilon$-insensitive margin tube**, penalising only deviations outside the tube."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Relativamente à **Aprendizagem Não-Supervisionada** (*Clustering* e Deteção de Anomalias):\n\na) Distinga os princípios de funcionamento de **K-Means**, **Hierarchical Clustering (AGNES vs. DIANA)** e **DBSCAN**.\nb) Explique em que situações um algoritmo de *clustering* **não** exige conhecer o número de clusters $K$ à partida e como estimar $K$ quando tal é necessário (ex.: *Elbow Method*).\nc) Distinga os três tipos de anomalias (**pontuais, contextuais e coletivas**) e indique duas técnicas distintas de deteção de anomalias.",
+        "en": "Regarding **Unsupervised Learning** (Clustering and Anomaly Detection):\n\na) Contrast the operating principles of **K-Means**, **Hierarchical Clustering (AGNES vs DIANA)**, and **DBSCAN**.\nb) Explain when a clustering algorithm **does not** require specifying $K$ beforehand and how $K$ can be chosen when required (e.g., Elbow Method).\nc) Distinguish the three anomaly types (**point, contextual, and collective**) and name two distinct anomaly detection techniques."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n- **a) K-Means vs. HCA vs. DBSCAN:**\n  - **K-Means:** algoritmo particional baseado em centróides (média das coordenadas); atribui cada ponto ao centróide mais próximo e recalcula centróides até convergir. Assume clusters convexos/esféricos e é sensível a *outliers* (ao contrário do *K-Medoids*, que usa objetos reais como representantes).\n  - **Hierarchical Clustering (HCA):** constrói uma árvore hierárquica (*dendrograma*) sem assumir forma fixa, usando uma métrica de ligação (*Single, Complete, Average, Ward Linkage*). Pode ser **aglomerativo (*AGNES*, *bottom-up*)** — junta pares mais próximos — ou **divisivo (*DIANA*, *top-down*)** — parte de um único grupo e subdivide sucessivamente.\n  - **DBSCAN:** baseado em densidade com parâmetros $\\varepsilon$ (raio) e `MinPts`; classifica pontos em **Core** (pelo menos `MinPts` vizinhos no raio $\\varepsilon$), **Border** (no raio de um *Core*, mas $< \\text{MinPts}$) e **Noise** (isolados, tratados como anomalias). Descobre clusters de formas arbitrárias.\n- **b) Necessidade de $K$ e método *Elbow*:**\n  - Algoritmos como **DBSCAN**, **Mean Shift** e **Affinity Propagation** determinam automaticamente a quantidade de clusters a partir da densidade/estrutura dos dados; no **HCA**, o dendrograma é construído sem fixar $K$ previamente, escolhendo-se o número de clusters apenas ao cortar a árvore numa dada altura.\n  - No *K-Means*, quando $K$ é desconhecido, utiliza-se o **Método do Cotovelo (*Elbow Method*)**: calcula-se a inércia/WCSS (*within-cluster sum of squares*) para vários $K$ e escolhe-se o ponto de inflexão («cotovelo») onde o ganho marginal passa a diminuir lentamente — **não** simplesmente o $K$ com maior queda inicial isolada nem o $K$ máximo (que reduziria WCSS a zero).\n- **c) Tipos de anomalias e métodos:**\n  - **Pontuais:** uma instância individual afasta-se drasticamente do resto (ex.: transação isolada de 50 000 €).\n  - **Contextuais:** um valor é anómalo apenas num dado contexto (ex.: $28\\,^\\circ\\text{C}$ de madrugada no inverno).\n  - **Coletivas:** um conjunto de observações em sequência/grupo é anómalo mesmo que isoladamente pareçam normais (ex.: rajada contínua de pacotes repetidos num ataque DoS).\n  - *Técnicas:* método estatístico de **Tukey/IQR** (ou *Fast-MCD*), **LOF** (*Local Outlier Factor*), **Isolation Forest** e **One-Class SVM**.",
+        "en": "**Model answer and marking criteria:**\n- **a) K-Means vs HCA vs DBSCAN:**\n  - **K-Means:** centroid-based partitioning (coordinate means); assumes roughly spherical clusters and is sensitive to outliers (unlike K-Medoids, which uses real data exemplars).\n  - **Hierarchical Clustering (HCA):** builds a dendrogram via linkage criteria (*Single, Complete, Average, Ward*), either **agglomerative (AGNES, bottom-up)** or **divisive (DIANA, top-down)**.\n  - **DBSCAN:** density-based with $\\varepsilon$ and `MinPts`, classifying points as **Core**, **Border**, or **Noise** (outliers); discovers arbitrary non-convex shapes.\n- **b) Specifying $K$ and the Elbow Method:**\n  - **DBSCAN**, **Mean Shift**, and **Affinity Propagation** do not require $K$ upfront; **HCA** builds the full dendrogram before cutting at any desired level.\n  - For K-Means, the **Elbow Method** plots WCSS/inertia across $K$ and selects the inflection elbow where marginal reduction flattens—not simply the largest single step drop or maximum $K$.\n- **c) Anomaly types and detectors:**\n  - **Point:** single extreme outlier; **Contextual:** anomalous within specific context (time/location); **Collective:** anomalous group/sequence even if individual points appear normal.\n  - *Detectors:* **Tukey/IQR** (or Fast-MCD), **LOF**, **Isolation Forest**, and **One-Class SVM**."
+      },
+      "explanation": {
+        "pt": "Lembre-se também de **Spectral Clustering** (eficaz em formas não convexas via grafo de similaridade) e **BIRCH** (escalável para grandes volumes via *CF-Tree*).",
+        "en": "Also remember **Spectral Clustering** (handles non-convex shapes via similarity graphs) and **BIRCH** (scalable clustering via CF-Trees)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Relativamente à **Aprendizagem por Reforço (Reinforcement Learning)**:\n\na) Explique o conceito de **função valor** num Processo de Decisão de Markov, distinguindo claramente **$V(s)$** e **$Q(s, a)$**.\nb) Distinga **Q-Learning** e **SARSA** quanto às respetivas políticas (*off-policy* vs. *on-policy*) e ao seu comportamento sob exploração $\\varepsilon$-greedy perto de estados com penalizações elevadas.\nc) Indique uma aplicação real adequada ao algoritmo **Q-Learning** (justificando porquê) e explique em que cenário tabular ele falha e obriga a recorrer ao **Deep Q-Learning**.",
+        "en": "Regarding **Reinforcement Learning**:\n\na) Explain the concept of a **value function** in a Markov Decision Process, clearly distinguishing **$V(s)$** and **$Q(s, a)$**.\nb) Contrast **Q-Learning** and **SARSA** regarding their policies (off-policy vs on-policy) and behaviour under $\\varepsilon$-greedy exploration near high-penalty states.\nc) Describe a real-world application suited for **Q-Learning** (justifying why) and explain when tabular Q-Learning fails and requires **Deep Q-Learning**."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n- **a) Funções valor $V(s)$ e $Q(s, a)$:**\n  - Uma função valor estima o **retorno acumulado futuro esperado (descontado por $\\gamma$)** em vez de olhar apenas para a recompensa imediata.\n  - **State-Value Function $V(s)$:** retorno esperado a longo prazo ao partir do estado $s$ e seguir a política $\\pi$.\n  - **Action-Value Function $Q(s, a)$:** retorno esperado ao executar a ação específica $a$ no estado $s$ e seguir a política $\\pi$ nos passos seguintes, permitindo comparar diretamente ações candidatas no estado atual.\n- **b) Q-Learning vs. SARSA:**\n  - **Q-Learning (*off-policy*):** atualiza $Q(s_t, a_t)$ assumindo a melhor ação futura possível ($\\max_a Q(s_{t+1}, a)$), aprendendo a política ótima independentemente de desvios exploratórios.\n  - **SARSA (*on-policy*):** atualiza $Q(s_t, a_t)$ usando a ação $a_{t+1}$ efetivamente escolhida pela política corrente ($Q(s_{t+1}, a_{t+1})$). Sob exploração $\\varepsilon$-greedy perto de zonas perigosas (ex.: precipício com grande penalização), o **SARSA aprende trajetórias mais seguras/conservadoras**, pois os passos exploratórios errados entram no cálculo do valor esperado; o Q-Learning segue pelo caminho mais curto junto ao risco.\n- **c) Aplicação real e transição para Deep Q-Learning:**\n  - *Aplicação:* **navegação autónoma de um robô móvel numa fábrica / armazém com obstáculos** ou **controlo adaptativo de semáforos**: não existe um «professor» com rótulos de cada passo ótimo, as recompensas (chegar ao destino, evitar colisões, reduzir filas) surgem sequencialmente ao longo do tempo e o agente aprende por tentativa e erro.\n  - *Limite tabular $\\rightarrow$ Deep Q-Learning:* O Q-Learning tabular exige guardar uma entrada $(s, a)$ na *Q-table* para cada par estado-ação. Quando o espaço de estados é contínuo ou gigantesco (ex.: imagens de vídeo de jogos Atari ou sensores contínuos), a tabela torna-se intratável em memória e sem generalização; o **Deep Q-Learning** substitui a tabela por uma Rede Neuronal que recebe o estado $s$ e aproxima simultaneamente os Q-values de todas as ações possíveis.",
+        "en": "**Model answer and marking criteria:**\n- **a) Value functions $V(s)$ and $Q(s, a)$:**\n  - A value function estimates **expected discounted long-term cumulative return** rather than immediate reward alone.\n  - **$V(s)$ (State-Value):** expected return starting from state $s$ and following policy $\\pi$.\n  - **$Q(s, a)$ (Action-Value):** expected return taking action $a$ in state $s$ and following $\\pi$ thereafter, directly scoring candidate actions.\n- **b) Q-Learning vs SARSA:**\n  - **Q-Learning (off-policy):** updates using $\\max_a Q(s_{t+1}, a)$, targeting the optimal greedy policy regardless of exploratory moves.\n  - **SARSA (on-policy):** updates using $Q(s_{t+1}, a_{t+1})$ from the policy's actual next action. Under $\\varepsilon$-greedy exploration near steep penalties (e.g., a cliff edge), **SARSA learns safer paths** because exploratory slips lower the learned Q-values, whereas Q-Learning prefers the shortest risky edge.\n- **c) Real-world application and Deep Q-Learning:**\n  - *Application:* **autonomous warehouse robot navigation** or **adaptive traffic signal control**, where no per-step ground-truth labels exist and rewards arrive sequentially through trial and error.\n  - *Tabular limit $\\rightarrow$ Deep Q-Learning:* Tabular Q-tables explode in memory and fail to generalise over continuous or high-dimensional state spaces (such as raw pixel frames). **Deep Q-Learning** replaces the Q-table with a neural network mapping state $s$ to Q-values across all actions."
+      },
+      "explanation": {
+        "pt": "Lembre-se também de quando **não** usar RL: se existir conjunto rotulado suficiente para Aprendizagem Supervisionada, esta é geralmente muito mais rápida e computacionalmente leve do que RL.",
+        "en": "Also note when **not** to use RL: when sufficient labelled data exist for Supervised Learning, supervised methods are typically far faster and less compute-intensive."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa Rede Neuronal Artificial destinada a classificação **binária** com apenas uma unidade de saída probabilística, a função de ativação **Softmax** é a escolha padrão mais indicada porque devolve valores contínuos negativos e positivos em torno de zero.",
+        "en": "In an Artificial Neural Network designed for **binary** classification with a single probabilistic output unit, the **Softmax** activation function is the standard choice because it returns both negative and positive values centred around zero."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Há dois erros na afirmação: primeiro, para classificação **binária** com um neurónio de saída usa-se a função **Sigmoid** (a **Softmax** aplica-se a camadas de saída **multiclasse** com $K \\ge 2$ neurónios); segundo, a Softmax devolve probabilidades estritamente positivas em $(0, 1)$ cuja soma é $1$, e nunca valores negativos.",
+        "en": "**False.** Two errors appear here: binary classification with a single output neuron uses **Sigmoid** (**Softmax** is used for **multiclass** output layers), and Softmax outputs strictly non-negative probabilities summing to $1$ rather than negative values."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "As Redes Neuronais Artificiais profundas tendem a exigir grandes volumes de dados de treino para evitar *overfitting* e conseguem processar eficazmente entradas não estruturadas de elevada dimensionalidade, como imagens, áudio ou vídeo.",
+        "en": "Deep Artificial Neural Networks generally require large training datasets to avoid overfitting and can effectively process high-dimensional unstructured inputs such as images, audio, or video."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Com muitos parâmetros (pesos e *biases*), redes profundas necessitam de grande volume de dados para generalizar bem (em dados tabulares pequenos, árvores/ensembles costumam competir melhor ou exigir menos dados), destacando-se precisamente na extração hierárquica de padrões em dados complexos como imagens e vídeo.",
+        "en": "**True.** With large numbers of trainable weights and biases, deep networks demand substantial data volumes to generalise well and excel at hierarchical representation learning on complex unstructured modalities such as images and video."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa *Support Vector Machine* (SVM), a posição final do hiperplano separador é determinada pela média geométrica de todos os pontos do conjunto de treino, tendo os pontos mais distantes da fronteira o mesmo peso que os mais próximos.",
+        "en": "In a Support Vector Machine (SVM), the final position of the separating hyperplane is determined by the geometric mean of all training points, with distant points exerting the same influence as boundary points."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Numa SVM, apenas os **vetores de suporte** (os pontos que tocam ou violam a margem) definem a posição final do hiperplano. Pontos corretamente classificados e afastados para além da margem têm *Hinge Loss* nula ($0$) e podem até ser removidos sem alterar o hiperplano.",
+        "en": "**False.** Only **support vectors** (samples lying on or violating the margin) determine the separating hyperplane. Well-classified points strictly outside the margin incur zero Hinge Loss and do not affect the decision boundary."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Ao treinar uma SVM com kernel *RBF*, a escolha simultânea de um valor muito elevado de $C$ e de um valor muito elevado de $\\gamma$ tende a produzir fronteiras extremamente sinuosas ajustadas aos pontos individuais de treino, aumentando o risco de *overfitting*.",
+        "en": "When training an RBF-kernel SVM, choosing simultaneously a very high $C$ and a very high $\\gamma$ tends to create tightly wrapped boundaries around individual training samples, increasing overfitting risk."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Um $C$ muito elevado penaliza fortemente qualquer erro de treino (reduzindo a margem), enquanto um $\\gamma$ muito elevado confina a influência do kernel gaussiano a um raio minúsculo em torno de cada amostra, gerando «ilhas» fechadas sobre pontos individuais (*high variance* / *overfitting*).",
+        "en": "**True.** Very high $C$ strictly penalises training errors (shrinking the margin), while very high $\\gamma$ narrows each Gaussian kernel's radius, creating tight islands around individual training points (high variance / overfitting)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Na *Support Vector Regression* (SVR), o modelo procura encontrar uma função/tubo de margem $\\varepsilon$ de modo a incluir o maior número possível de pontos dentro da faixa de tolerância, não penalizando pequenos desvios interiores a $\\pm \\varepsilon$.",
+        "en": "In Support Vector Regression (SVR), the model fits a function with an $\\varepsilon$-margin tube aiming to contain as many points as possible within the tolerance band without penalising small deviations inside $\\pm \\varepsilon$."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** A SVR adapta o conceito de margem das SVMs à regressão através da função de perda $\\varepsilon$-insensível: desvios dentro do tubo $[-\\varepsilon, +\\varepsilon]$ em torno do hiperplano ajustado têm penalização zero, contribuindo apenas os pontos nos limites ou fora do tubo.",
+        "en": "**True.** SVR adapts SVM margins to regression via the $\\varepsilon$-insensitive loss: errors falling within the $[-\\varepsilon, +\\varepsilon]$ tube receive zero penalty, and only boundary/outside points act as support vectors."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Na aprendizagem não-supervisionada, os algoritmos recebem exemplos sem variável-alvo rotulada e procuram autonomamente descobrir padrões latentes, agrupamentos ou representações comprimidas dos dados.",
+        "en": "In unsupervised learning, algorithms receive unlabelled examples without a target variable and autonomously discover latent patterns, groupings, or compressed data representations."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Sem rótulos $y$ nem sinal de recompensa, a aprendizagem não-supervisionada modela a estrutura ou distribuição dos dados $X$, abrangendo tarefas como *Clustering* (segmentação), Redução de Dimensionalidade, Deteção de Anomalias e Regras de Associação.",
+        "en": "**True.** Lacking target labels $y$ or reward feedback, unsupervised learning models the underlying structure or distribution of $X$, covering Clustering, Dimensionality Reduction, Anomaly Detection, and Association Rules."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Em todos os algoritmos de *Clustering*, é obrigatório especificar previamente o número exato de clusters $K$ como parâmetro de entrada antes de executar o agrupamento.",
+        "en": "In every Clustering algorithm, it is mandatory to specify the exact number of clusters $K$ as an input parameter prior to execution."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Embora algoritmos particionais como *K-Means* e *K-Medoids* exijam definir $K$ à partida, outros algoritmos como **DBSCAN** (baseado em $\\varepsilon$ e `MinPts`), **Mean Shift** e **Affinity Propagation** determinam automaticamente o número de clusters, e o **Hierarchical Clustering** constrói todo o dendrograma antes de se escolher onde cortar.",
+        "en": "**False.** While partitional methods such as K-Means and K-Medoids require $K$ upfront, algorithms like **DBSCAN**, **Mean Shift**, and **Affinity Propagation** determine the number of clusters automatically, and **Hierarchical Clustering** constructs the full dendrogram before any cut level is selected."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A Análise de Componentes Principais (**PCA**) funciona como um método de seleção pura de variáveis, descartando colunas irrelevantes e mantendo inalteradas as variáveis originais escolhidas.",
+        "en": "Principal Component Analysis (**PCA**) acts purely as a feature selection filter, discarding irrelevant columns while leaving the retained original features completely untransformed."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** O **PCA** é uma técnica de **projeção/extração de características** (transformação linear), e não de seleção simples: constrói novos eixos ortogonais (componentes principais) dados por combinações lineares das variáveis originais que capturam a variância máxima.",
+        "en": "**False.** **PCA** is a **feature projection/extraction** method rather than raw feature selection: it constructs new orthogonal axes (principal components) as linear combinations of all original features maximising captured variance."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A matriz de confusão e métricas derivadas como a *Specificity* constituem a forma padrão para avaliar a qualidade de uma política aprendida por um agente de *Reinforcement Learning*.",
+        "en": "A confusion matrix and derived metrics such as Specificity are the standard evaluation method for measuring the quality of a policy learned by a Reinforcement Learning agent."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** A matriz de confusão avalia tarefas de **classificação supervisionada** comparando rótulos previstos com rótulos reais. Em *Reinforcement Learning* não há rótulos por estado: avalia-se o agente através do **retorno acumulado / recompensa média por episódio** ou taxa de sucesso no objetivo.",
+        "en": "**False.** A confusion matrix evaluates **supervised classification** against ground-truth class labels. In Reinforcement Learning there are no ground-truth state labels; agents are evaluated via **cumulative discounted/episodic reward** or task success rate."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num algoritmo de *Reinforcement Learning* classificado como **Off-Policy**, a atualização dos valores $Q(s_t, a_t)$ utiliza exatamente a próxima ação exploratória $a_{t+1}$ escolhida pela política de controlo que o agente executa no passo seguinte.",
+        "en": "In a Reinforcement Learning algorithm classified as **Off-Policy**, updating $Q(s_t, a_t)$ uses the exact exploratory next action $a_{t+1}$ selected by the control policy executed in the next step."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Utilizar a ação $a_{t+1}$ efetivamente executada pela política corrente caracteriza a aprendizagem **On-Policy** (como o **SARSA**). Um algoritmo **Off-Policy** (como o **Q-Learning**) separa a política de comportamento exploratória da política alvo avaliada (usando $\\max_a Q(s_{t+1}, a)$).",
+        "en": "**False.** Using the actual next action $a_{t+1}$ chosen by the current policy defines **On-Policy** learning (such as **SARSA**). **Off-Policy** algorithms (such as **Q-Learning**) decouple behaviour from target evaluation by using $\\max_a Q(s_{t+1}, a)$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analise as curvas de função de perda (*Loss*) de treino e validação ao longo de 50 épocas de treino de uma Rede Neuronal Artificial:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"Ep 5\", \"Ep 10\", \"Ep 15\", \"Ep 20\", \"Ep 25\", \"Ep 30\", \"Ep 40\", \"Ep 50\"],\n    \"datasets\": [\n      {\"label\": \"Train Loss\", \"data\": [0.92, 0.65, 0.44, 0.30, 0.21, 0.14, 0.07, 0.03], \"borderColor\": \"#38bdf8\", \"tension\": 0.3, \"fill\": false},\n      {\"label\": \"Validation Loss\", \"data\": [0.95, 0.69, 0.50, 0.43, 0.45, 0.54, 0.72, 0.94], \"borderColor\": \"#f43f5e\", \"tension\": 0.3, \"fill\": false}\n    ]\n  },\n  \"options\": {\n    \"responsive\": true,\n    \"maintainAspectRatio\": false,\n    \"animation\": false,\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Épocas\"}},\n      \"y\": {\"min\": 0, \"max\": 1.1, \"title\": {\"display\": true, \"text\": \"Loss\"}}\n    }\n  }\n}\n```",
+        "en": "Analyse the training and validation loss curves across 50 training epochs of an Artificial Neural Network:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"Ep 5\", \"Ep 10\", \"Ep 15\", \"Ep 20\", \"Ep 25\", \"Ep 30\", \"Ep 40\", \"Ep 50\"],\n    \"datasets\": [\n      {\"label\": \"Train Loss\", \"data\": [0.92, 0.65, 0.44, 0.30, 0.21, 0.14, 0.07, 0.03], \"borderColor\": \"#38bdf8\", \"tension\": 0.3, \"fill\": false},\n      {\"label\": \"Validation Loss\", \"data\": [0.95, 0.69, 0.50, 0.43, 0.45, 0.54, 0.72, 0.94], \"borderColor\": \"#f43f5e\", \"tension\": 0.3, \"fill\": false}\n    ]\n  },\n  \"options\": {\n    \"responsive\": true,\n    \"maintainAspectRatio\": false,\n    \"animation\": false,\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Epochs\"}},\n      \"y\": {\"min\": 0, \"max\": 1.1, \"title\": {\"display\": true, \"text\": \"Loss\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Qual diagnóstico descreve corretamente o fenómeno observado a partir da Época 20 e a ação recomendada?",
+        "en": "Which diagnosis accurately describes the behaviour observed after Epoch 20 and the recommended corrective action?"
+      },
+      "options": {
+        "pt": [
+          "**Underfitting** severo devido a *learning rate* nulo; deve-se aumentar o número de épocas para além de 100 sem alterar a arquitetura.",
+          "**Overtraining / Overfitting** a partir da época 20; deve-se parar o treino perto do mínimo da validação (*early stopping*) ou aumentar regularização/*Dropout*.",
+          "**Convergência ótima** na época 50, pois a minimização contínua do erro de treino garante sempre menor erro em produção.",
+          "**Data Leakage** exclusivo da época 5, corrigível aumentando o tamanho do conjunto de treino para reduzir a perda de treino a zero."
+        ],
+        "en": [
+          "Severe **Underfitting** caused by a zero learning rate; train past 100 epochs without altering architecture.",
+          "**Overtraining / Overfitting** starting after Epoch 20; apply early stopping near the validation minimum or strengthen regularisation/Dropout.",
+          "**Optimal convergence** at Epoch 50, since lowering training loss always guarantees superior production generalisation.",
+          "**Data Leakage** occurring exclusively at Epoch 5, resolved by training until training loss reaches zero."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Até à época 20 ambas as curvas descem; a partir da época 20 a *Train Loss* continua a cair até $0{,}03$, mas a *Validation Loss* sobe de $0{,}43$ para $0{,}94$ — assinatura clássica de **Overtraining / Overfitting**. O ponto ótimo situa-se por volta da época 20 (*early stopping*).",
+        "en": "Up to Epoch 20 both losses decrease; afterwards, Train Loss falls to $0.03$ while Validation Loss climbs from $0.43$ to $0.94$ — classic **Overtraining / Overfitting**. Optimal generalisation occurs around Epoch 20 (early stopping)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere o gráfico de inércia (*WCSS — Within-Cluster Sum of Squares*) obtido ao executar o algoritmo *K-Means* para valores de $K$ entre $1$ e $8$:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"K=1\", \"K=2\", \"K=3\", \"K=4\", \"K=5\", \"K=6\", \"K=7\", \"K=8\"],\n    \"datasets\": [\n      {\"label\": \"Inércia (WCSS)\", \"data\": [1200, 620, 260, 110, 96, 86, 78, 72], \"borderColor\": \"#a855f7\", \"tension\": 0.15, \"fill\": false}\n    ]\n  },\n  \"options\": {\n    \"responsive\": true,\n    \"maintainAspectRatio\": false,\n    \"animation\": false,\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Número de clusters (K)\"}},\n      \"y\": {\"min\": 0, \"max\": 1300, \"title\": {\"display\": true, \"text\": \"WCSS\"}}\n    }\n  }\n}\n```",
+        "en": "Consider the inertia (*WCSS — Within-Cluster Sum of Squares*) plot obtained when running *K-Means* for $K$ from $1$ to $8$:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"K=1\", \"K=2\", \"K=3\", \"K=4\", \"K=5\", \"K=6\", \"K=7\", \"K=8\"],\n    \"datasets\": [\n      {\"label\": \"Inertia (WCSS)\", \"data\": [1200, 620, 260, 110, 96, 86, 78, 72], \"borderColor\": \"#a855f7\", \"tension\": 0.15, \"fill\": false}\n    ]\n  },\n  \"options\": {\n    \"responsive\": true,\n    \"maintainAspectRatio\": false,\n    \"animation\": false,\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Number of clusters (K)\"}},\n      \"y\": {\"min\": 0, \"max\": 1300, \"title\": {\"display\": true, \"text\": \"WCSS\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Aplicando o **Elbow Method**, qual é o número ideal de clusters $K$ e por que razão não se escolhe $K=2$ nem $K=8$?",
+        "en": "Applying the **Elbow Method**, what is the optimal number of clusters $K$, and why are neither $K=2$ nor $K=8$ chosen?"
+      },
+      "options": {
+        "pt": [
+          "$K = 2$, porque entre $K=1$ e $K=2$ ocorre sempre a maior redução absoluta de WCSS ($580$), sendo esse o critério único do método.",
+          "$K = 8$, porque minimiza a inércia WCSS para $72$, garantindo maior homogeneidade intra-cluster.",
+          "$K = 4$, porque marca o cotovelo onde as quedas acentuadas de WCSS passam a ganhos marginais residuais ($110 \\to 96 \\to 86$).",
+          "$K = 1$, porque evita a fragmentação excessiva dos dados e maximiza a separação inter-cluster."
+        ],
+        "en": [
+          "$K = 2$, because the single largest absolute WCSS drop ($580$) occurs from $K=1$ to $K=2$, which uniquely defines the optimum.",
+          "$K = 8$, because it achieves the lowest inertia ($72$), maximising intra-cluster homogeneity.",
+          "$K = 4$, because it forms the inflection elbow where steep WCSS reductions flatten into tiny marginal gains ($110 \\to 96 \\to 86$).",
+          "$K = 1$, because it avoids over-fragmentation and maximises inter-cluster separation."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A WCSS decresce monotonicamente com $K$ (atingindo $0$ em $K=N$), pelo que escolher o mínimo ($K=8$) levaria à sobre-segmentação; e escolher apenas a maior queda inicial ($K=2$) ignoraria reduções ainda substanciais ($620 \\to 260 \\to 110$). O **cotovelo** ocorre em **$K = 4$**, onde a curva dobra e passa a achatar.",
+        "en": "WCSS always decreases monotonically with $K$, so picking the minimum ($K=8$) over-segments the data, while picking the first drop ($K=2$) misses major gains ($620 \\to 260 \\to 110$). The **elbow** lies at **$K = 4$**, where the curve visibly flattens."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um passo de atualização no algoritmo **Q-Learning** com taxa de aprendizagem $\\alpha = 0{,}5$ e fator de desconto $\\gamma = 0{,}8$:\n- Estado atual $s_t = S_2$, ação executada $a_t = \\text{Direita}$, estimativa atual $Q(S_2, \\text{Direita}) = 10$.\n- O agente transita para $s_{t+1} = S_3$ recebendo recompensa imediata $r_{t+1} = 4$.\n- Na *Q-table*, as estimativas em $S_3$ são: $Q(S_3, \\text{Esquerda}) = 5$, $Q(S_3, \\text{Direita}) = 20$ e $Q(S_3, \\text{Cima}) = 12$.",
+        "en": "Consider one **Q-Learning** update step with learning rate $\\alpha = 0.5$ and discount factor $\\gamma = 0.8$:\n- Current state $s_t = S_2$, action taken $a_t = \\text{Right}$, current estimate $Q(S_2, \\text{Right}) = 10$.\n- The agent transitions to $s_{t+1} = S_3$ receiving immediate reward $r_{t+1} = 4$.\n- In the Q-table at $S_3$: $Q(S_3, \\text{Left}) = 5$, $Q(S_3, \\text{Right}) = 20$, and $Q(S_3, \\text{Up}) = 12$."
+      },
+      "question": {
+        "pt": "Qual é o novo valor atualizado de $Q(S_2, \\text{Direita})$ segundo a equação do Q-Learning?",
+        "en": "What is the updated value of $Q(S_2, \\text{Right})$ under the Q-Learning update rule?"
+      },
+      "options": {
+        "pt": [
+          "$Q(S_2, \\text{Direita}) = 20$",
+          "$Q(S_2, \\text{Direita}) = 14$",
+          "$Q(S_2, \\text{Direita}) = 12$",
+          "$Q(S_2, \\text{Direita}) = 15$"
+        ],
+        "en": [
+          "$Q(S_2, \\text{Right}) = 20$",
+          "$Q(S_2, \\text{Right}) = 14$",
+          "$Q(S_2, \\text{Right}) = 12$",
+          "$Q(S_2, \\text{Right}) = 15$"
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Pela equação $Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha [r_{t+1} + \\gamma \\max_a Q(s_{t+1}, a) - Q(s_t, a_t)]$:\n1. $\\max_a Q(S_3, a) = \\max(5, 20, 12) = 20$.\n2. Alvo TD: $4 + 0{,}8 \\times 20 = 4 + 16 = 20$.\n3. Atualização: $10 + 0{,}5 \\times (20 - 10) = 10 + 5 = 15$.",
+        "en": "Using $Q(s_t, a_t) \\leftarrow Q(s_t, a_t) + \\alpha [r_{t+1} + \\gamma \\max_a Q(s_{t+1}, a) - Q(s_t, a_t)]$:\n1. $\\max_a Q(S_3, a) = \\max(5, 20, 12) = 20$.\n2. TD target: $4 + 0.8 \\times 20 = 20$.\n3. Update: $10 + 0.5 \\times (20 - 10) = 15$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um problema de classificação multiclasse possui **$n = 6$ classes distintas** e pretende-se resolvê-lo com classificadores binários SVM. Quantos classificadores binários independentes são treinados respetivamente nas estratégias **One-vs-Rest (OvR)** e **One-vs-One (OvO)**?",
+        "en": "A multiclass classification task has **$n = 6$ distinct classes** and is solved using binary SVM classifiers. How many independent binary classifiers are trained under **One-vs-Rest (OvR)** and **One-vs-One (OvO)**, respectively?"
+      },
+      "options": {
+        "pt": [
+          "$6$ classificadores em *One-vs-Rest* e $15$ classificadores em *One-vs-One*.",
+          "$15$ classificadores em *One-vs-Rest* e $6$ classificadores em *One-vs-One*.",
+          "$6$ classificadores em *One-vs-Rest* e $30$ classificadores em *One-vs-One*.",
+          "$5$ classificadores em *One-vs-Rest* e $12$ classificadores em *One-vs-One*."
+        ],
+        "en": [
+          "$6$ classifiers in One-vs-Rest and $15$ classifiers in One-vs-One.",
+          "$15$ classifiers in One-vs-Rest and $6$ classifiers in One-vs-One.",
+          "$6$ classifiers in One-vs-Rest and $30$ classifiers in One-vs-One.",
+          "$5$ classifiers in One-vs-Rest and $12$ classifiers in One-vs-One."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "**One-vs-Rest (OvR)** treina $n = 6$ classificadores (cada classe contra todas as restantes). **One-vs-One (OvO)** treina um classificador por cada par distinto de classes: $\\frac{n(n - 1)}{2} = \\frac{6 \\times 5}{2} = 15$.",
+        "en": "**One-vs-Rest (OvR)** trains $n = 6$ classifiers (each class against the rest). **One-vs-One (OvO)** trains one classifier per unique pair: $\\frac{n(n - 1)}{2} = \\frac{6 \\times 5}{2} = 15$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente às **Redes Neuronais Artificiais** e modelos profundos, **assinale todas as afirmações corretas** (múltipla seleção):",
+        "en": "Regarding **Artificial Neural Networks** and deep models, **select all correct statements** (multi-select):"
+      },
+      "options": {
+        "pt": [
+          "Uma rede neuronal pode ser construída com apenas duas camadas (entrada e saída) ou com múltiplas camadas escondidas (*Deep Learning*).",
+          "A função de ativação escolhida deve adequar-se ao problema (ex.: *ReLU* nas camadas escondidas; *Sigmoid* na saída binária; *Softmax* na saída multiclasse).",
+          "Uma única camada *Perceptron* com função degrau resolve perfeitamente a função lógica XOR sem necessidade de camadas escondidas.",
+          "Os dados de entrada em arquiteturas neuronais modernas são representados como **Tensores** (escalares 0D, vetores 1D, matrizes 2D ou arrays $n$-dimensionais para imagens e vídeo)."
+        ],
+        "en": [
+          "A neural network can consist of just two layers (input and output) or include multiple hidden layers (Deep Learning).",
+          "Activation functions must match the task (e.g., ReLU in hidden layers; Sigmoid for binary output; Softmax for multiclass output).",
+          "A single-layer Perceptron with a step activation solves the XOR logic gate exactly without any hidden layers.",
+          "Input data in modern neural architectures are represented as **Tensors** (0D scalars, 1D vectors, 2D matrices, or $n$D arrays for images and video)."
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        3
+      ],
+      "explanation": {
+        "pt": "**Corretas:** topologia mínima/profunda, adequação da ativação ao problema e representação em Tensores.\n**Incorreta:** um *Perceptron* de camada única define uma única fronteira linear e **não** resolve o problema XOR.",
+        "en": "**Correct:** shallow/deep topologies, task-specific activations, and Tensor representations.\n**Incorrect:** a single-layer Perceptron defines one linear hyperplane and **cannot** solve XOR."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente às **Support Vector Machines (SVM)**, **assinale todas as afirmações corretas** (múltipla seleção):",
+        "en": "Regarding **Support Vector Machines (SVM)**, **select all correct statements** (multi-select):"
+      },
+      "options": {
+        "pt": [
+          "São modelos de aprendizagem supervisionada aplicáveis tanto a problemas de classificação como de regressão (*SVR*).",
+          "Lidam com fronteiras de decisão não lineares projetando implicitamente os dados para espaços de maior dimensão através do *Kernel Trick*.",
+          "Podem mitigar o desequilíbrio de classes combinando o modelo com técnicas como pesos ajustados por classe (*class weights*) ou reamostragem (*oversampling*).",
+          "São naturalmente imunes a desequilíbrios de escala entre atributos e fornecem diretamente probabilidades calibradas sem validação cruzada adicional."
+        ],
+        "en": [
+          "They are supervised learning models applicable to both classification and regression (SVR) tasks.",
+          "They handle non-linear decision boundaries by implicitly mapping data into higher-dimensional spaces via the Kernel Trick.",
+          "They can handle class imbalance when paired with techniques such as class-weighted penalties or oversampling.",
+          "They are inherently invariant to feature scale differences and directly output calibrated probabilities without extra cross-validation."
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        2
+      ],
+      "explanation": {
+        "pt": "**Corretas:** uso em classificação/regressão, *Kernel Trick* e tratamento de desbalanceamento com pesos/reamostragem.\n**Incorreta:** SVMs dependem fortemente da escala dos atributos (exigem *Feature Scaling*) e **não** produzem probabilidades diretamente (requerem *n-fold CV* / calibração).",
+        "en": "**Correct:** classification/regression support, Kernel Trick, and imbalance handling via weights/resampling.\n**Incorrect:** SVMs require feature scaling and do **not** natively provide calibrated probabilities."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente ao **Clustering** em Aprendizagem Não-Supervisionada, **assinale todas as afirmações corretas** (múltipla seleção):",
+        "en": "Regarding **Clustering** in Unsupervised Learning, **select all correct statements** (multi-select):"
+      },
+      "options": {
+        "pt": [
+          "O algoritmo **DBSCAN** dispensa indicar previamente o número de clusters $K$ e assinala pontos isolados de baixa densidade como *Noise* (útil na deteção de anomalias).",
+          "O algoritmo **K-Means** representa cada cluster pelo seu **centróide** (média das coordenadas), sendo mais sensível a *outliers* do que o **K-Medoids** (que usa pontos reais do dataset).",
+          "No método do cotovelo (*Elbow Method*), deve escolher-se o valor de $K$ onde a inércia começa a estabilizar num ponto de inflexão, e não o maior valor possível de $K$.",
+          "O *Hierarchical Clustering* exige obrigatoriamente que o utilizador fixe o número exato de clusters $K$ antes de calcular qualquer distância ou construir o dendrograma."
+        ],
+        "en": [
+          "**DBSCAN** does not require specifying $K$ beforehand and labels isolated low-density points as Noise (useful for anomaly detection).",
+          "**K-Means** represents each cluster by its **centroid** (coordinate mean), making it more outlier-sensitive than **K-Medoids** (which uses actual dataset exemplars).",
+          "In the **Elbow Method**, one selects $K$ at the inflection point where inertia improvements flatten out, rather than picking the largest possible $K$.",
+          "**Hierarchical Clustering** strictly forces the user to fix the exact cluster count $K$ before computing pairwise distances or building the dendrogram."
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        2
+      ],
+      "explanation": {
+        "pt": "**Corretas:** propriedades de *DBSCAN*, *K-Means* vs. *K-Medoids* e *Elbow Method*.\n**Incorreta:** o *Hierarchical Clustering* constrói todo o **dendrograma** primeiro sem fixar $K$, permitindo escolher o número de clusters apenas ao definir a linha de corte.",
+        "en": "**Correct:** DBSCAN behaviour, K-Means centroids vs K-Medoids exemplars, and Elbow selection.\n**Incorrect:** Hierarchical Clustering builds the full **dendrogram** first without fixing $K$, cutting afterwards at any chosen level."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente à **Redução de Dimensionalidade** e aos **Autoencoders**, **assinale todas as afirmações corretas** (múltipla seleção):",
+        "en": "Regarding **Dimensionality Reduction** and **Autoencoders**, **select all correct statements** (multi-select):"
+      },
+      "options": {
+        "pt": [
+          "Um **Autoencoder** é treinado de forma não supervisionada (auto-supervisionada) para reconstruir a própria entrada através de um *Encoder*, um gargalo comprimido (*Bottleneck / Latent Space*) e um *Decoder*.",
+          "O **t-SNE** é excelente para visualização 2D/3D preservando vizinhanças locais, mas não preserva de forma fiável distâncias globais entre clusters afastados nem tamanhos relativos de clusters.",
+          "Em redução de dimensionalidade com *PCA*, a variância explicada acumulada ajuda a escolher quantos componentes principais reter mantendo a maior parte da informação.",
+          "Os métodos de redução de dimensionalidade como *PCA* e *Autoencoders* dispensam sempre o escalamento prévio dos atributos numéricos porque a variância não depende das unidades de medida."
+        ],
+        "en": [
+          "An **Autoencoder** is trained in an unsupervised (self-supervised) manner to reconstruct its own input via an Encoder, compressed Bottleneck (latent space), and Decoder.",
+          "**t-SNE** excels at 2D/3D visualisation by preserving local neighbourhoods, but does not reliably preserve global inter-cluster distances or relative cluster sizes.",
+          "In PCA dimensionality reduction, cumulative explained variance guides how many principal components to retain while preserving most information.",
+          "Dimensionality reduction methods such as PCA and Autoencoders always skip feature scaling because variance is independent of measurement units."
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        2
+      ],
+      "explanation": {
+        "pt": "**Corretas:** arquitetura de *Autoencoders*, limites interpretativos do *t-SNE* e variância explicada no *PCA*.\n**Incorreta:** a variância depende diretamente do quadrado das unidades de medida; sem *Feature Scaling*, uma variável em euros ou metros domina artificialmente o PCA e a reconstrução de *Autoencoders*.",
+        "en": "**Correct:** Autoencoder architecture, t-SNE global distortion caveats, and PCA cumulative explained variance.\n**Incorrect:** variance scales quadratically with feature units; without Feature Scaling, large-scale variables dominate PCA components and reconstruction loss."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente à **Aprendizagem por Reforço** (*Reinforcement Learning*), **assinale todas as afirmações corretas** (múltipla seleção):",
+        "en": "Regarding **Reinforcement Learning**, **select all correct statements** (multi-select):"
+      },
+      "options": {
+        "pt": [
+          "As suas duas características essenciais são a aprendizagem por **tentativa e erro** (*trial-and-error*) e a **recompensa atrasada** (*delayed reward*), sem necessidade de um supervisor que forneça rótulos em cada estado.",
+          "No retorno descontado $G = \\sum_{i=0}^{n} \\gamma^i R_i$ com $0 \\le \\gamma < 1$, um fator $\\gamma$ próximo de $0$ torna o agente «míope» (focado em recompensas imediatas), enquanto $\\gamma$ próximo de $1$ valoriza recompensas futuras distantes.",
+          "As abordagens **Model-Free** (como Q-Learning) aprendem diretamente a partir de transições e recompensas observadas, ao passo que as **Model-Based** aprendem primeiro um modelo da dinâmica do ambiente para planear ações.",
+          "Sempre que exista um grande conjunto de dados históricos já perfeitamente rotulados, a Aprendizagem por Reforço deve ser preferida à Aprendizagem Supervisionada por ser computacionalmente mais leve e rápida."
+        ],
+        "en": [
+          "Its two core characteristics are **trial-and-error** search and **delayed reward**, operating without a supervisor providing explicit labels per state.",
+          "In the discounted return $G = \\sum_{i=0}^{n} \\gamma^i R_i$ with $0 \\le \\gamma < 1$, $\\gamma$ near $0$ makes the agent myopic (preferring immediate rewards), whereas $\\gamma$ near $1$ weights distant future rewards heavily.",
+          "**Model-Free** methods (like Q-Learning) learn directly from observed transitions and rewards, whereas **Model-Based** methods first learn a dynamics model to simulate and plan future actions.",
+          "Whenever abundant accurately labelled historical data are available, Reinforcement Learning should be preferred over Supervised Learning because it is lighter and faster."
+        ]
+      },
+      "solution": [
+        0,
+        1,
+        2
+      ],
+      "explanation": {
+        "pt": "**Corretas:** características essenciais do RL, efeito de $\\gamma$ e distinção *Model-Free* vs. *Model-Based*.\n**Incorreta:** quando existem dados rotulados suficientes para resolver o problema de forma supervisionada, **não** se deve usar RL, porque RL é computacionalmente pesado e demorado (sobretudo em espaços de ações grandes).",
+        "en": "**Correct:** core RL characteristics, $\\gamma$ horizon trade-off, and Model-Free vs Model-Based distinction.\n**Incorrect:** when labelled data suffice for Supervised Learning, RL should **not** be chosen because it is compute-heavy and time-consuming."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Num algoritmo **DBSCAN** com raio $\\varepsilon = 2$ e `MinPts = 4` (incluindo o próprio ponto na contagem da sua $\\varepsilon$-vizinhança):\n- O ponto **$P_1$** tem $5$ pontos (incluindo ele próprio) dentro do raio $\\varepsilon$.\n- O ponto **$P_2$** tem apenas $2$ pontos (ele próprio e $P_1$) dentro do raio $\\varepsilon$.\n- O ponto **$P_3$** tem apenas $1$ ponto (ele próprio) dentro do raio $\\varepsilon$.",
+        "en": "In a **DBSCAN** run with radius $\\varepsilon = 2$ and `MinPts = 4` (including the point itself in its $\\varepsilon$-neighbourhood count):\n- Point **$P_1$** has $5$ points (including itself) within radius $\\varepsilon$.\n- Point **$P_2$** has only $2$ points (itself and $P_1$) within radius $\\varepsilon$.\n- Point **$P_3$** has only $1$ point (itself) within radius $\\varepsilon$."
+      },
+      "question": {
+        "pt": "Como são classificados respetivamente os pontos $P_1$, $P_2$ e $P_3$ pelo DBSCAN?",
+        "en": "How are points $P_1$, $P_2$, and $P_3$ classified by DBSCAN, respectively?"
+      },
+      "options": {
+        "pt": [
+          "$P_1$: *Border*; $P_2$: *Core*; $P_3$: *Border*",
+          "$P_1$: *Core*; $P_2$: *Noise*; $P_3$: *Noise*",
+          "$P_1$: *Core*; $P_2$: *Border*; $P_3$: *Noise*",
+          "$P_1$: *Core*; $P_2$: *Core*; $P_3$: *Border*"
+        ],
+        "en": [
+          "$P_1$: Border; $P_2$: Core; $P_3$: Border",
+          "$P_1$: Core; $P_2$: Noise; $P_3$: Noise",
+          "$P_1$: Core; $P_2$: Border; $P_3$: Noise",
+          "$P_1$: Core; $P_2$: Core; $P_3$: Border"
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "- **$P_1$** tem $5 \\ge 4$ (`MinPts`) vizinhos $\\Rightarrow$ **Core point**.\n- **$P_2$** tem $2 < 4$ vizinhos, mas encontra-se dentro do raio $\\varepsilon$ de um *Core point* ($P_1$) $\\Rightarrow$ **Border point**.\n- **$P_3$** tem $1 < 4$ vizinhos e não é alcançável a partir de nenhum *Core point* $\\Rightarrow$ **Noise (Outlier)**.",
+        "en": "- **$P_1$** has $5 \\ge 4$ neighbours $\\Rightarrow$ **Core point**.\n- **$P_2$** has $2 < 4$ neighbours, yet lies within $\\varepsilon$ of Core point $P_1$ $\\Rightarrow$ **Border point**.\n- **$P_3$** has $1 < 4$ neighbours and is not density-reachable from any Core point $\\Rightarrow$ **Noise (Outlier)**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num conjunto de dados bidimensional que forma **duas luas entrelaçadas** (ou dois anéis concêntricos de densidade uniforme), por que razão o **K-Means** falha a separação correta dos dois grupos e que alternativas conseguem separá-los?",
+        "en": "In a 2D dataset shaped as **two interlocking moons** (or two concentric rings of uniform density), why does **K-Means** fail to separate the two clusters, and which alternatives succeed?"
+      },
+      "options": {
+        "pt": [
+          "O K-Means assume partições lineares/esféricas baseadas na distância euclidiana ao centróide; algoritmos baseados em densidade (**DBSCAN**) ou conectividade espectral (**Spectral Clustering**) separam corretamente essas geometrias.",
+          "O K-Means só aceita atributos categóricos discretos; deve-se substituí-lo por *One-Hot Encoding* ou Regressão Linear com regularização Ridge.",
+          "O K-Means exige obrigatoriamente rótulos prévios para inicializar centróides; deve-se usar *Single-Layer Perceptron* ou *Leave-One-Out*.",
+          "O K-Means colapsa todos os pontos num único cluster quando $K = 2$; apenas o *Elbow Method* com $K = 10$ resolve geometrias não convexas."
+        ],
+        "en": [
+          "K-Means imposes Voronoi/spherical partitions via Euclidean distance to centroids; density-based (**DBSCAN**) or graph-connectivity (**Spectral Clustering**) algorithms separate non-convex shapes accurately.",
+          "K-Means only accepts discrete categorical features; replace it with One-Hot Encoding or Ridge Linear Regression.",
+          "K-Means strictly requires prior ground-truth labels to seed centroids; use a Single-Layer Perceptron or Leave-One-Out instead.",
+          "K-Means collapses all points into one cluster whenever $K = 2$; only running the Elbow Method at $K = 10$ resolves non-convex shapes."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O **K-Means** atribui cada ponto ao centróide mais próximo (células de Voronoi convexas), partindo os anéis/luas ao meio. Já **DBSCAN** segue cadeias de densidade contínua e **Spectral Clustering** utiliza os vetores próprios do grafo de similaridade, separando estruturas não convexas.",
+        "en": "**K-Means** partitions space into convex Voronoi cells around centroids, slicing through rings or moons. **DBSCAN** follows continuous density chains and **Spectral Clustering** clusters via similarity-graph eigenvectors, handling non-convex geometries."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a diferença arquitetural fundamental entre o **Q-Learning tabular** e o **Deep Q-Learning (DQN)** na forma como os valores $Q(s, a)$ são obtidos?",
+        "en": "What is the fundamental architectural difference between **tabular Q-Learning** and **Deep Q-Learning (DQN)** in how $Q(s, a)$ values are produced?"
+      },
+      "options": {
+        "pt": [
+          "No Q-Learning tabular, a rede neuronal recebe apenas a ação e prevê o próximo estado; no Deep Q-Learning, usa-se uma tabela bidimensional indexada por recompensas.",
+          "No Q-Learning tabular, entram o par $(Estado, Ação)$ numa *Q-table* devolvendo $1$ único Q-value; no Deep Q-Learning, entra apenas o $Estado$ numa rede neuronal que devolve simultaneamente os Q-values de todas as ações possíveis.",
+          "Ambos mantêm obrigatoriamente uma *Q-table* explícita em memória, mudando apenas o critério de atualização de $\\max_a$ para média aritmética.",
+          "O Deep Q-Learning substitui a função de recompensa por rótulos supervisionados estáticos, eliminando a necessidade de interação sequencial com o ambiente."
+        ],
+        "en": [
+          "Tabular Q-Learning feeds only the action into a neural network to predict the next state; Deep Q-Learning indexes a 2D table by rewards.",
+          "Tabular Q-Learning queries a Q-table with $(State, Action)$ to retrieve one Q-value; Deep Q-Learning feeds only the $State$ into a neural network that outputs Q-values for all possible actions simultaneously.",
+          "Both strictly maintain an explicit Q-table in RAM, differing only by replacing $\\max_a$ with an arithmetic average.",
+          "Deep Q-Learning replaces the reward signal with static supervised labels, eliminating sequential environment interaction."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na arquitetura tabular, consultam-se entradas discretas $(s, a) \\rightarrow Q(s, a)$. No **Deep Q-Learning**, uma rede neuronal recebe apenas a representação do **estado** $s$ na entrada e produz na saída um vetor com $[Q(s, a_1), Q(s, a_2), \\dots, Q(s, a_k)]$, evitando um passo *forward* separado por cada ação.",
+        "en": "Tabular Q-Learning looks up discrete $(s, a) \\rightarrow Q(s, a)$ entries. **Deep Q-Learning** takes the **state** $s$ as input to a neural network and outputs a vector $[Q(s, a_1), Q(s, a_2), \\dots, Q(s, a_k)]$ in a single forward pass."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "**Questão de Síntese Transversal (Escolha de Arquitetura e Metodologia):**\n\nConsidere dois problemas distintos sem escrever código:\n- **Problema A (Rastreio Clínico Tabular):** Prever uma doença rara ($3\\%$ de positivos) a partir de $450$ pacientes e $85$ variáveis clínicas heterogéneas (numéricas em escalas distintas, categóricas nominais e valores omissos), sendo exigida boa generalização e transparência clínica sobre os fatores de risco.\n- **Problema B (Controlo Dinâmico Sequencial):** Otimizar em tempo real a política de gestão energética de uma microrrede com bateria solar onde não existem rótulos das decisões ótimas em cada instante e cada escolha influencia os custos e o estado de carga nos períodos seguintes.\n\nPara cada problema, justifique: (1) o paradigma de ML adequado; (2) a família de modelos/algoritmos recomendada e porquê (incluindo modelos que **não** recomendaria); e (3) a estratégia correta de preparação/validação e métrica de avaliação.",
+        "en": "**Cross-Topic Synthesis (Model Selection & Methodology):**\n\nConsider two distinct problems without writing code:\n- **Problem A (Tabular Clinical Screening):** Predict a rare condition ($3\\%$ positive prevalence) across $450$ patients and $85$ heterogeneous clinical features (differently scaled numbers, nominal categories, and missing values), requiring strong generalisation and clinical interpretability of risk factors.\n- **Problem B (Sequential Dynamic Control):** Optimise real-time energy dispatch for a solar battery microgrid where no per-step optimal action labels exist and each choice affects future battery state and cumulative electricity costs.\n\nFor each problem, justify: (1) the appropriate ML paradigm; (2) the recommended algorithm family and why (including alternatives you would **avoid**); and (3) the data preparation/validation strategy and evaluation metric."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n- **Problema A (Rastreio Clínico Tabular):**\n  1. **Paradigma:** **Aprendizagem Supervisionada (Classificação Binária)** sobre dados desbalanceados ($3\\%$ positivos).\n  2. **Algoritmo recomendado:** **Ensemble de Árvores de Decisão (*Random Forest* ou *Gradient Boosting* / *XGBoost*)** ou **Regressão Logística regularizada (ex.: *Lasso $L_1$*)** — adequam-se bem a dados tabulares pequenos ($N=450$), oferecem interpretabilidade (importância de atributos / coeficientes) e permitem pesos de classe. **Evitar** *Deep Neural Networks* profundas (exigem muito mais dados e são opacas) ou *Accuracy* pura como critério.\n  3. **Preparação, Validação e Métrica:** Imputação (mediana/moda) e *One-Hot Encoding* ajustados **apenas dentro dos *folds* de treino** (evitando *Data Leakage*); validação por **Stratified K-Fold Cross-Validation** (preserva os $3\\%$ positivos em cada *fold*); mitigação do desbalanceamento (`class_weight` / *oversampling* apenas no treino); e avaliação centrada em **Recall (Sensitivity)**, **$F_\\beta$ ($\\beta > 1$)** e **ROC-AUC** (já que falsos negativos clínicos têm custo elevado).\n- **Problema B (Controlo Dinâmico Sequencial):**\n  1. **Paradigma:** **Aprendizagem por Reforço (*Reinforcement Learning*)**, pois não há rótulos de ações ótimas por instante, há decisões sequenciais dependentes do estado e recompensas atrasadas.\n  2. **Algoritmo recomendado:** **Q-Learning / SARSA** (se o estado de carga/procura for discretizável em tabela pequena) ou **Deep Q-Learning (DQN)** se o espaço de estados contínuo for extenso, com política $\\varepsilon$-greedy e fator de desconto $\\gamma$ elevado para valorizar poupança futura (ou *SARSA* se desvios exploratórios acarretarem penalizações severas de falha de rede). **Evitar** modelos supervisionados estáticos isolados ou matrizes de confusão.\n  3. **Avaliação:** Medida pelo **retorno acumulado descontado / recompensa média por episódio** (custo energético evitado e estabilidade operacional ao longo do horizonte temporal).",
+        "en": "**Model answer and marking criteria:**\n- **Problem A (Tabular Clinical Screening):**\n  1. **Paradigm:** **Supervised Learning (Binary Classification)** with severe class imbalance ($3\\%$ positive).\n  2. **Recommended model:** **Tree Ensembles (Random Forest / XGBoost)** or **regularised Logistic Regression (e.g., Lasso $L_1$)** — strong on small tabular data ($N=450$), interpretable (feature importance / weights), and compatible with class weighting. **Avoid** large Deep Neural Networks (data-hungry, opaque).\n  3. **Prep, Validation & Metric:** Fit imputation and One-Hot Encoding strictly inside training folds (no Data Leakage); evaluate via **Stratified K-Fold CV** (preserving the $3\\%$ positive ratio); mitigate imbalance via class weights or training-only oversampling; evaluate with **Recall (Sensitivity)**, **$F_\\beta$ ($\\beta > 1$)**, and **ROC-AUC** rather than raw Accuracy.\n- **Problem B (Sequential Dynamic Control):**\n  1. **Paradigm:** **Reinforcement Learning**, given sequential state transitions, delayed costs/rewards, and absence of per-step ground-truth labels.\n  2. **Recommended model:** **Q-Learning / SARSA** (if discretised into a compact state-action space) or **Deep Q-Learning (DQN)** for continuous state spaces, using $\\varepsilon$-greedy exploration and high $\\gamma$ (or SARSA if exploratory steps risk severe grid penalties). **Avoid** static supervised classifiers or confusion matrices.\n  3. **Evaluation:** Measured via **cumulative discounted return / average episodic reward** over the operating horizon."
+      },
+      "explanation": {
+        "pt": "Esta questão sintetiza toda a unidade curricular: selecionar o paradigma certo, evitar vazamento de dados (*Data Leakage*), adequar validação/métricas ao desbalanceamento e justificar compromissos entre interpretabilidade, dimensão da amostra e natureza sequencial do problema.",
+        "en": "This capstone question integrates the full syllabus: choosing the right paradigm, preventing Data Leakage, aligning validation/metrics with imbalance, and weighing interpretability, sample size, and sequential decision dynamics."
+      }
+    }
+  ]
+}

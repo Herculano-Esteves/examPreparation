@@ -36,6 +36,8 @@ logging.basicConfig(level=logging.WARNING, format='%(asctime)s - %(levelname)s -
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 EXAMS_DIR = os.path.join(ROOT_DIR, 'exames')
 CADEIRAS_FILE = os.path.join(EXAMS_DIR, 'cadeiras.json')
+REAL_TESTS_DIR = os.path.join(ROOT_DIR, 'testes_reais')
+REAL_TESTS_CADEIRAS_FILE = os.path.join(REAL_TESTS_DIR, 'cadeiras.json')
 
 # Canonical English question type identifiers (single source of truth for Python tooling)
 QUESTION_TYPE_MULTIPLE_CHOICE = 'multiple_choice'
@@ -69,29 +71,29 @@ def natural_sort_key(s):
     match = re.match(r'^(\d+)', s)
     return (0, int(match.group(1)), s) if match else (1, 0, s)
 
-def build_exams_json(silent=False):
+def compile_exams_directory(base_dir, url_prefix, cadeiras_file, silent=False):
     """
-    Scans subdirectories in exames/. For each directory:
+    Scans subdirectories in base_dir. For each directory:
       - Validates and compiles all exam files into that directory's index.json.
       - Reads metadata from cadeira.json.
-    Finally, generates the global exames/cadeiras.json file.
+    Finally, generates the catalog JSON at cadeiras_file.
     """
-    if not os.path.exists(EXAMS_DIR):
-        logging.error(f"Exams directory not found at {EXAMS_DIR}")
+    if not os.path.exists(base_dir):
+        logging.error(f"Exams directory not found at {base_dir}")
         return False
 
     cadeiras_list = []
 
     subdirs = []
-    for name in os.listdir(EXAMS_DIR):
-        path = os.path.join(EXAMS_DIR, name)
+    for name in os.listdir(base_dir):
+        path = os.path.join(base_dir, name)
         if os.path.isdir(path):
             subdirs.append(name)
-            
+
     subdirs.sort()
 
     for cadeira_id in subdirs:
-        cadeira_path = os.path.join(EXAMS_DIR, cadeira_id)
+        cadeira_path = os.path.join(base_dir, cadeira_id)
 
         # Load cadeira.json config if exists
         config_file = os.path.join(cadeira_path, 'cadeira.json')
@@ -124,7 +126,7 @@ def build_exams_json(silent=False):
                 try:
                     with open(file_path, 'r', encoding='utf-8') as f:
                         data = json.load(f)
-                        
+
                         title = data.get('title', data.get('titulo'))
                         if not title:
                             logging.error(f"Validação falhou para {filename}: Falta 'title' / 'titulo'")
@@ -149,7 +151,7 @@ def build_exams_json(silent=False):
                         if not questions_list or not isinstance(questions_list, list):
                             logging.error(f"Validação falhou para {filename}: Falta ou lista de 'questions' / 'perguntas' inválida")
                             continue
-                        
+
                         valid_questions = []
                         for idx, q in enumerate(questions_list):
                             q_text = q.get('question', q.get('pergunta'))
@@ -157,7 +159,7 @@ def build_exams_json(silent=False):
                             if q_text is None or q_sol is None:
                                 logging.warning(f"A saltar questão {idx} em {filename}: faltam campos obrigatórios (question/solution)")
                                 continue
-                            
+
                             q_type = normalize_question_type(q.get('type', q.get('tipo')))
                             if q_type == QUESTION_TYPE_WRITTEN:
                                 if not isinstance(q_sol, (str, dict)):
@@ -176,7 +178,7 @@ def build_exams_json(silent=False):
                                 if not q_opts:
                                     logging.warning(f"A saltar questão {idx} em {filename}: lista de opções ausente")
                                     continue
-                                
+
                                 opt_len = 0
                                 if isinstance(q_opts, list):
                                     if len(q_opts) == 0:
@@ -196,7 +198,7 @@ def build_exams_json(silent=False):
                                 if not isinstance(q_sol, list) or len(q_sol) == 0:
                                     logging.warning(f"A saltar questão {idx} em {filename}: solução não é lista ou está vazia")
                                     continue
-                                
+
                                 invalid_sol = False
                                 for s in q_sol:
                                     if not isinstance(s, int) or s < 0 or s >= opt_len:
@@ -205,19 +207,19 @@ def build_exams_json(silent=False):
                                 if invalid_sol:
                                     logging.warning(f"A saltar questão {idx} em {filename}: índice da solução fora de intervalo")
                                     continue
-                            
+
                             valid_questions.append(q)
-                        
+
                         if not valid_questions:
                             logging.error(f"Nenhuma questão válida encontrada em {filename}")
                             continue
-                        
+
                         exam_id = os.path.splitext(filename)[0]
                         types_counts = {}
                         for q in valid_questions:
                             t = normalize_question_type(q.get('type', q.get('tipo')))
                             types_counts[t] = types_counts.get(t, 0) + 1
-                        
+
                         question_types = sorted(list(types_counts.keys()))
                         exam_entry = {
                             "id": exam_id,
@@ -227,7 +229,7 @@ def build_exams_json(silent=False):
                             "questions_count": len(valid_questions),
                             "question_types": question_types,
                             "types_count": types_counts,
-                            "path": f"exames/{cadeira_id}/{filename}"
+                            "path": f"{url_prefix}/{cadeira_id}/{filename}"
                         }
                         created_at = data.get('createdAt', data.get('created_at'))
                         if isinstance(created_at, str) and created_at.strip():
@@ -242,26 +244,37 @@ def build_exams_json(silent=False):
         try:
             with open(subj_index_file, 'w', encoding='utf-8') as f:
                 json.dump(loaded_exams, f, ensure_ascii=False, indent=2)
-            
+
             if not silent:
                 print(f"{len(loaded_exams)} exams")
-            
+
             cadeira_meta["exames_count"] = len(loaded_exams)
-            cadeira_meta["index_path"] = f"exames/{cadeira_id}/index.json"
+            cadeira_meta["index_path"] = f"{url_prefix}/{cadeira_id}/index.json"
             cadeiras_list.append(cadeira_meta)
         except Exception as e:
             logging.error(f"Error writing index for {cadeira_id}: {e}")
 
-    # Write global exames/cadeiras.json
+    # Write catalog JSON
     try:
-        with open(CADEIRAS_FILE, 'w', encoding='utf-8') as f:
+        with open(cadeiras_file, 'w', encoding='utf-8') as f:
             json.dump(cadeiras_list, f, ensure_ascii=False, indent=2)
         if not silent:
             print(f"All {len(cadeiras_list)} subjects compiled successfully!")
         return True
     except Exception as e:
-        logging.error(f"Error writing {CADEIRAS_FILE}: {e}")
+        logging.error(f"Error writing {cadeiras_file}: {e}")
         return False
+
+
+def build_exams_json(silent=False):
+    """
+    Compiles tracked exams in exames/ into index.json and exames/cadeiras.json,
+    and optionally compiles gitignored real past exams in testes_reais/ if present.
+    """
+    ok = compile_exams_directory(EXAMS_DIR, 'exames', CADEIRAS_FILE, silent=silent)
+    if ok and os.path.isdir(REAL_TESTS_DIR):
+        compile_exams_directory(REAL_TESTS_DIR, 'testes_reais', REAL_TESTS_CADEIRAS_FILE, silent=silent)
+    return ok
 
 def validate_all_exams():
     """
@@ -279,66 +292,71 @@ def validate_all_exams():
         print(f"❌ Diretório '{EXAMS_DIR}' não encontrado.")
         return 1
 
-    subdirs = sorted([d for d in os.listdir(EXAMS_DIR) if os.path.isdir(os.path.join(EXAMS_DIR, d))])
-    
-    for cadeira_id in subdirs:
-        total_subjects += 1
-        cadeira_path = os.path.join(EXAMS_DIR, cadeira_id)
-        config_path = os.path.join(cadeira_path, 'cadeira.json')
+    dirs_to_validate = [EXAMS_DIR]
+    if os.path.isdir(REAL_TESTS_DIR):
+        dirs_to_validate.append(REAL_TESTS_DIR)
 
-        if not os.path.exists(config_path):
-            print(f"  ⚠️  [{cadeira_id}] Ficheiro cadeira.json ausente.")
-            warnings_count += 1
+    for base_dir in dirs_to_validate:
+        subdirs = sorted([d for d in os.listdir(base_dir) if os.path.isdir(os.path.join(base_dir, d))])
 
-        for filename in sorted(os.listdir(cadeira_path), key=natural_sort_key):
-            if filename.endswith('.json') and filename not in ('index.json', 'cadeira.json'):
-                total_exams += 1
-                filepath = os.path.join(cadeira_path, filename)
-                try:
-                    with open(filepath, 'r', encoding='utf-8') as f:
-                        data = json.load(f)
-                except Exception as e:
-                    print(f"  ❌ [{cadeira_id}/{filename}] Erro de sintaxe JSON: {e}")
-                    errors_count += 1
-                    continue
+        for cadeira_id in subdirs:
+            total_subjects += 1
+            cadeira_path = os.path.join(base_dir, cadeira_id)
+            config_path = os.path.join(cadeira_path, 'cadeira.json')
 
-                title = data.get('title', data.get('titulo'))
-                if not title:
-                    print(f"  ❌ [{cadeira_id}/{filename}] Falta campo obrigatório 'title'/'titulo'")
-                    errors_count += 1
+            if not os.path.exists(config_path):
+                print(f"  ⚠️  [{cadeira_id}] Ficheiro cadeira.json ausente.")
+                warnings_count += 1
 
-                description = data.get('description', data.get('descricao'))
-                if not description:
-                    print(f"  ❌ [{cadeira_id}/{filename}] Falta campo obrigatório 'description'/'descricao'")
-                    errors_count += 1
-
-                questions = data.get('questions', data.get('perguntas'))
-                if not isinstance(questions, list) or len(questions) == 0:
-                    print(f"  ❌ [{cadeira_id}/{filename}] 'questions' deve ser uma lista não-vazia")
-                    errors_count += 1
-                    continue
-
-                for q_idx, q in enumerate(questions):
-                    total_questions += 1
-                    q_text = q.get('question', q.get('pergunta'))
-                    q_sol = q.get('solution', q.get('solucao'))
-
-                    if not q_text:
-                        print(f"  ❌ [{cadeira_id}/{filename}] Questão #{q_idx+1}: Enunciado ausente")
+            for filename in sorted(os.listdir(cadeira_path), key=natural_sort_key):
+                if filename.endswith('.json') and filename not in ('index.json', 'cadeira.json'):
+                    total_exams += 1
+                    filepath = os.path.join(cadeira_path, filename)
+                    try:
+                        with open(filepath, 'r', encoding='utf-8') as f:
+                            data = json.load(f)
+                    except Exception as e:
+                        print(f"  ❌ [{cadeira_id}/{filename}] Erro de sintaxe JSON: {e}")
                         errors_count += 1
-                    if q_sol is None:
-                        print(f"  ❌ [{cadeira_id}/{filename}] Questão #{q_idx+1}: Solução ausente")
+                        continue
+
+                    title = data.get('title', data.get('titulo'))
+                    if not title:
+                        print(f"  ❌ [{cadeira_id}/{filename}] Falta campo obrigatório 'title'/'titulo'")
                         errors_count += 1
 
-                    q_type = normalize_question_type(q.get('type', q.get('tipo')))
-                    if q_type == QUESTION_TYPE_MULTIPLE_CHOICE:
-                        opts = q.get('options', q.get('opcoes'))
-                        if not opts:
-                            print(f"  ❌ [{cadeira_id}/{filename}] Questão #{q_idx+1}: Opções ausentes")
+                    description = data.get('description', data.get('descricao'))
+                    if not description:
+                        print(f"  ❌ [{cadeira_id}/{filename}] Falta campo obrigatório 'description'/'descricao'")
+                        errors_count += 1
+
+                    questions = data.get('questions', data.get('perguntas'))
+                    if not isinstance(questions, list) or len(questions) == 0:
+                        print(f"  ❌ [{cadeira_id}/{filename}] 'questions' deve ser uma lista não-vazia")
+                        errors_count += 1
+                        continue
+
+                    for q_idx, q in enumerate(questions):
+                        total_questions += 1
+                        q_text = q.get('question', q.get('pergunta'))
+                        q_sol = q.get('solution', q.get('solucao'))
+
+                        if not q_text:
+                            print(f"  ❌ [{cadeira_id}/{filename}] Questão #{q_idx+1}: Enunciado ausente")
                             errors_count += 1
-                        elif not isinstance(q_sol, list):
-                            print(f"  ❌ [{cadeira_id}/{filename}] Questão #{q_idx+1}: Solução deve ser uma lista de índices [0, ...]")
+                        if q_sol is None:
+                            print(f"  ❌ [{cadeira_id}/{filename}] Questão #{q_idx+1}: Solução ausente")
                             errors_count += 1
+
+                        q_type = normalize_question_type(q.get('type', q.get('tipo')))
+                        if q_type == QUESTION_TYPE_MULTIPLE_CHOICE:
+                            opts = q.get('options', q.get('opcoes'))
+                            if not opts:
+                                print(f"  ❌ [{cadeira_id}/{filename}] Questão #{q_idx+1}: Opções ausentes")
+                                errors_count += 1
+                            elif not isinstance(q_sol, list):
+                                print(f"  ❌ [{cadeira_id}/{filename}] Questão #{q_idx+1}: Solução deve ser uma lista de índices [0, ...]")
+                                errors_count += 1
 
     print("\n" + "=" * 50)
     print(f"📊 Resumo da Validação:")
@@ -484,17 +502,17 @@ def get_exams_mtimes():
     Excludes generated index.json and cadeiras.json to prevent rebuild loops.
     """
     mtimes = {}
-    if not os.path.exists(EXAMS_DIR):
-        return mtimes
-
-    for root, _, files in os.walk(EXAMS_DIR):
-        for f in files:
-            if f.endswith('.json') and f not in ('index.json', 'cadeiras.json'):
-                path = os.path.join(root, f)
-                try:
-                    mtimes[path] = os.path.getmtime(path)
-                except OSError:
-                    pass
+    for watch_dir in (EXAMS_DIR, REAL_TESTS_DIR):
+        if not os.path.exists(watch_dir):
+            continue
+        for root, _, files in os.walk(watch_dir):
+            for f in files:
+                if f.endswith('.json') and f not in ('index.json', 'cadeiras.json'):
+                    path = os.path.join(root, f)
+                    try:
+                        mtimes[path] = os.path.getmtime(path)
+                    except OSError:
+                        pass
     return mtimes
 
 def start_file_watcher():
@@ -535,6 +553,14 @@ class CORSRequestHandler(SimpleHTTPRequestHandler):
             self.send_response(301)
             self.send_header('Location', '/teste')
             self.end_headers()
+            return
+        if clean_path == '/testes_reais/cadeiras.json' and not os.path.exists(REAL_TESTS_CADEIRAS_FILE):
+            payload = b'[]'
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
             return
         if clean_path in ('/teste', '/teste.html'):
             scratch_test = os.path.join(ROOT_DIR, 'scratch', 'teste.html')
