@@ -1,0 +1,585 @@
+{
+  "title": {
+    "pt": "Exame Modelo 1 — Aplicação, P2P, Multicast Overlay, Streaming e SIP",
+    "en": "Mock Exam 1 — Application Layer, P2P, Overlay Multicast, Streaming, and SIP"
+  },
+  "description": {
+    "pt": "Exame modelo integral no formato de prova escrita (34 questões): Grupo I (18 V/F transversais sobre arquiteturas, transportes, sockets, multicast, DASH, CDNs, RTP/RTCP e VoIP), Grupo II (árvores multicast numa rede overlay com latências heterogéneas e comparação PIM-SM vs PIM-DM), Grupo III (8 V/F quantitativos sobre distribuição de ficheiro Cliente-Servidor vs P2P) e Grupo IV (desenvolvimento sobre CDNs/DASH e sinalização SIP entre domínios).",
+    "en": "Full-length mock written exam (34 questions): Group I (18 cross-topic T/F on architectures, transports, sockets, multicast, DASH, CDNs, RTP/RTCP, and VoIP), Group II (multicast trees on a heterogeneous-latency overlay network and PIM-SM vs PIM-DM comparison), Group III (8 quantitative T/F on Client-Server vs P2P file distribution), and Group IV (long-form questions on CDNs/DASH and inter-domain SIP signalling)."
+  },
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "createdAt": "2026-12-12",
+  "questions": [
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 1 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 1 (True or False)"
+      },
+      "question": {
+        "pt": "Numa aplicação em arquitetura cliente-servidor, os clientes comunicam diretamente entre si para partilhar carga sempre que o servidor central atinge o limite de largura de banda.",
+        "en": "In a client-server application architecture, clients communicate directly with each other to share load whenever the central server reaches its bandwidth limit."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Na arquitetura cliente-servidor clássica, os clientes comunicam apenas com o servidor (ou data center) e nunca diretamente entre si; a partilha de carga direta entre pares é característica da arquitetura Peer-to-Peer (P2P).",
+        "en": "False. In the classic client-server architecture, clients communicate only with the server (or data centre) and never directly with one another; direct load sharing among hosts is a defining trait of Peer-to-Peer (P2P) architectures."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 2 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 2 (True or False)"
+      },
+      "question": {
+        "pt": "O protocolo TCP garante transferência fiável de dados, entrega ordenada e controlo de congestionamento, mas não oferece garantias de débito mínimo nem de atraso máximo.",
+        "en": "TCP guarantees reliable data transfer, in-order delivery, and congestion control, but does not offer minimum throughput or maximum delay guarantees."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O TCP fornece entrega fiável, orientada a fluxo de bytes, controlo de fluxo e controlo de congestionamento, mas opera sobre IP best-effort sem garantias temporais (atraso) nem de largura de banda mínima.",
+        "en": "True. TCP provides reliable byte-stream delivery, flow control, and congestion control, but runs over best-effort IP without timing (delay) or minimum bandwidth guarantees."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 3 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 3 (True or False)"
+      },
+      "question": {
+        "pt": "O protocolo TLS (Transport Layer Security) substitui o TCP na camada de transporte, eliminando a necessidade do handshake de três vias do TCP.",
+        "en": "Transport Layer Security (TLS) replaces TCP at the transport layer, eliminating the need for the TCP three-way handshake."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O TLS opera sobre o TCP (como biblioteca na camada de aplicação que encripta o fluxo enviado para o socket TCP), exigindo primeiro o handshake TCP e só depois o handshake TLS. Quem integra transporte e TLS 1.3 sobre UDP num único handshake é o QUIC.",
+        "en": "False. TLS runs on top of TCP (as an application-layer library encrypting data passed to the TCP socket), requiring the TCP handshake first and then the TLS handshake. Integrating transport and TLS 1.3 over UDP is what QUIC does."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 4 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 4 (True or False)"
+      },
+      "question": {
+        "pt": "Num servidor TCP iterativo ou concorrente, o socket de acolhimento (listening socket) é o mesmo socket através do qual os dados de todos os clientes são lidos e escritos.",
+        "en": "In a TCP server, the listening socket is the exact same socket through which application data for all connected clients is read and written."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Em TCP, o socket de acolhimento (welcome/listening socket) serve apenas para aceitar novas ligações via `accept()`; para cada cliente aceite é criado um novo socket dedicado à ligação (connection socket), identificado pelo tuplo de 4 elementos `(IP origem, porto origem, IP destino, porto destino)`.",
+        "en": "False. In TCP, the listening socket is only used to accept incoming connections via `accept()`; each accepted client gets a new dedicated connection socket identified by the 4-tuple `(source IP, source port, destination IP, destination port)`."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 5 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 5 (True or False)"
+      },
+      "question": {
+        "pt": "Num socket UDP, cada datagrama enviado deve incluir explicitamente o endereço IP e o número de porto de destino, uma vez que não existe estabelecimento prévio de ligação.",
+        "en": "With a UDP socket, each sent datagram must explicitly specify the destination IP address and port number because no prior connection is established."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Como o UDP é não orientado à ligação (*connectionless*), não há handshake nem estado de ligação dedicado no socket (salvo quando se usa `connect()` localmente apenas como filtro/destino por omissão), sendo cada datagrama endereçado individualmente.",
+        "en": "True. Because UDP is connectionless, there is no handshake or dedicated connection state, and each datagram carries the destination IP address and port explicitly."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 6 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 6 (True or False)"
+      },
+      "question": {
+        "pt": "O protocolo SCTP elimina o bloqueio head-of-line (HoL) entre fluxos independentes dentro da mesma associação através do mecanismo de multi-streaming.",
+        "en": "SCTP eliminates head-of-line (HoL) blocking across independent streams within the same association through its multi-streaming mechanism."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O multi-streaming do SCTP permite transportar vários fluxos lógicos independentes numa única associação; a perda de um segmento num fluxo bloqueia a entrega ordenada apenas desse fluxo, sem atrasar os restantes.",
+        "en": "True. SCTP multi-streaming carries multiple independent logical streams within a single association; packet loss on one stream only stalls ordered delivery for that stream without delaying the others."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 7 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 7 (True or False)"
+      },
+      "question": {
+        "pt": "O protocolo QUIC sacrifica a fiabilidade na entrega de dados para atingir menor latência, delegando na aplicação HTTP/3 a retransmissão de pacotes perdidos.",
+        "en": "QUIC sacrifices reliable data delivery to achieve lower latency, delegating packet retransmission to the HTTP/3 application layer."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Embora corra sobre UDP, o próprio QUIC implementa entrega fiável, controlo de fluxo, controlo de congestionamento e retransmissões por stream, não delegando a fiabilidade na aplicação HTTP/3.",
+        "en": "False. Although built on UDP, QUIC itself implements reliable delivery, flow control, congestion control, and per-stream retransmissions rather than delegating reliability to HTTP/3."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 8 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 8 (True or False)"
+      },
+      "question": {
+        "pt": "No multicast IP, o emissor necessita de conhecer individualmente os endereços IP unicast de todos os recetores para construir o cabeçalho IP de cada pacote enviado ao grupo.",
+        "en": "In IP multicast, the sender must individually know the unicast IP addresses of all receivers in order to build the IP header of each packet sent to the group."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O emissor envia uma única cópia do pacote destinada ao endereço de grupo multicast (ex.: intervalo `224.0.0.0/4` em IPv4), sem precisar de conhecer quem são ou quantos são os recetores; os routers encarregam-se da replicação nos pontos de ramificação da árvore.",
+        "en": "False. The sender transmits a single packet addressed to the multicast group address (e.g. `224.0.0.0/4` in IPv4) without knowing the identities or count of receivers; routers replicate packets at tree branching points."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 9 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 9 (True or False)"
+      },
+      "question": {
+        "pt": "O protocolo MLD (Multicast Listener Discovery) desempenha em redes IPv6 um papel equivalente ao do IGMP em redes IPv4, operando como parte do ICMPv6.",
+        "en": "Multicast Listener Discovery (MLD) plays a role in IPv6 networks equivalent to IGMP in IPv4 networks, operating as part of ICMPv6."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O MLD (MLDv1 equivalente ao IGMPv2 e MLDv2 equivalente ao IGMPv3 com filtragem de fontes) gere a adesão de hosts a grupos multicast em IPv6 e é transportado como mensagens ICMPv6.",
+        "en": "True. MLD (MLDv1 corresponding to IGMPv2 and MLDv2 to IGMPv3 with source filtering) manages host multicast group membership in IPv6 and is carried inside ICMPv6 messages."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 10 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 10 (True or False)"
+      },
+      "question": {
+        "pt": "No modelo Source-Specific Multicast (SSM), os recetores subscrevem diretamente pares `(S, G)`, o que dispensa a utilização de um Rendezvous Point (RP) para descobrir a fonte.",
+        "en": "In Source-Specific Multicast (SSM), receivers subscribe directly to `(S, G)` pairs, which eliminates the need for a Rendezvous Point (RP) to discover the source."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Como em SSM o recetor indica explicitamente a fonte `S` e o grupo `G` (via IGMPv3/MLDv2), os routers constroem logo a árvore baseada na fonte `(S, G)` sem necessitar de RP nem de árvore partilhada `(*, G)`.",
+        "en": "True. Because SSM receivers explicitly specify both source `S` and group `G` (via IGMPv3/MLDv2), routers build the `(S, G)` source-based tree directly without requiring an RP or a `(*, G)` shared tree."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 11 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 11 (True or False)"
+      },
+      "question": {
+        "pt": "A verificação Reverse Path Forwarding (RPF) descarta um pacote multicast se este chegar por uma interface diferente daquela que o router utilizaria na sua tabela unicast para alcançar a origem do pacote.",
+        "en": "Reverse Path Forwarding (RPF) drops a multicast packet if it arrives on an interface other than the one the router would use in its unicast routing table to reach the packet's source."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O RPF previne ciclos de encaminhamento multicast: o router só aceita e encaminha o pacote se a interface de entrada coincidir com a interface de saída do melhor caminho unicast de volta para a fonte (ou para o RP, numa árvore partilhada).",
+        "en": "True. RPF prevents multicast routing loops: a router only accepts and forwards a packet if its incoming interface matches the outgoing interface of the shortest unicast path back to the source (or RP on a shared tree)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 12 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 12 (True or False)"
+      },
+      "question": {
+        "pt": "No MPEG-DASH, é o servidor de streaming que monitoriza o buffer do cliente e empurra (push) automaticamente segmentos de menor bitrate quando deteta congestionamento.",
+        "en": "In MPEG-DASH, the streaming server monitors the client's buffer and automatically pushes lower-bitrate chunks whenever it detects congestion."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O DASH é baseado em pedidos HTTP iniciados pelo cliente (*client-driven pull*): o servidor HTTP é *stateless* e é o cliente quem lê o manifesto MPD, mede a largura de banda disponível e o estado do seu buffer, e decide qual o bitrate do próximo *chunk* a pedir.",
+        "en": "False. DASH is client-driven over HTTP (pull): the HTTP server remains stateless, while the client parses the MPD manifest, measures throughput and buffer occupancy, and selects the bitrate for each subsequent chunk request."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 13 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 13 (True or False)"
+      },
+      "question": {
+        "pt": "A estratégia de colocação de servidores CDN designada por 'Enter Deep' consiste em instalar poucos clusters de grande dimensão em pontos de troca de tráfego (IXPs) fora das redes de acesso.",
+        "en": "The CDN server placement strategy known as 'Enter Deep' consists of deploying a small number of large clusters at Internet Exchange Points (IXPs) outside access networks."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Essa descrição corresponde à estratégia **Bring Home** (poucos clusters grandes em IXPs). A estratégia **Enter Deep** coloca muitos clusters pequenos profundamente dentro das redes de acesso (ISPs), mais perto dos utilizadores finais.",
+        "en": "False. That describes the **Bring Home** strategy (fewer, larger clusters at IXPs). **Enter Deep** deploys many smaller clusters deep inside access ISP networks, closer to end users."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 14 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 14 (True or False)"
+      },
+      "question": {
+        "pt": "Na compressão de vídeo, a redundância temporal explora a semelhança entre pixéis vizinhos dentro da mesma imagem (frame), enquanto a redundância espacial explora a semelhança entre frames consecutivas.",
+        "en": "In video compression, temporal redundancy exploits similarity between neighbouring pixels within the same frame, whereas spatial redundancy exploits similarity between consecutive frames."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso — as definições estão trocadas. A redundância **espacial** existe dentro de uma mesma imagem (pixéis adjacentes semelhantes), enquanto a redundância **temporal** existe entre imagens consecutivas ao longo do tempo (enviando apenas diferenças entre frames).",
+        "en": "False — the definitions are swapped. **Spatial** redundancy occurs within a single image (similar neighbouring pixels), whereas **temporal** redundancy occurs across consecutive frames over time (encoding differences between frames)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 15 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 15 (True or False)"
+      },
+      "question": {
+        "pt": "Em chamadas VoIP, um pacote de voz que chega ao destino sem erros mas depois do seu instante agendado de reprodução (playout time) é contabilizado como perda efetiva (delay loss).",
+        "en": "In VoIP calls, a voice packet that arrives error-free at the receiver but after its scheduled playout time is effectively lost (delay loss)."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Em aplicações interativas de tempo real, pacotes que chegam atrasados relativamente ao seu *playout time* já não podem ser reproduzidos na sequência correta e são descartados pelo recetor, constituindo *delay loss*.",
+        "en": "True. In real-time interactive applications, packets arriving past their scheduled playout time can no longer be played in sequence and are discarded by the receiver, resulting in delay loss."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 16 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 16 (True or False)"
+      },
+      "question": {
+        "pt": "O protocolo RTP define mecanismos integrados de reserva de largura de banda nos routers intermédios para assegurar baixa latência em fluxos de áudio e vídeo.",
+        "en": "RTP defines built-in bandwidth reservation mechanisms in intermediate routers to guarantee low latency for audio and video streams."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O RTP corre fim-a-fim nos terminais sobre UDP e é transparente para os routers intermédios; não reserva largura de banda nem garante QoS na rede.",
+        "en": "False. RTP runs end-to-end on hosts over UDP and is transparent to intermediate routers; it neither reserves bandwidth nor provides network QoS guarantees."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 17 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 17 (True or False)"
+      },
+      "question": {
+        "pt": "Os relatórios RTCP Sender Reports (SR) transportam simultaneamente um timestamp NTP (tempo de relógio global) e o timestamp RTP correspondente, permitindo sincronizar fluxos separados de áudio e vídeo.",
+        "en": "RTCP Sender Reports (SR) carry both an NTP wall-clock timestamp and the corresponding RTP timestamp, enabling synchronisation of separate audio and video streams."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Como áudio e vídeo usam sessões RTP separadas com relógios e valores iniciais aleatórios distintos, o mapeamento entre tempo NTP e timestamp RTP nos pacotes `SR` permite ao recetor sincronizá-los (*lip-sync*).",
+        "en": "True. Since audio and video travel in separate RTP sessions with independent clocks and random initial offsets, mapping NTP time to RTP timestamps inside `SR` packets enables receiver lip-synchronisation."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 18 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 18 (True or False)"
+      },
+      "question": {
+        "pt": "O protocolo SIP encarrega-se apenas da sinalização (estabelecimento, modificação e terminação de sessões), não transportando diretamente os pacotes de voz ou vídeo da chamada.",
+        "en": "SIP handles only signalling (establishing, modifying, and terminating sessions) and does not directly carry the call's voice or video media packets."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O SIP pertence ao plano de sinalização/controlo (negociando parâmetros via SDP); após o estabelecimento da sessão, o tráfego multimédia circula diretamente entre os terminais usando RTP/RTCP sobre UDP.",
+        "en": "True. SIP operates purely in the signalling/control plane (negotiating parameters via SDP); once the session is established, media flows directly between endpoints over RTP/RTCP on UDP."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 1.a\n\nConsidere a rede overlay multicast representada abaixo, constituída pelos nós `N1` a `N10`, dois servidores de vídeo *live streaming* (`S1` para o grupo `G1` e `S2` para o grupo `G2`) e quatro clientes (`C1` a `C4`). Os valores nos links representam o **atraso de propagação em milissegundos (ms)** (simétrico em ambos os sentidos). Assuma que:\n- `N2` é a raiz (*RP/root*) da árvore de distribuição de **G1** (`S1` ligado a `N1`);\n- `N7` é a raiz (*root*) da árvore baseada na fonte de **G2** (`S2` ligado a `N9`);\n- As decisões de encaminhamento minimizam sempre o **atraso acumulado total (menor custo em ms)**.\n\n```mermaid\ngraph LR\n  S1[\"S1 (G1)\"] --- N1\n  N1 ---|2| N2\n  N2 ---|3| N3\n  N2 ---|10| N6\n  N3 ---|4| N4\n  N3 ---|2| N5\n  N4 --- C1[\"C1\"]\n  N5 ---|3| N6\n  N5 ---|4| N7\n  N6 ---|5| N7\n  N6 ---|2| N8\n  N8 --- C2[\"C2\"]\n  N7 ---|3| N9\n  N9 --- S2[\"S2 (G2)\"]\n  N7 ---|2| N10\n  N10 --- C3[\"C3\"]\n  N5 ---|6| N10\n  N4 ---|5| N8\n  N9 --- C4[\"C4\"]\n```",
+        "en": "Group II — Question 1.a\n\nConsider the multicast overlay network below with nodes `N1` to `N10`, two live streaming servers (`S1` for group `G1` and `S2` for group `G2`), and four clients (`C1` to `C4`). Link labels show symmetric **propagation delays in milliseconds (ms)**. Assume:\n- `N2` is the root of the distribution tree for **G1** (`S1` attached to `N1`);\n- `N7` is the root of the source-based tree for **G2** (`S2` attached to `N9`);\n- Routing always minimises **total cumulative delay (lowest ms cost)**.\n\n```mermaid\ngraph LR\n  S1[\"S1 (G1)\"] --- N1\n  N1 ---|2| N2\n  N2 ---|3| N3\n  N2 ---|10| N6\n  N3 ---|4| N4\n  N3 ---|2| N5\n  N4 --- C1[\"C1\"]\n  N5 ---|3| N6\n  N5 ---|4| N7\n  N6 ---|5| N7\n  N6 ---|2| N8\n  N8 --- C2[\"C2\"]\n  N7 ---|3| N9\n  N9 --- S2[\"S2 (G2)\"]\n  N7 ---|2| N10\n  N10 --- C3[\"C3\"]\n  N5 ---|6| N10\n  N4 ---|5| N8\n  N9 --- C4[\"C4\"]\n```"
+      },
+      "question": {
+        "pt": "Determine e represente de forma clara a árvore inicial de entrega para **G1** tendo apenas o cliente **C2** (`N8`) ativo, e para **G2** tendo apenas o cliente **C1** (`N4`) ativo. Indique explicitamente o atraso acumulado (em ms) desde cada raiz até ao respetivo cliente.",
+        "en": "Determine and clearly represent the initial delivery tree for **G1** with only client **C2** (`N8`) active, and for **G2** with only client **C1** (`N4`) active. Explicitly state the cumulative delay (in ms) from each root to its respective client."
+      },
+      "solution": {
+        "pt": "- **Árvore de G1** (fonte `S1` em `N1`, raiz `N2`, cliente `C2` em `N8`):\n  - Caminhos candidatos de `N2` até `N8`:\n    - `N2 → N3 → N5 → N6 → N8`: $3 + 2 + 3 + 2 = 10\\text{ ms}$ **(ótimo)**.\n    - `N2 → N6 → N8`: $10 + 2 = 12\\text{ ms}$.\n    - `N2 → N3 → N4 → N8`: $3 + 4 + 5 = 12\\text{ ms}$.\n  - **Árvore G1:** `S1 (N1) → N2 → N3 → N5 → N6 → N8 (C2)` (custo desde a raiz `N2`: **$10\\text{ ms}$**; desde `N1`: $12\\text{ ms}$).\n- **Árvore de G2** (fonte `S2` em `N9`, raiz `N7`, cliente `C1` em `N4`):\n  - Caminhos candidatos de `N7` até `N4`:\n    - `N7 → N5 → N3 → N4`: $4 + 2 + 4 = 10\\text{ ms}$ **(ótimo)**.\n    - `N7 → N6 → N8 → N4`: $5 + 2 + 5 = 12\\text{ ms}$.\n    - `N7 → N6 → N5 → N3 → N4`: $5 + 3 + 2 + 4 = 14\\text{ ms}$.\n  - **Árvore G2:** `S2 (N9) → N7 → N5 → N3 → N4 (C1)` (custo desde a raiz `N7`: **$10\\text{ ms}$**; desde `N9`: $13\\text{ ms}$).",
+        "en": "- **G1 Tree** (source `S1` at `N1`, root `N2`, client `C2` at `N8`):\n  - Candidate paths from `N2` to `N8`:\n    - `N2 → N3 → N5 → N6 → N8`: $3 + 2 + 3 + 2 = 10\\text{ ms}$ **(optimal)**.\n    - `N2 → N6 → N8`: $10 + 2 = 12\\text{ ms}$.\n    - `N2 → N3 → N4 → N8`: $3 + 4 + 5 = 12\\text{ ms}$.\n  - **G1 Tree:** `S1 (N1) → N2 → N3 → N5 → N6 → N8 (C2)` (cost from root `N2`: **$10\\text{ ms}$**; from `N1`: $12\\text{ ms}$).\n- **G2 Tree** (source `S2` at `N9`, root `N7`, client `C1` at `N4`):\n  - Candidate paths from `N7` to `N4`:\n    - `N7 → N5 → N3 → N4`: $4 + 2 + 4 = 10\\text{ ms}$ **(optimal)**.\n    - `N7 → N6 → N8 → N4`: $5 + 2 + 5 = 12\\text{ ms}$.\n  - **G2 Tree:** `S2 (N9) → N7 → N5 → N3 → N4 (C1)` (cost from root `N7`: **$10\\text{ ms}$**; from `N9`: $13\\text{ ms}$)."
+      },
+      "explanation": {
+        "pt": "Com custos heterogéneos, o menor número de saltos nem sempre é o caminho ótimo: de `N2` para `N8`, o caminho direto `N2-N6-N8` tem apenas 2 saltos mas custa 12 ms, enquanto `N2-N3-N5-N6-N8` tem 4 saltos e custa apenas 10 ms.",
+        "en": "With heterogeneous link delays, minimum hop count is not always optimal: `N2-N6-N8` takes 2 hops (12 ms), whereas `N2-N3-N5-N6-N8` takes 4 hops for only 10 ms."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 1.b\n\n*(Continuação da topologia overlay `N1`–`N10` da alínea 1.a.)*",
+        "en": "Group II — Question 1.b\n\n*(Continuation of the `N1`–`N10` overlay topology from 1.a.)*"
+      },
+      "question": {
+        "pt": "A partir do resultado da alínea 1.a, considere que **C3** (`N10`) realiza um *Join* ao grupo **G1** e **C2** (`N8`) realiza um *Join* ao grupo **G2**. Descreva passo a passo o processo de *Join* (indicando o nó onde cada pedido interseta a árvore existente) e represente as duas árvores resultantes.",
+        "en": "Starting from the state in 1.a, suppose **C3** (`N10`) joins group **G1** and **C2** (`N8`) joins group **G2**. Describe each *Join* process step by step (identifying the node where each request intersects the existing tree) and represent both resulting trees."
+      },
+      "solution": {
+        "pt": "- **Join de C3 (`N10`) ao grupo G1 (raiz `N2`):**\n  - Caminho de menor custo de `N10` até `N2`:\n    - Via `N5`: `N10 → N5 → N3 → N2` = $6 + 2 + 3 = 11\\text{ ms}$.\n    - Via `N7 → N5`: `N10 → N7 → N5 → N3 → N2` = $2 + 4 + 2 + 3 = 11\\text{ ms}$ *(empate a 11 ms; qualquer um dos dois é ótimo)*.\n  - Se escolher `N10 → N5`: o *Join(G1)* chega a `N5`, que **já pertence à árvore de G1**; `N5` adiciona a saída para `N10` e para a propagação.\n  - Se escolher `N10 → N7 → N5`: `N7` cria estado de saída para `N10` e reencaminha o *Join(G1)* para `N5`, onde interseta a árvore de G1.\n- **Join de C2 (`N8`) ao grupo G2 (raiz `N7`):**\n  - Caminho de menor custo de `N8` até `N7`:\n    - `N8 → N6 → N7` = $2 + 5 = 7\\text{ ms}$ **(ótimo)** (contra `N8 → N6 → N5 → N7` = $9\\text{ ms}$ e `N8 → N4 → N3 → N5 → N7` = $15\\text{ ms}$).\n  - `N8` envia *Join(G2)* para `N6` (ainda fora de G2), que regista saída para `N8` e reencaminha para `N7` (raiz de G2), onde a árvore é intersetada.\n- **Árvores resultantes:**\n  - **G1:** `S1 (N1) → N2 → N3 → N5 → { N6 → N8 (C2), N10 (C3) }` *(ou ramo `N5 → N7 → N10 (C3)` no empate)*.\n  - **G2:** `S2 (N9) → N7 → { N5 → N3 → N4 (C1), N6 → N8 (C2) }`.",
+        "en": "- **C3 (`N10`) joins G1 (root `N2`):**\n  - Lowest-cost path from `N10` to `N2`:\n    - Via `N5`: `N10 → N5 → N3 → N2` = $6 + 2 + 3 = 11\\text{ ms}$.\n    - Via `N7 → N5`: `N10 → N7 → N5 → N3 → N2` = $2 + 4 + 2 + 3 = 11\\text{ ms}$ *(tied at 11 ms; both optimal)*.\n  - In either case, the *Join(G1)* terminates at `N5`, which is **already on the G1 tree** (`N5` adds the outgoing branch toward `N10` directly or via `N7`).\n- **C2 (`N8`) joins G2 (root `N7`):**\n  - Shortest path from `N8` to `N7`: `N8 → N6 → N7` = $2 + 5 = 7\\text{ ms}$ **(optimal)**.\n  - `N8` sends *Join(G2)* to `N6`, which records state toward `N8` and forwards to `N7` (root of G2), where the tree is intersected.\n- **Resulting trees:**\n  - **G1:** `S1 (N1) → N2 → N3 → N5 → { N6 → N8 (C2), N10 (C3) }` *(or `N5 → N7 → N10 (C3)` on the tie)*.\n  - **G2:** `S2 (N9) → N7 → { N5 → N3 → N4 (C1), N6 → N8 (C2) }`."
+      },
+      "explanation": {
+        "pt": "O pedido *Join* segue sempre o caminho de menor custo em direção à raiz do grupo e cessa assim que atinge o primeiro nó já pertencente à árvore ativa, evitando duplicação de tráfego a montante.",
+        "en": "Each *Join* travels along the lowest-cost path toward the group root and stops at the first on-tree node, preventing duplicate upstream traffic."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 1.c\n\n*(Continuação das alíneas 1.a e 1.b na topologia overlay `N1`–`N10`.)*",
+        "en": "Group II — Question 1.c\n\n*(Continuation of 1.a and 1.b on the `N1`–`N10` overlay topology.)*"
+      },
+      "question": {
+        "pt": "Assumindo o estado final da alínea 1.b, suponha agora que o cliente **C2** (`N8`) abandona (*Leave/Prune*) o grupo **G1**. Descreva rigorosamente a propagação das mensagens de *Prune* e indique quais os nós que removem estado de encaminhamento de G1 e qual a árvore final de G1.",
+        "en": "Starting from the final state of 1.b, suppose client **C2** (`N8`) leaves (*Leave/Prune*) group **G1**. Rigorously describe the propagation of *Prune* messages, stating which nodes remove G1 forwarding state and the final G1 tree."
+      },
+      "solution": {
+        "pt": "- **Propagação do *Prune(G1)*:**\n  1. `C2` envia *Leave(G1)* a `N8`. Como `N8` fica sem recetores locais nem ramos a jusante para G1, remove o seu estado de G1 e envia `Prune(G1)` a montante para `N6`.\n  2. `N6` remove a saída para `N8`. Como `N6` também fica sem qualquer ramo de saída para G1, remove o seu estado de G1 e envia `Prune(G1)` a montante para `N5`.\n  3. `N5` remove a saída para `N6`. No entanto, `N5` **ainda tem um ramo ativo para `C3` (`N10`)**, pelo que **não** envia `Prune(G1)` para `N3` e mantém o seu estado de G1.\n- **Nós que removem estado de G1:** `N8` e `N6`.\n- **Árvore final de G1:** `S1 (N1) → N2 → N3 → N5 → N10 (C3)` *(ou `N5 → N7 → N10 (C3)` caso escolhido em 1.b)*.",
+        "en": "- ***Prune(G1)* propagation:**\n  1. `C2` sends *Leave(G1)* to `N8`. Having no remaining local receivers or downstream branches for G1, `N8` deletes its G1 state and sends `Prune(G1)` upstream to `N6`.\n  2. `N6` removes the outgoing branch to `N8`. Since `N6` now has no remaining outgoing branches for G1, it deletes its G1 state and sends `Prune(G1)` upstream to `N5`.\n  3. `N5` removes the outgoing branch to `N6`, but still has an active downstream branch serving `C3` (`N10`), so it **stops** propagating `Prune(G1)` and retains its G1 state.\n- **Nodes deleting G1 state:** `N8` and `N6`.\n- **Final G1 tree:** `S1 (N1) → N2 → N3 → N5 → N10 (C3)` *(or `N5 → N7 → N10 (C3)` if chosen in 1.b)*."
+      },
+      "explanation": {
+        "pt": "A poda (*pruning*) propaga-se de baixo para cima apenas enquanto os nós ficarem com a lista de interfaces de saída (*outgoing interface list*) vazia, parando no primeiro nó de bifurcação que ainda serve outros recetores.",
+        "en": "Pruning propagates upstream only as long as nodes end up with an empty outgoing interface list, stopping at the first branching node still serving other receivers."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 2",
+        "en": "Group II — Question 2"
+      },
+      "question": {
+        "pt": "Compare os protocolos de encaminhamento multicast **PIM-SM** (*Sparse Mode*) e **PIM-DM** (*Dense Mode*) quanto a: (i) modelo de adesão (*opt-in* vs *opt-out*), (ii) tipo de árvore construída, (iii) papel do *Rendezvous Point* (RP) e (iv) cenários de rede em que cada um é mais adequado.",
+        "en": "Compare **PIM-SM** (*Sparse Mode*) and **PIM-DM** (*Dense Mode*) multicast routing protocols regarding: (i) subscription model (*opt-in* vs *opt-out*), (ii) type of tree built, (iii) role of the *Rendezvous Point* (RP), and (iv) network scenarios where each is most suitable."
+      },
+      "solution": {
+        "pt": "- **(i) Modelo de adesão:**\n  - **PIM-SM (*opt-in* / *pull*):** o tráfego só é enviado para routers que solicitam explicitamente adesão através de mensagens `Join`.\n  - **PIM-DM (*opt-out* / *push*):** assume inicialmente que todos os routers querem o tráfego, inundando a rede (*flood*) com RPF e podando ramos sem interessados via `Prune` (com `Graft` se um ramo voltar a interessar-se).\n- **(ii) Tipo de árvore:**\n  - **PIM-SM:** constrói inicialmente uma árvore partilhada `(*, G)` centrada no RP, podendo posteriormente realizar *SPT switchover* para uma árvore baseada na fonte `(S, G)` se o débito justificar.\n  - **PIM-DM:** constrói exclusivamente árvores baseadas na fonte `(S, G)` (*Shortest Path Trees*).\n- **(iii) Papel do RP:**\n  - **PIM-SM:** essencial na fase inicial como ponto de encontro entre fontes (via *Register* do DR) e recetores (via `(*, G)` *Join*).\n  - **PIM-DM:** não utiliza RP.\n- **(iv) Adequação:**\n  - **PIM-SM:** redes de grande escala / WANs / Internet onde os recetores estão dispersos (evita inundação periódica de tráfego indesejado).\n  - **PIM-DM:** redes pequenas ou densas (ex.: LAN/campus) onde quase todas as sub-redes têm recetores ativos e o desperdício inicial de *flooding* é aceitável.",
+        "en": "- **(i) Subscription model:**\n  - **PIM-SM (*opt-in* / *pull*):** traffic is only forwarded to routers that explicitly send `Join` messages.\n  - **PIM-DM (*opt-out* / *push*):** assumes all routers want the stream, flooding the network using RPF and pruning uninterested branches via `Prune` (using `Graft` to rejoin).\n- **(ii) Tree type:**\n  - **PIM-SM:** initially builds a `(*, G)` shared tree rooted at the RP, optionally switching to a `(S, G)` shortest-path tree (*SPT switchover*).\n  - **PIM-DM:** builds exclusively `(S, G)` source-based trees.\n- **(iii) Role of the RP:**\n  - **PIM-SM:** central rendezvous point where sources (via DR *Register*) and receivers (via `(*, G)` *Join*) meet.\n  - **PIM-DM:** uses no RP.\n- **(iv) Suitability:**\n  - **PIM-SM:** large-scale networks / WANs with sparsely distributed receivers (avoids periodic unwanted flooding).\n  - **PIM-DM:** small, dense networks where most subnets have active receivers."
+      },
+      "explanation": {
+        "pt": "O PIM-SM domina implementações de larga escala por evitar o *flood-and-prune* periódico do PIM-DM, embora introduza a complexidade da configuração e resiliência do RP.",
+        "en": "PIM-SM dominates large-scale deployments because it avoids PIM-DM's periodic flood-and-prune overhead, at the cost of RP configuration and resilience management."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (1/4)\n\nConsidere a distribuição de um ficheiro de tamanho $F = 8\\text{ Gbits}$ entre $N$ nodos (*hosts*) dedicados, sem estrangulamento no núcleo da rede (*core*). Parâmetros: upload do servidor $u_s = 2\\text{ Gbps}$, download de cada host $d_i = 400\\text{ Mbps}$ e upload de cada host $u_i = 200\\text{ Mbps}$ (considere $1\\text{k} = 1000\\text{ bits}$, logo $F = 8000\\text{ Mbits}$ e $u_s = 2000\\text{ Mbps}$).\n\n**Assuma o modelo Cliente-Servidor.**",
+        "en": "Group III — Question 1.a (1/4)\n\nConsider distributing a file of size $F = 8\\text{ Gbits}$ among $N$ dedicated hosts with no core bottleneck. Parameters: server upload $u_s = 2\\text{ Gbps}$, host download $d_i = 400\\text{ Mbps}$, host upload $u_i = 200\\text{ Mbps}$ (use $1\\text{k} = 1000\\text{ bits}$, so $F = 8000\\text{ Mbits}$ and $u_s = 2000\\text{ Mbps}$).\n\n**Assume the Client-Server model.**"
+      },
+      "question": {
+        "pt": "Para $N = 4$ clientes, o tempo mínimo de distribuição do ficheiro é limitado pela taxa de download dos clientes ($d_{\\min}$) e vale exatamente $20$ segundos.",
+        "en": "For $N = 4$ clients, the minimum file distribution time is bottlenecked by the client download rate ($d_{\\min}$) and equals exactly $20$ seconds."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Em Cliente-Servidor, $D_{CS} = \\max\\{NF/u_s,\\; F/d_{\\min}\\}$. Para $N = 4$: $NF/u_s = (4 \\times 8)/2 = 16\\text{ s}$ e $F/d_{\\min} = 8000/400 = 20\\text{ s}$. Logo $D_{CS} = \\max\\{16, 20\\} = 20\\text{ s}$, dominado por $d_{\\min}$.",
+        "en": "True. In Client-Server, $D_{CS} = \\max\\{NF/u_s,\\; F/d_{\\min}\\}$. For $N = 4$: $NF/u_s = (4 \\times 8)/2 = 16\\text{ s}$ and $F/d_{\\min} = 8000/400 = 20\\text{ s}$. Thus $D_{CS} = 20\\text{ s}$, bottlenecked by $d_{\\min}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (2/4)\n\n*(Modelo Cliente-Servidor | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*",
+        "en": "Group III — Question 1.a (2/4)\n\n*(Client-Server model | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*"
+      },
+      "question": {
+        "pt": "A partir de $N = 5$ clientes (inclusive), qualquer aumento em $N$ faz crescer linearmente o tempo mínimo de distribuição à razão de $4$ segundos por cada cliente adicional.",
+        "en": "From $N = 5$ clients onwards (inclusive), every increase in $N$ grows the minimum distribution time linearly at a rate of $4$ seconds per additional client."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Em $N = 5$, $NF/u_s = (5 \\times 8)/2 = 20\\text{ s} = F/d_{\\min}$. Para todo $N \\ge 5$, o gargalo passa a ser o servidor: $D_{CS} = N \\cdot (F/u_s) = 4N\\text{ s}$, crescendo exatamente $4\\text{ s}$ por cada cliente extra.",
+        "en": "True. At $N = 5$, $NF/u_s = (5 \\times 8)/2 = 20\\text{ s} = F/d_{\\min}$. For all $N \\ge 5$, the server is the bottleneck: $D_{CS} = N(F/u_s) = 4N\\text{ s}$, increasing by exactly $4\\text{ s}$ per extra client."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (3/4)\n\n*(Modelo Cliente-Servidor | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*",
+        "en": "Group III — Question 1.a (3/4)\n\n*(Client-Server model | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*"
+      },
+      "question": {
+        "pt": "Se $N = 50$ e duplicarmos o débito de download $d_i$ de todos os clientes para $800\\text{ Mbps}$, o tempo mínimo de distribuição reduz-se para metade.",
+        "en": "If $N = 50$ and we double every client's download rate $d_i$ to $800\\text{ Mbps}$, the minimum distribution time is cut in half."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Para $N = 50$, $NF/u_s = (50 \\times 8)/2 = 200\\text{ s}$, enquanto $F/d_{\\min}$ passa de $20\\text{ s}$ para $10\\text{ s}$. Como o gargalo continua a ser o upload do servidor ($200\\text{ s}$), duplicar $d_i$ não reduz nada ao tempo mínimo de distribuição.",
+        "en": "False. For $N = 50$, $NF/u_s = (50 \\times 8)/2 = 200\\text{ s}$, while $F/d_{\\min}$ drops from $20\\text{ s}$ to $10\\text{ s}$. Because server upload remains the bottleneck ($200\\text{ s}$), doubling $d_i$ does not change the minimum distribution time at all."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (4/4)\n\n*(Modelo Cliente-Servidor | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*",
+        "en": "Group III — Question 1.a (4/4)\n\n*(Client-Server model | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*"
+      },
+      "question": {
+        "pt": "Mesmo que apenas um único cliente tenha $d_1 = 100\\text{ Mbps}$ (e os restantes 9 tenham $d_i = 400\\text{ Mbps}$), o tempo mínimo de distribuição para $N = 10$ passa a ser $80$ segundos.",
+        "en": "Even if only a single client has $d_1 = 100\\text{ Mbps}$ (while the other 9 have $d_i = 400\\text{ Mbps}$), the minimum distribution time for $N = 10$ becomes $80$ seconds."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O tempo de distribuição exige que *todos* os $N$ clientes recebam o ficheiro, dependendo de $d_{\\min} = \\min_i d_i = 100\\text{ Mbps}$. Assim, $F/d_{\\min} = 8000/100 = 80\\text{ s}$, que supera $NF/u_s = (10 \\times 8)/2 = 40\\text{ s}$, resultando em $D_{CS} = 80\\text{ s}$.",
+        "en": "True. Distribution time requires *all* $N$ clients to receive the file, governed by $d_{\\min} = 100\\text{ Mbps}$. Thus $F/d_{\\min} = 8000/100 = 80\\text{ s}$, exceeding $NF/u_s = 40\\text{ s}$, so $D_{CS} = 80\\text{ s}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (1/4)\n\n*(Modelo Peer-to-Peer | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*\n\n**Assuma agora o modelo Peer-to-Peer (P2P).**",
+        "en": "Group III — Question 1.b (1/4)\n\n*(Peer-to-Peer model | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*\n\n**Now assume the Peer-to-Peer (P2P) model.**"
+      },
+      "question": {
+        "pt": "Para $N = 10$ peers, o tempo mínimo de distribuição $D_{P2P}$ é exatamente $20$ segundos.",
+        "en": "For $N = 10$ peers, the minimum distribution time $D_{P2P}$ is exactly $20$ seconds."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Calculando os três termos: $F/u_s = 8000/2000 = 4\\text{ s}$; $F/d_{\\min} = 8000/400 = 20\\text{ s}$; $NF/(u_s + N u_i) = (10 \\times 8000)/(2000 + 10 \\times 200) = 80000/4000 = 20\\text{ s}$. Logo $D_{P2P} = \\max\\{4, 20, 20\\} = 20\\text{ s}$.",
+        "en": "True. Computing all three terms: $F/u_s = 4\\text{ s}$; $F/d_{\\min} = 20\\text{ s}$; $NF/(u_s + N u_i) = 80000/(2000 + 2000) = 20\\text{ s}$. Hence $D_{P2P} = \\max\\{4, 20, 20\\} = 20\\text{ s}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (2/4)\n\n*(Modelo Peer-to-Peer | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*",
+        "en": "Group III — Question 1.b (2/4)\n\n*(Peer-to-Peer model | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*"
+      },
+      "question": {
+        "pt": "Com os parâmetros dados, mesmo quando $N$ tende para infinito ($N \\to \\infty$), o tempo mínimo de distribuição P2P nunca excede $40$ segundos.",
+        "en": "With the given parameters, even as $N$ tends to infinity ($N \\to \\infty$), the minimum P2P distribution time never exceeds $40$ seconds."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Quando $N \\to \\infty$, o terceiro termo converge para $\\lim_{N\\to\\infty} \\frac{NF}{u_s + N u_i} = \\frac{F}{u_i} = \\frac{8000}{200} = 40\\text{ s}$ (sempre estritamente menor que $40\\text{ s}$ para qualquer $N$ finito). Como $F/u_s = 4\\text{ s}$ e $F/d_{\\min} = 20\\text{ s}$, $D_{P2P} < 40\\text{ s}$ para todo $N$ finito.",
+        "en": "True. As $N \\to \\infty$, the third term approaches $F/u_i = 8000/200 = 40\\text{ s}$ from below. Since $F/u_s = 4\\text{ s}$ and $F/d_{\\min} = 20\\text{ s}$, $D_{P2P} \\le 40\\text{ s}$ for all $N$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (3/4)\n\n*(Modelo Peer-to-Peer | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*",
+        "en": "Group III — Question 1.b (3/4)\n\n*(Peer-to-Peer model | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*"
+      },
+      "question": {
+        "pt": "Para $N = 30$ peers, o tempo mínimo de distribuição no modelo P2P é exatamente $30$ segundos.",
+        "en": "For $N = 30$ peers, the minimum distribution time in the P2P model is exactly $30$ seconds."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Para $N = 30$: $NF/(u_s + 30 u_i) = (30 \\times 8000)/(2000 + 30 \\times 200) = 240000 / 8000 = 30\\text{ s}$. Como $30\\text{ s} > F/d_{\\min} = 20\\text{ s}$ e $> F/u_s = 4\\text{ s}$, tem-se $D_{P2P} = 30\\text{ s}$.",
+        "en": "True. For $N = 30$: $NF/(u_s + 30 u_i) = 240000 / (2000 + 6000) = 30\\text{ s}$. Since $30\\text{ s}$ dominates $20\\text{ s}$ and $4\\text{ s}$, $D_{P2P} = 30\\text{ s}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (4/4)\n\n*(Modelo Peer-to-Peer | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*",
+        "en": "Group III — Question 1.b (4/4)\n\n*(Peer-to-Peer model | $F = 8000\\text{ Mbits}$, $u_s = 2000\\text{ Mbps}$, $d_i = 400\\text{ Mbps}$, $u_i = 200\\text{ Mbps}$)*"
+      },
+      "question": {
+        "pt": "Se $u_i = 0$ para todos os peers (nenhum peer faz upload), a fórmula de $D_{P2P}$ devolve um tempo estritamente menor do que $D_{CS}$ para $N > 1$.",
+        "en": "If $u_i = 0$ for all peers (no peer uploads), the $D_{P2P}$ formula yields a time strictly smaller than $D_{CS}$ for $N > 1$."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Quando $\\sum u_i = 0$, o terceiro termo de $D_{P2P}$ torna-se $NF/u_s$, que já é $\\ge F/u_s$ para $N \\ge 1$, fazendo $D_{P2P} = \\max\\{NF/u_s, F/d_{\\min}\\} = D_{CS}$ (exatamente igual ao modelo Cliente-Servidor).",
+        "en": "False. When $\\sum u_i = 0$, the third term of $D_{P2P}$ collapses to $NF/u_s$, yielding $D_{P2P} = \\max\\{NF/u_s, F/d_{\\min}\\} = D_{CS}$ (identical to Client-Server)."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 1.a\n\nConsidere uma plataforma global de vídeo sob demanda (VoD) que utiliza uma CDN de terceiros para servir milhões de utilizadores em simultâneo.",
+        "en": "Group IV — Question 1.a\n\nConsider a global Video-on-Demand (VoD) platform using a third-party CDN to serve millions of concurrent users."
+      },
+      "question": {
+        "pt": "Descreva passo a passo o fluxo de redirecionamento baseado em DNS (6 passos) desde o instante em que o utilizador clica num link de vídeo no site do fornecedor de conteúdo até começar a receber o vídeo a partir de um servidor de borda (*edge server*) da CDN.",
+        "en": "Describe step by step the 6-step DNS-based redirection flow from the moment a user clicks a video link on the content provider's website until video streaming starts from a CDN edge server."
+      },
+      "solution": {
+        "pt": "1. O utilizador acede à página Web do fornecedor de conteúdo (ex.: `www.streamhub.com`) e obtém o URL do vídeo apontando para um subdomínio do fornecedor (ex.: `http://video.streamhub.com/filme123`).\n2. O cliente envia um pedido de resolução DNS ao seu servidor DNS local (*LDNS*) para `video.streamhub.com`.\n3. O *LDNS* contacta o servidor DNS autoritativo do fornecedor de conteúdo (`streamhub.com`), que, em vez de devolver um endereço IP final, devolve um registo **CNAME** redirecionando para um domínio gerido pela CDN (ex.: `a123.cdnnet.com`).\n4. O *LDNS* envia então um pedido DNS ao servidor DNS autoritativo da CDN (`cdnnet.com`).\n5. A CDN analisa a origem do pedido (IP do *LDNS* ou *EDNS Client Subnet*), a carga dos clusters e medições de latência/RTT, seleciona o servidor de borda ótimo e devolve o seu endereço IP ao *LDNS* (que o entrega ao cliente).\n6. O cliente estabelece ligação HTTP/TCP (ou QUIC) diretamente com o endereço IP do servidor de borda da CDN e solicita o manifesto MPD / segmentos de vídeo (ex.: via DASH).",
+        "en": "1. The user visits the content provider's web page (e.g., `www.streamhub.com`) and retrieves the video URL pointing to a provider hostname (e.g., `http://video.streamhub.com/movie123`).\n2. The client queries its Local DNS server (*LDNS*) to resolve `video.streamhub.com`.\n3. The *LDNS* queries the content provider's authoritative DNS server, which returns a **CNAME** record delegating resolution to a CDN-managed hostname (e.g., `a123.cdnnet.com`).\n4. The *LDNS* queries the CDN's authoritative DNS server.\n5. Using the *LDNS* IP (or EDNS Client Subnet), cluster load, and latency measurements, the CDN selects the optimal edge server and returns its IP address to the *LDNS* and client.\n6. The client connects directly via HTTP/TCP (or QUIC) to that CDN edge server and fetches the MPD manifest and video chunks (e.g., via DASH)."
+      },
+      "explanation": {
+        "pt": "O redirecionamento DNS interseta a resolução do nome antes da transferência HTTP, permitindo à CDN encaminhar cada utilizador dinamicamente para o cluster mais próximo ou menos congestionado.",
+        "en": "DNS redirection intercepts name resolution before HTTP transfer begins, allowing the CDN to steer each user dynamically to the closest or least loaded cluster."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 1.b",
+        "en": "Group IV — Question 1.b"
+      },
+      "question": {
+        "pt": "Explique detalhadamente o funcionamento do **MPEG-DASH** (papel do ficheiro manifesto MPD, divisão em *chunks* e lógica de adaptação do cliente) e indique porque resolve as limitações tanto do streaming clássico HTTP/TCP de taxa fixa como do streaming sobre UDP/RTSP.",
+        "en": "Explain in detail how **MPEG-DASH** works (role of the MPD manifest file, chunking, and client-side bitrate adaptation logic) and why it overcomes the limitations of both fixed-rate HTTP/TCP streaming and UDP/RTSP streaming."
+      },
+      "solution": {
+        "pt": "- **Funcionamento do MPEG-DASH:**\n  - No servidor, cada vídeo é dividido em pequenos segmentos temporais (*chunks*, ex.: 2–10 s) e cada segmento é codificado em múltiplas versões com diferentes *bitrates*/resoluções.\n  - Um ficheiro manifesto **MPD** (*Media Presentation Description*) lista os URLs (ou intervalos de bytes) de cada versão e respetivo *bitrate*.\n  - O cliente descarrega primeiro o MPD e, a cada novo *chunk*, mede a largura de banda recente e a ocupação do seu buffer local, escolhendo dinamicamente o *bitrate* mais adequado para maximizar a qualidade sem esvaziar o buffer (*rebuffering*).\n- **Superação das limitações clássicas:**\n  - **Face ao HTTP/TCP de taxa fixa:** evita que clientes em redes lentas sofram *rebuffering* constante ou que clientes rápidos fiquem presos a baixa qualidade, além de reduzir desperdício de tráfego caso o utilizador interrompa o vídeo.\n  - **Face ao UDP/RTSP:** usa HTTP padrão (portos 80/443), atravessando facilmente *firewalls* e NATs; mantém os servidores *stateless* e totalmente compatíveis com caches HTTP e CDNs existentes.",
+        "en": "- **How MPEG-DASH works:**\n  - On the server, each video is split into short time-aligned chunks (e.g. 2–10 s), each encoded at multiple bitrates/resolutions.\n  - An **MPD** (*Media Presentation Description*) manifest lists the URLs (or byte ranges) and bitrates of all available chunks.\n  - The client fetches the MPD first and, before requesting each chunk, uses recent throughput estimates and buffer occupancy to pick the optimal bitrate, maximising quality while avoiding buffer underruns.\n- **Overcoming classic limitations:**\n  - **Versus fixed-rate HTTP/TCP:** adapts smoothly to bandwidth fluctuations and heterogeneous devices, reducing rebuffering and wasted downloads on early abandonment.\n  - **Versus UDP/RTSP:** runs over standard HTTP/HTTPS (ports 80/443), traverses firewalls and NATs effortlessly, keeps servers stateless, and leverages standard HTTP caches and CDNs."
+      },
+      "explanation": {
+        "pt": "O sucesso do DASH reside em combinar a infraestrutura Web/CDN ubíqua com inteligência de adaptação descentralizada no cliente.",
+        "en": "DASH succeeds by pairing ubiquitous Web/CDN infrastructure with decentralised adaptation logic at the client."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 2.a",
+        "en": "Group IV — Question 2.a"
+      },
+      "question": {
+        "pt": "Explique o papel conjunto dos protocolos **SIP** e **SDP** (*Session Description Protocol*) na negociação de uma sessão multimédia, incluindo o que acontece quando o recetor não suporta nenhum dos codecs propostos pelo emissor.",
+        "en": "Explain the joint role of **SIP** and **SDP** (*Session Description Protocol*) in negotiating a multimedia session, including what happens when the callee does not support any of the codecs proposed by the caller."
+      },
+      "solution": {
+        "pt": "- **Papel conjunto SIP + SDP:**\n  - O **SIP** transporta as mensagens de sinalização (`INVITE`, `200 OK`, `ACK`, `BYE`) para localizar os participantes e gerir o estado da chamada.\n  - O **SDP** é transportado no corpo (*payload*) dessas mensagens SIP para descrever os parâmetros técnicos dos fluxos de média: endereço IP de receção (`c=IN IP4 ...`), tipo de média, número de porto UDP, protocolo (`RTP/AVP`) e lista de codecs suportados (`m=audio 49170 RTP/AVP 0 3`).\n  - O emissor envia uma oferta SDP no `INVITE` e o recetor responde com a sua seleção SDP no `200 OK`, concluindo o acordo antes do início do fluxo RTP.\n- **Caso de incompatibilidade de codecs:**\n  - Se o recetor não suportar nenhum dos codecs/parâmetros propostos na oferta SDP, rejeita o pedido respondendo com o código de erro **`606 Not Acceptable`** (podendo listar os codecs que suporta), permitindo ao emissor enviar um novo `INVITE` com uma oferta alternativa ou encerrar a tentativa.",
+        "en": "- **Joint role of SIP + SDP:**\n  - **SIP** carries signalling messages (`INVITE`, `200 OK`, `ACK`, `BYE`) to locate endpoints and manage call state.\n  - **SDP** is carried in the body of SIP messages to describe media parameters: receiving IP address (`c=IN IP4 ...`), media type, UDP port, transport (`RTP/AVP`), and supported codecs (`m=audio 49170 RTP/AVP 0 3`).\n  - The caller sends an SDP offer in `INVITE` and the callee returns its chosen parameters in `200 OK`.\n- **Codec mismatch handling:**\n  - If the callee supports none of the offered codecs, it rejects the call with **`606 Not Acceptable`** (optionally listing supported codecs), allowing the caller to retry with a revised `INVITE` or abort."
+      },
+      "explanation": {
+        "pt": "A separação entre sinalização (SIP) e descrição de média (SDP) permite que o SIP suporte áudio, vídeo ou novos formatos sem alterar o protocolo de sinalização.",
+        "en": "Separating signalling (SIP) from media description (SDP) allows SIP to negotiate audio, video, or future media formats without changing the signalling protocol."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 2.b",
+        "en": "Group IV — Question 2.b"
+      },
+      "question": {
+        "pt": "Ilustre através de um diagrama de sequência o estabelecimento e posterior terminação com sucesso de uma chamada SIP entre dois utilizadores em **domínios SIP distintos**: `alice@alpha.net` e `bob@beta.org`. Inclua os proxies de ambos os domínios, o *Location Service* de `beta.org`, o fluxo de média RTP e o encerramento (`BYE`) iniciado por Bob.",
+        "en": "Illustrate with a sequence diagram the successful establishment and subsequent termination of a SIP call between two users in **different SIP domains**: `alice@alpha.net` and `bob@beta.org`. Include both domain proxies, `beta.org`'s *Location Service*, the RTP media flow, and call teardown (`BYE`) initiated by Bob."
+      },
+      "solution": {
+        "pt": "```mermaid\nsequenceDiagram\n  participant Alice as Alice (alice@alpha.net)\n  participant PA as SIP Proxy (alpha.net)\n  participant PB as SIP Proxy (beta.org)\n  participant Loc as Location Service (beta.org)\n  participant Bob as Bob (bob@beta.org)\n\n  Alice->>PA: INVITE sip:bob@beta.org (SDP Alice)\n  PA-->>Alice: 100 Trying\n  PA->>PB: INVITE sip:bob@beta.org (SDP Alice)\n  PB-->>PA: 100 Trying\n  PB->>Loc: Query bob@beta.org\n  Loc-->>PB: IP/Porto atual de Bob\n  PB->>Bob: INVITE sip:bob@IP_Bob (SDP Alice)\n  Bob-->>PB: 180 Ringing\n  PB-->>PA: 180 Ringing\n  PA-->>Alice: 180 Ringing\n  Bob-->>PB: 200 OK (SDP Bob)\n  PB-->>PA: 200 OK (SDP Bob)\n  PA-->>Alice: 200 OK (SDP Bob)\n  Alice->>Bob: ACK sip:bob@IP_Bob\n  Note over Alice,Bob: Fluxo Multimédia (RTP / RTCP sobre UDP) direto\n  Bob->>Alice: BYE sip:alice@IP_Alice\n  Alice-->>Bob: 200 OK\n```",
+        "en": "```mermaid\nsequenceDiagram\n  participant Alice as Alice (alice@alpha.net)\n  participant PA as SIP Proxy (alpha.net)\n  participant PB as SIP Proxy (beta.org)\n  participant Loc as Location Service (beta.org)\n  participant Bob as Bob (bob@beta.org)\n\n  Alice->>PA: INVITE sip:bob@beta.org (SDP Alice)\n  PA-->>Alice: 100 Trying\n  PA->>PB: INVITE sip:bob@beta.org (SDP Alice)\n  PB-->>PA: 100 Trying\n  PB->>Loc: Query bob@beta.org\n  Loc-->>PB: Bob's current IP/Port\n  PB->>Bob: INVITE sip:bob@IP_Bob (SDP Alice)\n  Bob-->>PB: 180 Ringing\n  PB-->>PA: 180 Ringing\n  PA-->>Alice: 180 Ringing\n  Bob-->>PB: 200 OK (SDP Bob)\n  PB-->>PA: 200 OK (SDP Bob)\n  PA-->>Alice: 200 OK (SDP Bob)\n  Alice->>Bob: ACK sip:bob@IP_Bob\n  Note over Alice,Bob: Direct Multimedia Flow (RTP / RTCP over UDP)\n  Bob->>Alice: BYE sip:alice@IP_Alice\n  Alice-->>Bob: 200 OK\n```"
+      },
+      "explanation": {
+        "pt": "Entre domínios distintos, o proxy de origem (`alpha.net`) encaminha o `INVITE` para o proxy do domínio de destino (`beta.org`), que consulta o seu *Location Service* para localizar o IP atual de Bob. Após a troca de contactos no `200 OK`, o `ACK`, o fluxo RTP e o `BYE` podem seguir diretamente entre Alice e Bob (salvo se os proxies usarem `Record-Route`).",
+        "en": "Across distinct domains, the originating proxy (`alpha.net`) forwards `INVITE` to the destination domain's proxy (`beta.org`), which queries its *Location Service* for Bob's IP. Once endpoints learn each other's contact addresses via `200 OK`, `ACK`, RTP media, and `BYE` can flow directly between Alice and Bob (unless `Record-Route` is enforced)."
+      }
+    }
+  ]
+}

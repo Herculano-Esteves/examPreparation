@@ -1,0 +1,585 @@
+{
+  "title": {
+    "pt": "Exame Modelo 3 — Síntese Integral: HTTP/3 QUIC, Digitalização, Buffer de Vídeo, Protocolos Multicast e VoIP/NAT",
+    "en": "Mock Exam 3 — Comprehensive Synthesis: HTTP/3 QUIC, Digitisation, Video Buffering, Multicast Protocols, and VoIP/NAT"
+  },
+  "description": {
+    "pt": "Exame modelo integral de síntese no formato de prova escrita (34 questões): Grupo I (18 V/F sobre TLS Record, HTTP/2 vs HTTP/3 QUIC, SCTP, Skype/NATs, RTSP, H.323, BIDIR-PIM/DVMRP/MOSPF e digitalização), Grupo II (falha de link e reconvergência RPF numa topologia R1–R8 + matriz comparativa dos 5 protocolos multicast), Grupo III (8 V/F quantitativos sobre buffer de vídeo armazenado Q(t), repositioning HTTP e digitalização de áudio/imagem) e Grupo IV (desenvolvimento sobre QUIC/HTTP/3 vs SCTP e SIP Redirect vs H.323/NAT relays).",
+    "en": "Full-length comprehensive synthesis mock exam (34 questions): Group I (18 T/F on TLS Record, HTTP/2 vs HTTP/3 QUIC, SCTP, Skype/NATs, RTSP, H.323, BIDIR-PIM/DVMRP/MOSPF, and digitisation), Group II (link failure and RPF reconvergence on an R1–R8 topology + comparative matrix of 5 multicast protocols), Group III (8 quantitative T/F on stored-video buffer Q(t), HTTP repositioning, and audio/image digitisation), and Group IV (long-form questions on QUIC/HTTP/3 vs SCTP and SIP Redirect vs H.323/NAT relays)."
+  },
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "createdAt": "2026-12-12",
+  "questions": [
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 1 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 1 (True or False)"
+      },
+      "question": {
+        "pt": "No TLS Record Protocol, cada registo encapsula um cabeçalho (Content Type, Version e Length) seguido pelo payload encriptado e respetivo código de autenticação de mensagem (MAC/AEAD).",
+        "en": "In the TLS Record Protocol, each record encapsulates a header (Content Type, Version, and Length) followed by the encrypted payload and its message authentication code (MAC/AEAD)."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. A camada de registo do TLS divide o fluxo de dados em blocos, aplica confidencialidade (cifra) e integridade/autenticidade (MAC ou cifra autenticada AEAD) e antepõe o cabeçalho `Type | Version | Length`.",
+        "en": "True. The TLS Record Layer segments the data stream, applies encryption and integrity protection (MAC or AEAD), and prepends the `Type | Version | Length` header."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 2 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 2 (True or False)"
+      },
+      "question": {
+        "pt": "O HTTP/2 elimina completamente o bloqueio head-of-line (HoL) tanto na camada de aplicação como na camada de transporte TCP.",
+        "en": "HTTP/2 completely eliminates head-of-line (HoL) blocking at both the application layer and the TCP transport layer."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O HTTP/2 resolve o HoL blocking na camada de aplicação (multiplexando vários *streams* numa única ligação), mas como todos os *streams* partilham uma única ligação **TCP**, a perda de um único segmento TCP bloqueia a entrega de todos os *streams* até à retransmissão (TCP HoL blocking). Só o HTTP/3 sobre **QUIC** elimina o HoL blocking no transporte.",
+        "en": "False. HTTP/2 resolves application-layer HoL blocking via stream multiplexing, but because all streams share one **TCP** connection, a single lost TCP segment stalls all streams until retransmitted. Only HTTP/3 over **QUIC** removes transport-layer HoL blocking."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 3 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 3 (True or False)"
+      },
+      "question": {
+        "pt": "No protocolo QUIC, o uso de um Connection ID independente do endereço IP permite manter uma ligação ativa quando um dispositivo móvel alterna entre Wi-Fi e rede móvel (4G/5G).",
+        "en": "In QUIC, using a Connection ID independent of the IP address allows an active connection to survive when a mobile device switches between Wi-Fi and cellular (4G/5G) networks."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Ao contrário do TCP (que identifica a ligação pelo 4-tuplo IP/porto, quebrando quando o IP muda), o QUIC identifica a ligação pelo `Connection ID`, suportando migração transparente de ligação (*connection migration*).",
+        "en": "True. Unlike TCP (which binds a connection to the 4-tuple of IPs and ports, breaking on IP changes), QUIC identifies connections via a `Connection ID`, supporting seamless connection migration."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 4 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 4 (True or False)"
+      },
+      "question": {
+        "pt": "O protocolo RTSP (Real-Time Streaming Protocol) transporta diretamente os pacotes de vídeo e áudio dentro das suas próprias mensagens de texto na porta TCP 554.",
+        "en": "The Real-Time Streaming Protocol (RTSP) directly carries video and audio media packets inside its own text messages on TCP port 554."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O RTSP é um protocolo de controlo **out-of-band** (funciona como um 'controlo remoto' com comandos `SETUP`, `PLAY`, `PAUSE`, `TEARDOWN`); os dados de áudio e vídeo circulam num canal separado (tipicamente RTP sobre UDP).",
+        "en": "False. RTSP is an **out-of-band** control protocol (acting like a remote control with `SETUP`, `PLAY`, `PAUSE`, `TEARDOWN`); the actual media travels separately (typically via RTP over UDP)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 5 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 5 (True or False)"
+      },
+      "question": {
+        "pt": "Num serviço de streaming com vídeo VBR (Variable Bit Rate), a taxa de bits varia ao longo do tempo consoante a complexidade espacial e temporal de cada cena, mantendo uma qualidade visual mais constante do que em CBR.",
+        "en": "In Variable Bit Rate (VBR) video streaming, the bitrate fluctuates over time according to each scene's spatial and temporal complexity, maintaining more consistent visual quality than CBR."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O VBR aloca mais bits a cenas com muito movimento ou detalhe e menos bits a cenas estáticas, preservando qualidade visual consistente (enquanto o CBR mantém taxa fixa e varia a qualidade).",
+        "en": "True. VBR allocates more bits to high-motion/high-detail scenes and fewer to static scenes, yielding more uniform visual quality than CBR."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 6 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 6 (True or False)"
+      },
+      "question": {
+        "pt": "Na arquitetura clássica do Skype (P2P), quando dois utilizadores em chamada estão ambos atrás de firewalls/NATs simétricos que bloqueiam ligações diretas, o tráfego de voz é encaminhado através de um nó intermediário (relay/supernode).",
+        "en": "In the classic P2P Skype architecture, when both callers are behind symmetric NATs/firewalls that block direct connections, voice traffic is forwarded through an intermediate relay/supernode."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Quando o NAT traversal direto falha (como entre dois NATs simétricos), ambos os clientes estabelecem ligações de saída para um nó intermediário (*relay* selecionado pelos *supernodes*), que reencaminha os pacotes entre os dois.",
+        "en": "True. When direct NAT traversal fails (such as between two symmetric NATs), both clients open outbound connections to a relay node assigned via supernodes, which forwards media between them."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 7 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 7 (True or False)"
+      },
+      "question": {
+        "pt": "O protocolo H.323 (padronizado pela ITU) adota uma filosofia minimalista baseada em texto legível (semelhante ao HTTP), enquanto o SIP (IETF) é uma suite monolítica binária mais complexa.",
+        "en": "H.323 (standardised by the ITU) follows a minimalist human-readable text design similar to HTTP, whereas SIP (IETF) is a more complex binary monolithic suite."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso — está exatamente invertido. O **SIP** (IETF) segue o princípio KISS com mensagens em texto ASCII inspiradas no HTTP, enquanto o **H.323** (ITU) é uma suite vertical mais complexa que usa codificação binária (ASN.1) para sinalização e controlo.",
+        "en": "False — it is reversed. **SIP** (IETF) follows the KISS principle with HTTP-like ASCII text messages, whereas **H.323** (ITU) is a heavier vertical suite using binary ASN.1 encoding."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 8 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 8 (True or False)"
+      },
+      "question": {
+        "pt": "O protocolo BIDIR-PIM (Bidirectional PIM) elimina completamente o estado `(S, G)` nos routers, encaminhando todo o tráfego de fontes e recetores exclusivamente sobre uma árvore partilhada bidirecional `(*, G)` centrada no RP.",
+        "en": "Bidirectional PIM (BIDIR-PIM) completely eliminates `(S, G)` state in routers, forwarding all source and receiver traffic exclusively over a bidirectional `(*, G)` shared tree rooted at the RP."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O BIDIR-PIM foi concebido para cenários *many-to-many* (muitas fontes simultâneas), dispensando encapsulamento *Register*, árvores `(S, G)` e *SPT switchover*, mantendo apenas estado `(*, G)` em toda a rede.",
+        "en": "True. Designed for many-to-many multicast, BIDIR-PIM eliminates *Register* encapsulation, `(S, G)` state, and SPT switchover, keeping only `(*, G)` state across the network."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 9 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 9 (True or False)"
+      },
+      "question": {
+        "pt": "O MOSPF (Multicast Open Shortest Path First) é um protocolo de encaminhamento multicast independente do protocolo unicast subjacente, tal como o PIM-SM.",
+        "en": "Multicast Open Shortest Path First (MOSPF) is a multicast routing protocol independent of the underlying unicast routing protocol, just like PIM-SM."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O MOSPF é uma extensão multicast específica do **OSPF** (dependente da base de dados *link-state* LSDB do OSPF, onde cada router anuncia membros de grupo via LSAs e calcula a SPT com Dijkstra). Só a família **PIM** é *Protocol Independent*.",
+        "en": "False. MOSPF is a multicast extension tightly coupled to **OSPF** (relying on OSPF's link-state database and group-membership LSAs to compute SPTs via Dijkstra). Only **PIM** is Protocol Independent."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 10 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 10 (True or False)"
+      },
+      "question": {
+        "pt": "O DVMRP (Distance Vector Multicast Routing Protocol) utiliza o paradigma de Flood-and-Prune sobre árvores baseadas na fonte `(S, G)`, mantendo as suas próprias tabelas de encaminhamento distance-vector separadas das tabelas unicast.",
+        "en": "Distance Vector Multicast Routing Protocol (DVMRP) uses a Flood-and-Prune paradigm over `(S, G)` source-based trees while maintaining its own distance-vector routing tables separate from unicast tables."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O DVMRP implementa um protocolo *distance-vector* próprio (semelhante ao RIP) para verificações RPF e constrói árvores `(S, G)` via *Reverse Path Multicasting* (Flood-and-Prune).",
+        "en": "True. DVMRP runs its own RIP-like distance-vector protocol for RPF checks and builds `(S, G)` trees using Reverse Path Multicasting (Flood-and-Prune)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 11 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 11 (True or False)"
+      },
+      "question": {
+        "pt": "Numa rede Ethernet partilhada (multi-acesso) com dois routers PIM-SM a encaminhar o mesmo fluxo multicast para a LAN, o mecanismo PIM Assert elege um único router vencedor para evitar a entrega de pacotes duplicados aos hosts.",
+        "en": "On a shared multi-access Ethernet LAN where two PIM-SM routers forward the same multicast stream, the PIM Assert mechanism elects a single winning router to prevent duplicate packets from reaching hosts."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Quando um router PIM recebe um pacote multicast numa interface que consta da sua lista de saída, inicia o processo `PIM Assert`, elegendo o vencedor pela menor distância administrativa, menor métrica unicast até à fonte/RP e, em empate, maior endereço IP.",
+        "en": "True. When a PIM router receives a multicast packet on an outgoing interface, it triggers `PIM Assert`, electing a single forwarder by lowest administrative distance, lowest unicast metric to source/RP, and highest IP address as tie-breaker."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 12 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 12 (True or False)"
+      },
+      "question": {
+        "pt": "O código ASCII padrão utiliza 7 bits por caráter (representando 128 símbolos), enquanto a representação de cor RGB 'True Color' utiliza 24 bits por pixel (8 bits por cada canal R, G e B).",
+        "en": "Standard ASCII uses 7 bits per character (representing 128 symbols), while 'True Color' RGB image representation uses 24 bits per pixel (8 bits per R, G, and B channel)."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O ASCII padrão codifica $2^7 = 128$ carateres em 7 bits (normalmente armazenados em 1 byte), e o RGB de 24 bits representa $2^{24} \\approx 16.7$ milhões de cores (3 bytes por pixel).",
+        "en": "True. Standard ASCII encodes $2^7 = 128$ characters in 7 bits, and 24-bit RGB represents $2^{24} \\approx 16.7$ million colours (3 bytes per pixel)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 13 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 13 (True or False)"
+      },
+      "question": {
+        "pt": "A compressão de áudio MP3 é um algoritmo sem perdas (lossless) que preserva exatamente todos os bits originais de um ficheiro WAV de CD (44.1 kHz, 16 bits).",
+        "en": "MP3 audio compression is a lossless algorithm that preserves every original bit of a CD-quality WAV file (44.1 kHz, 16-bit)."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O MP3 é um formato de compressão **com perdas (*lossy*)** que utiliza modelos psicoacústicos para descartar frequências e componentes mascarados pouco percetíveis pelo ouvido humano, reduzindo drasticamente o tamanho do ficheiro.",
+        "en": "False. MP3 is a **lossy** compression format using psychoacoustic masking models to discard components barely audible to humans, achieving large size reductions."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 14 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 14 (True or False)"
+      },
+      "question": {
+        "pt": "Na arquitetura de streaming da Netflix, o plano de controlo (autenticação, catálogo, recomendações e ingestão) corre em nuvem pública (ex.: AWS), enquanto a entrega massiva de vídeo é feita através de servidores dedicados da sua própria CDN (Open Connect) colocados em ISPs e IXPs.",
+        "en": "In Netflix's streaming architecture, the control plane (authentication, catalogue, recommendations, and ingestion) runs on public cloud (e.g. AWS), whereas bulk video delivery is served from dedicated servers of its own CDN (Open Connect) placed inside ISPs and IXPs."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. A separação entre plano de controlo elástico na cloud (AWS) e plano de dados em *appliances* CDN próprias (*Open Connect*) otimiza custos de trânsito e latência de entrega.",
+        "en": "True. Separating the elastic control plane in the cloud (AWS) from the data plane on custom CDN appliances (*Open Connect*) optimises transit costs and delivery latency."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 15 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 15 (True or False)"
+      },
+      "question": {
+        "pt": "No streaming de vídeo armazenado sobre HTTP, quando o utilizador salta para uma posição futura muito distante do conteúdo já em buffer (repositioning), o cliente pode usar o cabeçalho HTTP Range (byte-range request) para pedir diretamente a partir desse ponto sem descarregar o vídeo intermédio.",
+        "en": "In stored video streaming over HTTP, when a user seeks far ahead of the currently buffered content (repositioning), the client can use the HTTP Range header (byte-range request) to fetch directly from that point without downloading the skipped portion."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Os pedidos HTTP `Range` permitem solicitar intervalos específicos de bytes, evitando descarregar todo o segmento intermédio (embora os bytes já transferidos e não reproduzidos no buffer anterior sejam descartados).",
+        "en": "True. HTTP `Range` requests fetch specific byte offsets directly, avoiding downloading skipped video (though already-buffered unplayed bytes beyond the old position are discarded)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 16 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 16 (True or False)"
+      },
+      "question": {
+        "pt": "No protocolo BitTorrent, o Tracker participa diretamente na transferência de todos os blocos (chunks) do ficheiro entre os peers para verificar a integridade criptográfica de cada bloco.",
+        "en": "In BitTorrent, the Tracker directly forwards all file chunks between peers in order to verify the cryptographic integrity of each chunk."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O *Tracker* apenas mantém a lista de peers ativos no enxame (*swarm*) para descoberta inicial; os blocos são trocados **diretamente entre peers**, e cada peer verifica localmente a integridade de cada bloco comparando o hash com os hashes presentes no ficheiro `.torrent`.",
+        "en": "False. The Tracker only maintains a list of active peers for peer discovery; chunks are exchanged **directly between peers**, and each peer verifies integrity locally against hashes in the `.torrent` metadata."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 17 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 17 (True or False)"
+      },
+      "question": {
+        "pt": "Num serviço SIP, o registo periódico de um terminal através da mensagem `REGISTER` inclui um cabeçalho `Expires` (por exemplo, 3600 segundos), permitindo atualizar dinamicamente a associação entre o URI SIP e o endereço IP atual do dispositivo.",
+        "en": "In a SIP service, periodic endpoint registration via the `REGISTER` message includes an `Expires` header (e.g. 3600 seconds), dynamically refreshing the binding between the SIP URI and the device's current IP address."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O registo SIP no *Registrar* funciona em regime de *soft-state* controlado pelo cabeçalho `Expires` (enviar `Expires: 0` remove o registo).",
+        "en": "True. SIP registration at the Registrar uses soft-state controlled by the `Expires` header (sending `Expires: 0` deregisters the contact)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 18 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 18 (True or False)"
+      },
+      "question": {
+        "pt": "A utilização de SRTP (Secure RTP) cifra a carga útil multimédia e autentica os pacotes RTP/RTCP sem impedir o transporte em tempo real sobre UDP.",
+        "en": "Secure RTP (SRTP) encrypts multimedia payloads and authenticates RTP/RTCP packets without preventing real-time transport over UDP."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O SRTP (RFC 3711) adiciona confidencialidade, autenticação de mensagem e proteção contra ataques de repetição (*replay protection*) mantendo o perfil leve de baixa latência do RTP sobre UDP (sendo a base de segurança do WebRTC em conjunto com DTLS).",
+        "en": "True. SRTP (RFC 3711) provides confidentiality, message authentication, and replay protection while preserving RTP's low-latency UDP profile (forming the media security layer of WebRTC alongside DTLS)."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 1.a\n\nConsidere a rede IP multicast de 8 routers (`R1` a `R8`) com os custos unicast indicados em cada ligação. A fonte `S` (grupo `G`) está ligada a `R1`, o **RP** é `R4`, e existem recetores em `R7` (`H1`) e `R8` (`H2`).\n\n```mermaid\ngraph LR\n  S[\"Fonte S (G)\"] --- R1\n  R1 ---|2| R2\n  R1 ---|5| R3\n  R2 ---|2| R4[\"R4 (RP)\"]\n  R2 ---|3| R5\n  R3 ---|2| R4\n  R3 ---|4| R6\n  R4 ---|6| R7\n  R5 ---|2| R7\n  R4 ---|3| R6\n  R6 ---|2| R8\n  R7 ---|4| R8\n  R7 --- H1[\"H1\"]\n  R8 --- H2[\"H2\"]\n```",
+        "en": "Group II — Question 1.a\n\nConsider the 8-router IP multicast network (`R1` to `R8`) with the unicast link costs shown. Source `S` (group `G`) is attached to `R1`, the **RP** is `R4`, and receivers are at `R7` (`H1`) and `R8` (`H2`).\n\n```mermaid\ngraph LR\n  S[\"Source S (G)\"] --- R1\n  R1 ---|2| R2\n  R1 ---|5| R3\n  R2 ---|2| R4[\"R4 (RP)\"]\n  R2 ---|3| R5\n  R3 ---|2| R4\n  R3 ---|4| R6\n  R4 ---|6| R7\n  R5 ---|2| R7\n  R4 ---|3| R6\n  R6 ---|2| R8\n  R7 ---|4| R8\n  R7 --- H1[\"H1\"]\n  R8 --- H2[\"H2\"]\n```"
+      },
+      "question": {
+        "pt": "Determine e compare o caminho e o custo total (desde `R1` até `R7` e desde `R1` até `R8`): (i) na **árvore partilhada `(*, G)`** centrada em `R4` (RP); e (ii) na **árvore baseada na fonte `(S, G)`** após *SPT Switchover*. Indique em qual dos dois recetores (`H1` ou `H2`) o *SPT Switchover* traz ganho efetivo de custo.",
+        "en": "Determine and compare the path and total cost (from `R1` to `R7` and from `R1` to `R8`): (i) on the **`(*, G)` shared tree** rooted at `R4` (RP); and (ii) on the **`(S, G)` source-based tree** after SPT Switchover. State for which receiver (`H1` or `H2`) SPT Switchover yields an actual cost reduction."
+      },
+      "solution": {
+        "pt": "- **(i) Árvore partilhada `(*, G)` (passando pelo RP `R4`):**\n  - Caminho mínimo de `R1` ao RP `R4`: `R1 → R2 → R4` (custo $2 + 2 = 4$).\n  - De `R4` a `R7`: `R4 → R7` custa $6$; via `R2 → R5 → R7` custa $2 + 3 + 2 = 7$. Logo mínimo é **`R4 → R7`** (custo $6$). Custo total `R1 → R2 → R4 → R7`: **$4 + 6 = 10$**.\n  - De `R4` a `R8`: `R4 → R6 → R8` custa $3 + 2 = 5$ (ótimo). Custo total `R1 → R2 → R4 → R6 → R8`: **$4 + 5 = 9$**.\n- **(ii) Árvore baseada na fonte `(S, G)` (SPT a partir de `R1`):**\n  - De `R1` a `R7`: `R1 → R2 → R5 → R7` custa $2 + 3 + 2 =$ **$7$** (contra $10$ via RP!).\n  - De `R1` a `R8`: `R1 → R2 → R4 → R6 → R8` custa $2 + 2 + 3 + 2 =$ **$9$** (via `R1 → R3 → R6 → R8` custa $5 + 4 + 2 = 11$; via `R1 → R2 → R5 → R7 → R8` custa $2 + 3 + 2 + 4 = 11$). Logo o caminho mínimo para `R8` mantém-se com custo **$9$**.\n- **Ganho do *SPT Switchover*:**\n  - Traz ganho efetivo para **`H1` (`R7`)**, reduzindo o custo de **$10$ para $7$** (evitando a triangulação pelo RP `R4`). Para `H2` (`R8`), o caminho ótimo já passa pelo RP `R4` (custo $9$ em ambos os casos).",
+        "en": "- **(i) `(*, G)` shared tree (via RP `R4`):**\n  - Shortest path `R1` to RP `R4`: `R1 → R2 → R4` (cost $4$).\n  - `R4` to `R7`: `R4 → R7` (cost $6$ vs $7$ via `R2-R5-R7`). Total `R1 → R2 → R4 → R7`: **$10$**.\n  - `R4` to `R8`: `R4 → R6 → R8` (cost $5$). Total `R1 → R2 → R4 → R6 → R8`: **$9$**.\n- **(ii) `(S, G)` source-based tree (SPT from `R1`):**\n  - `R1` to `R7`: `R1 → R2 → R5 → R7` = **$7$** (down from $10$).\n  - `R1` to `R8`: `R1 → R2 → R4 → R6 → R8` = **$9$** (unchanged; alternatives cost $11$).\n- **SPT Switchover gain:**\n  - Only **`H1` (`R7`)** gains a lower cost (**$10 \\to 7$**), eliminating triangular routing through `R4`. For `H2` (`R8`), the shortest path already traverses `R4` (cost $9$)."
+      },
+      "explanation": {
+        "pt": "Este exemplo ilustra claramente o fenómeno da triangulação das árvores partilhadas e como a transição seletiva para SPT otimiza os caminhos dos recetores prejudicados pela posição do RP.",
+        "en": "This clearly demonstrates shared-tree triangular routing and how selective SPT switchover optimises paths for receivers penalised by RP placement."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 1.b\n\n*(Continuação da topologia `R1`–`R8` da alínea 1.a, com a árvore `(S, G)` ativa.)*",
+        "en": "Group II — Question 1.b\n\n*(Continuation of the `R1`–`R8` topology from 1.a with the `(S, G)` tree active.)*"
+      },
+      "question": {
+        "pt": "Suponha agora que a ligação **`R1 — R2`** (custo 2) **falha completamente**. Descreva como a tabela unicast e as verificações **RPF** reagem para reconstruir a árvore `(S, G)` para `R7` (`H1`) e `R8` (`H2`), indicando os novos caminhos e custos mínimos a partir de `R1`.",
+        "en": "Now suppose link **`R1 — R2`** (cost 2) **fails completely**. Describe how the unicast routing table and **RPF** checks react to rebuild the `(S, G)` tree for `R7` (`H1`) and `R8` (`H2`), stating the new shortest paths and costs from `R1`."
+      },
+      "solution": {
+        "pt": "1. **Reconvergência unicast e deteção RPF:**\n   - O protocolo de encaminhamento unicast (ex.: OSPF) recalcula os caminhos mínimos para `R1` sem o link `R1—R2`; agora todo o tráfego de `R1` tem de sair obrigatoriamente por **`R1 — R3`** (custo 5).\n   - Os routers PIM detetam que a sua interface RPF para `S` (`R1`) mudou e enviam novas mensagens `Join(S, G)` ao longo dos novos caminhos RPF (e `Prune(S, G)` nas interfaces antigas, ou deixam-nas expirar por *soft-state*).\n2. **Novos caminhos mínimos `(S, G)` a partir de `R1`:**\n   - **Para `R8` (`H2`):**\n     - `R1 → R3 → R6 → R8`: $5 + 4 + 2 = 11$.\n     - `R1 → R3 → R4 → R6 → R8`: $5 + 2 + 3 + 2 = 12$.\n     - Novo caminho ótimo para `R8`: **`R1 → R3 → R6 → R8`** (custo **$11$**).\n   - **Para `R7` (`H1`):**\n     - `R1 → R3 → R4 → R7`: $5 + 2 + 6 = 13$.\n     - `R1 → R3 → R4 → R2 → R5 → R7`: $5 + 2 + 2 + 3 + 2 = 14$.\n     - `R1 → R3 → R6 → R8 → R7`: $5 + 4 + 2 + 4 = 15$.\n     - Novo caminho ótimo para `R7`: **`R1 → R3 → R4 → R7`** (custo **$13$**).\n3. **Nova árvore `(S, G)` resultante:** `S (R1) → R3 → { R4 → R7 (H1), R6 → R8 (H2) }`.",
+        "en": "1. **Unicast reconvergence and RPF reaction:**\n   - The unicast protocol (e.g. OSPF) recalculates shortest paths to `R1` without `R1—R2`; all traffic from `R1` now exits via **`R1 — R3`** (cost 5).\n   - PIM routers detect RPF interface changes for `S` (`R1`), sending `Join(S, G)` upstream along the new RPF paths and pruning (or timing out) the obsolete branches.\n2. **New `(S, G)` shortest paths from `R1`:**\n   - **To `R8` (`H2`):** **`R1 → R3 → R6 → R8`** (cost $5 + 4 + 2 =$ **$11$**, beating $12$ via `R4`).\n   - **To `R7` (`H1`):** **`R1 → R3 → R4 → R7`** (cost $5 + 2 + 6 =$ **$13$**, beating $14$ via `R4-R2-R5-R7` and $15$ via `R6-R8-R7`).\n3. **Resulting `(S, G)` tree:** `S (R1) → R3 → { R4 → R7 (H1), R6 → R8 (H2) }`."
+      },
+      "explanation": {
+        "pt": "Como o PIM é independente do protocolo unicast mas depende da sua tabela (RIB/MRIB) para o RPF, qualquer falha física de ligação é automaticamente refletida na reconstrução da árvore multicast assim que o unicast reconverge.",
+        "en": "Because PIM relies on the unicast routing table (RIB/MRIB) for RPF checks, link failures automatically trigger multicast tree reconstruction once unicast routing reconverges."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 1.c\n\n*(Mesma topologia `R1`–`R8`, assumindo todos os links operacionais.)*",
+        "en": "Group II — Question 1.c\n\n*(Same `R1`–`R8` topology with all links operational.)*"
+      },
+      "question": {
+        "pt": "Suponha que nesta mesma rede existem **500 fontes simultâneas** a emitir para o grupo `G` (ex.: sala de conferência *many-to-many*) e decide migrar de **PIM-SM** para **BIDIR-PIM** mantendo `R4` como RP. Explique o impacto na memória dos routers (estado mantido) e como os pacotes de `S` (`R1`) chegam ao RP `R4` em BIDIR-PIM por comparação com PIM-SM.",
+        "en": "Suppose **500 simultaneous sources** transmit to group `G` (e.g. a many-to-many conference) and you migrate from **PIM-SM** to **BIDIR-PIM** keeping `R4` as the RP. Explain the impact on router forwarding-table state and how packets from `S` (`R1`) reach RP `R4` in BIDIR-PIM compared with PIM-SM."
+      },
+      "solution": {
+        "pt": "- **Impacto na memória / estado dos routers:**\n  - Em **PIM-SM** (com *SPT switchover* ativo), cada router atravessado teria de manter até **500 entradas `(S_i, G)`** além de `(*, G)` — crescimento $O(|S| \\times |G|)$.\n  - Em **BIDIR-PIM**, todo o estado `(S, G)` desaparece: cada router mantém apenas **1 única entrada `(*, G)`** para o grupo inteiro ($O(|G|)$), reduzindo drasticamente a memória e a sinalização de controlo.\n- **Envio de pacotes da fonte `S` (`R1`) até ao RP `R4`:**\n  - Em **PIM-SM**, o DR (`R1`) tem de encapsular os pacotes iniciais em mensagens **unicast `PIM Register`** até ao RP `R4` (e depois o RP cria estado `(S, G)` em direção à fonte).\n  - Em **BIDIR-PIM**, não existe encapsulamento *Register*: a árvore `(*, G)` é **bidirecional**, pelo que `R1` encaminha os pacotes multicast **nativamente para cima** (em direção ao RP `R4`, eleito o *Designated Forwarder* em cada segmento) através do caminho `R1 → R2 → R4`, e qualquer router na árvore encaminha simultaneamente para cima (até ao RP) e para os ramos descendentes com recetores.",
+        "en": "- **Impact on router state:**\n  - In **PIM-SM** (with SPT switchover), routers can accumulate up to **500 `(S_i, G)` entries** plus `(*, G)` — $O(|S| \\times |G|)$.\n  - In **BIDIR-PIM**, all `(S, G)` state is eliminated: routers maintain only **1 `(*, G)` entry** for the entire group ($O(|G|)$), drastically cutting memory and control overhead.\n- **How `S` (`R1`) reaches RP `R4`:**\n  - In **PIM-SM**, `R1` encapsulates initial packets into unicast **`PIM Register`** messages to `R4`.\n  - In **BIDIR-PIM**, there is no `Register` encapsulation: the `(*, G)` tree is **bidirectional**, so `R1` forwards native multicast packets **upstream** toward `R4` (`R1 → R2 → R4`, using a per-link Designated Forwarder to prevent loops), and on-tree routers forward both up toward the RP and down to receiver branches."
+      },
+      "explanation": {
+        "pt": "O BIDIR-PIM troca a otimalidade de caminho (não permite SPT switchover) por uma escalabilidade extrema em aplicações *many-to-many*.",
+        "en": "BIDIR-PIM trades away shortest-path optimality (no SPT switchover) for massive state scalability in many-to-many applications."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 2",
+        "en": "Group II — Question 2"
+      },
+      "question": {
+        "pt": "Apresente uma comparação estruturada dos cinco protocolos de encaminhamento multicast clássicos — **PIM-SM**, **PIM-DM**, **BIDIR-PIM**, **DVMRP** e **MOSPF** — relativamente a: (i) dependência do protocolo unicast, (ii) tipo de árvore (`(*, G)` vs `(S, G)`), (iii) paradigma (*opt-in* vs *opt-out*) e (iv) uso de RP.",
+        "en": "Provide a structured comparison of the five classic multicast routing protocols — **PIM-SM**, **PIM-DM**, **BIDIR-PIM**, **DVMRP**, and **MOSPF** — regarding: (i) dependence on the unicast routing protocol, (ii) tree type (`(*, G)` vs `(S, G)`), (iii) paradigm (*opt-in* vs *opt-out*), and (iv) use of an RP."
+      },
+      "solution": {
+        "pt": "| Protocolo | Dependência Unicast | Tipo de Árvore | Paradigma | Usa RP? |\n|---|---|---|---|---|\n| **PIM-SM** | Independente (usa RIB/MRIB) | `(*, G)` partilhada + opcional `(S, G)` SPT | *Opt-in* (explícito `Join`) | Sim |\n| **PIM-DM** | Independente (usa RIB/MRIB) | `(S, G)` baseada na fonte | *Opt-out* (*Flood & Prune* + `Graft`) | Não |\n| **BIDIR-PIM** | Independente (usa RIB/MRIB) | `(*, G)` partilhada bidirecional | *Opt-in* (explícito `Join`) | Sim |\n| **DVMRP** | Dependente (distance-vector próprio) | `(S, G)` baseada na fonte | *Opt-out* (*Flood & Prune*) | Não |\n| **MOSPF** | Dependente (extensão do OSPF / LSDB) | `(S, G)` baseada na fonte (Dijkstra) | *Opt-in* (anúncio de membros via LSAs) | Não |",
+        "en": "| Protocol | Unicast Dependence | Tree Type | Paradigm | Uses RP? |\n|---|---|---|---|---|\n| **PIM-SM** | Independent (uses RIB/MRIB) | `(*, G)` shared + optional `(S, G)` SPT | *Opt-in* (explicit `Join`) | Yes |\n| **PIM-DM** | Independent (uses RIB/MRIB) | `(S, G)` source-based | *Opt-out* (*Flood & Prune* + `Graft`) | No |\n| **BIDIR-PIM** | Independent (uses RIB/MRIB) | `(*, G)` bidirectional shared | *Opt-in* (explicit `Join`) | Yes |\n| **DVMRP** | Dependent (own distance-vector) | `(S, G)` source-based | *Opt-out* (*Flood & Prune*) | No |\n| **MOSPF** | Dependent (OSPF extension / LSDB) | `(S, G)` source-based (Dijkstra) | *Opt-in* (group LSAs) | No |"
+      },
+      "explanation": {
+        "pt": "Esta matriz resume todo o espaço de desenho do encaminhamento multicast IP, explicando porque o PIM-SM se tornou o padrão dominante em redes empresariais e de operadores.",
+        "en": "This matrix summarises the IP multicast routing design space, highlighting why PIM-SM became the dominant standard in enterprise and ISP networks."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (1/4)\n\nConsidere um cliente de *streaming* de vídeo armazenado sobre HTTP/TCP com taxa de reprodução constante $r = 4\\text{ Mbps}$, capacidade máxima do buffer de aplicação $B = 40\\text{ Mbits}$ e atraso inicial de reprodução (*playout delay*) $t_p = 5\\text{ s}$. Seja $x(t)$ a taxa instantânea de enchimento do buffer a partir da rede e $Q(t)$ a ocupação do buffer no instante $t$.",
+        "en": "Group III — Question 1.a (1/4)\n\nConsider a stored-video HTTP/TCP streaming client with constant playback rate $r = 4\\text{ Mbps}$, maximum application buffer size $B = 40\\text{ Mbits}$, and initial playout delay $t_p = 5\\text{ s}$. Let $x(t)$ be the instantaneous fill rate from the network and $Q(t)$ the buffer occupancy at time $t$."
+      },
+      "question": {
+        "pt": "Se a taxa de receção da rede for constante e igual a $x = 6\\text{ Mbps}$ desde $t = 0$, então no instante em que a reprodução arranca ($t = t_p = 5\\text{ s}$) o buffer contém exatamente $30\\text{ Mbits}$ (correspondentes a $7.5$ segundos de vídeo).",
+        "en": "If the network fill rate is constant at $x = 6\\text{ Mbps}$ from $t = 0$, then at the moment playback starts ($t = t_p = 5\\text{ s}$), the buffer holds exactly $30\\text{ Mbits}$ (corresponding to $7.5$ seconds of video)."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Durante $t \\in [0, 5\\text{ s}]$ não há esvaziamento, logo $Q(5) = x \\cdot t_p = 6\\text{ Mbps} \\times 5\\text{ s} = 30\\text{ Mbits} < B$ ($40\\text{ Mbits}$). À taxa de reprodução $r = 4\\text{ Mbps}$, $30 / 4 = 7.5\\text{ s}$ de vídeo em buffer.",
+        "en": "True. During $t \\in [0, 5\\text{ s}]$ playback has not started, so $Q(5) = 6 \\times 5 = 30\\text{ Mbits} < 40\\text{ Mbits}$, which equals $30 / 4 = 7.5\\text{ s}$ of video at $r = 4\\text{ Mbps}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (2/4)\n\n*(Mesmo cenário: $r = 4\\text{ Mbps}$, $B = 40\\text{ Mbits}$, $t_p = 5\\text{ s}$, $x = 6\\text{ Mbps}$ constante.)*",
+        "en": "Group III — Question 1.a (2/4)\n\n*(Same scenario: $r = 4\\text{ Mbps}$, $B = 40\\text{ Mbits}$, $t_p = 5\\text{ s}$, constant $x = 6\\text{ Mbps}$.)*"
+      },
+      "question": {
+        "pt": "Continuando com $x = 6\\text{ Mbps}$ após $t = 5\\text{ s}$, o buffer atingirá a sua capacidade máxima $B = 40\\text{ Mbits}$ exatamente em $t = 10\\text{ s}$, momento a partir do qual o TCP aplicará *backpressure* limitando a taxa média de receção a $4\\text{ Mbps}$.",
+        "en": "Continuing at $x = 6\\text{ Mbps}$ after $t = 5\\text{ s}$, the buffer will reach its full capacity $B = 40\\text{ Mbits}$ at exactly $t = 10\\text{ s}$, after which TCP backpressure will throttle average reception to $4\\text{ Mbps}$."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. A partir de $t = 5\\text{ s}$, a taxa líquida de enchimento é $x - r = 6 - 4 = 2\\text{ Mbps}$. Para encher os restantes $40 - 30 = 10\\text{ Mbits}$ são necessários $10 / 2 = 5\\text{ s}$, logo o buffer fica cheio em $t = 5 + 5 = 10\\text{ s}$, ativando *TCP backpressure*.",
+        "en": "True. After $t = 5\\text{ s}$, net fill rate is $x - r = 2\\text{ Mbps}$. Filling the remaining $10\\text{ Mbits}$ takes $10 / 2 = 5\\text{ s}$, reaching $B$ at $t = 10\\text{ s}$ and triggering TCP backpressure."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (3/4)\n\n*(Mesmo cenário: $r = 4\\text{ Mbps}$, $B = 40\\text{ Mbits}$, $t_p = 5\\text{ s}$.)*",
+        "en": "Group III — Question 1.a (3/4)\n\n*(Same scenario: $r = 4\\text{ Mbps}$, $B = 40\\text{ Mbits}$, $t_p = 5\\text{ s}$.)*"
+      },
+      "question": {
+        "pt": "Se a taxa média da rede for persistentemente $\\bar{x} = 3\\text{ Mbps}$ (inferior a $r = 4\\text{ Mbps}$), basta aumentar suficientemente o atraso inicial $t_p$ (mantendo $B = 40\\text{ Mbits}$) para garantir reprodução sem congelamentos (*rebuffering*) num vídeo de 1 hora.",
+        "en": "If average network throughput is persistently $\\bar{x} = 3\\text{ Mbps}$ (below $r = 4\\text{ Mbps}$), simply increasing the initial playout delay $t_p$ (with $B = 40\\text{ Mbits}$) suffices to guarantee freeze-free playback of a 1-hour video."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Quando $\\bar{x} < r$ de forma persistente, o buffer esvazia-se continuamente à taxa $r - \\bar{x} = 1\\text{ Mbps}$; mesmo começando totalmente cheio ($40\\text{ Mbits}$), esvazia-se ao fim de $40\\text{ s}$, tornando inevitáveis congelamentos periódicos (*rebuffering*) num vídeo longo — a única solução real é reduzir o *bitrate* do vídeo (ex.: via DASH).",
+        "en": "False. Whenever $\\bar{x} < r$ persistently, the buffer drains at $r - \\bar{x} = 1\\text{ Mbps}$; even starting completely full ($40\\text{ Mbits}$), it empties in $40\\text{ s}$, making periodic freezes unavoidable on a long video unless the video bitrate is lowered (e.g. via DASH)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (4/4)\n\n*(Mesmo cenário: $r = 4\\text{ Mbps}$, $B = 40\\text{ Mbits}$, buffer cheio no instante $t_0$.)*",
+        "en": "Group III — Question 1.a (4/4)\n\n*(Same scenario: $r = 4\\text{ Mbps}$, $B = 40\\text{ Mbits}$, buffer full at playback position $t_0$.)*"
+      },
+      "question": {
+        "pt": "Estando o buffer totalmente cheio ($40\\text{ Mbits}$) na posição de reprodução $t_0$, se o utilizador saltar (*repositioning*) para $t = t_0 + 6\\text{ s}$, o cliente precisa de enviar um novo pedido HTTP `byte-range` e descartar todos os $40\\text{ Mbits}$ em buffer.",
+        "en": "With the buffer completely full ($40\\text{ Mbits}$) at playback position $t_0$, if the user seeks (*repositions*) to $t = t_0 + 6\\text{ s}$, the client must issue a new HTTP `byte-range` request and discard all $40\\text{ Mbits}$ in the buffer."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Um buffer cheio de $40\\text{ Mbits}$ a $r = 4\\text{ Mbps}$ contém $B / r = 10\\text{ s}$ de vídeo à frente ($[t_0, t_0 + 10\\text{ s}]$). Como o salto é para $t_0 + 6\\text{ s} < t_0 + 10\\text{ s}$, esse instante **já está presente no buffer local** (não exige novo pedido HTTP `byte-range`, apenas salta o ponteiro de leitura!).",
+        "en": "False. A full $40\\text{ Mbits}$ buffer at $r = 4\\text{ Mbps}$ holds $B/r = 10\\text{ s}$ of ahead video ($[t_0, t_0 + 10\\text{ s}]$). Since $t_0 + 6\\text{ s}$ is already buffered locally, no new HTTP `byte-range` request is needed."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (1/4)\n\nConsidere cálculos de digitalização multimédia e distribuição P2P assimétrica (use $1\\text{k} = 1000$, $1\\text{M} = 10^6$ para débitos e tamanhos em bits/bytes decimais).",
+        "en": "Group III — Question 1.b (1/4)\n\nConsider multimedia digitisation and asymmetric P2P distribution calculations (use decimal $1\\text{k} = 1000$, $1\\text{M} = 10^6$ for bitrates and sizes)."
+      },
+      "question": {
+        "pt": "Uma imagem não comprimida de $2000 \\times 1000$ pixéis ($2$ Megapixéis) em cor RGB de 24 bits por pixel ocupa exatamente $6\\text{ Mbytes}$ ($48\\text{ Mbits}$).",
+        "en": "An uncompressed $2000 \\times 1000$ pixel ($2$ Megapixel) image in 24-bit RGB colour occupies exactly $6\\text{ Mbytes}$ ($48\\text{ Mbits}$)."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. $2 \\times 10^6\\text{ pixéis} \\times 24\\text{ bits/pixel} = 48 \\times 10^6\\text{ bits} = 48\\text{ Mbits} = 6\\text{ Mbytes}$ (3 bytes por pixel).",
+        "en": "True. $2 \\times 10^6\\text{ pixels} \\times 3\\text{ bytes/pixel} = 6\\text{ Mbytes} = 48\\text{ Mbits}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (2/4)\n\n*(Cálculos de digitalização de áudio com qualidade de CD.)*",
+        "en": "Group III — Question 1.b (2/4)\n\n*(CD-quality audio digitisation calculations.)*"
+      },
+      "question": {
+        "pt": "Um fluxo de áudio WAV não comprimido com qualidade de CD — amostrado a $44.1\\text{ kHz}$, com $16$ bits por amostra e $2$ canais (estéreo) — tem um débito de aproximadamente $1.411\\text{ Mbps}$.",
+        "en": "An uncompressed CD-quality WAV audio stream — sampled at $44.1\\text{ kHz}$, $16$ bits per sample, and $2$ channels (stereo) — has a bitrate of approximately $1.411\\text{ Mbps}$."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. $44100\\text{ amostras/s} \\times 16\\text{ bits/amostra} \\times 2\\text{ canais} = 1\\,411\\,200\\text{ bps} \\approx 1.411\\text{ Mbps}$.",
+        "en": "True. $44100 \\times 16 \\times 2 = 1,411,200\\text{ bps} \\approx 1.411\\text{ Mbps}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (3/4)\n\nConsidere uma rede P2P com $N = 4$ peers heterogéneos a distribuir um ficheiro $F = 1000\\text{ Mbits}$ a partir de um servidor com $u_s = 100\\text{ Mbps}$. Os 4 peers têm $d_i = 200\\text{ Mbps}$ (todos iguais), mas uploads assimétricos: $u_1 = 100\\text{ Mbps}$, $u_2 = 50\\text{ Mbps}$, $u_3 = 25\\text{ Mbps}$ e $u_4 = 25\\text{ Mbps}$.",
+        "en": "Group III — Question 1.b (3/4)\n\nConsider a P2P network with $N = 4$ heterogeneous peers distributing a file $F = 1000\\text{ Mbits}$ from a server with $u_s = 100\\text{ Mbps}$. All 4 peers have $d_i = 200\\text{ Mbps}$, but asymmetric uploads: $u_1 = 100\\text{ Mbps}$, $u_2 = 50\\text{ Mbps}$, $u_3 = 25\\text{ Mbps}$, and $u_4 = 25\\text{ Mbps}$."
+      },
+      "question": {
+        "pt": "O tempo mínimo de distribuição $D_{P2P}$ neste cenário heterogéneo é de $13.\\overline{3}$ segundos.",
+        "en": "The minimum distribution time $D_{P2P}$ in this heterogeneous scenario is $13.\\overline{3}$ seconds."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Débito agregado de upload: $u_s + \\sum u_i = 100 + (100 + 50 + 25 + 25) = 300\\text{ Mbps}$. Calculando os três termos: $F/u_s = 1000/100 = 10\\text{ s}$; $F/d_{\\min} = 1000/200 = 5\\text{ s}$; $NF/(u_s + \\sum u_i) = 4000 / 300 = 13.\\overline{3}\\text{ s}$. Logo $D_{P2P} = 13.\\overline{3}\\text{ s}$.",
+        "en": "True. Aggregate upload: $u_s + \\sum u_i = 100 + 200 = 300\\text{ Mbps}$. The three terms are $F/u_s = 10\\text{ s}$, $F/d_{\\min} = 5\\text{ s}$, and $NF/300 = 4000/300 = 13.\\overline{3}\\text{ s}$, giving $D_{P2P} = 13.\\overline{3}\\text{ s}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (4/4)\n\n*(Mesma rede P2P heterogénea: $F = 1000\\text{ Mbits}$, $u_s = 100\\text{ Mbps}$, $N = 4$, $d_i = 200\\text{ Mbps}$, $\\sum u_i = 200\\text{ Mbps}$.)*",
+        "en": "Group III — Question 1.b (4/4)\n\n*(Same heterogeneous P2P network: $F = 1000\\text{ Mbits}$, $u_s = 100\\text{ Mbps}$, $N = 4$, $d_i = 200\\text{ Mbps}$, $\\sum u_i = 200\\text{ Mbps}$.)*"
+      },
+      "question": {
+        "pt": "Se o peer 1 aumentar o seu upload $u_1$ de $100\\text{ Mbps}$ para $300\\text{ Mbps}$, o tempo mínimo de distribuição $D_{P2P}$ desce para $8$ segundos.",
+        "en": "If peer 1 increases its upload $u_1$ from $100\\text{ Mbps}$ to $300\\text{ Mbps}$, the minimum distribution time $D_{P2P}$ drops to $8$ seconds."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso! Embora o terceiro termo desça para $4000 / (100 + 400) = 8\\text{ s}$, o servidor tem sempre de enviar pelo menos **uma cópia completa** do ficheiro ($F / u_s = 1000 / 100 = 10\\text{ s}$). Logo $D_{P2P} = \\max\\{10, 5, 8\\} = 10\\text{ s}$ (e não $8\\text{ s}$).",
+        "en": "False! Although the third term drops to $4000/500 = 8\\text{ s}$, the server must still upload at least **one full copy** ($F/u_s = 10\\text{ s}$). Thus $D_{P2P} = \\max\\{10, 5, 8\\} = 10\\text{ s}$, not $8\\text{ s}$."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 1.a",
+        "en": "Group IV — Question 1.a"
+      },
+      "question": {
+        "pt": "Explique as principais motivações técnicas que levaram à transição de **HTTP/2 (sobre TCP+TLS)** para **HTTP/3 (sobre QUIC/UDP)**, detalhando: (i) eliminação do *head-of-line blocking* ao nível do transporte, (ii) redução da latência de estabelecimento de ligação (0-RTT / 1-RTT) e (iii) migração de ligação com *Connection ID*.",
+        "en": "Explain the key technical motivations driving the transition from **HTTP/2 (over TCP+TLS)** to **HTTP/3 (over QUIC/UDP)**, detailing: (i) elimination of transport-layer head-of-line blocking, (ii) reduced connection-setup latency (0-RTT / 1-RTT), and (iii) connection migration via *Connection ID*."
+      },
+      "solution": {
+        "pt": "- **(i) Eliminação do *Head-of-Line (HoL) Blocking* no transporte:**\n  - Em HTTP/2 sobre TCP, todos os *streams* HTTP são multiplexados numa única sequência de bytes TCP; se um pacote se perder, o TCP retém todos os *streams* subsequentes até à retransmissão.\n  - O QUIC implementa *streams* independentes diretamente sobre UDP: a perda de um pacote afeta apenas o *stream* cujos frames estavam nesse pacote, permitindo que os restantes *streams* continuem a ser entregues à aplicação.\n- **(ii) Redução da latência de estabelecimento (1-RTT e 0-RTT):**\n  - TCP + TLS 1.3 requerem pelo menos 1 RTT para o handshake TCP seguido de 1 RTT para o handshake TLS (2 RTTs no total antes de dados).\n  - O QUIC funde o handshake de transporte e o TLS 1.3 num único **1-RTT** para novas ligações e suporta **0-RTT** em ligações repetidas (enviando dados de aplicação logo no primeiro pacote com chaves em cache).\n- **(iii) Migração de ligação (*Connection Migration*):**\n  - O QUIC identifica ligações através de um **`Connection ID`** (independente do endereço IP e porto), permitindo que um smartphone passe de Wi-Fi para 5G sem derrubar nem reiniciar a ligação nem os *streams* ativos (ao contrário do TCP, preso ao 4-tuplo).",
+        "en": "- **(i) Eliminating transport-layer Head-of-Line blocking:**\n  - In HTTP/2 over TCP, one lost packet stalls all multiplexed streams. QUIC provides independent streams over UDP so a lost packet delays only the affected stream(s).\n- **(ii) Reduced handshake latency (1-RTT / 0-RTT):**\n  - TCP + TLS 1.3 requires 2 RTTs before data; QUIC combines transport and TLS 1.3 into **1-RTT** for new connections and **0-RTT** for resumed sessions.\n- **(iii) Connection Migration:**\n  - QUIC binds connections to a **`Connection ID`** rather than the 4-tuple, enabling seamless Wi-Fi-to-cellular transitions without dropping active streams."
+      },
+      "explanation": {
+        "pt": "Correr sobre UDP permitiu ainda ao QUIC evoluir em espaço de utilizador e cifrar a maioria dos cabeçalhos de transporte, contornando *middleboxes* inflexíveis na Internet.",
+        "en": "Building on UDP also enabled QUIC to iterate in user space and encrypt most transport headers, bypassing ossified Internet middleboxes."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 1.b",
+        "en": "Group IV — Question 1.b"
+      },
+      "question": {
+        "pt": "Compare o **SCTP** (*Stream Control Transmission Protocol*) com o **QUIC** e o **TCP**, destacando em que aspetos o SCTP já antecipava funcionalidades modernas (*multi-streaming*, *multihoming* e entrega orientada a mensagens) e explicando porque o QUIC (sobre UDP) acabou por ter maior adoção na Internet pública do que o SCTP nativo sobre IP.",
+        "en": "Compare **SCTP** (*Stream Control Transmission Protocol*) with **QUIC** and **TCP**, highlighting how SCTP anticipated modern features (*multi-streaming*, *multihoming*, and message-oriented delivery) and explaining why QUIC (over UDP) achieved far wider public-Internet adoption than native SCTP over IP."
+      },
+      "solution": {
+        "pt": "- **Funcionalidades avançadas do SCTP (vs TCP):**\n  - **Orientação a mensagens:** preserva fronteiras de mensagem (ao contrário do fluxo contínuo de bytes do TCP).\n  - ***Multi-streaming*:** múltiplos fluxos independentes numa única associação, evitando HoL blocking entre fluxos (conceito semelhante aos *streams* do QUIC).\n  - ***Multihoming*:** permite associar múltiplos endereços IP a cada extremo para tolerância a falhas de interface/caminho (análogo à resiliência de mobilidade do QUIC).\n  - **Segurança no handshake:** usa handshake de 4 vias com *cookie* (`INIT`, `INIT-ACK`, `COOKIE-ECHO`, `COOKIE-ACK`) para prevenir ataques *SYN flood*.\n- **Porque o QUIC teve maior adoção na Internet pública do que o SCTP nativo:**\n  - **Ossificação da rede (*middleboxes* / NATs / *firewalls*):** a maioria dos NATs domésticos e *firewalls* empresariais só reconhece os protocolos IP `6` (TCP) e `17` (UDP), bloqueando pacotes SCTP (protocolo IP `132`). Ao encapsular-se sobre **UDP**, o QUIC atravessa a infraestrutura existente sem alterações nos routers/NATs.\n  - **Implantação em espaço de utilizador:** o QUIC pode ser atualizado nos browsers e servidores sem exigir atualizações do kernel do sistema operativo, ao contrário do SCTP nativo.",
+        "en": "- **Advanced SCTP features (vs TCP):**\n  - **Message-oriented:** preserves message boundaries (unlike TCP's byte stream).\n  - **Multi-streaming:** independent streams avoiding cross-stream HoL blocking.\n  - **Multihoming:** multiple IP addresses per endpoint for path failover.\n  - **4-way cookie handshake:** mitigates SYN-flood attacks.\n- **Why QUIC saw wider public-Internet adoption than native SCTP:**\n  - **Middlebox ossification:** NATs and firewalls commonly permit only TCP (IP proto 6) and UDP (IP proto 17), dropping native SCTP (IP proto 132). Running over **UDP** lets QUIC traverse existing networks seamlessly.\n  - **User-space deployment:** QUIC evolves rapidly in browsers/apps without requiring OS kernel upgrades."
+      },
+      "explanation": {
+        "pt": "O SCTP continua amplamente usado em redes controladas de telecomunicações (sinalização 4G/5G/SIGTRAN) e encapsulado sobre DTLS/UDP em WebRTC DataChannels, mas na Web pública o QUIC venceu precisamente por correr sobre UDP.",
+        "en": "SCTP remains widely used in telecom signalling (4G/5G/SIGTRAN) and encapsulated over DTLS/UDP in WebRTC DataChannels, while QUIC won on the public Web by riding over UDP."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 2.a",
+        "en": "Group IV — Question 2.a"
+      },
+      "question": {
+        "pt": "Compare o **SIP** (IETF) com o **H.323** (ITU) quanto à filosofia de arquitetura, formato das mensagens e extensibilidade. Explique também porque é que os **NATs simétricos** colocam um desafio crítico a chamadas VoIP P2P (como no Skype ou SIP) e como o uso de *relays* resolve o problema.",
+        "en": "Compare **SIP** (IETF) and **H.323** (ITU) regarding architectural philosophy, message format, and extensibility. Also explain why **symmetric NATs** pose a critical challenge to P2P VoIP calls (such as Skype or SIP) and how relays solve it."
+      },
+      "solution": {
+        "pt": "- **SIP vs H.323:**\n  - **Filosofia:** o **SIP** segue o desenho modular do IETF (princípio KISS), tratando apenas de sinalização e reutilizando protocolos independentes (SDP, RTP/RTCP, DNS); o **H.323** (ITU) é uma arquitetura vertical e monolítica que especifica todo o conjunto de sinalização, controlo de chamada e codecs.\n  - **Formato das mensagens:** **SIP** usa texto ASCII legível semelhante ao HTTP (fácil de depurar e estender); **H.323** usa codificação binária (ASN.1), mais compacta mas mais complexa de implementar e depurar.\n  - **Extensibilidade:** o SIP integra-se naturalmente com serviços Web/Internet e novos cabeçalhos/métodos, o que levou à sua adoção dominante em VoIP moderno.\n- **Desafio dos NATs simétricos e solução com *relays*:**\n  - Um NAT simétrico atribui um mapeamento `(IP público, porto externo)` **diferente para cada par `(IP destino, porto destino)`** e bloqueia pacotes não solicitados vindos de terceiros. Assim, mesmo que dois peers troquem os seus endereços externos via servidor de sinalização, nenhum consegue iniciar diretamente tráfego UDP para o outro.\n  - **Solução (*Relay* / TURN / Skype Supernode):** ambos os peers abrem ligações de saída para um nó intermediário com endereço IP público acessível (**relay**); o *relay* recebe os pacotes RTP de cada peer e encaminha-os para o outro, permitindo a chamada à custa de maior latência e consumo de largura de banda no nó intermediário.",
+        "en": "- **SIP vs H.323:**\n  - **Philosophy:** **SIP** (IETF) is modular (KISS), handling signalling only while reusing SDP/RTP/DNS; **H.323** (ITU) is a monolithic vertical suite.\n  - **Format:** **SIP** uses HTTP-like ASCII text (easy to debug/extend); **H.323** uses binary ASN.1 encoding.\n  - **Extensibility:** SIP's web-like extensibility made it dominant in modern VoIP.\n- **Symmetric NAT challenge and relay solution:**\n  - A symmetric NAT assigns a different external `(IP, port)` mapping for each distinct destination and blocks unsolicited inbound packets, preventing direct P2P hole-punching between two symmetric NATs.\n  - **Solution:** both peers initiate outbound connections to a publicly reachable **relay** node (e.g. TURN server or Skype relay), which forwards media between them at the cost of extra latency and relay bandwidth."
+      },
+      "explanation": {
+        "pt": "A travessia de NAT é um dos maiores desafios práticos de serviços multimédia P2P, sendo resolvida na prática por hierarquias de tentativa: ligação direta → STUN/hole punching → relay (TURN).",
+        "en": "NAT traversal is a central practical challenge in P2P multimedia, typically solved hierarchically: direct connection → STUN/hole punching → relay (TURN)."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 2.b",
+        "en": "Group IV — Question 2.b"
+      },
+      "question": {
+        "pt": "Ilustre através de um diagrama de sequência o estabelecimento de uma chamada SIP entre `alice@umass.edu` e `keith@poly.edu` quando Keith está temporariamente localizado em `keith@eurecom.fr` e o servidor de `poly.edu` atua como **SIP Redirect Server** (devolvendo `302 Moved Temporarily`). Inclua todas as primitivas até ao início do fluxo RTP.",
+        "en": "Illustrate with a sequence diagram the establishment of a SIP call from `alice@umass.edu` to `keith@poly.edu` when Keith is temporarily located at `keith@eurecom.fr` and `poly.edu`'s server acts as a **SIP Redirect Server** (returning `302 Moved Temporarily`). Include all primitives up to the start of the RTP media stream."
+      },
+      "solution": {
+        "pt": "```mermaid\nsequenceDiagram\n  participant Alice as Alice (alice@umass.edu)\n  participant P1 as SIP Proxy (umass.edu)\n  participant Redir as Redirect Server (poly.edu)\n  participant P2 as SIP Proxy (eurecom.fr)\n  participant Keith as Keith (keith@eurecom.fr)\n\n  Alice->>P1: INVITE sip:keith@poly.edu (SDP Alice)\n  P1->>Redir: INVITE sip:keith@poly.edu (SDP Alice)\n  Redir-->>P1: 302 Moved Temporarily (Contact: keith@eurecom.fr)\n  P1->>Redir: ACK sip:keith@poly.edu\n  P1->>P2: INVITE sip:keith@eurecom.fr (SDP Alice)\n  P2->>Keith: INVITE sip:keith@IP_Keith (SDP Alice)\n  Keith-->>P2: 180 Ringing\n  P2-->>P1: 180 Ringing\n  P1-->>Alice: 180 Ringing\n  Keith-->>P2: 200 OK (SDP Keith)\n  P2-->>P1: 200 OK (SDP Keith)\n  P1-->>Alice: 200 OK (SDP Keith)\n  Alice->>Keith: ACK sip:keith@IP_Keith\n  Note over Alice,Keith: Fluxo Multimédia (RTP / RTCP sobre UDP) direto entre Alice e Keith\n```",
+        "en": "```mermaid\nsequenceDiagram\n  participant Alice as Alice (alice@umass.edu)\n  participant P1 as SIP Proxy (umass.edu)\n  participant Redir as Redirect Server (poly.edu)\n  participant P2 as SIP Proxy (eurecom.fr)\n  participant Keith as Keith (keith@eurecom.fr)\n\n  Alice->>P1: INVITE sip:keith@poly.edu (SDP Alice)\n  P1->>Redir: INVITE sip:keith@poly.edu (SDP Alice)\n  Redir-->>P1: 302 Moved Temporarily (Contact: keith@eurecom.fr)\n  P1->>Redir: ACK sip:keith@poly.edu\n  P1->>P2: INVITE sip:keith@eurecom.fr (SDP Alice)\n  P2->>Keith: INVITE sip:keith@IP_Keith (SDP Alice)\n  Keith-->>P2: 180 Ringing\n  P2-->>P1: 180 Ringing\n  P1-->>Alice: 180 Ringing\n  Keith-->>P2: 200 OK (SDP Keith)\n  P2-->>P1: 200 OK (SDP Keith)\n  P1-->>Alice: 200 OK (SDP Keith)\n  Alice->>Keith: ACK sip:keith@IP_Keith\n  Note over Alice,Keith: Direct Multimedia Flow (RTP / RTCP over UDP) between Alice and Keith\n```"
+      },
+      "explanation": {
+        "pt": "Ao contrário de um *Proxy Server* (que reencaminha o `INVITE`), o *Redirect Server* responde com `302 Moved Temporarily` contendo o novo contacto (`keith@eurecom.fr`), recebendo um `ACK` e deixando ao chamador (ou ao seu proxy) o envio do novo `INVITE` para o destino atualizado.",
+        "en": "Unlike a Proxy Server (which forwards the `INVITE`), a Redirect Server replies with `302 Moved Temporarily` containing the updated contact (`keith@eurecom.fr`), receives an `ACK`, and lets the caller's proxy send a new `INVITE` to the new domain."
+      }
+    }
+  ]
+}

@@ -1,0 +1,585 @@
+{
+  "title": {
+    "pt": "Exame Modelo 2 — Multimédia, VoIP, RTP/RTCP, IGMP e Routing Multicast (RPF/PIM)",
+    "en": "Mock Exam 2 — Multimedia, VoIP, RTP/RTCP, IGMP, and Multicast Routing (RPF/PIM)"
+  },
+  "description": {
+    "pt": "Exame modelo integral no formato de prova escrita (34 questões): Grupo I (18 V/F sobre amostragem/quantização, streaming stored video, VoIP, playout delay, FEC/Interleaving, RTP/RTCP, IGMPv2/v3 e BitTorrent), Grupo II (traces de RPF, PIM-DM Flood-and-Prune/Graft e PIM-SM DR/RP/SPT numa topologia R1–R9 + IGMP/ASM/SSM), Grupo III (8 V/F quantitativos sobre VoIP, EWMA, FEC e orçamento RTCP de 5%) e Grupo IV (desenvolvimento sobre recuperação de perdas em VoIP e arquitetura RTP/RTCP).",
+    "en": "Full-length mock written exam (34 questions): Group I (18 T/F on sampling/quantisation, stored video streaming, VoIP, playout delay, FEC/Interleaving, RTP/RTCP, IGMPv2/v3, and BitTorrent), Group II (RPF, PIM-DM Flood-and-Prune/Graft, and PIM-SM DR/RP/SPT traces on an R1–R9 topology + IGMP/ASM/SSM), Group III (8 quantitative T/F on VoIP, EWMA, FEC, and the 5% RTCP budget), and Group IV (long-form questions on VoIP loss recovery and RTP/RTCP architecture)."
+  },
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "createdAt": "2026-12-12",
+  "questions": [
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 1 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 1 (True or False)"
+      },
+      "question": {
+        "pt": "Na digitalização de voz telefónica padrão (PCM / G.711), o sinal analógico é amostrado a 8.000 amostras por segundo com 256 níveis de quantização (8 bits por amostra), produzindo um débito de 64 kbps.",
+        "en": "In standard telephone voice digitisation (PCM / G.711), the analogue signal is sampled at 8,000 samples per second with 256 quantisation levels (8 bits per sample), producing a 64 kbps bitrate."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. $8000\\text{ amostras/s} \\times 8\\text{ bits/amostra} = 64000\\text{ bps} = 64\\text{ kbps}$ (com $2^8 = 256$ níveis de quantização).",
+        "en": "True. $8000\\text{ samples/s} \\times 8\\text{ bits/sample} = 64000\\text{ bps} = 64\\text{ kbps}$ (using $2^8 = 256$ quantisation levels)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 2 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 2 (True or False)"
+      },
+      "question": {
+        "pt": "No streaming de vídeo armazenado sobre HTTP/TCP, se o buffer da aplicação do cliente ficar cheio, o mecanismo de controlo de fluxo do TCP (backpressure) reduz automaticamente a janela anunciada e trava a taxa de envio do servidor.",
+        "en": "In stored video streaming over HTTP/TCP, when the client's application buffer fills up, TCP flow control (backpressure) automatically shrinks the advertised receive window and throttles the server's sending rate."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Quando o cliente deixa de ler do socket TCP porque o buffer de aplicação está cheio, o buffer de receção TCP enche, a janela `rwnd` cai para 0 e o servidor TCP pausa o envio até haver espaço (*TCP backpressure*).",
+        "en": "True. When the client pauses reading from the TCP socket because its application buffer is full, the TCP receive buffer fills, `rwnd` drops to zero, and the server pauses transmission (*TCP backpressure*)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 3 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 3 (True or False)"
+      },
+      "question": {
+        "pt": "Em streaming de vídeo armazenado, aumentar o atraso inicial de reprodução ($t_p$) reduz a probabilidade de esvaziamento do buffer (rebuffering), mas aumenta o tempo de espera inicial do utilizador.",
+        "en": "In stored video streaming, increasing the initial playout delay ($t_p$) reduces the probability of buffer underrun (rebuffering), at the cost of a longer initial startup wait for the user."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Um $t_p$ maior acumula mais dados no buffer antes de iniciar a reprodução, absorvendo melhor quedas temporárias na largura de banda, mas penaliza a responsividade inicial.",
+        "en": "True. A larger $t_p$ accumulates more buffered video before playback starts, better absorbing bandwidth dips, while increasing startup latency."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 4 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 4 (True or False)"
+      },
+      "question": {
+        "pt": "Em chamadas de voz interativas (VoIP), atrasos fim-a-fim inferiores a 150 ms são geralmente impercetíveis para o utilizador, enquanto atrasos superiores a 400 ms tornam a conversação seriamente degradada.",
+        "en": "In interactive voice calls (VoIP), end-to-end delays below 150 ms are generally imperceptible to users, whereas delays above 400 ms seriously degrade conversation quality."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Os limiares clássicos de interatividade VoIP são $< 150\\text{ ms}$ (praticamente impercetível), $150\\text{–}400\\text{ ms}$ (aceitável) e $> 400\\text{ ms}$ (inaceitável para conversação fluida).",
+        "en": "True. Standard VoIP interactivity thresholds are $< 150\\text{ ms}$ (barely noticeable), $150\\text{–}400\\text{ ms}$ (acceptable), and $> 400\\text{ ms}$ (unacceptable for fluent conversation)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 5 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 5 (True or False)"
+      },
+      "question": {
+        "pt": "No algoritmo de Adaptive Playout Delay para VoIP, o atraso de reprodução é ajustado livremente pacote a pacote, mesmo no meio de um período contínuo de fala (talkspurt).",
+        "en": "In the Adaptive Playout Delay algorithm for VoIP, the playout delay is freely adjusted packet by packet, even in the middle of a continuous talkspurt."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O *playout delay* só é reajustado no **início de cada novo *talkspurt*** (comprimindo ou alongando ligeiramente os períodos de silêncio, o que é quase impercetível ao ouvido humano); dentro de um *talkspurt*, todos os pacotes são reproduzidos a intervalos constantes (ex.: 20 ms).",
+        "en": "False. Playout delay is only recalculated at the **start of each new talkspurt** (slightly compressing or extending silence periods, which is barely noticeable); within a talkspurt, packets are played out at a constant cadence (e.g. every 20 ms)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 6 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 6 (True or False)"
+      },
+      "question": {
+        "pt": "A técnica de recuperação de perdas por Interleaving (entrelaçamento) em VoIP introduz zero sobrecarga (overhead) de largura de banda, mas aumenta o atraso de reprodução porque o recetor precisa de aguardar pela chegada de vários pacotes.",
+        "en": "Interleaving loss recovery in VoIP introduces zero bandwidth overhead, but increases playout latency because the receiver must wait for multiple packets to arrive."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O *interleaving* divide os blocos de áudio em unidades menores (ex.: 5 ms) e distribui-as por pacotes diferentes sem enviar bits redundantes (0% overhead), convertendo a perda de 1 pacote numa série de micro-lacunas facilmente ocultáveis, mas aumentando a latência de reconstrução.",
+        "en": "True. Interleaving splits audio chunks into smaller units (e.g. 5 ms) and spreads them across different packets with no redundant bits (0% overhead), turning a single packet loss into tiny concealable gaps at the cost of extra latency."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 7 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 7 (True or False)"
+      },
+      "question": {
+        "pt": "No esquema FEC baseado em operação XOR sobre grupos de $n$ pacotes (enviando 1 pacote redundante por cada $n$ originais), é possível recuperar até 2 pacotes perdidos dentro do mesmo grupo de $n+1$ pacotes.",
+        "en": "In XOR-based FEC over groups of $n$ packets (sending 1 redundant packet per $n$ originals), it is possible to recover up to 2 lost packets within the same group of $n+1$ packets."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Um único pacote de paridade XOR por grupo de $n$ pacotes permite recuperar **no máximo 1 pacote perdido** no grupo de $n+1$ pacotes; se se perderem 2 ou mais pacotes no mesmo bloco, nenhum dos perdidos pode ser reconstruído.",
+        "en": "False. A single XOR parity packet per group of $n$ packets can recover **at most 1 lost packet** within the $n+1$ packet group; if 2 or more packets are lost in the same group, none can be reconstructed."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 8 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 8 (True or False)"
+      },
+      "question": {
+        "pt": "No cabeçalho RTP, o campo SSRC (Synchronization Source Identifier, 32 bits) identifica unicamente a fonte de um fluxo dentro de uma sessão RTP e é escolhido aleatoriamente para evitar colisões.",
+        "en": "In the RTP header, the 32-bit Synchronization Source Identifier (SSRC) uniquely identifies the source of a stream within an RTP session and is chosen randomly to avoid collisions."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O SSRC (32 bits) identifica cada fonte de emissão numa sessão RTP de forma independente do endereço IP (permitindo múltiplos fluxos no mesmo host ou mudanças de rede).",
+        "en": "True. The 32-bit SSRC identifies each stream source in an RTP session independently of network addresses."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 9 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 9 (True or False)"
+      },
+      "question": {
+        "pt": "Durante um período de silêncio numa chamada VoIP onde não são enviados pacotes RTP, o timestamp RTP permanece congelado e retoma exatamente no valor seguinte ao último pacote enviado antes do silêncio.",
+        "en": "During a silence period in a VoIP call where no RTP packets are transmitted, the RTP timestamp remains frozen and resumes at the exact next value after the last packet sent before silence."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O **número de sequência** (Sequence Number) incrementa apenas 1 por cada pacote efetivamente enviado, mas o **timestamp** reflete o relógio de amostragem em tempo real e continua a avançar durante o silêncio (permitindo ao recetor distinguir um novo *talkspurt* de uma perda de pacotes!).",
+        "en": "False. The **sequence number** increments by 1 only per transmitted packet, whereas the **timestamp** reflects the sampling clock and keeps advancing during silence (which allows the receiver to distinguish a new talkspurt from packet loss)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 10 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 10 (True or False)"
+      },
+      "question": {
+        "pt": "Para evitar que o tráfego de controlo RTCP sature uma conferência multicast com milhares de participantes, o RTCP limita o seu consumo total a cerca de 5% da largura de banda da sessão, escalando dinamicamente o intervalo entre relatórios.",
+        "en": "To prevent RTCP control traffic from flooding a multicast conference with thousands of participants, RTCP caps its total bandwidth to roughly 5% of the session bandwidth by dynamically scaling the reporting interval."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O RTCP limita a sua largura de banda a 5% da sessão (25% dessa fatia reservada aos emissores e 75% repartida pelos recetores), aumentando automaticamente o intervalo entre envios à medida que cresce o número de participantes.",
+        "en": "True. RTCP caps control traffic at 5% of session bandwidth (25% reserved for senders and 75% shared among receivers), automatically lengthening report intervals as participant count grows."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 11 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 11 (True or False)"
+      },
+      "question": {
+        "pt": "No protocolo IGMPv2, o mecanismo de Report Suppression impede que todos os hosts de uma mesma LAN respondam simultaneamente a uma Membership Query, reduzindo tráfego redundante no segmento local.",
+        "en": "In IGMPv2, the Report Suppression mechanism prevents all hosts on the same LAN from replying simultaneously to a Membership Query, reducing redundant traffic on the local segment."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Em IGMPv2, ao receber uma *Query*, cada host inicia um temporizador aleatório; o primeiro cujo temporizador expira envia o `Membership Report` em multicast para a LAN, e os restantes hosts do mesmo grupo ouvem-no e suprimem os seus próprios relatórios.",
+        "en": "True. In IGMPv2, upon receiving a Query, each host starts a random timer; the first to expire multicasts its `Membership Report` on the LAN, and other hosts in the same group hear it and suppress theirs."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 12 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 12 (True or False)"
+      },
+      "question": {
+        "pt": "O IGMPv1 introduziu mensagens explícitas de saída (Leave Group), permitindo ao router cortar imediatamente o tráfego multicast assim que o último host abandona o grupo.",
+        "en": "IGMPv1 introduced explicit Leave Group messages, allowing routers to cut off multicast traffic immediately as soon as the last host leaves the group."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O IGMPv1 não possuía mensagem `Leave Group` (saída silenciosa detetada apenas por *timeout* das *Queries*). A mensagem explícita `Leave Group` (e a `Group-Specific Query`) foi introduzida no **IGMPv2**.",
+        "en": "False. IGMPv1 had no `Leave Group` message (silent leave detected only via Query timeouts). Explicit `Leave Group` and `Group-Specific Query` were introduced in **IGMPv2**."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 13 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 13 (True or False)"
+      },
+      "question": {
+        "pt": "O IGMPv3 suporta filtragem de fontes em modos INCLUDE e EXCLUDE, sendo o protocolo necessário na rede de acesso para viabilizar o modelo Source-Specific Multicast (SSM).",
+        "en": "IGMPv3 supports source filtering in INCLUDE and EXCLUDE modes, making it the required access-network protocol to enable Source-Specific Multicast (SSM)."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O IGMPv3 permite ao host especificar exatamente de que fontes deseja receber (`INCLUDE`) ou rejeitar (`EXCLUDE`) tráfego para um dado grupo `G`, viabilizando SSM.",
+        "en": "True. IGMPv3 lets hosts specify exact source lists to accept (`INCLUDE`) or block (`EXCLUDE`) for a group `G`, enabling SSM."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 14 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 14 (True or False)"
+      },
+      "question": {
+        "pt": "No PIM-DM (Dense Mode), quando um router que tinha podado (pruned) um ramo volta a ter um recetor local interessado, deve obrigatoriamente aguardar pelo próximo ciclo de inundação periódica para voltar a receber o fluxo.",
+        "en": "In PIM-DM (Dense Mode), when a router that previously pruned a branch gains a new local receiver, it must wait for the next periodic flooding cycle to resume receiving the stream."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Para evitar esperar pela expiração do temporizador de *Prune*, o PIM-DM disponibiliza a mensagem **`Graft`** (confirmada por **`Graft-Ack`**), que reativa imediatamente o ramo podado a montante.",
+        "en": "False. To avoid waiting for the prune timer to expire, PIM-DM provides the **`Graft`** message (acknowledged with **`Graft-Ack`**) to immediately re-enable the pruned upstream branch."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 15 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 15 (True or False)"
+      },
+      "question": {
+        "pt": "No PIM-SM, o Designated Router (DR) ligado à sub-rede da fonte encapsula os pacotes multicast iniciais em mensagens unicast PIM Register dirigidas ao Rendezvous Point (RP).",
+        "en": "In PIM-SM, the Designated Router (DR) attached to the source's subnet encapsulates initial multicast packets into unicast PIM Register messages addressed to the Rendezvous Point (RP)."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O DR da fonte encapsula os pacotes iniciais em mensagens unicast `Register` para o RP; o RP desencapsula-os e envia-os pela árvore partilhada `(*, G)`, podendo juntar-se diretamente à fonte e enviar `Register-Stop` ao DR.",
+        "en": "True. The source's DR encapsulates initial packets into unicast `Register` messages to the RP; the RP decapsulates and forwards them down the `(*, G)` tree, and may join the source directly and send `Register-Stop`."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 16 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 16 (True or False)"
+      },
+      "question": {
+        "pt": "No protocolo BitTorrent, a política de seleção de blocos 'Rarest-First' prioriza a descarga dos blocos que existem em maior abundância no enxame (swarm) para acelerar a fase inicial.",
+        "en": "In BitTorrent, the 'Rarest-First' chunk selection policy prioritises downloading chunks that are most abundant in the swarm to accelerate startup."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. A política *Rarest-First* pede primeiro os blocos com **menos réplicas** entre os vizinhos, aumentando rapidamente a sua disponibilidade e evitando que blocos raros desapareçam se um *seed* sair do enxame.",
+        "en": "False. *Rarest-First* requests chunks with the **fewest copies** among neighbours first, quickly increasing their availability and preventing rare chunks from disappearing when seeds leave."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 17 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 17 (True or False)"
+      },
+      "question": {
+        "pt": "O mecanismo de 'tit-for-tat' do BitTorrent incentiva a cooperação desbloqueando (unchoking) periodicamente os 4 peers vizinhos que oferecem a maior taxa de upload, complementado por um desbloqueio otimista aleatório a cada 30 segundos.",
+        "en": "BitTorrent's tit-for-tat mechanism incentivises cooperation by periodically unchoking the top 4 neighbouring peers providing the highest upload rate, complemented by a random optimistic unchoke every 30 seconds."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. A cada 10 s o peer seleciona os top-4 fornecedores (combate ao *free-riding*), e a cada 30 s escolhe aleatoriamente um peer (*optimistic unchoking*) para descobrir novos pares mais rápidos e permitir o arranque de recém-chegados.",
+        "en": "True. Every 10 s a peer unchokes its top-4 contributors (discouraging free-riding), and every 30 s it randomly unchokes one peer (*optimistic unchoking*) to discover faster partners and bootstrap newcomers."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo I — Questão 18 (Verdadeiro ou Falso)",
+        "en": "Group I — Question 18 (True or False)"
+      },
+      "question": {
+        "pt": "O estado multicast mantido nos routers PIM é do tipo 'soft-state', o que significa que as entradas de encaminhamento expiram automaticamente se não forem periodicamente refrescadas por mensagens de controlo.",
+        "en": "Multicast forwarding state maintained in PIM routers is soft-state, meaning forwarding entries expire automatically unless periodically refreshed by control messages."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O modelo *soft-state* garante recuperação automática em caso de falhas de routers ou perda de mensagens `Prune`/`Leave`, eliminando entradas órfãs após expiração do temporizador.",
+        "en": "True. Soft-state ensures automatic cleanup after router crashes or lost `Prune`/`Leave` messages by expiring unrefreshed entries."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 1.a\n\nConsidere a rede IP multicast de 9 routers (`R1` a `R9`) abaixo, onde todos os links têm **custo unitário (1 salto)**. A fonte `S` (grupo `G`) está ligada a `R1`, o router `R5` é o **Rendezvous Point (RP)** para `G`, e existem recetores interessados apenas em `R8` e `R9`. Em caso de empate no encaminhamento unicast, escolha o vizinho com **menor índice numérico** (ex.: `R2` antes de `R4`).\n\n```mermaid\ngraph LR\n  S[\"Fonte S (G)\"] --- R1\n  R1 --- R2\n  R1 --- R4\n  R2 --- R3\n  R2 --- R5[\"R5 (RP)\"]\n  R4 --- R5\n  R4 --- R7\n  R3 --- R6\n  R5 --- R6\n  R5 --- R8\n  R7 --- R8\n  R6 --- R9\n  R8 --- R9\n  R8 --- H1[\"Recetor H1\"]\n  R9 --- H2[\"Recetor H2\"]\n```",
+        "en": "Group II — Question 1.a\n\nConsider the 9-router IP multicast network (`R1` to `R9`) below where all links have **unit cost (1 hop)**. Source `S` (group `G`) is attached to `R1`, router `R5` is the **Rendezvous Point (RP)** for `G`, and receivers are attached only to `R8` and `R9`. Break unicast routing ties in favour of the **lowest-numbered router** (e.g. `R2` over `R4`).\n\n```mermaid\ngraph LR\n  S[\"Source S (G)\"] --- R1\n  R1 --- R2\n  R1 --- R4\n  R2 --- R3\n  R2 --- R5[\"R5 (RP)\"]\n  R4 --- R5\n  R4 --- R7\n  R3 --- R6\n  R5 --- R6\n  R5 --- R8\n  R7 --- R8\n  R6 --- R9\n  R8 --- R9\n  R8 --- H1[\"Receiver H1\"]\n  R9 --- H2[\"Receiver H2\"]\n```"
+      },
+      "question": {
+        "pt": "Assumindo **PIM-DM (Dense Mode)**, descreva: (i) o comportamento da verificação **RPF** nos routers `R5` e `R6` durante a fase inicial de *Flooding* a partir de `S` (`R1`), indicando por que interfaces aceitam ou descartam pacotes; e (ii) quais os routers que enviam mensagens **`Prune(S, G)`** e para quem.",
+        "en": "Assuming **PIM-DM (Dense Mode)**, describe: (i) the **RPF** check outcome at routers `R5` and `R6` during initial *Flooding* from `S` (`R1`), stating which incoming interfaces are accepted or dropped; and (ii) which routers send **`Prune(S, G)`** messages and to whom."
+      },
+      "solution": {
+        "pt": "- **(i) Verificação RPF durante o *Flooding* a partir de `S` (`R1`):**\n  - Em **`R5`**: os caminhos mais curtos para `R1` são `R5-R2-R1` (2 saltos) e `R5-R4-R1` (2 saltos). Pela regra de desempate (menor índice), a interface RPF de `R5` para `S` é a ligada a **`R2`**. Logo, `R5` **aceita** o pacote vindo de `R2` (e inunda para `R4`, `R6` e `R8`) e **descarta** os pacotes duplicados vindos de `R4` (ou de `R6`/`R8`).\n  - Em **`R6`**: os caminhos mais curtos para `R1` têm 3 saltos (`R6-R3-R2-R1`, `R6-R5-R2-R1`, `R6-R5-R4-R1`). Pelo desempate de menor índice de vizinho (`R3` < `R5`), a interface RPF de `R6` para `S` é **`R3`**. Logo, `R6` **aceita** de `R3` (e encaminha para `R5` e `R9`) e **descarta** o pacote vindo de `R5`.\n- **(ii) Mensagens `Prune(S, G)`:**\n  - **`R7`** (recebe de `R4`, não tem recetores nem filhos RPF, pois a interface RPF de `R8` para `R1` é `R5` ou `R7`? Verificação: distância `R8->R5->R2->R1` = 3 saltos; `R8->R7->R4->R1` = 3 saltos; menor vizinho de `R8` é `R5` < `R7`, logo `R8` descarta de `R7`!): assim `R7` fica sem recetores/filhos e envia `Prune(S, G)` para **`R4`**.\n  - **`R4`** recebe `Prune` de `R7` (e `R5` descartou o tráfego de `R4`), ficando sem saídas ativas e sem recetores locais, pelo que envia `Prune(S, G)` para **`R1`**.\n  - *(Nota sobre `R9`: distância de `R9` a `R1` é 4 saltos via `R6` ou `R8`; menor vizinho é `R6`, logo `R9` recebe por `R6 -> R3 -> R2 -> R1`, mantendo `R3` e `R6` ativos; `R8` recebe por `R5 -> R2 -> R1`.)*",
+        "en": "- **(i) RPF checks during Flooding from `S` (`R1`):**\n  - At **`R5`**: shortest paths to `R1` are `R5-R2-R1` (2 hops) and `R5-R4-R1` (2 hops). Tie-breaking by lowest router ID selects **`R2`** as `R5`'s RPF interface. Thus `R5` **accepts** packets from `R2` (flooding to `R4`, `R6`, `R8`) and **drops** copies from `R4` (or `R6`/`R8`).\n  - At **`R6`**: shortest paths to `R1` are 3 hops (`R6-R3-R2-R1` vs `R6-R5-R2-R1`). Lowest-neighbour tie-breaking (`R3` < `R5`) makes **`R3`** the RPF interface. Thus `R6` **accepts** from `R3` and **drops** copies from `R5`.\n- **(ii) `Prune(S, G)` messages:**\n  - **`R8`** has 3-hop paths via `R5` and `R7`; tie-breaking picks `R5` (`R5` < `R7`), so `R8` drops packets from `R7`. Hence **`R7`** has no local receivers or downstream RPF children and sends `Prune(S, G)` to **`R4`**.\n  - **`R4`** then has no active downstream receivers (since `R5` also rejected `R4`) and sends `Prune(S, G)` to **`R1`**.\n  - *(For `R9`, 4-hop paths via `R6` and `R8` tie-break to `R6`, keeping `R1->R2->R3->R6->R9` active while `R8` receives via `R1->R2->R5->R8`.)*"
+      },
+      "explanation": {
+        "pt": "A regra RPF combinada com o desempate determinístico garante uma árvore sem ciclos (SPT) e determina exatamente quais ramos sem recetores disparam `Prune(S, G)`.",
+        "en": "RPF combined with deterministic tie-breaking guarantees a loop-free shortest-path tree and dictates exactly which branches trigger `Prune(S, G)`."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 1.b\n\n*(Mesma topologia `R1`–`R9` da alínea 1.a, com `S` em `R1`, `RP = R5`, recetores `H1` em `R8` e `H2` em `R9`.)*",
+        "en": "Group II — Question 1.b\n\n*(Same `R1`–`R9` topology as 1.a, with `S` at `R1`, `RP = R5`, receivers `H1` at `R8` and `H2` at `R9`.)*"
+      },
+      "question": {
+        "pt": "Assumindo agora **PIM-SM (Sparse Mode)**, descreva: (i) como `R8` e `R9` aderem à árvore partilhada `(*, G)` centrada no RP (`R5`); (ii) como `R1` (DR da fonte) regista a fonte `S` no RP; e (iii) qual a árvore partilhada `(*, G)` resultante.",
+        "en": "Now assuming **PIM-SM (Sparse Mode)**, describe: (i) how `R8` and `R9` join the `(*, G)` shared tree rooted at RP (`R5`); (ii) how `R1` (source DR) registers source `S` with the RP; and (iii) the resulting `(*, G)` shared tree."
+      },
+      "solution": {
+        "pt": "- **(i) Adesão à árvore partilhada `(*, G)`:**\n  - `R8` (após receber IGMP Report de `H1`) envia `Join(*, G)` pelo caminho mais curto até ao RP `R5`: diretamente **`R8 → R5`** (1 salto).\n  - `R9` (após receber IGMP Report de `H2`) tem dois caminhos de 2 saltos até `R5`: `R9 → R6 → R5` e `R9 → R8 → R5`. Pelo desempate de menor índice (`R6` < `R8`), `R9` envia `Join(*, G)` para **`R6`**, que o reencaminha para **`R5`**.\n- **(ii) Registo da fonte `S` pelo DR (`R1`):**\n  - Quando `S` começa a emitir, `R1` (DR da fonte) encapsula os pacotes multicast em mensagens unicast **`PIM Register`** dirigidas a `R5` (seguindo `R1 → R2 → R5`).\n  - `R5` desencapsula os pacotes e encaminha-os pela árvore `(*, G)`. Em seguida, `R5` pode enviar um `Join(S, G)` em direção a `R1` (`R5 → R2 → R1`) para receber tráfego nativo e enviar **`Register-Stop`** a `R1` para cessar o encapsulamento.\n- **(iii) Árvore partilhada `(*, G)` resultante (com entrega a partir do RP):**\n  - `S (R1) → R2 → R5 (RP) → { R8 (H1), R6 → R9 (H2) }`.",
+        "en": "- **(i) Joining the `(*, G)` shared tree:**\n  - `R8` (upon IGMP Report from `H1`) sends `Join(*, G)` directly to RP `R5`: **`R8 → R5`** (1 hop).\n  - `R9` (upon IGMP Report from `H2`) has two 2-hop paths to `R5`: `R9 → R6 → R5` and `R9 → R8 → R5`. Lowest-neighbour tie-breaking (`R6` < `R8`) sends `Join(*, G)` along **`R9 → R6 → R5`**.\n- **(ii) Source registration by source DR (`R1`):**\n  - When `S` begins transmitting, `R1` encapsulates initial multicast packets into unicast **`PIM Register`** messages sent to `R5` (`R1 → R2 → R5`).\n  - `R5` decapsulates and forwards them down the `(*, G)` tree, and may send `Join(S, G)` toward `R1` (`R5 → R2 → R1`) followed by **`Register-Stop`** to `R1`.\n- **(iii) Resulting `(*, G)` delivery tree:**\n  - `S (R1) → R2 → R5 (RP) → { R8 (H1), R6 → R9 (H2) }`."
+      },
+      "explanation": {
+        "pt": "Em PIM-SM, nenhum tráfego é inundado em `R3`, `R4` ou `R7` porque apenas routers no caminho entre os recetores e o RP (ou entre o RP e a fonte) recebem mensagens `Join`.",
+        "en": "In PIM-SM, no traffic is flooded to `R3`, `R4`, or `R7` because only routers along the paths between receivers and the RP (and source to RP) receive `Join` messages."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 1.c\n\n*(Continuação da alínea 1.b em PIM-SM na topologia `R1`–`R9`.)*",
+        "en": "Group II — Question 1.c\n\n*(Continuation of 1.b in PIM-SM on the `R1`–`R9` topology.)*"
+      },
+      "question": {
+        "pt": "Explique o mecanismo de **SPT Switchover** no PIM-SM: porque é que o router de último salto (`R9`) pode decidir mudar da árvore partilhada `(*, G)` para a árvore baseada na fonte `(S, G)`, quais as mensagens enviadas e se neste caso concreto a mudança reduz o número de saltos desde `R1` até `R9`.",
+        "en": "Explain the **SPT Switchover** mechanism in PIM-SM: why might the last-hop router (`R9`) decide to switch from the `(*, G)` shared tree to the `(S, G)` source-based tree, which messages are sent, and whether in this specific topology the switch reduces hop count from `R1` to `R9`."
+      },
+      "solution": {
+        "pt": "- **Motivação do SPT Switchover:**\n  - Quando o débito de uma fonte `S` excede um limiar configurado, o router de último salto (`R9`) pode abandonar o desvio pelo RP (triangulação) e passar para o caminho mais curto direto desde a fonte (`(S, G)` SPT), reduzindo latência e congestionamento no RP.\n- **Mensagens trocadas:**\n  1. `R9` conhece o endereço de `S` a partir dos primeiros pacotes recebidos via RP e envia **`Join(S, G)`** pelo melhor caminho unicast até `R1` (`R9 → R6 → R3 → R2 → R1`).\n  2. Assim que começa a receber pacotes pela SPT `(S, G)`, `R9` envia um **`Prune(S, G, rpt)`** em direção ao RP (`R5`) para deixar de receber tráfego duplicado de `S` pela árvore partilhada.\n- **Análise de saltos neste caso concreto:**\n  - Pela árvore partilhada (`R1 → R2 → R5 → R6 → R9`): **4 saltos**.\n  - Pela SPT (`R1 → R2 → R3 → R6 → R9`): **4 saltos**.\n  - Neste caso específico, o número de saltos **não diminui** (mantém-se em 4 saltos), mas o *SPT Switchover* **alivia a carga de tráfego no RP (`R5`)**, distribuindo o tráfego de `R9` por `R3`.",
+        "en": "- **Purpose of SPT Switchover:**\n  - Once a source's rate exceeds a threshold, the last-hop router (`R9`) can bypass the RP to reduce triangular-routing latency and offload the RP.\n- **Messages exchanged:**\n  1. Learning `S`'s address from packets arriving via the RP, `R9` sends **`Join(S, G)`** along the unicast shortest path to `R1` (`R9 → R6 → R3 → R2 → R1`).\n  2. Once packets arrive on the `(S, G)` SPT, `R9` sends **`Prune(S, G, rpt)`** toward the RP (`R5`) to stop duplicate delivery over the shared tree.\n- **Hop-count impact here:**\n  - Shared tree (`R1 → R2 → R5 → R6 → R9`): **4 hops**.\n  - SPT (`R1 → R2 → R3 → R6 → R9`): **4 hops**.\n  - Here hop count does **not** decrease (remains 4), but switching still **offloads traffic from the RP (`R5`)** onto `R3`."
+      },
+      "explanation": {
+        "pt": "Mesmo quando o RP já se encontra num caminho de igual comprimento, o *SPT Switchover* descongestiona o RP e elimina a dependência do tráfego de dados face a esse ponto central.",
+        "en": "Even when the RP lies on an equal-length path, SPT Switchover relieves load on the RP and removes the data plane's dependency on that central router."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo II — Questão 2",
+        "en": "Group II — Question 2"
+      },
+      "question": {
+        "pt": "Explique a evolução do protocolo **IGMP** (v1 → v2 → v3), detalhando: (i) como funciona o mecanismo de *Report Suppression*, (ii) como é acelerada a saída de um grupo no IGMPv2 e (iii) qual a diferença fundamental entre os modelos **ASM** (*Any-Source Multicast*) e **SSM** (*Source-Specific Multicast*).",
+        "en": "Explain the evolution of **IGMP** (v1 → v2 → v3), detailing: (i) how *Report Suppression* works, (ii) how leaving a group is accelerated in IGMPv2, and (iii) the fundamental difference between **ASM** (*Any-Source Multicast*) and **SSM** (*Source-Specific Multicast*)."
+      },
+      "solution": {
+        "pt": "- **(i) *Report Suppression* (IGMPv1/v2):**\n  - O router local envia periodicamente uma *Membership Query* para a sub-rede. Cada host interessado num grupo `G` escolhe um temporizador aleatório; o primeiro a expirar envia o `Membership Report(G)` em multicast para a LAN. Os restantes hosts membros de `G` escutam esse relatório e cancelam o envio do seu, evitando explosão de respostas duplicadas (no IGMPv3 o *report suppression* foi removido para suportar filtragem individual de fontes).\n- **(ii) Saída acelerada no IGMPv2:**\n  - Ao contrário do IGMPv1 (onde o host simplesmente deixava de responder às *Queries* gerais, causando elevada *leave latency*), o IGMPv2 introduziu a mensagem explícita **`Leave Group`**. Ao recebê-la, o router envia uma **`Group-Specific Query`** apenas para esse grupo com temporizador curto; se nenhum outro host responder, o router corta o tráfego imediatamente.\n- **(iii) ASM vs SSM:**\n  - **ASM (`(*, G)`):** o recetor subscreve apenas o grupo `G` e recebe tráfego de *qualquer* fonte que envie para `G`; requer descoberta dinâmica de fontes (ex.: via RP no PIM-SM) e é mais vulnerável a fontes indesejadas/DoS.\n  - **SSM (`(S, G)`):** o recetor especifica explicitamente o par `(S, G)` via IGMPv3/MLDv2 (`INCLUDE`), dispensando RP e árvores partilhadas, simplificando o encaminhamento e reforçando a segurança.",
+        "en": "- **(i) *Report Suppression* (IGMPv1/v2):**\n  - The local router periodically sends a *Membership Query*. Each interested host sets a random timer; the first to expire multicasts its `Membership Report(G)` on the LAN, and other members of `G` hear it and suppress theirs, avoiding response storms (removed in IGMPv3 to allow per-host source filtering).\n- **(ii) Fast leave in IGMPv2:**\n  - Unlike IGMPv1's silent leave (long timeout latency), IGMPv2 added an explicit **`Leave Group`** message. Upon receipt, the router sends a short-timer **`Group-Specific Query`**; if no other host replies, forwarding stops immediately.\n- **(iii) ASM vs SSM:**\n  - **ASM (`(*, G)`):** receivers subscribe only to group `G` and accept packets from *any* sender; requires source discovery (e.g. RP in PIM-SM) and is exposed to unwanted senders.\n  - **SSM (`(S, G)`):** receivers specify `(S, G)` via IGMPv3/MLDv2 (`INCLUDE`), eliminating RPs and shared trees while improving scalability and security."
+      },
+      "explanation": {
+        "pt": "A evolução do IGMP acompanhou a necessidade de reduzir latência de saída (v2) e de dar controlo explícito sobre as fontes permitidas (v3/SSM).",
+        "en": "IGMP evolved to reduce leave latency (v2) and provide explicit per-source filtering (v3/SSM)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (1/4)\n\nConsidere uma chamada VoIP com codificação PCM a $64\\text{ kbps}$ onde o emissor gera pacotes de voz a cada $20\\text{ ms}$ durante os períodos de fala (*talk spurts*). O recetor usa **Adaptive Playout Delay** com estimativa EWMA do atraso médio $d_i = (1 - u) d_{i-1} + u (r_i - t_i)$ e do desvio médio $v_i = (1 - u) v_{i-1} + u |r_i - t_i - d_i|$, com $u = 0.1$ e $K = 4$, agendando o primeiro pacote de um *talkspurt* em $p_i = t_i + d_i + K v_i$.",
+        "en": "Group III — Question 1.a (1/4)\n\nConsider a VoIP call using 64 kbps PCM where the sender emits voice packets every $20\\text{ ms}$ during talkspurts. The receiver uses **Adaptive Playout Delay** with EWMA estimates $d_i = (1 - u) d_{i-1} + u (r_i - t_i)$ and $v_i = (1 - u) v_{i-1} + u |r_i - t_i - d_i|$ with $u = 0.1$ and $K = 4$, scheduling the first packet of a talkspurt at $p_i = t_i + d_i + K v_i$."
+      },
+      "question": {
+        "pt": "Cada pacote de voz gerado a cada $20\\text{ ms}$ a $64\\text{ kbps}$ transporta exatamente $160\\text{ bytes}$ de carga útil de áudio.",
+        "en": "Each voice packet generated every $20\\text{ ms}$ at $64\\text{ kbps}$ carries exactly $160\\text{ bytes}$ of audio payload."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Em $20\\text{ ms} = 0.02\\text{ s}$ a $64\\text{ kbps} = 64000\\text{ bits/s}$ são gerados $64000 \\times 0.02 = 1280\\text{ bits} = 1280 / 8 = 160\\text{ bytes}$ por pacote.",
+        "en": "True. In $20\\text{ ms} = 0.02\\text{ s}$ at $64000\\text{ bits/s}$, $64000 \\times 0.02 = 1280\\text{ bits} = 160\\text{ bytes}$ are generated per packet."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (2/4)\n\n*(Mesmo cenário VoIP com Adaptive Playout Delay: $u = 0.1$, $K = 4$, $p_i = t_i + d_i + K v_i$.)*",
+        "en": "Group III — Question 1.a (2/4)\n\n*(Same VoIP Adaptive Playout Delay scenario: $u = 0.1$, $K = 4$, $p_i = t_i + d_i + K v_i$.)*"
+      },
+      "question": {
+        "pt": "Se num dado instante $d_{i-1} = 50\\text{ ms}$, $v_{i-1} = 10\\text{ ms}$ e o pacote $i$ sofrer um atraso de rede $(r_i - t_i) = 100\\text{ ms}$, então a nova estimativa de atraso médio $d_i$ é $55\\text{ ms}$.",
+        "en": "If at some instant $d_{i-1} = 50\\text{ ms}$, $v_{i-1} = 10\\text{ ms}$, and packet $i$ experiences a network delay $(r_i - t_i) = 100\\text{ ms}$, then the updated average delay estimate $d_i$ is $55\\text{ ms}$."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. $d_i = (1 - 0.1) \\times 50 + 0.1 \\times 100 = 45 + 10 = 55\\text{ ms}$.",
+        "en": "True. $d_i = 0.9 \\times 50 + 0.1 \\times 100 = 45 + 10 = 55\\text{ ms}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (3/4)\n\n*(Mesmo cenário VoIP: $d_{i-1} = 50\\text{ ms}$, $v_{i-1} = 10\\text{ ms}$, $r_i - t_i = 100\\text{ ms}$, $d_i = 55\\text{ ms}$, $u = 0.1$, $K = 4$.)*",
+        "en": "Group III — Question 1.a (3/4)\n\n*(Same VoIP scenario: $d_{i-1} = 50\\text{ ms}$, $v_{i-1} = 10\\text{ ms}$, $r_i - t_i = 100\\text{ ms}$, $d_i = 55\\text{ ms}$, $u = 0.1$, $K = 4$.)*"
+      },
+      "question": {
+        "pt": "Com os mesmos valores ($d_i = 55\\text{ ms}$, $v_{i-1} = 10\\text{ ms}$, $r_i - t_i = 100\\text{ ms}$), o novo desvio estimado é $v_i = 13.5\\text{ ms}$ e a margem de *playout* $d_i + K v_i$ resultante é $109\\text{ ms}$.",
+        "en": "With the same values ($d_i = 55\\text{ ms}$, $v_{i-1} = 10\\text{ ms}$, $r_i - t_i = 100\\text{ ms}$), the updated deviation estimate is $v_i = 13.5\\text{ ms}$ and the resulting playout offset $d_i + K v_i$ is $109\\text{ ms}$."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. $|r_i - t_i - d_i| = |100 - 55| = 45\\text{ ms}$; $v_i = 0.9 \\times 10 + 0.1 \\times 45 = 9 + 4.5 = 13.5\\text{ ms}$. Assim, $d_i + K v_i = 55 + 4 \\times 13.5 = 55 + 54 = 109\\text{ ms}$.",
+        "en": "True. $|r_i - t_i - d_i| = |100 - 55| = 45\\text{ ms}$; $v_i = 0.9 \\times 10 + 0.1 \\times 45 = 13.5\\text{ ms}$. Therefore $d_i + K v_i = 55 + 4 \\times 13.5 = 109\\text{ ms}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.a (4/4)\n\n*(Mesmo cenário VoIP a 64 kbps com pacotes de 20 ms.)*",
+        "en": "Group III — Question 1.a (4/4)\n\n*(Same 64 kbps VoIP scenario with 20 ms packets.)*"
+      },
+      "question": {
+        "pt": "Se aplicarmos FEC XOR com tamanho de grupo $n = 4$ (1 pacote redundante por cada 4 pacotes originais), a sobrecarga (*overhead*) de largura de banda é de $20\\%$.",
+        "en": "If we apply XOR FEC with group size $n = 4$ (1 redundant packet for every 4 original packets), the bandwidth overhead is $20\\%$."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. A sobrecarga adicional em relação à largura de banda original é $1 / n = 1 / 4 = 25\\%$ (envia-se 5 pacotes em vez de 4, ou seja, $+25\\%$ de tráfego; $20\\%$ seria a fração do total correspondente à redundância, mas o *overhead* sobre o fluxo base é $1/n = 25\\%$).",
+        "en": "False. The bandwidth overhead relative to the original stream is $1 / n = 1 / 4 = 25\\%$ (sending 5 packets instead of 4 is $+25\\%$ extra bandwidth)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (1/4)\n\nConsidere uma sessão multicast RTP de áudio/vídeo com largura de banda total alocada à sessão de $2\\text{ Mbps}$ ($2000\\text{ kbps}$), onde existe **1 emissor ativo** e **$R = 75$ recetores**. Assuma a regra padrão de alocação RTCP (**5%** da largura de banda da sessão para RTCP, sendo **25%** desse orçamento reservado aos emissores e **75%** repartido igualmente pelos recetores).",
+        "en": "Group III — Question 1.b (1/4)\n\nConsider an RTP multicast session with total session bandwidth of $2\\text{ Mbps}$ ($2000\\text{ kbps}$), **1 active sender**, and **$R = 75$ receivers**. Assume the standard RTCP bandwidth rule (**5%** of session bandwidth for RTCP, with **25%** of that budget reserved for senders and **75%** shared equally among receivers)."
+      },
+      "question": {
+        "pt": "A largura de banda total destinada a todos os pacotes de controlo RTCP nesta sessão é de $100\\text{ kbps}$.",
+        "en": "The total bandwidth allocated to all RTCP control packets in this session is $100\\text{ kbps}$."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. $5\\% \\times 2000\\text{ kbps} = 0.05 \\times 2000 = 100\\text{ kbps}$.",
+        "en": "True. $5\\% \\times 2000\\text{ kbps} = 100\\text{ kbps}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (2/4)\n\n*(Mesma sessão RTP de $2000\\text{ kbps}$ com 1 emissor e $R = 75$ recetores; regra RTCP 5% = 25% emissores / 75% recetores.)*",
+        "en": "Group III — Question 1.b (2/4)\n\n*(Same $2000\\text{ kbps}$ RTP session with 1 sender and $R = 75$ receivers; RTCP 5% rule = 25% senders / 75% receivers.)*"
+      },
+      "question": {
+        "pt": "Cada um dos $75$ recetores dispõe de exatamente $1\\text{ kbps}$ de largura de banda para enviar os seus relatórios RTCP (`RR`).",
+        "en": "Each of the $75$ receivers is allocated exactly $1\\text{ kbps}$ of bandwidth to send its RTCP (`RR`) reports."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. A fatia dos recetores é $75\\% \\times 100\\text{ kbps} = 75\\text{ kbps}$. Dividida igualmente pelos $R = 75$ recetores, cabe $75 / 75 = 1\\text{ kbps}$ a cada recetor (e $25\\text{ kbps}$ ao emissor único).",
+        "en": "True. The receiver share is $75\\% \\times 100\\text{ kbps} = 75\\text{ kbps}$. Split equally among $R = 75$ receivers, each receives $75 / 75 = 1\\text{ kbps}$ (while the single sender gets $25\\text{ kbps}$)."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (3/4)\n\n*(Mesma sessão RTP de $2000\\text{ kbps}$ com 1 emissor e $R = 75$ recetores; cada recetor tem $1\\text{ kbps} = 1000\\text{ bits/s}$ para RTCP.)*",
+        "en": "Group III — Question 1.b (3/4)\n\n*(Same $2000\\text{ kbps}$ RTP session with 1 sender and $R = 75$ receivers; each receiver has $1\\text{ kbps} = 1000\\text{ bits/s}$ for RTCP.)*"
+      },
+      "question": {
+        "pt": "Se cada pacote RTCP enviado por um recetor tiver dimensão média de $125\\text{ bytes}$ ($1000\\text{ bits}$), o intervalo médio entre envios consecutivos de relatórios RTCP de cada recetor será de $1$ segundo.",
+        "en": "If each RTCP packet sent by a receiver has an average size of $125\\text{ bytes}$ ($1000\\text{ bits}$), the average interval between consecutive RTCP reports from each receiver will be $1$ second."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Com $1000\\text{ bits}$ por pacote e uma taxa disponível de $1000\\text{ bits/s}$ por recetor, $T = \\frac{1000\\text{ bits}}{1000\\text{ bits/s}} = 1\\text{ s}$ (e se $R$ crescer para 750 recetores, o intervalo sobe automaticamente para $10\\text{ s}$).",
+        "en": "True. With $1000\\text{ bits}$ per packet and $1000\\text{ bits/s}$ per receiver, $T = 1000 / 1000 = 1\\text{ s}$."
+      }
+    },
+    {
+      "type": "boolean",
+      "header": {
+        "pt": "Grupo III — Questão 1.b (4/4)\n\n*(Fluxo RTP de áudio PCM amostrado a $8\\text{ kHz}$ com pacotes de $20\\text{ ms}$ = $160$ amostras por pacote.)*",
+        "en": "Group III — Question 1.b (4/4)\n\n*(PCM audio RTP stream sampled at $8\\text{ kHz}$ with $20\\text{ ms}$ packets = $160$ samples per packet.)*"
+      },
+      "question": {
+        "pt": "Se o pacote RTP com `Sequence Number = 42` tiver `Timestamp = 1000` e o pacote imediatamente recebido a seguir tiver `Sequence Number = 43` e `Timestamp = 1800`, isso indica que houve perda de 4 pacotes na rede entre ambos.",
+        "en": "If an RTP packet with `Sequence Number = 42` has `Timestamp = 1000` and the next received packet has `Sequence Number = 43` and `Timestamp = 1800`, this indicates that 4 packets were lost in the network between them."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Como os números de sequência são consecutivos (`42` → `43`), **nenhum pacote se perdeu** na rede! O salto de $800$ unidades no *timestamp* ($5 \\times 160$, equivalente a $100\\text{ ms}$) indica sim que houve um período de **silêncio** de $80\\text{ ms}$ e o pacote `43` marca o início de um novo *talkspurt*.",
+        "en": "False. Because the sequence numbers are consecutive (`42` → `43`), **no packets were lost**! The $800$-unit timestamp jump ($5 \\times 160$, i.e. $100\\text{ ms}$) indicates an $80\\text{ ms}$ **silence** interval, meaning packet `43` starts a new talkspurt."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 1.a",
+        "en": "Group IV — Question 1.a"
+      },
+      "question": {
+        "pt": "Compare detalhadamente as três principais técnicas de recuperação de perdas na camada de aplicação em VoIP: **(i) FEC baseado em XOR**, **(ii) FEC por *Piggybacking* (fluxo redundante de menor débito)** e **(iii) *Interleaving***. Avalie cada uma quanto ao mecanismo de funcionamento, sobrecarga de largura de banda (*overhead*), impacto na latência e capacidade de recuperação de perdas consecutivas (*bursts*).",
+        "en": "Compare in detail the three main application-layer loss recovery techniques in VoIP: **(i) XOR-based FEC**, **(ii) Piggybacking FEC (lower-bitrate redundant stream)**, and **(iii) Interleaving**. Evaluate each regarding its mechanism, bandwidth overhead, latency impact, and resilience to consecutive losses (bursts)."
+      },
+      "solution": {
+        "pt": "- **(i) FEC baseado em XOR (bloco de $n$ pacotes + 1 de paridade):**\n  - *Funcionamento:* calcula o XOR de $n$ pacotes consecutivos e envia o pacote resultante como $(n+1)$-ésimo pacote.\n  - *Overhead:* $+1/n$ (ex.: $25\\%$ para $n=4$).\n  - *Latência:* aumenta significativamente, pois o recetor precisa de receber todo o grupo de $n+1$ pacotes para reconstruir um pacote perdido.\n  - *Bursts:* recupera no máximo **1 perda** por grupo de $n+1$ pacotes (falha em rajadas de 2+ perdas no mesmo grupo).\n- **(ii) FEC por *Piggybacking* (ex.: PCM 64 kbps + GSM 13 kbps):**\n  - *Funcionamento:* cada pacote $i$ transporta o áudio de alta qualidade do bloco $i$ juntamente com uma cópia comprimida de menor qualidade do bloco anterior $i-1$ (ou $i-2$).\n  - *Overhead:* moderado (ex.: $+13/64 \\approx 20\\%$), dependente do codec secundário.\n  - *Latência:* baixa — basta aguardar 1 pacote seguinte ($20\\text{ ms}$) para recuperar uma perda isolada.\n  - *Bursts:* recupera perdas isoladas (ou até $k$ perdas se anexar múltiplos blocos anteriores, aumentando *overhead* e latência); qualidade da parte recuperada é ligeiramente inferior.\n- **(iii) *Interleaving* (entrelaçamento):**\n  - *Funcionamento:* divide cada bloco (ex.: 20 ms) em sub-unidades (ex.: 4 de 5 ms) e reordena-as por pacotes distintos antes de transmitir; o recetor remonta na ordem original.\n  - *Overhead:* **0%** (não envia bits redundantes).\n  - *Latência:* aumenta, pois é necessário esperar pela chegada de todos os pacotes do bloco entrelaçado.\n  - *Bursts:* não recupera exatamente os bits perdidos, mas transforma a perda de 1 pacote inteiro em pequenas lacunas de 5 ms espalhadas por vários blocos, facilmente mascaráveis pelo ouvido humano.",
+        "en": "- **(i) XOR-based FEC ($n$ packets + 1 parity):**\n  - *Mechanism:* XORs $n$ consecutive packets to generate one redundant packet.\n  - *Overhead:* $+1/n$ (e.g. $25\\%$ for $n=4$).\n  - *Latency:* higher, as the receiver must wait for the full $n+1$ group to reconstruct a lost packet.\n  - *Bursts:* recovers at most **1 loss** per $n+1$ group.\n- **(ii) Piggybacking FEC (e.g. 64 kbps PCM + 13 kbps GSM):**\n  - *Mechanism:* packet $i$ carries high-quality chunk $i$ plus a lower-bitrate copy of chunk $i-1$.\n  - *Overhead:* moderate (~20% depending on secondary codec).\n  - *Latency:* low (only 1 packet wait for a single loss).\n  - *Bursts:* recovers single losses with slightly reduced audio quality (or longer bursts if piggybacking multiple prior chunks).\n- **(iii) Interleaving:**\n  - *Mechanism:* splits chunks into small units (e.g. 5 ms) and distributes them across distinct packets.\n  - *Overhead:* **0%**.\n  - *Latency:* increased by the interleaving block span.\n  - *Bursts:* spreads a full packet loss into tiny, barely audible 5 ms gaps rather than reconstructing exact bits."
+      },
+      "explanation": {
+        "pt": "Em VoIP, retransmissões TCP são impraticáveis devido ao atraso; estas três técnicas exploram diferentes compromissos entre largura de banda, latência e qualidade percetual.",
+        "en": "In VoIP, TCP retransmissions violate real-time delay budgets; these three schemes trade off bandwidth, latency, and perceptual quality."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 1.b",
+        "en": "Group IV — Question 1.b"
+      },
+      "question": {
+        "pt": "Explique o compromisso (*trade-off*) inerente ao **Fixed Playout Delay** em VoIP e descreva como o **Adaptive Playout Delay** (usando estimativa EWMA) melhora esse compromisso, explicando também como o recetor deteta o início de um novo *talkspurt* na presença de perdas de pacotes.",
+        "en": "Explain the inherent trade-off of **Fixed Playout Delay** in VoIP and describe how **Adaptive Playout Delay** (using EWMA estimation) improves upon it, including how the receiver detects the start of a new talkspurt even when packets are lost."
+      },
+      "solution": {
+        "pt": "- **Compromisso do *Fixed Playout Delay* ($p = t + q$):**\n  - Um valor fixo $q$ grande reduz as perdas por atraso (*delay loss*), mas aumenta a latência interativa (podendo degradar a conversação).\n  - Um valor fixo $q$ pequeno mantém a chamada responsiva, mas provoca elevadas perdas sempre que o *jitter* ou congestionamento da rede aumenta.\n- **Melhoria com *Adaptive Playout Delay*:**\n  - Estima continuamente o atraso médio $d_i$ e a sua variabilidade $v_i$ via média móvel exponencialmente ponderada (EWMA), recalculando $p_i = t_i + d_i + K v_i$ **apenas no início de cada novo *talkspurt***.\n  - Assim, adapta-se a condições variáveis da rede (encolhendo o atraso quando a rede está limpa e alargando-o quando há congestionamento) sem distorcer a cadência da fala dentro de cada *talkspurt*.\n- **Deteção do início de um *talkspurt* com perdas:**\n  - Sem perdas, basta verificar se a diferença de *timestamps* entre dois pacotes sucessivos excede o intervalo normal (ex.: $> 20\\text{ ms}$ / $160$ amostras).\n  - **Com perdas**, um salto de *timestamp* pode dever-se tanto a silêncio como a pacotes perdidos; por isso, o recetor compara a variação do **Timestamp** com a variação do **Sequence Number**: se $\\Delta \\text{Timestamp} > \\Delta \\text{Seq} \\times \\text{amostras/pacote}$, confirma-se a existência de silêncio e o início de um novo *talkspurt*.",
+        "en": "- ***Fixed Playout Delay* trade-off ($p = t + q$):**\n  - A large fixed $q$ lowers delay loss at the cost of sluggish interactivity; a small fixed $q$ keeps latency low but causes heavy delay loss whenever network jitter spikes.\n- **Improvement via *Adaptive Playout Delay*:**\n  - Continuously tracks mean delay $d_i$ and jitter deviation $v_i$ via EWMA, updating $p_i = t_i + d_i + K v_i$ **only at the start of each new talkspurt**.\n  - Adapts dynamically to changing network congestion without distorting speech cadence inside talkspurts.\n- **Detecting talkspurt start under packet loss:**\n  - Comparing the **Timestamp** delta against the **Sequence Number** delta: if $\\Delta \\text{Timestamp} > \\Delta \\text{Seq} \\times \\text{samples/packet}$, silence occurred and a new talkspurt has begun (whereas equality indicates only packet loss during continuous speech)."
+      },
+      "explanation": {
+        "pt": "A combinação de `Sequence Number` e `Timestamp` do cabeçalho RTP é essencial para distinguir silêncio de perda de pacotes no algoritmo adaptativo.",
+        "en": "Combining RTP's `Sequence Number` and `Timestamp` is essential to tell silence apart from packet loss in adaptive playout."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 2.a",
+        "en": "Group IV — Question 2.a"
+      },
+      "question": {
+        "pt": "Descreva os principais campos do cabeçalho **RTP** (*Payload Type*, *Sequence Number*, *Timestamp* e *SSRC*) e explique porque é que o RTP corre habitualmente sobre UDP em vez de TCP e qual a função complementar dos três tipos principais de pacotes **RTCP** (`RR`, `SR` e `SDES`).",
+        "en": "Describe the main **RTP** header fields (*Payload Type*, *Sequence Number*, *Timestamp*, and *SSRC*) and explain why RTP typically runs over UDP rather than TCP, as well as the complementary role of the three main **RTCP** packet types (`RR`, `SR`, and `SDES`)."
+      },
+      "solution": {
+        "pt": "- **Campos do cabeçalho RTP:**\n  - **Payload Type (7 bits):** identifica o formato/codec do áudio ou vídeo transportado (ex.: PCM $\\mu$-law, GSM, H.261, MPEG2), permitindo mudar de codificação dinamicamente.\n  - **Sequence Number (16 bits):** incrementa em 1 por cada pacote RTP enviado; permite ao recetor detetar perdas e restaurar a ordem de pacotes.\n  - **Timestamp (32 bits):** instante de amostragem do primeiro byte do pacote (derivado do relógio de amostragem); permite controlar *jitter* e agendar a reprodução correta.\n  - **SSRC (32 bits):** identificador único e aleatório da fonte de sincronização dentro da sessão RTP.\n- **Porquê sobre UDP e não TCP:**\n  - O TCP introduz atrasos imprevisíveis devido a retransmissões obrigatórias, *head-of-line blocking* e controlo de congestionamento agressivo (corte de janela para metade), o que é prejudicial para áudio/vídeo interativo em tempo real.\n- **Pacotes RTCP:**\n  - **`RR` (*Receiver Report*):** enviado pelos recetores com estatísticas de qualidade (fração de pacotes perdidos, último número de sequência recebido, *interarrival jitter*).\n  - **`SR` (*Sender Report*):** enviado pelos emissores ativos contendo contagens de pacotes/bytes enviados e a correspondência entre relógio **NTP** e **Timestamp RTP** (fundamental para sincronização *lip-sync* entre áudio e vídeo).\n  - **`SDES` (*Source Description*):** fornece metadados sobre a fonte (ex.: `CNAME` canónico para associar fluxos de áudio e vídeo do mesmo utilizador, nome, e-mail).",
+        "en": "- **RTP header fields:**\n  - **Payload Type (7 bits):** identifies the media encoding/codec (e.g. PCM, GSM, MPEG2).\n  - **Sequence Number (16 bits):** increments by 1 per sent RTP packet for loss detection and reordering.\n  - **Timestamp (32 bits):** sampling instant of the first payload byte, used for jitter removal and playout timing.\n  - **SSRC (32 bits):** randomly chosen unique identifier of the stream source within the RTP session.\n- **Why UDP instead of TCP:**\n  - TCP enforces retransmissions, head-of-line blocking, and congestion window halving, creating latency spikes unacceptable for real-time interactive media.\n- **RTCP packet types:**\n  - **`RR` (Receiver Report):** receiver feedback on fraction lost, highest sequence number received, and interarrival jitter.\n  - **`SR` (Sender Report):** sender packet/byte counts plus NTP-to-RTP timestamp mapping for audio/video lip-synchronisation.\n  - **`SDES` (Source Description):** source metadata such as canonical name (`CNAME`) to bind separate audio and video streams from the same user."
+      },
+      "explanation": {
+        "pt": "RTP e RTCP funcionam em par (tipicamente portos UDP par e ímpar consecutivo), separando o transporte de média em tempo real do plano de monitorização e sincronização.",
+        "en": "RTP and RTCP operate as a pair (typically consecutive even/odd UDP ports), separating real-time media transport from quality monitoring and synchronisation."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Grupo IV — Questão 2.b",
+        "en": "Group IV — Question 2.b"
+      },
+      "question": {
+        "pt": "Numa videoconferência RTP onde o áudio (8 kHz) e o vídeo (90 kHz) de um mesmo participante são enviados em **duas sessões RTP independentes**, explique detalhadamente como o recetor consegue manter a sincronização labial (*lip-sync*) usando os pacotes RTCP `SR` e `SDES`.",
+        "en": "In an RTP videoconference where a participant's audio (8 kHz) and video (90 kHz) are transmitted in **two independent RTP sessions**, explain in detail how the receiver achieves lip-synchronisation (*lip-sync*) using RTCP `SR` and `SDES` packets."
+      },
+      "solution": {
+        "pt": "1. **Associação dos dois fluxos ao mesmo participante (`SDES`):**\n   - Como cada sessão RTP usa um `SSRC` aleatório independente (um para áudio, outro para vídeo), o emissor inclui o mesmo identificador canónico **`CNAME`** (ex.: `user@host.example.com`) nos pacotes RTCP **`SDES`** de ambas as sessões. O recetor usa o `CNAME` para saber que os dois `SSRC` pertencem ao mesmo emissor e devem ser sincronizados.\n2. **Alinhamento temporal absoluto (`SR`):**\n   - Os *timestamps* RTP de áudio (relógio 8 kHz) e de vídeo (relógio 90 kHz) partem de valores iniciais aleatórios distintos e avançam a ritmos diferentes.\n   - Periodicamente, o emissor envia um **Sender Report (`SR`)** em cada sessão contendo o par `(NTP wall-clock timestamp, RTP timestamp)` no mesmo instante físico de referência.\n3. **Cálculo na reprodução:**\n   - Com esse mapeamento em ambas as sessões, o recetor converte os *timestamps* RTP de qualquer pacote de áudio e de vídeo para a mesma linha temporal absoluta (NTP) e ajusta os respetivos *buffers* de reprodução para apresentar em simultâneo os frames de vídeo e as amostras de áudio correspondentes.",
+        "en": "1. **Binding both streams to the same participant (`SDES`):**\n   - Because each RTP session uses an independent random `SSRC`, the sender places the same canonical identifier (**`CNAME`**) inside RTCP **`SDES`** packets for both sessions, telling the receiver that both `SSRC`s belong to the same user.\n2. **Absolute time alignment (`SR`):**\n   - Audio (8 kHz) and video (90 kHz) RTP timestamps start at independent random offsets and tick at different rates.\n   - Periodically, the sender transmits a **Sender Report (`SR`)** in each session pairing the current absolute **NTP wall-clock time** with that session's **RTP timestamp**.\n3. **Playback alignment:**\n   - Using both mappings, the receiver translates audio and video RTP timestamps onto the common NTP timeline and adjusts playout buffers so matching audio samples and video frames render simultaneously."
+      },
+      "explanation": {
+        "pt": "Sem o `CNAME` (via `SDES`) o recetor não saberia que dois fluxos pertencem à mesma pessoa; sem o par `(NTP, RTP)` (via `SR`) não conseguiria converter relógios de amostragem diferentes para uma base temporal comum.",
+        "en": "Without `CNAME` (via `SDES`) the receiver could not associate the two streams; without `(NTP, RTP)` pairs (via `SR`) it could not align different sampling clocks to a shared timeline."
+      }
+    }
+  ]
+}

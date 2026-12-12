@@ -356,5 +356,83 @@
     },
     "path": "exames/esr/13_Bonus_Protocolos_RFC_e_Arquiteturas_Modernas.json",
     "createdAt": "2026-11-21"
+  },
+  {
+    "id": "14_Exame_Modelo_1_Aplicacao_P2P_Multicast_Streaming",
+    "title": {
+      "pt": "Exame Modelo 1 — Aplicação, P2P, Multicast Overlay, Streaming e SIP",
+      "en": "Mock Exam 1 — Application Layer, P2P, Overlay Multicast, Streaming, and SIP"
+    },
+    "description": {
+      "pt": "Exame modelo integral no formato de prova escrita (34 questões): Grupo I (18 V/F transversais sobre arquiteturas, transportes, sockets, multicast, DASH, CDNs, RTP/RTCP e VoIP), Grupo II (árvores multicast numa rede overlay com latências heterogéneas e comparação PIM-SM vs PIM-DM), Grupo III (8 V/F quantitativos sobre distribuição de ficheiro Cliente-Servidor vs P2P) e Grupo IV (desenvolvimento sobre CDNs/DASH e sinalização SIP entre domínios).",
+      "en": "Full-length mock written exam (34 questions): Group I (18 cross-topic T/F on architectures, transports, sockets, multicast, DASH, CDNs, RTP/RTCP, and VoIP), Group II (multicast trees on a heterogeneous-latency overlay network and PIM-SM vs PIM-DM comparison), Group III (8 quantitative T/F on Client-Server vs P2P file distribution), and Group IV (long-form questions on CDNs/DASH and inter-domain SIP signalling)."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 34,
+    "question_types": [
+      "boolean",
+      "written"
+    ],
+    "types_count": {
+      "boolean": 26,
+      "written": 8
+    },
+    "path": "exames/esr/14_Exame_Modelo_1_Aplicacao_P2P_Multicast_Streaming.json",
+    "createdAt": "2026-12-12"
+  },
+  {
+    "id": "15_Exame_Modelo_2_Multimedia_VoIP_RTP_RTCP_e_RPF",
+    "title": {
+      "pt": "Exame Modelo 2 — Multimédia, VoIP, RTP/RTCP, IGMP e Routing Multicast (RPF/PIM)",
+      "en": "Mock Exam 2 — Multimedia, VoIP, RTP/RTCP, IGMP, and Multicast Routing (RPF/PIM)"
+    },
+    "description": {
+      "pt": "Exame modelo integral no formato de prova escrita (34 questões): Grupo I (18 V/F sobre amostragem/quantização, streaming stored video, VoIP, playout delay, FEC/Interleaving, RTP/RTCP, IGMPv2/v3 e BitTorrent), Grupo II (traces de RPF, PIM-DM Flood-and-Prune/Graft e PIM-SM DR/RP/SPT numa topologia R1–R9 + IGMP/ASM/SSM), Grupo III (8 V/F quantitativos sobre VoIP, EWMA, FEC e orçamento RTCP de 5%) e Grupo IV (desenvolvimento sobre recuperação de perdas em VoIP e arquitetura RTP/RTCP).",
+      "en": "Full-length mock written exam (34 questions): Group I (18 T/F on sampling/quantisation, stored video streaming, VoIP, playout delay, FEC/Interleaving, RTP/RTCP, IGMPv2/v3, and BitTorrent), Group II (RPF, PIM-DM Flood-and-Prune/Graft, and PIM-SM DR/RP/SPT traces on an R1–R9 topology + IGMP/ASM/SSM), Group III (8 quantitative T/F on VoIP, EWMA, FEC, and the 5% RTCP budget), and Group IV (long-form questions on VoIP loss recovery and RTP/RTCP architecture)."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 34,
+    "question_types": [
+      "boolean",
+      "written"
+    ],
+    "types_count": {
+      "boolean": 26,
+      "written": 8
+    },
+    "path": "exames/esr/15_Exame_Modelo_2_Multimedia_VoIP_RTP_RTCP_e_RPF.json",
+    "createdAt": "2026-12-12"
+  },
+  {
+    "id": "16_Exame_Modelo_3_Sintese_Integral_Avancada",
+    "title": {
+      "pt": "Exame Modelo 3 — Síntese Integral: HTTP/3 QUIC, Digitalização, Buffer de Vídeo, Protocolos Multicast e VoIP/NAT",
+      "en": "Mock Exam 3 — Comprehensive Synthesis: HTTP/3 QUIC, Digitisation, Video Buffering, Multicast Protocols, and VoIP/NAT"
+    },
+    "description": {
+      "pt": "Exame modelo integral de síntese no formato de prova escrita (34 questões): Grupo I (18 V/F sobre TLS Record, HTTP/2 vs HTTP/3 QUIC, SCTP, Skype/NATs, RTSP, H.323, BIDIR-PIM/DVMRP/MOSPF e digitalização), Grupo II (falha de link e reconvergência RPF numa topologia R1–R8 + matriz comparativa dos 5 protocolos multicast), Grupo III (8 V/F quantitativos sobre buffer de vídeo armazenado Q(t), repositioning HTTP e digitalização de áudio/imagem) e Grupo IV (desenvolvimento sobre QUIC/HTTP/3 vs SCTP e SIP Redirect vs H.323/NAT relays).",
+      "en": "Full-length comprehensive synthesis mock exam (34 questions): Group I (18 T/F on TLS Record, HTTP/2 vs HTTP/3 QUIC, SCTP, Skype/NATs, RTSP, H.323, BIDIR-PIM/DVMRP/MOSPF, and digitisation), Group II (link failure and RPF reconvergence on an R1–R8 topology + comparative matrix of 5 multicast protocols), Group III (8 quantitative T/F on stored-video buffer Q(t), HTTP repositioning, and audio/image digitisation), and Group IV (long-form questions on QUIC/HTTP/3 vs SCTP and SIP Redirect vs H.323/NAT relays)."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 34,
+    "question_types": [
+      "boolean",
+      "written"
+    ],
+    "types_count": {
+      "boolean": 26,
+      "written": 8
+    },
+    "path": "exames/esr/16_Exame_Modelo_3_Sintese_Integral_Avancada.json",
+    "createdAt": "2026-12-12"
   }
 ]
