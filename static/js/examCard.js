@@ -15,6 +15,7 @@ import { getEffectiveExcludedTypes } from './examFilters.js';
 import { openDangerConfirmModal } from './confirmModal.js';
 import { Events, APP_EVENTS } from './events.js';
 import { openExamShareDialog } from './examSharing.js';
+import { getExamDifficultCount, launchSpecialExam } from './practiceHub.js';
 
 /**
  * Generates the score percentage badge HTML for an exam based on its saved question status array.
@@ -213,12 +214,24 @@ export function createExamCardElement(exam, onStartExam) {
         : '';
     const shareBtnHTML = `<button type="button" class="btn-card-share" title="${escapeHTML(t('btn_share_exam'))}" aria-label="${escapeHTML(t('aria_share_exam', { title: localizedTitle }))}"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i></button>`;
 
+    const difficultCount = getExamDifficultCount(exam.id);
+    const difficultDetail = difficultCount > 0
+        ? (difficultCount === 1
+            ? t('btn_exam_difficult_single')
+            : t('btn_exam_difficult_plural', { count: difficultCount }))
+        : t('btn_exam_difficult_empty');
+    const difficultBadgeHTML = difficultCount > 0
+        ? `<span class="btn-card-difficult-count" aria-hidden="true">${difficultCount}</span>`
+        : '';
+    const difficultBtnHTML = `<button type="button" class="btn-card-difficult${difficultCount > 0 ? ' has-difficult' : ''}" title="${escapeHTML(difficultDetail)}" aria-label="${escapeHTML(t('aria_exam_difficult', { title: localizedTitle, detail: difficultDetail }))}"${difficultCount === 0 ? ' disabled' : ''}><i class="fa-solid fa-fire" aria-hidden="true"></i>${difficultBadgeHTML}</button>`;
+
     row.innerHTML = `
         <div class="exam-list-header">
             <h4 class="exam-list-title">${escapeHTML(localizedTitle)}${exam.isLocal ? ` <span class="badge-local">${escapeHTML(t('badge_local'))}</span>` : ''}</h4>
             <div class="exam-list-header-right">
                 ${scoreBadgeHTML}
                 ${flagBadgeHTML}
+                ${difficultBtnHTML}
                 ${shareBtnHTML}
                 ${deleteBtnHTML}
                 <span class="exam-list-action">${actionHTML}</span>
@@ -261,6 +274,22 @@ export function createExamCardElement(exam, onStartExam) {
         }
     }
 
+    const btnDifficult = row.querySelector('.btn-card-difficult');
+    if (btnDifficult) {
+        const handleDifficultLaunch = (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (difficultCount === 0) return;
+            launchSpecialExam('difficult', State, exam.id);
+        };
+        btnDifficult.addEventListener('click', handleDifficultLaunch);
+        btnDifficult.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                handleDifficultLaunch(e);
+            }
+        });
+    }
+
     const btnShare = row.querySelector('.btn-card-share');
     if (btnShare) btnShare.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -297,7 +326,12 @@ export function createExamCardElement(exam, onStartExam) {
         if (onStartExam) onStartExam(exam.id);
     };
 
-    row.addEventListener('click', activate);
+    row.addEventListener('click', (e) => {
+        if (e.target.closest('.btn-card-difficult, .btn-card-share, .btn-card-delete, .exam-type-segment')) {
+            return;
+        }
+        activate();
+    });
     row.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();

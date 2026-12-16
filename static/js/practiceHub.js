@@ -192,13 +192,38 @@ class PracticeHubManager {
     }
 
     /**
-     * Launches a special dynamic practice exam aggregated across all exams of the active subject.
+     * Launches a special dynamic practice exam aggregated across the active subject,
+     * or strictly scoped to a single exam when targetExamId is provided.
      * @param {'difficult'|'incorrect'} type
      * @param {object} [state=State]
+     * @param {string|null} [targetExamId=null]
      */
-    async launchSpecialExam(type, state = State) {
+    async launchSpecialExam(type, state = State, targetExamId = null) {
+        const emptyMsg = targetExamId
+            ? t('exam_difficult_count_empty')
+            : (type === 'difficult' ? t('practice_difficult_count_empty') : t('practice_incorrect_count_empty'));
+
         if (!state.exams || state.exams.length === 0) {
-            showToast(type === 'difficult' ? t('practice_difficult_count_empty') : t('practice_incorrect_count_empty'));
+            showToast(emptyMsg);
+            return;
+        }
+
+        const candidateExams = targetExamId
+            ? state.exams.filter(examMeta => examMeta.id === targetExamId)
+            : state.exams;
+
+        const matchingExamsMeta = candidateExams.filter(examMeta => {
+            if (type === 'difficult') {
+                const diffList = state.difficultQuestions ? state.difficultQuestions[examMeta.id] : null;
+                return Array.isArray(diffList) && diffList.length > 0;
+            }
+            const histList = state.examHistory ? state.examHistory[examMeta.id] : null;
+            return Array.isArray(histList) && histList.some(s => s === QuestionStatus.INCORRECT);
+        });
+
+        if (matchingExamsMeta.length === 0) {
+            showToast(emptyMsg);
+            this.update(state);
             return;
         }
 
@@ -212,22 +237,6 @@ class PracticeHubManager {
         }
 
         try {
-            const matchingExamsMeta = state.exams.filter(examMeta => {
-                if (type === 'difficult') {
-                    const diffList = state.difficultQuestions ? state.difficultQuestions[examMeta.id] : null;
-                    return Array.isArray(diffList) && diffList.length > 0;
-                } else {
-                    const histList = state.examHistory ? state.examHistory[examMeta.id] : null;
-                    return Array.isArray(histList) && histList.some(s => s === QuestionStatus.INCORRECT);
-                }
-            });
-
-            if (matchingExamsMeta.length === 0) {
-                showToast(type === 'difficult' ? t('practice_difficult_count_empty') : t('practice_incorrect_count_empty'));
-                this.update(state);
-                return;
-            }
-
             const loadedExamsData = await Promise.all(
                 matchingExamsMeta.map(meta => ExamService.loadFullExam(meta))
             );
@@ -259,19 +268,26 @@ class PracticeHubManager {
             });
 
             if (aggregatedQuestions.length === 0) {
-                showToast(type === 'difficult' ? t('practice_difficult_count_empty') : t('practice_incorrect_count_empty'));
+                showToast(emptyMsg);
                 this.update(state);
                 return;
             }
 
             const isDiff = (type === 'difficult');
-            const specialTitle = isDiff ? t('special_exam_difficult_title') : t('special_exam_incorrect_title');
-            const specialDesc = isDiff ? t('practice_difficult_desc') : t('practice_incorrect_desc');
+            let specialTitle = isDiff ? t('special_exam_difficult_title') : t('special_exam_incorrect_title');
+            let specialDesc = isDiff ? t('practice_difficult_desc') : t('practice_incorrect_desc');
+
+            if (isDiff && targetExamId && matchingExamsMeta[0]) {
+                const examTitle = ExamService.getTitle(matchingExamsMeta[0]);
+                specialTitle = t('special_exam_difficult_single_title', { title: examTitle });
+                specialDesc = t('practice_exam_difficult_desc', { title: examTitle });
+            }
 
             state.activeExam = {
-                id: isDiff ? 'special-difficult' : 'special-incorrect',
+                id: targetExamId ? `special-difficult-${targetExamId}` : (isDiff ? 'special-difficult' : 'special-incorrect'),
                 isSpecial: true,
                 specialType: type,
+                sourceExamId: targetExamId || null,
                 title: `${specialTitle} (${aggregatedQuestions.length})`,
                 titulo: `${specialTitle} (${aggregatedQuestions.length})`,
                 description: specialDesc,
@@ -347,7 +363,12 @@ export const PracticeHub = new PracticeHubManager();
 export const updatePracticeHubUI = (state) => PracticeHub.update(state);
 export const resetPracticeHubUI = () => PracticeHub.reset();
 export const initPracticeHub = () => PracticeHub.init();
-export const launchSpecialExam = (type, state) => PracticeHub.launchSpecialExam(type, state);
+export const launchSpecialExam = (type, state, targetExamId = null) => PracticeHub.launchSpecialExam(type, state, targetExamId);
+export const getExamDifficultCount = (examId, state = State) => {
+    if (!examId || !state || !state.difficultQuestions) return 0;
+    const arr = state.difficultQuestions[examId];
+    return Array.isArray(arr) ? arr.length : 0;
+};
 export const getSubjectDifficultCount = (state = State) => {
     PracticeHub.update(state);
     return PracticeHub.difficultCount;
