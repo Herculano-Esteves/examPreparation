@@ -1,0 +1,941 @@
+{
+  "title": {
+    "pt": "Exame 9 — Benchmarking e Avaliação Experimental de Sistemas",
+    "en": "Exam 9 — Benchmarking and Experimental System Evaluation"
+  },
+  "description": {
+    "pt": "Exame teórico progressivo sobre avaliação experimental e benchmarking de sistemas distribuídos e Cloud: objetivos do benchmarking, ecossistema (Workload, SUT, Environment, Metrics), traces reais vs cargas sintéticas, caracterização do ambiente e isolamento do gerador de carga (modo Non-GUI, clientes dentro vs fora do cluster Cloud para Web e Base de Dados), métricas de desempenho (Response Time, Throughput, falácia RT = 1/Throughput, fases Idle/Near Capacity/Overload e trade-offs), métricas complementares (utilização, eficiência, fiabilidade, disponibilidade), análise temporal (warm-up vs memory leak), análise de frequência (histogramas, Long Tail, Bimodal, ECDF, SLAs e C.O.V.) e erros comuns.",
+    "en": "Progressive theoretical exam on experimental evaluation and benchmarking of distributed and Cloud systems: benchmarking goals, ecosystem (Workload, SUT, Environment, Metrics), real traces vs synthetic workloads, environment characterisation and load-generator isolation (Non-GUI mode, client placement inside vs outside Cloud clusters for Web and Database tiers), performance metrics (Response Time, Throughput, the RT = 1/Throughput fallacy, Idle/Near Capacity/Overload phases, and trade-offs), complementary metrics (utilisation, efficiency, reliability, availability), time-series analysis (warm-up vs memory leak), frequency analysis (histograms, Long Tail, Bimodal, ECDF, SLAs, and C.O.V.), and common mistakes."
+  },
+  "createdAt": "2026-12-17",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quais são os três propósitos fundamentais de realizar **benchmarking** experimental a um sistema de *software*?",
+        "en": "What are the three fundamental purposes of running experimental **benchmarking** on a software system?"
+      },
+      "options": {
+        "pt": [
+          "Substituir integralmente os testes unitários de código, eliminar a revisão manual e dispensar monitorização em produção.",
+          "Gerar tráfego artificial permanente em produção para manter os discos SSD aquecidos e impedir a hibernação de máquinas.",
+          "Validar desenho e implementação, verificar eficiência no uso de recursos físicos/lógicos e comprovar suficiência do ambiente.",
+          "Garantir formalmente que o código está livre de vulnerabilidades criptográficas e conforme às normas de cifragem de rede."
+        ],
+        "en": [
+          "Completely replacing unit tests, eliminating manual code review, and removing any need for production monitoring.",
+          "Generating continuous artificial traffic in production to keep SSDs warm and prevent automatic VM hibernation.",
+          "Validating system design/implementation, verifying physical/logical resource efficiency, and confirming environment capacity.",
+          "Formally proving that application code is free from cryptographic flaws and compliant with network encryption standards."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Além de seguir boas práticas de projeto e revisão/verificação formal do código, o **benchmarking** responde a três questões essenciais: (1) o desenho e a implementação comportam-se como esperado sob carga? (2) o sistema usa eficientemente os recursos físicos (CPU, RAM, disco, rede) e lógicos (*locks*, *caches*)? (3) o ambiente onde corre tem recursos suficientes?",
+        "en": "Alongside sound design guidelines and code review/verification, **benchmarking** answers three practical questions: (1) does the implementation behave correctly under load? (2) does it efficiently use physical (CPU, RAM, disk, network) and logical (locks, caches) resources? (3) does the target deployment environment provide enough resources?"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quais são os quatro componentes estruturais que constituem um **ecossistema de Benchmarking** completo?",
+        "en": "Which four structural components make up a complete **Benchmarking ecosystem**?"
+      },
+      "options": {
+        "pt": [
+          "*Workload* (pedidos), *System Under Test (SUT)*, *Environment* (hardware/software) e *Metrics*.",
+          "*Hypervisor*, *Orchestrator*, *Actuator* e *Page Cache* distribuída entre nós físicos.",
+          "*Load Balancer*, *ConfigMap*, *PersistentVolume* e *Certificate Authority* do cluster.",
+          "*Observation Layer*, *Collection Layer*, *Control Plane* e *Deduplication* de blocos."
+        ],
+        "en": [
+          "*Workload* (issued requests), *System Under Test (SUT)*, *Environment*, and *Metrics*.",
+          "*Hypervisor*, *Orchestrator*, *Actuator*, and distributed *Page Cache* across nodes.",
+          "*Load Balancer*, *ConfigMap*, *PersistentVolume*, and cluster *Certificate Authority*.",
+          "*Observation Layer*, *Collection Layer*, *Control Plane*, and block *Deduplication*."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Um ecossistema experimental de *benchmarking* assenta em quatro pilares: o **Workload** (conjunto de pedidos enviados), o **System Under Test (SUT)** (ex.: serviço web, base de dados, sistema de ficheiros), o **Environment** (especificação completa de hardware e software onde o SUT executa) e as **Metrics** que quantificam desempenho, eficiência e fiabilidade.",
+        "en": "An experimental benchmarking ecosystem rests on four pillars: the **Workload** (requests issued), the **System Under Test (SUT)** (e.g., web service, database, file system), the **Environment** (full hardware and software configuration hosting the SUT), and the **Metrics** measuring performance, efficiency, and reliability."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque se evita frequentemente fazer *benchmarking* destrutivo ou de saturação diretamente no sistema em **produção**, recorrendo-se antes a **Traces reais** ou **Cargas sintéticas** em ambiente de teste?",
+        "en": "Why is saturation or stress benchmarking usually avoided directly against a live **production** system, favouring **real Traces** or **synthetic Workloads** in a test environment instead?"
+      },
+      "options": {
+        "pt": [
+          "Porque ferramentas geradoras de carga não conseguem emitir pedidos HTTP através de interfaces de rede reais em produção.",
+          "Porque em produção é tecnicamente impossível recolher métricas de tempo de resposta ou débito com agentes de monitorização.",
+          "Porque as cargas sintéticas copiam sempre byte a byte o tráfego de produção, dispensando escolha de distribuições.",
+          "Porque testar limites só em produção degrada o serviço real; *traces* dão realismo e cargas sintéticas dão controlo."
+        ],
+        "en": [
+          "Because load-generation tools cannot issue HTTP requests across real production network interfaces.",
+          "Because production systems prevent collecting response-time or throughput metrics via monitoring agents.",
+          "Because synthetic workloads always clone production traffic byte-for-byte without needing distribution choices.",
+          "Because stress-testing live production harms real users; *traces* preserve realism while synthetic workloads offer control."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Testar os limites do SUT apenas em produção arrisca interrupções de serviço para utilizadores reais. Em alternativa, **traces reais** capturam padrões autênticos mas são difíceis de obter (privacidade, acesso) e difíceis de **escalar** (ex.: ampliar um *trace* de 100 pedidos para milhões sem perder realismo). **Cargas sintéticas** permitem variar parâmetros e escala de forma controlada e reprodutível, mas correm o risco de simplificar demasiado o comportamento real.",
+        "en": "Waiting until production deployment to discover capacity limits exposes real users to outages. Instead, **real traces** preserve authentic patterns yet are hard to obtain and hard to **scale** (e.g., scaling a 100-request trace to millions without losing realism), while **synthetic workloads** offer controllable, reproducible scaling at the risk of oversimplifying real user behaviour."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao construir uma carga sintética para simular uma aplicação onde 20% das chaves populares concentram 80% das leituras e os intervalos entre chegadas de clientes seguem eventos independentes aleatórios no tempo, que distribuições estatísticas modelam respetivamente a popularidade dos itens e as chegadas?",
+        "en": "When crafting a synthetic workload where 20% of hot keys account for 80% of reads and client interarrival times follow random independent events, which statistical distributions respectively model item popularity and request arrivals?"
+      },
+      "options": {
+        "pt": [
+          "Distribuição **Uniform** para a popularidade assimétrica e distribuição **Sequencial** para chegadas aleatórias.",
+          "Distribuição **Zipf** para a popularidade assimétrica (*hot keys*) e processo de **Poisson** para chegadas aleatórias.",
+          "Distribuição **Poisson** para a popularidade assimétrica e distribuição **Uniform** para chegadas dependentes em rajada.",
+          "Distribuição **Bimodal** determinística para ambos os casos porque todas as bases de dados têm duas chaves."
+        ],
+        "en": [
+          "**Uniform** distribution for skewed popularity and **Sequential** pattern for random arrivals.",
+          "**Zipf** distribution for skewed item popularity (*hot keys*) and **Poisson** process for random interarrivals.",
+          "**Poisson** distribution for skewed popularity and **Uniform** distribution for bursty dependent arrivals.",
+          "Deterministic **Bimodal** distribution for both cases because every database contains exactly two keys."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em cargas sintéticas, parâmetros como tipo de pedido, tamanho e paralelismo seguem distribuições escolhidas para imitar o fenómeno desejado: **Uniform** atribui igual probabilidade a todas as chaves; **Zipf** modela acessos altamente enviesados (*hotspots* típicos de caches e web); **Poisson** modela chegadas aleatórias independentes a uma taxa média constante.",
+        "en": "Synthetic workload generators parameterise request type, payload size, and concurrency using statistical distributions: **Uniform** gives equal likelihood to every key; **Zipf** models skewed popularity (*hotspots* common in web/cache access); and **Poisson** models random independent request arrivals at a constant average rate."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Uma das principais limitações dos *traces* capturados em produção é a dificuldade em escalar uma pequena sequência gravada (por exemplo, $100$ pedidos) para milhões de pedidos mantendo o realismo temporal e estrutural da carga original.",
+        "en": "A major limitation of real production *traces* is the difficulty of scaling up a small captured trace (for example, $100$ requests) to millions of requests without losing the temporal and structural realism of the original workload."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Repetir cegamente um *trace* curto cria artificialmente periodicidade, repete exatamente os mesmos identificadores (enviesando *caches*) e não reproduz a concorrência nem a diversidade de dados de milhões de utilizadores reais.",
+        "en": "**True.** Naively looping a short trace introduces artificial periodicity, hits the exact same keys repeatedly (unrealistically warming caches), and fails to reproduce true multi-user concurrency and data diversity."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Na avaliação experimental de um sistema, é possível utilizar sequências de operações obtidas de um sistema real (**traces**) ou gerar sequências artificiais (**cargas sintéticas**).\n\nDiscuta as **vantagens e desvantagens** de cada abordagem, explicando o problema específico de escalar *traces* e o papel das distribuições estatísticas nas cargas sintéticas.",
+        "en": "In the experimental evaluation of a system, one can use sequences of operations recorded from a real system (**traces**) or generate artificial request sequences (**synthetic workloads**).\n\nDiscuss the **advantages and disadvantages** of each alternative, specifically addressing the trace-scaling challenge and the role of statistical distributions in synthetic workloads."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Traces reais (de produção):**\n   - *Vantagens:* Elevado realismo — refletem padrões genuínos de acesso, correlações temporais, tamanhos de pedidos e combinações reais de operações.\n   - *Desvantagens:* Difíceis de obter (questões de privacidade, acesso ou instrumentação em produção) e difíceis de **escalar** (ex.: transformar um *trace* de 100 pedidos num teste com milhões de pedidos sem perder realismo de concorrência, distribuição de chaves e correlações).\n2. **Cargas sintéticas:**\n   - *Vantagens:* Fáceis de parametrizar, reproduzir e escalar; permitem testar cenários controlados (variando paralelismo, razão leitura/escrita, tamanho de pedidos) usando distribuições estatísticas como **Uniform**, **Zipf** (popularidade assimétrica) ou **Poisson** (chegadas aleatórias).\n   - *Desvantagens:* Risco de **irrealismo** — se os parâmetros ou distribuições escolhidos não corresponderem ao comportamento efetivo dos utilizadores reais, as conclusões experimentais podem ser inválidas ou enganadoras.",
+        "en": "**Model answer and marking criteria:**\n1. **Real production traces:**\n   - *Advantages:* High realism—they capture authentic access sequences, temporal bursts, payload sizes, and operation mixes from real users.\n   - *Disadvantages:* Hard to obtain (privacy, operational access, capture overhead) and hard to **scale** (expanding e.g. 100 recorded requests into millions without distorting key popularity, concurrency, and temporal realism).\n2. **Synthetic workloads:**\n   - *Advantages:* Easy to parameterise, reproduce, and scale across controlled experiments by adjusting concurrency, request types, and sizes according to statistical distributions such as **Uniform**, **Zipf** (skewed hotspots), or **Poisson** (random arrivals).\n   - *Disadvantages:* Risk of **unrealism**—if the chosen distributions or assumptions diverge from real production behaviour, experimental results may misrepresent true SUT performance."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Para que outros investigadores consigam **reproduzir** resultados experimentais e evitar conclusões inválidas sobre o *Environment*, que conjunto de detalhes deve ser rigorosamente documentado antes de executar os ensaios?",
+        "en": "For others to **reproduce** experimental results and avoid invalid conclusions about the *Environment*, which set of details must be rigorously documented before running experiments?"
+      },
+      "options": {
+        "pt": [
+          "Apenas o número total de *threads* da ferramenta geradora de carga, omitindo versões de bibliotecas ou de kernel.",
+          "Exclusivamente o preço comercial do serviço Cloud usado e o nome do fornecedor de energia elétrica do *data center*.",
+          "Apenas os resultados gráficos finais após descartar manualmente os ensaios que apresentaram maior variabilidade.",
+          "Especificação de Hardware (modelos/quantidades de CPU, RAM, GPU, disco) e Software (SO, kernel, bibliotecas e versões SUT)."
+        ],
+        "en": [
+          "Only the total thread count of the load-generation tool, omitting library or kernel versions.",
+          "Exclusively the commercial hourly pricing of the Cloud tier and utility provider name.",
+          "Only the final visual charts after manually discarding high-variance experimental runs.",
+          "Hardware specs (CPU, RAM, GPU, disk models/counts) and Software specs (OS, kernel, libraries, SUT versions)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Um ambiente mal caracterizado ou irrealista produz conclusões erradas e impede a reprodutibilidade científica. É obrigatório registar tanto o **Hardware** (modelos e quantidades de CPU, RAM, GPU, disco) como o **Software** (SO, versão do *kernel*, bibliotecas dependentes e versões exatas de todos os componentes do SUT).",
+        "en": "An unrealistic or undocumented environment yields false conclusions and breaks reproducibility. Both **Hardware** (exact CPU, RAM, GPU, disk models and counts) and **Software** (OS, kernel version, dependent libraries, and exact versions of all SUT components) must be explicitly recorded."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um serviço multi-camada (Aplicação Web + Base de Dados relacional) implantado num cluster Kubernetes na Cloud, monitorizado externamente por uma VM dedicada (`monitor`) e avaliado com um gerador de carga HTTP (ex.: Apache JMeter) e um benchmark dedicado de base de dados:\n\n```mermaid\nflowchart LR\n    EXT[\"Cliente Externo (Fora do Cluster Cloud)\"] -->|\"1. Benchmark Web (HTTP/Ingress)\"| ING[\"Ingress / LoadBalancer\"]\n    subgraph CLU[\"Cluster Kubernetes na Cloud\"]\n        direction LR\n        ING --> WEB[\"Nó A: App Web\"]\n        WEB --> DB[\"Nó B: Base de Dados\"]\n        INT[\"Cliente Interno (Nó separado dentro do Cluster)\"] -->|\"2. Benchmark BD (SQL direto)\"| DB\n    end\n```",
+        "en": "Consider a multi-tier service (Web Application + Relational Database) deployed on a Cloud Kubernetes cluster, externally monitored by a dedicated VM (`monitor`), and evaluated using an HTTP load generator (e.g., Apache JMeter) plus a dedicated database benchmark:\n\n```mermaid\nflowchart LR\n    EXT[\"External Client (Outside Cloud Cluster)\"] -->|\"1. Web Benchmark (HTTP/Ingress)\"| ING[\"Ingress / LoadBalancer\"]\n    subgraph CLU[\"Cloud Kubernetes Cluster\"]\n        direction LR\n        ING --> WEB[\"Node A: Web App\"]\n        WEB --> DB[\"Node B: Database\"]\n        INT[\"Internal Client (Separate Node inside Cluster)\"] -->|\"2. DB Benchmark (Direct SQL)\"| DB\n    end\n```"
+      },
+      "question": {
+        "pt": "Por que razão **nunca** se deve executar o gerador de carga (ex.: JMeter) na **mesma máquina** onde corre o *System Under Test (SUT)* durante medições de desempenho?",
+        "en": "Why must the load generator (e.g., JMeter) **never** be executed on the **same machine** hosting the System Under Test (SUT) during performance measurements?"
+      },
+      "options": {
+        "pt": [
+          "Porque o gerador consome CPU, RAM e rede no mesmo nó, competindo com o SUT e contaminando latência e débito.",
+          "Porque a interface de *loopback* (`127.0.0.1`) bloqueia qualquer pedido HTTP emitido por ferramentas Java.",
+          "Porque executar o cliente na mesma máquina impede o sistema operativo de criar *threads* paralelas de carga.",
+          "Porque a ferramenta geradora apaga automaticamente a base de dados do SUT quando partilha o mesmo IP."
+        ],
+        "en": [
+          "Because the generator consumes CPU, RAM, and sockets on the same host, competing with the SUT and biasing metrics.",
+          "Because the loopback interface (`127.0.0.1`) blocks all HTTP requests issued by Java benchmarking tools.",
+          "Because co-locating the client prevents the operating system from spawning parallel worker load threads.",
+          "Because the load generator automatically wipes the SUT's local database whenever it shares the same IP."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Gerar centenas ou milhares de pedidos concorrentes exige CPU, memória e recursos de rede consideráveis no lado do cliente. Executar o gerador de carga no mesmo servidor que aloja o SUT cria **contenção direta de recursos** com a aplicação avaliada, falsificando tanto a capacidade do SUT como a saturação observada na monitorização.",
+        "en": "Simulating hundreds of concurrent clients consumes significant client-side CPU, RAM, and networking resources. Running the load generator on the SUT host creates **resource contention** with the target application, skewing both observed SUT throughput/latency and cluster monitoring telemetry."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um serviço multi-camada (Aplicação Web + Base de Dados relacional) implantado num cluster Kubernetes na Cloud, monitorizado externamente por uma VM dedicada (`monitor`) e avaliado com um gerador de carga HTTP (ex.: Apache JMeter) e um benchmark dedicado de base de dados:\n\n```mermaid\nflowchart LR\n    EXT[\"Cliente Externo (Fora do Cluster Cloud)\"] -->|\"1. Benchmark Web (HTTP/Ingress)\"| ING[\"Ingress / LoadBalancer\"]\n    subgraph CLU[\"Cluster Kubernetes na Cloud\"]\n        direction LR\n        ING --> WEB[\"Nó A: App Web\"]\n        WEB --> DB[\"Nó B: Base de Dados\"]\n        INT[\"Cliente Interno (Nó separado dentro do Cluster)\"] -->|\"2. Benchmark BD (SQL direto)\"| DB\n    end\n```",
+        "en": "Consider a multi-tier service (Web Application + Relational Database) deployed on a Cloud Kubernetes cluster, externally monitored by a dedicated VM (`monitor`), and evaluated using an HTTP load generator (e.g., Apache JMeter) plus a dedicated database benchmark:\n\n```mermaid\nflowchart LR\n    EXT[\"External Client (Outside Cloud Cluster)\"] -->|\"1. Web Benchmark (HTTP/Ingress)\"| ING[\"Ingress / LoadBalancer\"]\n    subgraph CLU[\"Cloud Kubernetes Cluster\"]\n        direction LR\n        ING --> WEB[\"Node A: Web App\"]\n        WEB --> DB[\"Node B: Database\"]\n        INT[\"Internal Client (Separate Node inside Cluster)\"] -->|\"2. DB Benchmark (Direct SQL)\"| DB\n    end\n```"
+      },
+      "question": {
+        "pt": "Ao recolher medições definitivas com uma ferramenta de carga como o Apache JMeter, por que razão é obrigatório usar o **modo Non-GUI** (linha de comandos) em vez de executar o teste através da interface gráfica (GUI)?",
+        "en": "When collecting final performance measurements with a load-testing tool like Apache JMeter, why is it mandatory to use **Non-GUI** (command-line) mode instead of running the experiment inside the graphical interface (GUI)?"
+      },
+      "options": {
+        "pt": [
+          "Porque a interface gráfica (GUI) limita os pedidos a uma única *thread* e desativa todos os temporizadores do plano.",
+          "Porque o modo Non-GUI envia automaticamente os pedidos diretamente para a base de dados ignorando a camada HTTP.",
+          "Porque a GUI e os gráficos em tempo real consomem muita CPU/RAM no cliente, podendo estrangular o próprio gerador.",
+          "Porque o modo GUI não consegue carregar ficheiros de plano de teste `.jmx` nem exportar resultados para disco."
+        ],
+        "en": [
+          "Because GUI mode restricts test plans to a single thread and disables all configured request timers.",
+          "Because Non-GUI mode automatically bypasses HTTP and transmits requests straight to the database.",
+          "Because GUI rendering and live listeners consume heavy client CPU/RAM, potentially bottlenecking the generator.",
+          "Because GUI mode cannot load `.jmx` test plan files or export numeric sample results onto disk."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A interface gráfica (GUI) serve apenas para **construir e validar** o plano de testes. Durante experiências reais de recolha de medições, manter a GUI e *listeners* visuais ativos consome CPU e memória RAM substanciais (sobretudo com muitas *threads*), fazendo o gerador de carga abrandar — o que aparentaria falsamente que o SUT atingiu saturação.",
+        "en": "GUI mode is intended strictly for **authoring and debugging** test plans. Under heavy concurrency during actual measurement runs, rendering GUI components and live listeners consumes heavy client CPU and RAM, turning the load generator itself into the bottleneck and falsely making the SUT appear slower."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um serviço multi-camada (Aplicação Web + Base de Dados relacional) implantado num cluster Kubernetes na Cloud, monitorizado externamente por uma VM dedicada (`monitor`) e avaliado com um gerador de carga HTTP (ex.: Apache JMeter) e um benchmark dedicado de base de dados:\n\n```mermaid\nflowchart LR\n    EXT[\"Cliente Externo (Fora do Cluster Cloud)\"] -->|\"1. Benchmark Web (HTTP/Ingress)\"| ING[\"Ingress / LoadBalancer\"]\n    subgraph CLU[\"Cluster Kubernetes na Cloud\"]\n        direction LR\n        ING --> WEB[\"Nó A: App Web\"]\n        WEB --> DB[\"Nó B: Base de Dados\"]\n        INT[\"Cliente Interno (Nó separado dentro do Cluster)\"] -->|\"2. Benchmark BD (SQL direto)\"| DB\n    end\n```",
+        "en": "Consider a multi-tier service (Web Application + Relational Database) deployed on a Cloud Kubernetes cluster, externally monitored by a dedicated VM (`monitor`), and evaluated using an HTTP load generator (e.g., Apache JMeter) plus a dedicated database benchmark:\n\n```mermaid\nflowchart LR\n    EXT[\"External Client (Outside Cloud Cluster)\"] -->|\"1. Web Benchmark (HTTP/Ingress)\"| ING[\"Ingress / LoadBalancer\"]\n    subgraph CLU[\"Cloud Kubernetes Cluster\"]\n        direction LR\n        ING --> WEB[\"Node A: Web App\"]\n        WEB --> DB[\"Node B: Database\"]\n        INT[\"Internal Client (Separate Node inside Cluster)\"] -->|\"2. DB Benchmark (Direct SQL)\"| DB\n    end\n```"
+      },
+      "question": {
+        "pt": "Qual estratégia de posicionamento dos clientes (*dentro* vs. *fora* do cluster Cloud) é mais adequada para executar separadamente o **benchmark Web** e o **benchmark da Base de Dados**?",
+        "en": "Which client placement strategy (*inside* vs. *outside* the Cloud cluster) is most appropriate when running the **Web benchmark** and the **Database benchmark** respectively?"
+      },
+      "options": {
+        "pt": [
+          "Ambos os benchmarks no mesmo nó onde corre o *Pod* da Base de Dados para eliminar qualquer atraso de comunicação em rede.",
+          "Web **fora** do cluster (mede rede externa/Ingress sem usar recursos do cluster); BD **dentro** num nó separado (sem latência WAN).",
+          "Benchmark Web **dentro** do nó da App Web e Benchmark da BD **fora** do cluster pela Internet pública expondo a porta SQL.",
+          "Benchmark da BD **fora** do cluster para incluir *jitter* externo nas queries, e Benchmark Web dentro do `Control Plane`."
+        ],
+        "en": [
+          "Both benchmarks co-located on the exact node hosting the Database Pod to eliminate all network overhead.",
+          "Web **outside** the cluster (covers external/Ingress path without cluster compute); DB **inside** on a separate node (avoids WAN).",
+          "Web benchmark **inside** the Web App node and DB benchmark **outside** over the public Internet by exposing the SQL port.",
+          "DB benchmark **outside** the cluster to mix residential WAN jitter into SQL latency, and Web benchmark inside `Control Plane`."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "- **Benchmark Web fora do cluster:** os utilizadores finais acedem pela rede externa e atravessam o *LoadBalancer/Ingress*; colocar o cliente fora mede o caminho completo de rede real e evita gastar recursos computacionais do cluster.\n- **Benchmark de Base de Dados dentro do cluster (num nó separado da BD):** na realidade, quem comunica com a BD é a camada aplicacional dentro da mesma rede privada de baixa latência do cluster (e a BD não deve ser exposta externamente); testar de dentro evita que a latência da Internet mascare o verdadeiro desempenho da BD, mantendo o cliente num nó distinto para não disputar CPU/RAM com a própria BD.",
+        "en": "- **Web benchmark outside the cluster:** real users reach the web service over external networks and through the *Ingress/LoadBalancer*; external clients capture that true end-to-end path without stealing cluster compute.\n- **Database benchmark inside the cluster (on a separate node from the DB):** in production, only internal application tiers talk to the DB over fast private cluster networking (never over the public Internet); placing the DB client inside avoids WAN latency masking storage/query limits, while isolating it from the DB node prevents resource contention."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Considere uma aplicação composta por uma camada Web e uma Base de Dados implantada num cluster Kubernetes na Cloud. Dispõe de um *benchmark* próprio para aplicações Web e outro para Bases de Dados.\n\n1. Deve usar apenas um destes *benchmarks* ou combinar ambos? Justifique.\n2. Os clientes de cada *benchmark* podem ser executados em máquinas **dentro** ou **fora** do cluster Cloud. Indique e justifique a melhor localização para o *benchmark* Web e para o *benchmark* de Base de Dados (incluindo cuidados de isolamento face aos nós do SUT).",
+        "en": "Consider a service composed of a Web tier and a Database deployed on a Cloud Kubernetes cluster. You have one benchmark tailored for Web applications and another tailored for Databases.\n\n1. Is running just one of these benchmarks sufficient, or should both be combined? Justify your answer.\n2. Clients for these benchmarks can run on machines **inside** or **outside** the Cloud cluster. State and justify the best placement for the Web benchmark and for the Database benchmark (including node isolation considerations)."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Combinar ambos os benchmarks:**\n   - O *benchmark* Web avalia o sistema de ponta a ponta (roteamento/Ingress, servidor web, lógica aplicacional e impacto indireto na BD sob pedidos HTTP), mas não isola se um gargalo vem do código web ou da persistência.\n   - O *benchmark* da Base de Dados testa diretamente a capacidade transacional, índices, *locks* e I/O de disco da BD isoladamente.\n   - Combinar ambos (complementado com monitorização de recursos) permite diagnosticar com precisão qual camada satura primeiro e validar que otimizações numa camada não são anuladas pela outra.\n2. **Posicionamento dos clientes (dentro vs. fora do cluster):**\n   - **Benchmark Web $\\rightarrow$ Fora do cluster Cloud:** simula utilizadores reais que acedem externamente através do *LoadBalancer/Ingress* e da rede pública/externa, sem consumir CPU/RAM do cluster avaliado.\n   - **Benchmark da BD $\\rightarrow$ Dentro do cluster Cloud (mas em nó/VM separado do nó da BD):** a BD é acedida internamente pela app Web numa rede privada de alta velocidade (e não deve ser exposta publicamente). Correr o cliente dentro do cluster evita que a latência/largura de banda da rede externa mascare o desempenho real da BD; porém, deve correr num nó distinto da BD para não competir por CPU, RAM ou I/O com a instância avaliada.",
+        "en": "**Model answer and marking criteria:**\n1. **Combining both benchmarks:**\n   - A Web benchmark measures end-to-end HTTP performance (Ingress/routing, web framework, business logic, and indirect DB calls), yet cannot isolate whether slowdowns stem from web workers or database contention.\n   - A Database benchmark stresses SQL queries, locking, indexing, and persistent storage directly.\n   - Running both (paired with cluster resource monitoring) prevents unrepresentative conclusions and pinpoints exactly which tier bottlenecks first.\n2. **Client placement (inside vs. outside the Cloud cluster):**\n   - **Web benchmark $\\rightarrow$ Outside the Cloud cluster:** mirrors real external user traffic traversing the *Ingress/LoadBalancer* and external network, without consuming cluster CPU/RAM.\n   - **Database benchmark $\\rightarrow$ Inside the Cloud cluster (on a node separate from the DB):** in production, the web tier queries the DB over low-latency private cluster networking rather than public Internet links. Internal placement avoids WAN latency distorting DB metrics, while running on a separate node prevents CPU/RAM/I/O contention with the DB itself."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quando um sistema sob teste (*SUT*) processa pedidos ao longo do tempo, que três resultados mutuamente exclusivos podem ocorrer para cada pedido emitido pelo utilizador?",
+        "en": "When a System Under Test (*SUT*) serves requests over time, which three mutually exclusive outcomes can occur for each user request?"
+      },
+      "options": {
+        "pt": [
+          "*Done sequentially*, *Done randomly* e *Done in batch*.",
+          "*Warm-up*, *Knee* e *Tail Latency* da distribuição.",
+          "*Event-driven*, *Sampling* e *Probing* de sistema.",
+          "*Done correctly*, *Done incorrectly* e *Not done* (rejeitado)."
+        ],
+        "en": [
+          "*Done sequentially*, *Done randomly*, and *Done in batch*.",
+          "*Warm-up*, *Knee*, and *Tail Latency* outcomes.",
+          "*Event-driven*, *Sampling*, and *Probing* outcomes.",
+          "*Done correctly*, *Done incorrectly*, and *Not done* (rejected)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Nem todos os pedidos terminam em sucesso: um pedido pode ser **Done correctly** (processado corretamente), **Done incorrectly** (atendido mas com erro, ex.: código HTTP 500 ou dados inválidos) ou **Not done** (nem sequer atendido, por exemplo rejeitado quando o SUT está demasiado ocupado/saturado).",
+        "en": "Requests do not uniformly succeed: each request is either **Done correctly**, **Done incorrectly** (served with an error), or **Not done** (rejected or dropped because the SUT is overloaded)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Por que razão a igualdade simplista $\\text{RT} = \\frac{1}{\\text{Throughput}}$ é **falsa** na generalidade dos sistemas concorrentes reais?",
+        "en": "Why is the naive equality $\\text{RT} = \\frac{1}{\\text{Throughput}}$ **false** for almost all real concurrent systems?"
+      },
+      "options": {
+        "pt": [
+          "Porque só vale se o sistema estiver 100% ocupado com exatamente 1 pedido de cada vez; sistemas reais têm concorrência ou ociosidade.",
+          "Porque o *Throughput* mede apenas a utilização de memória RAM, não tendo relação dimensional com o tempo de resposta.",
+          "Porque o *Response Time* diminui sempre linearmente quando aumentamos indefinidamente o número de utilizadores concorrentes.",
+          "Porque o *Throughput* apenas contabiliza pedidos rejeitados (*Not done*), enquanto o *Response Time* mede apenas pedidos em fila."
+        ],
+        "en": [
+          "Because it holds strictly when 100% busy executing exactly 1 request at a time; real systems feature concurrency or idle intervals.",
+          "Because Throughput measures only RAM consumption and carries no dimensional relationship to response duration.",
+          "Because Response Time decreases linearly whenever we increase concurrent client load indefinitely.",
+          "Because Throughput counts only rejected requests (*Not done*), whereas Response Time tracks only queued requests."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A fórmula ingénua $\\text{RT} = 1/\\text{Throughput}$ apenas se verifica num caso artificial onde o sistema executa **1 pedido de cada vez** sem pausas (100% ocupado em série). Em sistemas reais com múltiplas *threads*, núcleos de CPU ou *pipelining* (ou períodos *idle*), vários pedidos executam em paralelo (Lei de Little: $L = \\lambda \\cdot W$), pelo que o *Throughput* pode ser muito superior a $1/\\text{RT}$.",
+        "en": "The naive identity $\\text{RT} = 1/\\text{Throughput}$ holds only when a system is busy 100% of the time executing **exactly one request** sequentially. Real systems exhibit multi-core/multi-thread concurrency or idle periods (governed by Little's Law, $L = \\lambda W$), allowing Throughput to far exceed $1/\\text{RT}$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um servidor web com 8 *workers* processa pedidos concorrentes, demorando em média $\\text{RT} = 50\\text{ ms}$ por pedido e atingindo um *Throughput* sustentado de $160\\text{ pedidos/s}$. Se alguém aplicasse a falácia $\\text{Throughput} = 1 / \\text{RT}$, que erro de cálculo cometeria e qual fator explica a diferença?",
+        "en": "A web server with 8 workers handles concurrent requests at an average $\\text{RT} = 50\\text{ ms}$ per request and sustains a *Throughput* of $160\\text{ req/s}$. If someone applied the fallacy $\\text{Throughput} = 1 / \\text{RT}$, what miscalculation would they make and what factor explains the gap?"
+      },
+      "options": {
+        "pt": [
+          "Preveria $8000\\text{ req/s}$ em vez de $160\\text{ req/s}$, assumindo tempo de transmissão nulo na rede externa.",
+          "Preveria $50\\text{ req/s}$ em vez de $160\\text{ req/s}$, confundindo milissegundos com segundos na divisão.",
+          "Preveria $20\\text{ req/s}$ em vez de $160\\text{ req/s}$, ignorando os $8$ pedidos executados em paralelo ($8 \\times 20 = 160$).",
+          "Obteria exatamente $160\\text{ req/s}$, porque a fórmula ingénua coincide sempre que há $8$ *workers* ativos."
+        ],
+        "en": [
+          "They would predict $8000\\text{ req/s}$ instead of $160\\text{ req/s}$ by assuming zero external network delay.",
+          "They would predict $50\\text{ req/s}$ instead of $160\\text{ req/s}$ by confusing milliseconds with seconds.",
+          "They would predict $20\\text{ req/s}$ instead of $160\\text{ req/s}$, ignoring $8$ parallel in-flight requests ($8 \\times 20 = 160$).",
+          "They would obtain exactly $160\\text{ req/s}$, because the naive formula always holds with $8$ active workers."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Usando $\\frac{1}{0.05\\text{ s}} = 20\\text{ req/s}$ subestima-se o sistema por um fator de $8\\times$, porque esse cálculo assume apenas 1 pedido em execução de cada vez. Com concorrência de $8$ pedidos simultâneos a $50\\text{ ms}$ cada, o sistema completa $8 / 0.05 = 160\\text{ req/s}$.",
+        "en": "Computing $\\frac{1}{0.05\\text{ s}} = 20\\text{ req/s}$ underestimates capacity by $8\\times$ because it assumes strictly serial execution of 1 request at a time. With concurrency of $8$ in-flight requests taking $50\\text{ ms}$ each, the server sustains $8 / 0.05 = 160\\text{ req/s}$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o gráfico experimental **Response Time vs. Throughput** obtido ao aumentar progressivamente a carga de utilizadores concorrentes sobre um serviço:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"Fase 1: Idle\",\n        \"data\": [{\"x\": 50, \"y\": 6}, {\"x\": 200, \"y\": 7}, {\"x\": 400, \"y\": 8}],\n        \"borderColor\": \"#10b981\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Fase 2: Near capacity (até ao Knee)\",\n        \"data\": [{\"x\": 400, \"y\": 8}, {\"x\": 700, \"y\": 16}, {\"x\": 950, \"y\": 30}, {\"x\": 1050, \"y\": 52}],\n        \"borderColor\": \"#f59e0b\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"Fase 3: Overload (Saturação)\",\n        \"data\": [{\"x\": 1050, \"y\": 52}, {\"x\": 980, \"y\": 110}, {\"x\": 820, \"y\": 195}, {\"x\": 620, \"y\": 310}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Relação Response Time vs. Throughput nas 3 Fases de Carga\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 1200, \"title\": {\"display\": true, \"text\": \"Throughput (req/s)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 350, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```",
+        "en": "Examine the experimental **Response Time vs. Throughput** plot recorded while progressively increasing concurrent client load on a service:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"Phase 1: Idle\",\n        \"data\": [{\"x\": 50, \"y\": 6}, {\"x\": 200, \"y\": 7}, {\"x\": 400, \"y\": 8}],\n        \"borderColor\": \"#10b981\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Phase 2: Near capacity (up to Knee)\",\n        \"data\": [{\"x\": 400, \"y\": 8}, {\"x\": 700, \"y\": 16}, {\"x\": 950, \"y\": 30}, {\"x\": 1050, \"y\": 52}],\n        \"borderColor\": \"#f59e0b\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"Phase 3: Overload (Saturation)\",\n        \"data\": [{\"x\": 1050, \"y\": 52}, {\"x\": 980, \"y\": 110}, {\"x\": 820, \"y\": 195}, {\"x\": 620, \"y\": 310}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Response Time vs. Throughput across the 3 Load Phases\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 1200, \"title\": {\"display\": true, \"text\": \"Throughput (req/s)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 350, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "O que caracteriza fisicamente a **Fase 1 (Idle)** no segmento verde do gráfico?",
+        "en": "What physically characterises **Phase 1 (Idle)** along the green curve segment?"
+      },
+      "options": {
+        "pt": [
+          "As filas estão cheias, pelo que os novos pedidos são descartados e o *Throughput* recua de $400$ para $50\\text{ req/s}$.",
+          "O sistema tem capacidade sobrante e atende pedidos de imediato; o *Throughput* cresce com *Response Time* quase plano.",
+          "O servidor atingiu o *knee*, onde o *Response Time* duplica rapidamente enquanto os recursos entram em *thrashing*.",
+          "A rede externa está completamente desligada, não chegando quaisquer pedidos ao *System Under Test*."
+        ],
+        "en": [
+          "Queues are full, so incoming requests are dropped and Throughput retreats from $400$ back to $50\\text{ req/s}$.",
+          "The system has spare capacity and handles requests right away; Throughput rises with nearly flat Response Time.",
+          "The server has passed the knee, doubling Response Time rapidly while resources enter severe thrashing.",
+          "The external network is disconnected, so zero client requests reach the System Under Test."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na fase **Idle** (baixa carga), existem recursos livres suficientes para servir cada pedido assim que chega. Consequentemente, adicionar mais carga aumenta linearmente o *Throughput* ($50 \\rightarrow 400\\text{ req/s}$) quase sem penalizar o *Response Time* ($6 \\rightarrow 8\\text{ ms}$).",
+        "en": "In the **Idle** (light-load) phase, spare capacity handles incoming requests immediately upon arrival. Increasing load linearly boosts *Throughput* ($50 \\rightarrow 400\\text{ req/s}$) with virtually flat *Response Time* ($6 \\rightarrow 8\\text{ ms}$)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o gráfico experimental **Response Time vs. Throughput** obtido ao aumentar progressivamente a carga de utilizadores concorrentes sobre um serviço:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"Fase 1: Idle\",\n        \"data\": [{\"x\": 50, \"y\": 6}, {\"x\": 200, \"y\": 7}, {\"x\": 400, \"y\": 8}],\n        \"borderColor\": \"#10b981\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Fase 2: Near capacity (até ao Knee)\",\n        \"data\": [{\"x\": 400, \"y\": 8}, {\"x\": 700, \"y\": 16}, {\"x\": 950, \"y\": 30}, {\"x\": 1050, \"y\": 52}],\n        \"borderColor\": \"#f59e0b\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"Fase 3: Overload (Saturação)\",\n        \"data\": [{\"x\": 1050, \"y\": 52}, {\"x\": 980, \"y\": 110}, {\"x\": 820, \"y\": 195}, {\"x\": 620, \"y\": 310}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Relação Response Time vs. Throughput nas 3 Fases de Carga\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 1200, \"title\": {\"display\": true, \"text\": \"Throughput (req/s)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 350, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```",
+        "en": "Examine the experimental **Response Time vs. Throughput** plot recorded while progressively increasing concurrent client load on a service:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"Phase 1: Idle\",\n        \"data\": [{\"x\": 50, \"y\": 6}, {\"x\": 200, \"y\": 7}, {\"x\": 400, \"y\": 8}],\n        \"borderColor\": \"#10b981\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Phase 2: Near capacity (up to Knee)\",\n        \"data\": [{\"x\": 400, \"y\": 8}, {\"x\": 700, \"y\": 16}, {\"x\": 950, \"y\": 30}, {\"x\": 1050, \"y\": 52}],\n        \"borderColor\": \"#f59e0b\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"Phase 3: Overload (Saturation)\",\n        \"data\": [{\"x\": 1050, \"y\": 52}, {\"x\": 980, \"y\": 110}, {\"x\": 820, \"y\": 195}, {\"x\": 620, \"y\": 310}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Response Time vs. Throughput across the 3 Load Phases\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 1200, \"title\": {\"display\": true, \"text\": \"Throughput (req/s)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 350, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "O que representam a **Fase 2 (Near capacity)** e o ponto crítico em $(1050\\text{ req/s},\\ 52\\text{ ms})$ no gráfico?",
+        "en": "What do **Phase 2 (Near capacity)** and the critical inflection point at $(1050\\text{ req/s},\\ 52\\text{ ms})$ represent in the chart?"
+      },
+      "options": {
+        "pt": [
+          "Representam o momento em que todas as *caches* de CPU são esvaziadas devido a uma falha total da fonte de alimentação.",
+          "Mostram uma melhoria simultânea de *Throughput* e redução de *Response Time* graças à ativação de *batching* agressivo.",
+          "Indicam o ponto de arranque frio (*Warm-up*) antes de o compilador JIT otimizar os primeiros pedidos do serviço.",
+          "Mostram pedidos a aguardar brevemente em fila (subindo *Throughput* e *RT*) até ao **Knee** ($1050\\text{ req/s}$, capacidade nominal)."
+        ],
+        "en": [
+          "They mark the moment when all CPU caches are flushed due to a complete power-supply failure.",
+          "They illustrate simultaneous Throughput gain and Response Time reduction caused by aggressive request batching.",
+          "They indicate cold startup (*Warm-up*) before the JIT compiler optimises the initial service requests.",
+          "They show brief queueing (both Throughput and RT rising) up to the **Knee** ($1050\\text{ req/s}$ nominal capacity)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na fase **Near capacity** (amarelo), a concorrência começa a gerar pequenas esperas em fila: tanto o *Throughput* como o *Response Time* aumentam. O ponto de inflexão onde se atinge a capacidade máxima útil ($1050\\text{ req/s}$) designa-se **Knee** (*nominal capacity*); além dele, o sistema entra em colapso de saturação.",
+        "en": "During **Near capacity** (amber), contention causes short queueing waits so both *Throughput* and *Response Time* rise together. The inflection point marking maximum usable output ($1050\\text{ req/s}$) is the **Knee** (*nominal capacity*); pushing load past it drives the system into saturation."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o gráfico experimental **Response Time vs. Throughput** obtido ao aumentar progressivamente a carga de utilizadores concorrentes sobre um serviço:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"Fase 1: Idle\",\n        \"data\": [{\"x\": 50, \"y\": 6}, {\"x\": 200, \"y\": 7}, {\"x\": 400, \"y\": 8}],\n        \"borderColor\": \"#10b981\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Fase 2: Near capacity (até ao Knee)\",\n        \"data\": [{\"x\": 400, \"y\": 8}, {\"x\": 700, \"y\": 16}, {\"x\": 950, \"y\": 30}, {\"x\": 1050, \"y\": 52}],\n        \"borderColor\": \"#f59e0b\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"Fase 3: Overload (Saturação)\",\n        \"data\": [{\"x\": 1050, \"y\": 52}, {\"x\": 980, \"y\": 110}, {\"x\": 820, \"y\": 195}, {\"x\": 620, \"y\": 310}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Relação Response Time vs. Throughput nas 3 Fases de Carga\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 1200, \"title\": {\"display\": true, \"text\": \"Throughput (req/s)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 350, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```",
+        "en": "Examine the experimental **Response Time vs. Throughput** plot recorded while progressively increasing concurrent client load on a service:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"Phase 1: Idle\",\n        \"data\": [{\"x\": 50, \"y\": 6}, {\"x\": 200, \"y\": 7}, {\"x\": 400, \"y\": 8}],\n        \"borderColor\": \"#10b981\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.2\n      },\n      {\n        \"label\": \"Phase 2: Near capacity (up to Knee)\",\n        \"data\": [{\"x\": 400, \"y\": 8}, {\"x\": 700, \"y\": 16}, {\"x\": 950, \"y\": 30}, {\"x\": 1050, \"y\": 52}],\n        \"borderColor\": \"#f59e0b\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"Phase 3: Overload (Saturation)\",\n        \"data\": [{\"x\": 1050, \"y\": 52}, {\"x\": 980, \"y\": 110}, {\"x\": 820, \"y\": 195}, {\"x\": 620, \"y\": 310}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Response Time vs. Throughput across the 3 Load Phases\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 1200, \"title\": {\"display\": true, \"text\": \"Throughput (req/s)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 350, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Na **Fase 3 (Overload)** (segmento vermelho), porque curva a linha **para trás** no eixo horizontal ($1050 \\rightarrow 620\\text{ req/s}$) enquanto sobe abruptamente no eixo vertical ($52 \\rightarrow 310\\text{ ms}$)?",
+        "en": "In **Phase 3 (Overload)** (red segment), why does the curve bend **backward** along the horizontal axis ($1050 \\rightarrow 620\\text{ req/s}$) while shooting upward vertically ($52 \\rightarrow 310\\text{ ms}$)?"
+      },
+      "options": {
+        "pt": [
+          "Porque a saturação dos recursos (contenção, filas, trocas de contexto) faz o **Throughput cair** enquanto o **RT dispara**.",
+          "Porque a carga aplicada pelos clientes foi reduzida manualmente durante o teste para poupar energia do cluster.",
+          "Porque a base de dados concluiu a fase de *warm-up* e começou a responder mais depressa aos pedidos concorrentes.",
+          "Porque o gerador de carga converteu automaticamente o transporte para UDP sem retransmissões nem controlo de fluxo."
+        ],
+        "en": [
+          "Because resource saturation (contention, context switching, queueing) drives **Throughput down** while **RT skyrockets**.",
+          "Because the client workload generator manually stepped down request concurrency to save cluster energy.",
+          "Because the database finished its warm-up phase and began serving concurrent queries more rapidly.",
+          "Because the load generator automatically switched transport to stateless UDP without retries or flow control."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Na fase de **Overload** (saturação), aumentar ainda mais a carga de entrada piora o rendimento útil do sistema: a sobrecarga de comutação de contexto, contenção de *locks*, *memory thrashing* ou reenvios faz o **Throughput efetivo diminuir** ($1050 \\rightarrow 620\\text{ req/s}$) ao mesmo tempo que as filas crescem e o **Response Time dispara** ($52 \\rightarrow 310\\text{ ms}$).",
+        "en": "In the **Overload** (saturation) phase, adding further load degrades useful work: excessive context switching, lock contention, memory thrashing, and queue saturation drive effective **Throughput down** ($1050 \\rightarrow 620\\text{ req/s}$) while **Response Time shoots up** ($52 \\rightarrow 310\\text{ ms}$)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma equipa altera um serviço de ingestão de eventos para acumular $50$ pedidos em memória antes de efetuar uma única escrita em lote (*batching*) no disco. Qual é o efeito típico desta otimização sobre o compromisso entre *Throughput* e *Response Time*?",
+        "en": "An engineering team modifies an event ingestion service to buffer $50$ requests in memory before performing a single *batched* disk flush. What is the typical effect of this optimisation on the *Throughput* vs. *Response Time* trade-off?"
+      },
+      "options": {
+        "pt": [
+          "Aumenta simultaneamente o *Throughput* e reduz o *Response Time* individual para perto de zero sem qualquer penalização.",
+          "Reduz o *Throughput* para metade enquanto garante resposta síncrona imediata ao primeiro pedido que chega ao lote.",
+          "Aumenta o **Throughput** global (amortizando I/O), mas aumenta o **Response Time** dos pedidos iniciais que aguardam o lote.",
+          "Mantém tanto o *Throughput* como o *Response Time* exatamente constantes, alterando apenas a ocupação de rede."
+        ],
+        "en": [
+          "It simultaneously increases Throughput and drives individual Response Time near zero with zero downside.",
+          "It halves Throughput while guaranteeing instant synchronous replies to the very first request entering each batch.",
+          "It increases overall **Throughput** (amortising I/O), at the cost of higher **Response Time** for early requests waiting.",
+          "It leaves both Throughput and Response Time strictly unchanged, altering only network bandwidth consumption."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Otimizar simultaneamente *Throughput* e *Response Time* é difícil; a maioria das técnicas envolve um **trade-off**: o **batching** aumenta o *Throughput* ao amortizar chamadas ao sistema/disco por vários pedidos, mas penaliza o *Response Time* porque cada pedido espera até o lote encher ou expirar o temporizador.",
+        "en": "Improving both *Throughput* and *Response Time* together is rare; most optimisations trade one for the other. **Batching** boosts *Throughput* by amortising fixed I/O or syscall overhead across many requests, at the cost of higher *Response Time* while early items wait for the batch to complete."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Quando um sistema entra na fase de **Overload** (além do *knee*), continuar a aumentar a taxa de chegada de pedidos mantém o *Throughput* constante no seu valor máximo nominal sem nunca o fazer recuar.",
+        "en": "Once a system enters the **Overload** phase (past the *knee*), continuing to increase the incoming request load keeps *Throughput* flat at its maximum nominal capacity without ever declining."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Em **Overload**, os recursos ficam saturados e o trabalho desperdiçado em contenção/filas/trocas de contexto faz o *Throughput* **diminuir** enquanto o *Response Time* cresce rapidamente.",
+        "en": "**False.** Under **Overload**, saturated resources and wasted overhead (context switches, lock contention, queue drops) cause effective *Throughput* to **decline** while *Response Time* climbs steeply."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Para além do débito (*Throughput*) e da latência (*Response Time*), quais quatro categorias de métricas são essenciais numa avaliação experimental completa de sistemas?",
+        "en": "Beyond *Throughput* and *Response Time* (latency), which four categories of metrics are essential in a comprehensive experimental system evaluation?"
+      },
+      "options": {
+        "pt": [
+          "Número de linhas de código, cor da interface web, idade física dos servidores e marca dos cabos Ethernet.",
+          "Utilização de recursos (CPU, RAM, disco, energia), Eficiência (débito/recurso), Fiabilidade (erros) e Disponibilidade.",
+          "Apenas o número de *threads* configuradas no cliente, o tamanho do ecrã do operador e a versão do navegador web.",
+          "Exclusivamente o custo de licenciamento do compilador, a temperatura ambiente da sala e o número de ficheiros YAML."
+        ],
+        "en": [
+          "Lines of source code, web UI colour scheme, server manufacturing year, and Ethernet cable vendor.",
+          "Resource Utilisation (CPU, RAM, disk, energy), Efficiency (throughput/resource), Reliability (errors), and Availability.",
+          "Solely client thread count, operator display resolution, and web browser engine version.",
+          "Exclusively compiler licensing fees, ambient room temperature, and count of YAML manifests."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Medir apenas débito e latência esconde custos e falhas: um sistema rápido pode estar a desperdiçar 100% da CPU ou a falhar pedidos silenciosamente. Por isso avaliam-se também: (1) **Utilização de recursos** (CPU, RAM, rede, disco, energia), (2) **Eficiência** (razão entre *throughput* e utilização ou energia), (3) **Fiabilidade** (taxa de erros/falhas) e (4) **Disponibilidade** (*uptime/downtime*).",
+        "en": "Measuring only throughput and latency hides cost and correctness issues. A complete evaluation includes: (1) **Resource Utilisation** (CPU, RAM, network, disk, energy), (2) **Efficiency** (ratio of throughput to utilisation or energy), (3) **Reliability** (error/failure counts), and (4) **Availability** (*uptime/downtime*)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Dois serviços processam o mesmo *workload*: o **Serviço A** atinge $1200\\text{ req/s}$ consumindo $80\\%$ de CPU ($120\\text{ W}$), enquanto o **Serviço B** atinge $1000\\text{ req/s}$ consumindo $40\\%$ de CPU ($50\\text{ W}$). Comparando a **eficiência** medida pelo rácio $\\frac{\\text{Throughput}}{\\text{Energia}}$ e $\\frac{\\text{Throughput}}{\\text{Utilização de CPU}}$, qual conclusão está correta?",
+        "en": "Two services process the same workload: **Service A** achieves $1200\\text{ req/s}$ at $80\\%$ CPU utilisation ($120\\text{ W}$), whereas **Service B** achieves $1000\\text{ req/s}$ at $40\\%$ CPU utilisation ($50\\text{ W}$). Comparing **efficiency** via $\\frac{\\text{Throughput}}{\\text{Power}}$ and $\\frac{\\text{Throughput}}{\\text{CPU Utilisation}}$, which conclusion holds?"
+      },
+      "options": {
+        "pt": [
+          "O Serviço A é mais eficiente em ambos os critérios porque o seu *Throughput* bruto ($1200$) é superior ao de B ($1000$).",
+          "Ambos têm exatamente a mesma eficiência energética porque o custo por pedido é independente da potência elétrica.",
+          "Não é possível calcular eficiência sem conhecer primeiro o intervalo de *sampling* usado pelo monitor de disco.",
+          "O Serviço B é mais eficiente por CPU ($25$ vs. $15\\text{ req/s/%}$) e por Watt ($20$ vs. $10\\text{ req/s/W}$), apesar de menor débito."
+        ],
+        "en": [
+          "Service A is more efficient on both criteria simply because its raw Throughput ($1200$) exceeds B's ($1000$).",
+          "Both exhibit identical energy efficiency because per-request work is completely independent of electrical power draw.",
+          "Efficiency cannot be computed without first knowing the sampling interval used by the disk monitor.",
+          "Service B is more efficient per CPU ($25$ vs. $15\\text{ req/s/%}$) and per Watt ($20$ vs. $10\\text{ req/s/W}$), despite lower raw output."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "- **Eficiência por CPU:** Serviço A $= 1200 / 80 = 15\\text{ req/s}$ por $1\\%$ de CPU; Serviço B $= 1000 / 40 = 25\\text{ req/s}$ por $1\\%$ de CPU.\n- **Eficiência energética:** Serviço A $= 1200 / 120 = 10\\text{ req/s/W}$; Serviço B $= 1000 / 50 = 20\\text{ req/s/W}$.\nLogo o Serviço B produz muito mais trabalho útil por recurso gasto.",
+        "en": "- **CPU Efficiency:** Service A $= 1200 / 80 = 15\\text{ req/s}$ per $1\\%$ CPU; Service B $= 1000 / 40 = 25\\text{ req/s}$ per $1\\%$ CPU.\n- **Energy Efficiency:** Service A $= 1200 / 120 = 10\\text{ req/s/W}$; Service B $= 1000 / 50 = 20\\text{ req/s/W}$.\nThus Service B delivers markedly higher work per unit of resource."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Indique **dois exemplos de métricas**, para além do débito (*Throughput*) e da latência (*Response Time*) no processamento de pedidos, que sejam úteis ao avaliar experimentalmente um sistema distribuído.\n\nJustifique a relevância de cada métrica escolhida e explique como combinar ferramentas de **benchmarking** (geração de carga) com ferramentas de **monitorização** (como o *Elastic Stack*) permite obtê-las e interpretá-las.",
+        "en": "Provide **two examples of metrics**, besides request *Throughput* and *Response Time* (latency), that are useful when experimentally evaluating a distributed system.\n\nJustify the relevance of each chosen metric, and explain how combining **benchmarking** tools (load generation) with **monitoring** frameworks (such as the *Elastic Stack*) enables collecting and interpreting them."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Exemplos de métricas complementares (quaisquer dois dos seguintes bem justificados):**\n   - **Utilização de Recursos (CPU, RAM, disco, rede, energia):** revela *porquê* um sistema atingiu o *knee* ou degradou (ex.: saturação de CPU na aplicação vs. falta de RAM e paginação em disco na base de dados) e avalia se o hardware do ambiente está sub ou sobredimensionado.\n   - **Eficiência do Sistema (ex.: *Throughput*/Utilização de CPU ou *Throughput*/Energia):** mede quanto desempenho útil se obtém por unidade de recurso consumida, permitindo comparar implementações que entregam o mesmo débito a custos energéticos ou computacionais muito diferentes.\n   - **Fiabilidade (número/taxa de erros ou falhas, ex.: HTTP 5xx, pedidos *Done incorrectly* / *Not done*):** um sistema pode exibir latência baixa apenas porque rejeita rapidamente pedidos sob carga; medir erros garante que o débito relatado representa trabalho válido.\n   - **Disponibilidade (*uptime* vs. *downtime*):** mede a fração de tempo em que o sistema permanece operacional e capaz de responder durante ensaios longos ou falhas injetadas.\n2. **Sinergia Benchmarking + Monitorização:**\n   - O *benchmark* (ex.: JMeter em modo Non-GUI) gera carga controlada e mede débito/latência/erros vistos pelo cliente; em paralelo, a plataforma de monitorização (ex.: `Metricbeat` nos nós do SUT + `Elasticsearch/Kibana` numa VM isolada) regista o consumo interno de CPU, memória RSS, I/O e rede por processo em função da carga aplicada.",
+        "en": "**Model answer and marking criteria:**\n1. **Two complementary metrics (any two below, well justified):**\n   - **Resource Utilisation (CPU, RAM, disk, network, energy):** explains *why* the SUT hit its knee or saturated (e.g., web-tier CPU bottleneck vs. database RAM exhaustion / disk paging) and verifies environment sufficiency.\n   - **System Efficiency (e.g., Throughput/CPU utilisation or Throughput/Energy):** quantifies useful work per unit of consumed resource, distinguishing implementations with similar throughput but vastly different operational cost.\n   - **Reliability (error/failure rate, e.g., HTTP 5xx, *Done incorrectly* / *Not done*):** prevents misleading conclusions where low latency comes from rapidly rejecting requests.\n   - **Availability (*uptime* / *downtime*):** tracks the fraction of time the service stays operational across sustained load or fault injection.\n2. **Benchmarking + Monitoring Synergy:**\n   - The benchmark (e.g., headless Non-GUI load generator) drives controlled workloads and captures client-side throughput, RT, and errors, while the monitoring stack (e.g., `Metricbeat` on cluster nodes + isolated `Elasticsearch/Kibana`) exposes internal per-process CPU, RSS memory, disk, and network behaviour under each load level."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as medições de *Response Time* (em ms) de dois sistemas (**Sistema X** e **Sistema Y**) recolhidas em $12$ intervalos consecutivos ($t_1$ a $t_{12}$). Ambos apresentam exatamente a **mesma média** ($\\mu = 48.58\\text{ ms}$) e exatamente o **mesmo desvio padrão amostral** ($\\sigma = 22.81\\text{ ms}$):\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"t1\", \"t2\", \"t3\", \"t4\", \"t5\", \"t6\", \"t7\", \"t8\", \"t9\", \"t10\", \"t11\", \"t12\"],\n    \"datasets\": [\n      {\n        \"label\": \"Sistema X (Warm-up: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [95, 85, 72, 55, 42, 35, 34, 33, 33, 33, 33, 33],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"Sistema Y (Degradação: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [33, 33, 33, 33, 33, 34, 35, 42, 55, 72, 85, 95],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Amostras ao Longo do Tempo: Mesma Média e Mesmo Desvio Padrão!\"}\n    },\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Tempo de Execução\"}},\n      \"y\": {\"min\": 0, \"max\": 110, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```",
+        "en": "Consider the *Response Time* measurements (in ms) of two systems (**System X** and **System Y**) recorded over $12$ consecutive intervals ($t_1$ to $t_{12}$). Both exhibit the **exact same mean** ($\\mu = 48.58\\text{ ms}$) and the **exact same sample standard deviation** ($\\sigma = 22.81\\text{ ms}$):\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"t1\", \"t2\", \"t3\", \"t4\", \"t5\", \"t6\", \"t7\", \"t8\", \"t9\", \"t10\", \"t11\", \"t12\"],\n    \"datasets\": [\n      {\n        \"label\": \"System X (Warm-up: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [95, 85, 72, 55, 42, 35, 34, 33, 33, 33, 33, 33],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"System Y (Degradation: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [33, 33, 33, 33, 33, 34, 35, 42, 55, 72, 85, 95],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Samples Over Time: Identical Mean and Identical Standard Deviation!\"}\n    },\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Execution Time\"}},\n      \"y\": {\"min\": 0, \"max\": 110, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Que lição metodológica crítica ilustra a comparação entre o **Sistema X** e o **Sistema Y** nesta série temporal?",
+        "en": "What critical methodological lesson does comparing **System X** and **System Y** in this time-series plot illustrate?"
+      },
+      "options": {
+        "pt": [
+          "Sumarizar apenas média e desvio padrão ignora a ordem temporal, escondendo tendências opostas (estabilização vs. degradação).",
+          "Dois sistemas com a mesma média e o mesmo desvio padrão garantem comportamento operacional equivalente em produção.",
+          "A média aritmética é sempre inferior à mediana quando um sistema apresenta fase inicial de aquecimento (*warm-up*).",
+          "O desvio padrão amostral só deve ser calculado enquanto o servidor permanece completamente ocioso sem pedidos."
+        ],
+        "en": [
+          "Reporting only mean and standard deviation discards time order, hiding opposite trends (stabilisation vs. degradation).",
+          "Two systems sharing identical mean and standard deviation guarantee equivalent operational behaviour in production.",
+          "The arithmetic mean is always strictly smaller than the median whenever a system exhibits initial warm-up.",
+          "Sample standard deviation should only be computed while the server sits completely idle with zero requests."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Média e desvio padrão são estatísticas agregadas que ignoram a ordem das amostras no tempo. Embora X e Y tenham $\\mu = 48.58\\text{ ms}$ e $\\sigma = 22.81\\text{ ms}$ idênticos, **representar as amostras no tempo** revela imediatamente que X e Y têm comportamentos dinâmicos radicalmente opostos!",
+        "en": "Mean and standard deviation discard sample ordering. Even though X and Y share identical $\\mu = 48.58\\text{ ms}$ and $\\sigma = 22.81\\text{ ms}$, **plotting samples over time** instantly exposes radically opposite operational trajectories."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as medições de *Response Time* (em ms) de dois sistemas (**Sistema X** e **Sistema Y**) recolhidas em $12$ intervalos consecutivos ($t_1$ a $t_{12}$). Ambos apresentam exatamente a **mesma média** ($\\mu = 48.58\\text{ ms}$) e exatamente o **mesmo desvio padrão amostral** ($\\sigma = 22.81\\text{ ms}$):\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"t1\", \"t2\", \"t3\", \"t4\", \"t5\", \"t6\", \"t7\", \"t8\", \"t9\", \"t10\", \"t11\", \"t12\"],\n    \"datasets\": [\n      {\n        \"label\": \"Sistema X (Warm-up: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [95, 85, 72, 55, 42, 35, 34, 33, 33, 33, 33, 33],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"Sistema Y (Degradação: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [33, 33, 33, 33, 33, 34, 35, 42, 55, 72, 85, 95],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Amostras ao Longo do Tempo: Mesma Média e Mesmo Desvio Padrão!\"}\n    },\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Tempo de Execução\"}},\n      \"y\": {\"min\": 0, \"max\": 110, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```",
+        "en": "Consider the *Response Time* measurements (in ms) of two systems (**System X** and **System Y**) recorded over $12$ consecutive intervals ($t_1$ to $t_{12}$). Both exhibit the **exact same mean** ($\\mu = 48.58\\text{ ms}$) and the **exact same sample standard deviation** ($\\sigma = 22.81\\text{ ms}$):\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"t1\", \"t2\", \"t3\", \"t4\", \"t5\", \"t6\", \"t7\", \"t8\", \"t9\", \"t10\", \"t11\", \"t12\"],\n    \"datasets\": [\n      {\n        \"label\": \"System X (Warm-up: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [95, 85, 72, 55, 42, 35, 34, 33, 33, 33, 33, 33],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"System Y (Degradation: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [33, 33, 33, 33, 33, 34, 35, 42, 55, 72, 85, 95],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Samples Over Time: Identical Mean and Identical Standard Deviation!\"}\n    },\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Execution Time\"}},\n      \"y\": {\"min\": 0, \"max\": 110, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Que fenómeno explica o comportamento do **Sistema X** (curva azul: $95\\text{ ms}$ no início descendo e estabilizando em $33\\text{ ms}$) e como deve ser tratado ao reportar o desempenho em regime estacionário?",
+        "en": "What phenomenon explains **System X**'s trajectory (blue curve: starting at $95\\text{ ms}$ then dropping and stabilising at $33\\text{ ms}$), and how should it be handled when reporting steady-state performance?"
+      },
+      "options": {
+        "pt": [
+          "Trata-se de um **Memory Leak** grave; deve interromper-se o teste imediatamente porque o sistema ficará mais lento.",
+          "Trata-se de distribuição **Bimodal** provocada por um ramo condicional `if`; deve multiplicar-se o resultado inicial por dois.",
+          "É **Warm-up** (preenchimento de *caches*, compilação *JIT*); deve descartar-se a janela inicial antes de sumarizar.",
+          "Trata-se de falha do relógio NTP na camada de observação; deve somar-se $62\\text{ ms}$ a todas as amostras após $t_7$."
+        ],
+        "en": [
+          "It is a severe **Memory Leak**; the test should be aborted immediately because the system will keep slowing down.",
+          "It is a **Bimodal** distribution caused by an `if` branch; the early measurement samples should be doubled.",
+          "It is **Warm-up** (cold caches populating, JIT compilation); the initial window should be excluded before summarising.",
+          "It is an NTP clock drift artefact in the observation layer; $62\\text{ ms}$ should be added to all samples after $t_7$."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **Sistema X** apresenta um **Warm-up** clássico: nos instantes iniciais ($t_1$–$t_5$), as *caches* estão frias e o compilador JIT ainda está a otimizar o código, gerando latências maiores ($95 \\rightarrow 42\\text{ ms}$); depois estabiliza num patamar constante ($33\\text{ ms}$). Se incluirmos o *warm-up* na média ($48.58\\text{ ms}$), subestimamos o desempenho real em regime estacionário!",
+        "en": "**System X** displays classic **Warm-up**: early intervals ($t_1$–$t_5$) suffer from cold caches and unoptimised JIT paths ($95 \\rightarrow 42\\text{ ms}$) before converging to a stable steady state ($33\\text{ ms}$). Averaging across the warm-up window ($48.58\\text{ ms}$) distorts true steady-state behaviour."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as medições de *Response Time* (em ms) de dois sistemas (**Sistema X** e **Sistema Y**) recolhidas em $12$ intervalos consecutivos ($t_1$ a $t_{12}$). Ambos apresentam exatamente a **mesma média** ($\\mu = 48.58\\text{ ms}$) e exatamente o **mesmo desvio padrão amostral** ($\\sigma = 22.81\\text{ ms}$):\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"t1\", \"t2\", \"t3\", \"t4\", \"t5\", \"t6\", \"t7\", \"t8\", \"t9\", \"t10\", \"t11\", \"t12\"],\n    \"datasets\": [\n      {\n        \"label\": \"Sistema X (Warm-up: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [95, 85, 72, 55, 42, 35, 34, 33, 33, 33, 33, 33],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"Sistema Y (Degradação: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [33, 33, 33, 33, 33, 34, 35, 42, 55, 72, 85, 95],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Amostras ao Longo do Tempo: Mesma Média e Mesmo Desvio Padrão!\"}\n    },\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Tempo de Execução\"}},\n      \"y\": {\"min\": 0, \"max\": 110, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```",
+        "en": "Consider the *Response Time* measurements (in ms) of two systems (**System X** and **System Y**) recorded over $12$ consecutive intervals ($t_1$ to $t_{12}$). Both exhibit the **exact same mean** ($\\mu = 48.58\\text{ ms}$) and the **exact same sample standard deviation** ($\\sigma = 22.81\\text{ ms}$):\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"t1\", \"t2\", \"t3\", \"t4\", \"t5\", \"t6\", \"t7\", \"t8\", \"t9\", \"t10\", \"t11\", \"t12\"],\n    \"datasets\": [\n      {\n        \"label\": \"System X (Warm-up: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [95, 85, 72, 55, 42, 35, 34, 33, 33, 33, 33, 33],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      },\n      {\n        \"label\": \"System Y (Degradation: µ=48.58 ms, σ=22.81 ms)\",\n        \"data\": [33, 33, 33, 33, 33, 34, 35, 42, 55, 72, 85, 95],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"tension\": 0.25\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Samples Over Time: Identical Mean and Identical Standard Deviation!\"}\n    },\n    \"scales\": {\n      \"x\": {\"title\": {\"display\": true, \"text\": \"Execution Time\"}},\n      \"y\": {\"min\": 0, \"max\": 110, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Qual diagnóstico corresponde ao **Sistema Y** (curva vermelha: estável em $33\\text{ ms}$ até $t_6$, degradando continuamente até $95\\text{ ms}$ em $t_{12}$)?",
+        "en": "Which diagnosis fits **System Y** (red curve: steady at $33\\text{ ms}$ through $t_6$, then climbing steadily to $95\\text{ ms}$ by $t_{12}$)?"
+      },
+      "options": {
+        "pt": [
+          "É um efeito benigno de *Warm-up* que acabará por baixar novamente para $10\\text{ ms}$ se o teste prosseguir.",
+          "Sinaliza **degradação progressiva** (ex.: **Memory Leak** ou estado retido), indicando instabilidade crescente em produção.",
+          "Demonstra que o sistema atingiu estabilidade ideal para implantação imediata em ambiente crítico de produção.",
+          "Indica que o gerador de carga entrou em modo *Non-GUI* a meio da execução no intervalo $t_7$."
+        ],
+        "en": [
+          "It is a benign Warm-up effect that will naturally fall back to $10\\text{ ms}$ if the experiment runs longer.",
+          "It signals **progressive degradation** (e.g., **Memory Leak** or leaked state), warning of instability in production.",
+          "It demonstrates ideal steady-state stability suitable for immediate deployment in mission-critical production.",
+          "It indicates the load generator switched into Non-GUI mode halfway through the run at interval $t_7$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "No **Sistema Y**, a latência começa baixa ($33\\text{ ms}$) mas entra numa trajetória ascendente contínua a partir de $t_7$ ($35 \\rightarrow 95\\text{ ms}$). Isto denuncia **degradação progressiva** típica de um **Memory Leak** (fuga de memória provocando paginação ou pausas crescentes de *Garbage Collector*) ou acumulação de estado não libertado.",
+        "en": "In **System Y**, latency starts low ($33\\text{ ms}$) but climbs relentlessly from $t_7$ onward ($35 \\rightarrow 95\\text{ ms}$). This pattern indicates **progressive degradation**, classically caused by a **Memory Leak** (increasing GC pressure or memory swapping) or unbounded state growth."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Como muitos *workloads* experimentais não são determinísticos, é boa prática repetir as experiências várias vezes, reportar intervalos de confiança (*CI*) e inspecionar amostras anómalas (*outliers*).",
+        "en": "Because many experimental workloads are non-deterministic, it is good practice to repeat experiments multiple times, report confidence intervals (*CI*), and inspect abnormal samples (*outliers*)."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Execuções únicas podem ser enviesadas por interferências transitórias ou ruído aleatório; repetir ensaios, calcular intervalos de confiança (CI) e analisar *outliers* aumenta o rigor estatístico das conclusões.",
+        "en": "**True.** Single runs can be skewed by transient jitter or random workload variance; repeating runs, computing confidence intervals (CIs), and inspecting outliers ensures statistically sound conclusions."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao analisar amostras **em função da frequência**, que aspetos visuais se observam mais facilmente num **Histograma**?",
+        "en": "When analysing experimental samples **versus frequency**, which visual properties are most readily observed in a **Histogram**?"
+      },
+      "options": {
+        "pt": [
+          "Exclusivamente a ordem cronológica exata em que cada pedido foi enviado ao servidor sob teste.",
+          "O instante exato em que ocorre uma fuga de memória ao longo de 12 horas de execução contínua.",
+          "Apenas o valor mínimo absoluto e a lista dos processos ativos no kernel durante a recolha.",
+          "A **moda** (intervalo mais frequente) e a **simetria** (ou assimetria/múltiplos picos) da distribuição."
+        ],
+        "en": [
+          "Exclusively the exact chronological order in which each request reached the server under test.",
+          "The exact timestamp when a memory leak starts over a 12-hour continuous experimental run.",
+          "Solely the absolute minimum value and the list of active kernel process names during capture.",
+          "The **mode** (most frequent bin) and the **symmetry** (or skewness/multi-modality) of the distribution."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Representar a frequência das amostras através de um **histograma** permite identificar rapidamente a **moda** (pico de maior ocorrência), verificar se a distribuição é **simétrica** ou enviesada e detetar se existem múltiplos modos.",
+        "en": "Plotting sample frequencies as a **histogram** makes it easy to spot the **mode** (tallest bin), evaluate distribution **symmetry** or skewness, and detect multi-modal behaviour."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na análise de frequência de tempos de resposta de uma aplicação, que causas típicas explicam respetivamente uma distribuição **Long Tail** (cauda longa à direita) e uma distribuição **Bimodal** (dois picos distintos)?",
+        "en": "In frequency analysis of application response times, what typical causes explain a **Long Tail** distribution and a **Bimodal** distribution respectively?"
+      },
+      "options": {
+        "pt": [
+          "**Long Tail:** pausas raras de *Garbage Collector* (GC); **Bimodal:** dois caminhos distintos (ex.: ramo `if` / *cache hit vs. miss*).",
+          "**Long Tail:** erro de medição do modo *Non-GUI*; **Bimodal:** execução estritamente sequencial com apenas um caminho sem desvios.",
+          "**Long Tail:** ausência total de latências acima da média; **Bimodal:** memória RAM infinita colapsando tempos num único pico.",
+          "Ambas as distribuições ocorrem apenas quando o servidor web está completamente desligado e rejeita 100% dos pedidos recebidos."
+        ],
+        "en": [
+          "**Long Tail:** rare Garbage Collector (GC) pauses; **Bimodal:** two distinct execution paths (e.g., `if` branch / cache hit vs. miss).",
+          "**Long Tail:** a *Non-GUI* measurement bug; **Bimodal:** strictly sequential execution along one single branchless code path.",
+          "**Long Tail:** total absence of samples exceeding the mean; **Bimodal:** infinite RAM collapsing every latency onto one spike.",
+          "Both distributions occur solely when the web server is completely offline and rejects 100% of incoming client traffic."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "- **Long Tail:** a maioria dos pedidos é rápida, mas eventos raros e dispendiosos — como uma **pausa de *Garbage Collector*** ou *lock* ocasional — criam uma cauda longa de latências muito elevadas (que puxam a média para cima e degradam os percentis altos).\n- **Bimodal:** dois picos bem separados indicam que os pedidos seguem dois caminhos com custos muito diferentes, por exemplo devido a uma instrução condicional **`if`** (*hit* em cache vs. ida à BD, ou pedido autenticado vs. anónimo).",
+        "en": "- **Long Tail:** most requests finish quickly, while rare expensive events—such as a **Garbage Collector pause**—create a heavy right tail of very high latencies.\n- **Bimodal:** two distinct peaks arise when requests split across two paths of markedly different cost, e.g. an **`if` statement** (cache hit vs. disk/DB lookup)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as **Curvas ECDF** (*Empirical Cumulative Distribution Function*) do tempo de resposta obtidas para dois sistemas concorrentes (**Sistema Alfa** e **Sistema Beta**), perante um **SLA exigido de $80\\%$ dos pedidos servidos abaixo de $150\\text{ ms}$**:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"Sistema Alfa (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 25, \"y\": 0.25}, {\"x\": 40, \"y\": 0.50}, {\"x\": 90, \"y\": 0.70}, {\"x\": 150, \"y\": 0.75}, {\"x\": 260, \"y\": 0.90}, {\"x\": 340, \"y\": 0.95}, {\"x\": 420, \"y\": 1.0}],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"Sistema Beta (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 45, \"y\": 0.25}, {\"x\": 65, \"y\": 0.50}, {\"x\": 100, \"y\": 0.75}, {\"x\": 125, \"y\": 0.85}, {\"x\": 145, \"y\": 0.95}, {\"x\": 170, \"y\": 1.0}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"Limiar SLA (150 ms)\",\n        \"data\": [{\"x\": 150, \"y\": 0}, {\"x\": 150, \"y\": 1.0}],\n        \"borderColor\": \"#f59e0b\",\n        \"borderDash\": [6, 6],\n        \"backgroundColor\": \"transparent\",\n        \"pointRadius\": 0\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Comparação ECDF: Sistema Alfa vs. Sistema Beta\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 440, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 1.05, \"title\": {\"display\": true, \"text\": \"Fração Cumulativa de Pedidos\"}}\n    }\n  }\n}\n```",
+        "en": "Examine the **ECDF curves** (*Empirical Cumulative Distribution Function*) of response time measured for two competing systems (**System Alpha** and **System Beta**), evaluated against a required **SLA of $80\\%$ of requests served under $150\\text{ ms}$**:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"System Alpha (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 25, \"y\": 0.25}, {\"x\": 40, \"y\": 0.50}, {\"x\": 90, \"y\": 0.70}, {\"x\": 150, \"y\": 0.75}, {\"x\": 260, \"y\": 0.90}, {\"x\": 340, \"y\": 0.95}, {\"x\": 420, \"y\": 1.0}],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"System Beta (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 45, \"y\": 0.25}, {\"x\": 65, \"y\": 0.50}, {\"x\": 100, \"y\": 0.75}, {\"x\": 125, \"y\": 0.85}, {\"x\": 145, \"y\": 0.95}, {\"x\": 170, \"y\": 1.0}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"SLA Threshold (150 ms)\",\n        \"data\": [{\"x\": 150, \"y\": 0}, {\"x\": 150, \"y\": 1.0}],\n        \"borderColor\": \"#f59e0b\",\n        \"borderDash\": [6, 6],\n        \"backgroundColor\": \"transparent\",\n        \"pointRadius\": 0\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"ECDF Comparison: System Alpha vs. System Beta\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 440, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 1.05, \"title\": {\"display\": true, \"text\": \"Cumulative Fraction of Requests\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Lendo diretamente as curvas **ECDF** em $y = 0.50$, quais são as **medianas (p50)** de tempo de resposta do Sistema Alfa e do Sistema Beta, respetivamente?",
+        "en": "Reading directly from the **ECDF** curves at $y = 0.50$, what are the **median (p50)** response times of System Alpha and System Beta, respectively?"
+      },
+      "options": {
+        "pt": [
+          "Sistema Alfa: $25\\text{ ms}$; Sistema Beta: $45\\text{ ms}$.",
+          "Sistema Alfa: $150\\text{ ms}$; Sistema Beta: $125\\text{ ms}$.",
+          "Sistema Alfa: $40\\text{ ms}$; Sistema Beta: $65\\text{ ms}$.",
+          "Sistema Alfa: $340\\text{ ms}$; Sistema Beta: $145\\text{ ms}$."
+        ],
+        "en": [
+          "System Alpha: $25\\text{ ms}$; System Beta: $45\\text{ ms}$.",
+          "System Alpha: $150\\text{ ms}$; System Beta: $125\\text{ ms}$.",
+          "System Alpha: $40\\text{ ms}$; System Beta: $65\\text{ ms}$.",
+          "System Alpha: $340\\text{ ms}$; System Beta: $145\\text{ ms}$."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Numa **ECDF**, o eixo vertical indica a fração cumulativa de amostras até determinado valor no eixo horizontal. A **mediana (p50)** lê-se em $y = 0.50$: a curva azul (Alfa) atinge $0.50$ em $x = 40\\text{ ms}$, enquanto a curva vermelha (Beta) atinge $0.50$ em $x = 65\\text{ ms}$. Os valores $25/45\\text{ ms}$ correspondem ao 1.º quartil ($y=0.25$) e $340/145\\text{ ms}$ ao percentil 95 ($y=0.95$).",
+        "en": "In an **ECDF**, the vertical axis shows the cumulative fraction of requests completed within the horizontal latency bound. Reading at $y = 0.50$ gives the **median (p50)**: Alpha hits $0.50$ at $40\\text{ ms}$ and Beta hits $0.50$ at $65\\text{ ms}$ (whereas $25/45\\text{ ms}$ are the 25th percentiles and $340/145\\text{ ms}$ are the 95th percentiles)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as **Curvas ECDF** (*Empirical Cumulative Distribution Function*) do tempo de resposta obtidas para dois sistemas concorrentes (**Sistema Alfa** e **Sistema Beta**), perante um **SLA exigido de $80\\%$ dos pedidos servidos abaixo de $150\\text{ ms}$**:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"Sistema Alfa (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 25, \"y\": 0.25}, {\"x\": 40, \"y\": 0.50}, {\"x\": 90, \"y\": 0.70}, {\"x\": 150, \"y\": 0.75}, {\"x\": 260, \"y\": 0.90}, {\"x\": 340, \"y\": 0.95}, {\"x\": 420, \"y\": 1.0}],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"Sistema Beta (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 45, \"y\": 0.25}, {\"x\": 65, \"y\": 0.50}, {\"x\": 100, \"y\": 0.75}, {\"x\": 125, \"y\": 0.85}, {\"x\": 145, \"y\": 0.95}, {\"x\": 170, \"y\": 1.0}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"Limiar SLA (150 ms)\",\n        \"data\": [{\"x\": 150, \"y\": 0}, {\"x\": 150, \"y\": 1.0}],\n        \"borderColor\": \"#f59e0b\",\n        \"borderDash\": [6, 6],\n        \"backgroundColor\": \"transparent\",\n        \"pointRadius\": 0\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Comparação ECDF: Sistema Alfa vs. Sistema Beta\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 440, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 1.05, \"title\": {\"display\": true, \"text\": \"Fração Cumulativa de Pedidos\"}}\n    }\n  }\n}\n```",
+        "en": "Examine the **ECDF curves** (*Empirical Cumulative Distribution Function*) of response time measured for two competing systems (**System Alpha** and **System Beta**), evaluated against a required **SLA of $80\\%$ of requests served under $150\\text{ ms}$**:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"System Alpha (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 25, \"y\": 0.25}, {\"x\": 40, \"y\": 0.50}, {\"x\": 90, \"y\": 0.70}, {\"x\": 150, \"y\": 0.75}, {\"x\": 260, \"y\": 0.90}, {\"x\": 340, \"y\": 0.95}, {\"x\": 420, \"y\": 1.0}],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"System Beta (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 45, \"y\": 0.25}, {\"x\": 65, \"y\": 0.50}, {\"x\": 100, \"y\": 0.75}, {\"x\": 125, \"y\": 0.85}, {\"x\": 145, \"y\": 0.95}, {\"x\": 170, \"y\": 1.0}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"SLA Threshold (150 ms)\",\n        \"data\": [{\"x\": 150, \"y\": 0}, {\"x\": 150, \"y\": 1.0}],\n        \"borderColor\": \"#f59e0b\",\n        \"borderDash\": [6, 6],\n        \"backgroundColor\": \"transparent\",\n        \"pointRadius\": 0\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"ECDF Comparison: System Alpha vs. System Beta\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 440, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 1.05, \"title\": {\"display\": true, \"text\": \"Cumulative Fraction of Requests\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Qual sistema cumpre o **SLA exigido ($80\\%$ dos pedidos abaixo de $150\\text{ ms}$)** e porquê?",
+        "en": "Which system satisfies the required **SLA ($80\\%$ of requests served under $150\\text{ ms}$)** and why?"
+      },
+      "options": {
+        "pt": [
+          "Apenas o **Sistema Alfa**, porque apresenta menor mediana ($40\\text{ ms}$ vs. $65\\text{ ms}$), garantindo o SLA automaticamente.",
+          "Apenas o **Sistema Beta**: aos $150\\text{ ms}$ serve $95\\%$ dos pedidos ($\\ge 80\\%$), contra apenas $75\\%$ no Alfa ($< 80\\%$).",
+          "Ambos os sistemas cumprem o SLA com folga, pois os dois completam $100\\%$ dos pedidos antes de $500\\text{ ms}$.",
+          "Nenhum dos dois sistemas cumpre o SLA, porque ambos apresentam pedidos com latência superior a $100\\text{ ms}$."
+        ],
+        "en": [
+          "Only **System Alpha**, because its lower median ($40\\text{ ms}$ vs. $65\\text{ ms}$) automatically satisfies the SLA.",
+          "Only **System Beta**: by $150\\text{ ms}$ it serves $95\\%$ of requests ($\\ge 80\\%$), versus only $75\\%$ for Alpha ($< 80\\%$).",
+          "Both systems comfortably pass the SLA because both finish $100\\%$ of requests below $500\\text{ ms}$.",
+          "Neither system passes the SLA because both contain requests with response times above $100\\text{ ms}$."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Verificando o corte vertical da linha amarela tracejada em $x = 150\\text{ ms}$: o **Sistema Alfa** (azul) apenas atingiu $y = 0.75$ ($75\\% < 80\\%$), **falhando** o SLA; o **Sistema Beta** (vermelho) já atingiu $y = 0.95$ ($95\\% \\ge 80\\%$, passando mesmo $85\\%$ logo aos $125\\text{ ms}$), **cumprindo** o SLA com margem.",
+        "en": "Tracing the dashed vertical line at $x = 150\\text{ ms}$: **System Alpha** (blue) reaches only $y = 0.75$ ($75\\% < 80\\%$), **violating** the SLA; **System Beta** (red) reaches $y = 0.95$ ($95\\% \\ge 80\\%$, already crossing $85\\%$ at $125\\text{ ms}$), comfortably **meeting** the SLA."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as **Curvas ECDF** (*Empirical Cumulative Distribution Function*) do tempo de resposta obtidas para dois sistemas concorrentes (**Sistema Alfa** e **Sistema Beta**), perante um **SLA exigido de $80\\%$ dos pedidos servidos abaixo de $150\\text{ ms}$**:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"Sistema Alfa (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 25, \"y\": 0.25}, {\"x\": 40, \"y\": 0.50}, {\"x\": 90, \"y\": 0.70}, {\"x\": 150, \"y\": 0.75}, {\"x\": 260, \"y\": 0.90}, {\"x\": 340, \"y\": 0.95}, {\"x\": 420, \"y\": 1.0}],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"Sistema Beta (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 45, \"y\": 0.25}, {\"x\": 65, \"y\": 0.50}, {\"x\": 100, \"y\": 0.75}, {\"x\": 125, \"y\": 0.85}, {\"x\": 145, \"y\": 0.95}, {\"x\": 170, \"y\": 1.0}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"Limiar SLA (150 ms)\",\n        \"data\": [{\"x\": 150, \"y\": 0}, {\"x\": 150, \"y\": 1.0}],\n        \"borderColor\": \"#f59e0b\",\n        \"borderDash\": [6, 6],\n        \"backgroundColor\": \"transparent\",\n        \"pointRadius\": 0\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"Comparação ECDF: Sistema Alfa vs. Sistema Beta\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 440, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 1.05, \"title\": {\"display\": true, \"text\": \"Fração Cumulativa de Pedidos\"}}\n    }\n  }\n}\n```",
+        "en": "Examine the **ECDF curves** (*Empirical Cumulative Distribution Function*) of response time measured for two competing systems (**System Alpha** and **System Beta**), evaluated against a required **SLA of $80\\%$ of requests served under $150\\text{ ms}$**:\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"datasets\": [\n      {\n        \"label\": \"System Alpha (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 25, \"y\": 0.25}, {\"x\": 40, \"y\": 0.50}, {\"x\": 90, \"y\": 0.70}, {\"x\": 150, \"y\": 0.75}, {\"x\": 260, \"y\": 0.90}, {\"x\": 340, \"y\": 0.95}, {\"x\": 420, \"y\": 1.0}],\n        \"borderColor\": \"#3b82f6\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"System Beta (ECDF)\",\n        \"data\": [{\"x\": 0, \"y\": 0}, {\"x\": 45, \"y\": 0.25}, {\"x\": 65, \"y\": 0.50}, {\"x\": 100, \"y\": 0.75}, {\"x\": 125, \"y\": 0.85}, {\"x\": 145, \"y\": 0.95}, {\"x\": 170, \"y\": 1.0}],\n        \"borderColor\": \"#ef4444\",\n        \"backgroundColor\": \"transparent\",\n        \"stepped\": \"after\"\n      },\n      {\n        \"label\": \"SLA Threshold (150 ms)\",\n        \"data\": [{\"x\": 150, \"y\": 0}, {\"x\": 150, \"y\": 1.0}],\n        \"borderColor\": \"#f59e0b\",\n        \"borderDash\": [6, 6],\n        \"backgroundColor\": \"transparent\",\n        \"pointRadius\": 0\n      }\n    ]\n  },\n  \"options\": {\n    \"plugins\": {\n      \"title\": {\"display\": true, \"text\": \"ECDF Comparison: System Alpha vs. System Beta\"}\n    },\n    \"scales\": {\n      \"x\": {\"type\": \"linear\", \"min\": 0, \"max\": 440, \"title\": {\"display\": true, \"text\": \"Response Time (ms)\"}},\n      \"y\": {\"type\": \"linear\", \"min\": 0, \"max\": 1.05, \"title\": {\"display\": true, \"text\": \"Cumulative Fraction of Requests\"}}\n    }\n  }\n}\n```"
+      },
+      "question": {
+        "pt": "Porque se cruzam as duas curvas ECDF e que conclusão comparativa rigorosa extraímos sobre o comportamento dos dois sistemas?",
+        "en": "Why do the two ECDF curves cross over, and what rigorous comparative conclusion should we draw about both systems' behaviour?"
+      },
+      "options": {
+        "pt": [
+          "O cruzamento prova que o Sistema Alfa é estritamente superior ao Beta em todos os percentis da distribuição.",
+          "O cruzamento indica que ambos têm exatamente a mesma *tail latency* no percentil 95 ($y = 0.95$).",
+          "Para todos os pedidos abaixo de $100\\text{ ms}$, o Sistema Beta responde com menor latência que o Sistema Alfa.",
+          "Até ~70% dos pedidos o Alfa é mais rápido, mas o Beta vence na **tail latency** ($p95 = 145\\text{ ms}$ vs. $340\\text{ ms}$)."
+        ],
+        "en": [
+          "The crossover proves System Alpha strictly dominates System Beta across every percentile of the distribution.",
+          "The crossover shows both systems share the exact same 95th-percentile tail latency ($y = 0.95$).",
+          "For every request below $100\\text{ ms}$, System Beta consistently responds faster than System Alpha.",
+          "Alpha is faster up to ~70% of requests, whereas Beta wins decisively on **tail latency** ($p95 = 145$ vs. $340\\text{ ms}$)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "As ECDFs tornam visíveis compromissos que médias escondem: até à mediana (50%), a curva azul (Alfa) está à esquerda da vermelha (menor latência: $40\\text{ ms}$ vs. $65\\text{ ms}$). Contudo, acima dos $100\\text{ ms}$ a curva vermelha ultrapassa a azul, mostrando que o **Sistema Beta** serve uma fração global muito maior de pedidos em baixa latência e evita a cauda longa ($p95 = 145\\text{ ms}$ contra $340\\text{ ms}$ no Alfa).",
+        "en": "ECDFs expose trade-offs invisible to averages: up to the 50th percentile, Alpha (blue) sits left of Beta (lower RT: $40\\text{ ms}$ vs. $65\\text{ ms}$). Beyond $100\\text{ ms}$, Beta crosses above Alpha, serving a much higher cumulative share quickly and avoiding heavy **tail latency** ($p95 = 145\\text{ ms}$ vs. $340\\text{ ms}$)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um serviço apresenta latência média $\\mu = 40\\text{ ms}$ e desvio padrão $\\sigma = 10\\text{ ms}$, enquanto outro apresenta $\\mu = 200\\text{ ms}$ e $\\sigma = 30\\text{ ms}$. Qual é o **Coeficiente de Variação (C.O.V.)** de cada sistema e o que indica?",
+        "en": "One service reports mean latency $\\mu = 40\\text{ ms}$ and standard deviation $\\sigma = 10\\text{ ms}$, whereas another reports $\\mu = 200\\text{ ms}$ and $\\sigma = 30\\text{ ms}$. What is the **Coefficient of Variation (C.O.V.)** of each system and what does it reveal?"
+      },
+      "options": {
+        "pt": [
+          "Valores $25\\%$ ($10/40$) vs. $15\\%$ ($30/200$); mede a dispersão relativa, mostrando o segundo proporcionalmente mais estável.",
+          "Valores $400\\%$ vs. $667\\%$; indica diretamente qual sistema apresenta maior latência média absoluta em ms.",
+          "Valores $10\\%$ vs. $30\\%$; converte apenas o valor absoluto do desvio padrão para notação percentual direta.",
+          "Valores $0.4\\%$ vs. $0.6\\%$; representa a fração percentual de pedidos rejeitados ou falhados sob sobrecarga."
+        ],
+        "en": [
+          "Values $25\\%$ ($10/40$) vs. $15\\%$ ($30/200$); measures relative dispersion, showing the second proportionally steadier.",
+          "Values $400\\%$ vs. $667\\%$; directly indicates which system exhibits the higher raw mean latency in ms.",
+          "Values $10\\%$ vs. $30\\%$; merely converts the raw standard deviation directly into percentage notation.",
+          "Values $0.4\\%$ vs. $0.6\\%$; represents the percentage fraction of rejected or failed requests under overload."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O **Coeficiente de Variação** define-se como $\\text{C.O.V.} = \\frac{\\sigma}{\\mu}$ (habitualmente em percentagem). Embora o segundo sistema tenha um desvio padrão absoluto maior ($30\\text{ ms} > 10\\text{ ms}$), relativamente à sua escala média apresenta menor variabilidade ($15\\%$ vs. $25\\%$).",
+        "en": "The **Coefficient of Variation** is defined as $\\text{C.O.V.} = \\frac{\\sigma}{\\mu}$ (commonly expressed as a percentage). Although the second system has a larger absolute $\\sigma$ ($30\\text{ ms}$ vs. $10\\text{ ms}$), its relative dispersion is lower ($15\\%$ vs. $25\\%$)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Para verificar se um serviço cumpre um SLA definido sobre percentis elevados de latência (como «95% ou 99% dos pedidos abaixo de 200 ms»), a média aritmética é suficiente porque reflete fielmente os extremos da cauda da distribuição.",
+        "en": "To verify whether a service meets an SLA defined over high latency percentiles (such as '95% or 99% of requests under 200 ms'), the arithmetic mean alone is sufficient because it faithfully represents the distribution's tail."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** A média aritmética pode permanecer baixa mesmo quando 5% ou 1% dos pedidos sofrem latências catastróficas (*Long Tail*). Para verificar SLAs baseados em frações/percentis de pedidos, é indispensável inspecionar **ECDFs** e percentis elevados (como `p95` ou `p99`).",
+        "en": "**False.** The arithmetic mean can look healthy even when 1%–5% of requests endure severe tail spikes (*Long Tail*). Checking percentile SLAs requires **ECDF** plots and high percentiles (`p95`, `p99`)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual par de práticas viola diretamente os princípios metodológicos de uma avaliação experimental rigorosa (*Common Mistakes*)?",
+        "en": "Which pair of practices directly violates sound experimental benchmarking methodology (*Common Mistakes*)?"
+      },
+      "options": {
+        "pt": [
+          "Definir claramente as perguntas de avaliação antes dos testes e documentar versões exatas de kernel e hardware.",
+          "Repetir os ensaios várias vezes e reportar médias acompanhadas de intervalos de confiança e percentis elevados.",
+          "Testar sem objetivos definidos (ou com viés) e conduzir ensaios assistemáticos sem registar ambiente nem cargas.",
+          "Combinar métricas de cliente com monitorização externa isolada do consumo de CPU, RAM e I/O nos nós do cluster."
+        ],
+        "en": [
+          "Defining clear evaluation questions up front and documenting exact kernel, library, and hardware versions.",
+          "Repeating experiments multiple times and reporting means alongside confidence intervals and high percentiles.",
+          "Testing without clear goals (or biased goals) and running unsystematic tests without logging environment or workloads.",
+          "Pairing client-side metrics with isolated external monitoring of CPU, RAM, and I/O across cluster nodes."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Entre os principais **erros comuns** em *benchmarking* destacam-se: (1) ausência de objetivos claros ou **viés** (esconder limitações do SUT), e (2) abordagem **assistemática** e irreprodutível (não fixar nem documentar *workloads*, ambiente de hardware/software e configurações).",
+        "en": "Classic **common mistakes** include: (1) lacking clear evaluation questions or introducing **bias** (hiding SUT drawbacks), and (2) an **unsystematic approach** that breaks reproducibility by failing to document workloads, environment specs, and configurations."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Antes de apresentar médias ou desvios padrão finais num relatório experimental, qual sequência correta de análise evita o erro clássico de *«Wrong analysis and presentation of results»*?",
+        "en": "Before reporting final means or standard deviations in an experimental report, which proper analysis sequence avoids the classic *'Wrong analysis and presentation of results'* mistake?"
+      },
+      "options": {
+        "pt": [
+          "Calcular primeiro a média global, descartar todos os registos acima da média como ruído e omitir gráficos.",
+          "Inspecionar amostras no **tempo** (estabilidade/*warm-up*), depois inspecionar **ECDFs/histogramas**, e só então sumarizar.",
+          "Assumir que a razão $1 / \\text{Throughput}$ fornece o *Response Time* exato, dispensando medir latência individual.",
+          "Testar apenas em modo GUI na mesma VM da base de dados e escolher o melhor segundo de execução como resultado."
+        ],
+        "en": [
+          "Compute the overall mean first, discard all samples above the mean as noise, and omit all charts.",
+          "Inspect samples over **time** (stability/*warm-up*), then inspect **ECDFs/histograms**, and only then summarise.",
+          "Assume $1 / \\text{Throughput}$ yields exact *Response Time*, skipping per-request latency recording.",
+          "Run tests strictly in GUI mode on the database VM and pick the single fastest second as the final score."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A sequência metodológica correta para analisar dados experimentais é: (1) inspecionar séries temporais para garantir estabilidade e tratar fenómenos como *warm-up* ou degradação; (2) inspecionar distribuições de frequência (**ECDF** e histogramas) para detetar *long tails*, bimodalidade ou cumprimento de SLAs; (3) só depois sumarizar com média/mediana/percentis, desvio padrão/C.O.V. e intervalos de confiança.",
+        "en": "Sound experimental analysis follows a disciplined pipeline: (1) inspect **time-series** plots for stability (accounting for warm-up or leaks); (2) inspect **ECDFs** and histograms for distribution shape, tails, and SLA compliance; (3) only then compute summary metrics (mean, median, high percentiles, C.O.V.) with confidence intervals."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Descreva um **protocolo experimental completo e rigoroso** para avaliar um serviço distribuído multi-camada (aplicação Web + base de dados em cluster Cloud) e evitar os principais erros comuns de *benchmarking*.\n\nO seu protocolo deve abordar explicitamente:\n1. Definição de objetivos, *workloads* (*traces* vs. sintéticos) e caracterização do *Environment*.\n2. Isolamento do gerador de carga (modo *Non-GUI*, posicionamento para *benchmark* Web vs. Base de Dados) e recolha paralela de monitorização externa.\n3. Métricas a recolher (além de *Throughput* e *Response Time*) e identificação das 3 fases até à saturação (*knee*).\n4. Procedimento de análise dos dados recolhidos (inspeção no tempo para *warm-up/leaks*, ECDFs para SLAs/*tail latency*, C.O.V. e intervalos de confiança).",
+        "en": "Outline a **complete, rigorous experimental protocol** to evaluate a distributed multi-tier service (Web application + Database on a Cloud cluster) while avoiding common benchmarking pitfalls.\n\nYour protocol must explicitly cover:\n1. Goal definition, workload selection (*traces* vs. synthetic), and *Environment* characterisation.\n2. Load-generator isolation (*Non-GUI* mode, client placement for Web vs. Database benchmarks) paired with external resource monitoring.\n3. Collected metrics (beyond *Throughput* and *Response Time*) and identifying the 3 load phases up to saturation (*knee*).\n4. Data analysis workflow (time-series inspection for *warm-up/leaks*, ECDFs for SLAs/*tail latency*, C.O.V., and confidence intervals)."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Objetivos, Workload e Environment:**\n   - Definir perguntas concretas de avaliação (ex.: capacidade nominal antes do *knee*, cumprimento de SLA `p95`, gargalo na camada Web vs. BD).\n   - Escolher entre *traces* reais (realistas mas difíceis de obter/escalar) ou cargas sintéticas reprodutíveis (ex.: distribuições *Zipf*/*Poisson*), combinando idealmente *benchmark* Web e *benchmark* dedicado de BD.\n   - Documentar integralmente Hardware (CPU, RAM, disco, rede) e Software (SO, kernel, bibliotecas, versões do SUT).\n2. **Isolamento de Execução e Monitorização:**\n   - Executar o gerador de carga (ex.: JMeter) em **modo Non-GUI** e **nunca na mesma máquina do SUT**: clientes Web **fora do cluster** (capturando Ingress/rede externa sem gastar recursos do cluster) e clientes de BD **dentro do cluster** num nó separado da BD (evitando latência WAN e contenção com a BD).\n   - Correr monitorização paralela (ex.: `Metricbeat` nos nós + `Elasticsearch/Kibana` numa VM dedicada isolada arrancada previamente).\n3. **Métricas e Curva RT vs. Throughput:**\n   - Recolher *Response Time*, *Throughput*, taxas de sucesso/erro (*Done correctly/incorrectly/Not done*), utilização de recursos (CPU, RAM, I/O, rede), eficiência e disponibilidade.\n   - Aumentar gradualmente a concorrência para mapear *Idle*, *Near capacity* até ao **knee** (capacidade nominal) e *Overload* (onde o débito cai e a latência dispara).\n4. **Análise Rigorosa de Amostras:**\n   - Repetir ensaios (para lidar com não determinismo) e inspecionar séries no **tempo** primeiro para remover o *warm-up* (caches/JIT) e detetar degradação (*memory leaks*).\n   - Plotar **ECDFs** e histogramas para comparar sistemas, validar SLAs (ex.: $p95$) e identificar caudas longas ou bimodalidade antes de reportar médias, medianas, C.O.V. ($\\sigma/\\mu$) e intervalos de confiança.",
+        "en": "**Model answer and marking criteria:**\n1. **Goals, Workload, and Environment:**\n   - Formulate clear evaluation questions (nominal capacity at the *knee*, `p95` SLA compliance, bottleneck tier).\n   - Select real *traces* (authentic yet hard to scale) or reproducible synthetic workloads (e.g., *Zipf*/*Poisson*), combining Web-tier and DB-tier benchmarks.\n   - Document exact Hardware (CPU, RAM, disk, NIC) and Software (OS, kernel, libraries, SUT versions).\n2. **Execution Isolation and Monitoring:**\n   - Run load generators in **Non-GUI** headless mode and **never co-located with the SUT**: Web clients **outside the cluster** (covering Ingress/WAN without consuming cluster resources) and DB clients **inside the cluster** on a separate node from the DB (avoiding WAN distortion and DB contention).\n   - Pair with external monitoring (e.g., `Metricbeat` on cluster nodes shipping to an isolated Monitor VM booted first).\n3. **Metrics and Load Phases:**\n   - Record *Response Time*, *Throughput*, request outcomes (*Done correctly/incorrectly/Not done*), resource utilisation, efficiency, reliability, and availability.\n   - Sweep concurrency across *Idle*, *Near capacity* up to the **knee**, and *Overload* (throughput drop + latency spike).\n4. **Statistical & Visual Analysis:**\n   - Repeat runs and inspect **time-series** first to trim *warm-up* and catch *memory leaks*.\n   - Inspect **ECDFs** and histograms for *Long Tail*, *Bimodal* paths, and SLA thresholds before summarising with medians, high percentiles, C.O.V. ($\\sigma/\\mu$), and confidence intervals."
+      }
+    }
+  ]
+}

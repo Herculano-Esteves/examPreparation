@@ -1,0 +1,954 @@
+{
+  "title": {
+    "pt": "Exame 6 — Orquestração com Kubernetes e Alta Disponibilidade",
+    "en": "Exam 6 — Kubernetes Orchestration and High Availability"
+  },
+  "description": {
+    "pt": "Avaliação completa sobre orquestração de containers com Kubernetes: motivação, arquitetura do Control Plane (API Server, etcd, Scheduler, Controller Manager) e Worker Nodes (kubelet, kube-proxy, Container Runtime), fluxo declarativo, kubeadm vs. kubectl, Workloads (Pod, ReplicaSet, Deployment), Network Overlay e Services (ClusterIP, NodePort, LoadBalancer), armazenamento persistente (PV, PVC, StorageClass, Local PV, nodeAffinity, WaitForFirstConsumer, Retain vs. Delete, ReadWriteOnce vs. ReadWriteMany), ConfigMaps vs. Secrets (e defesa em profundidade com Ansible Vault e cifra em disco) e Alta Disponibilidade para serviços web vs. bases de dados stateful.",
+    "en": "Comprehensive assessment on container orchestration with Kubernetes: motivation, Control Plane (API Server, etcd, Scheduler, Controller Manager) and Worker Node (kubelet, kube-proxy, Container Runtime) architecture, declarative control loops, kubeadm vs. kubectl, Workloads (Pod, ReplicaSet, Deployment), Network Overlay and Services (ClusterIP, NodePort, LoadBalancer), persistent storage (PV, PVC, StorageClass, Local PV, nodeAffinity, WaitForFirstConsumer, Retain vs. Delete, ReadWriteOnce vs. ReadWriteMany), ConfigMaps vs. Secrets (plus defence-in-depth with Ansible Vault and storage encryption), and High Availability for stateless web apps vs. stateful databases."
+  },
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "createdAt": "2026-12-17",
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Depois de contentorizar uma aplicação com Docker, por que razão se torna necessária uma plataforma de orquestração como o **Kubernetes (K8s)** em ambientes multi-nó de produção?",
+        "en": "Once an application has been containerised with Docker, why does an orchestration platform such as **Kubernetes (K8s)** become necessary in multi-node production environments?"
+      },
+      "options": {
+        "pt": [
+          "Para automatizar *scheduling* de containers em múltiplos nós, *self-healing* em falhas, *autoscaling* consoante a carga, *service discovery*, balanceamento de carga e armazenamento modular.",
+          "Para eliminar a necessidade do kernel Linux e permitir que containers corram diretamente sobre firmware BIOS sem sistema operativo.",
+          "Para converter automaticamente bases de dados relacionais em ficheiros de texto estáticos sem controlo de concorrência.",
+          "Para substituir por completo a construção de imagens Docker, compilando código-fonte diretamente no momento em que o cliente envia um pedido HTTP."
+        ],
+        "en": [
+          "To automate multi-node container scheduling, self-healing on failures, workload-driven autoscaling, service discovery, load balancing, and modular storage orchestration.",
+          "To remove the Linux kernel requirement and allow containers to execute directly on BIOS firmware with no OS.",
+          "To automatically convert relational databases into static text files without concurrency control.",
+          "To completely replace Docker image building by compiling source code on the fly whenever an HTTP client sends a request."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O Docker trata de construir e correr containers num único host. O **Kubernetes** orquestra conjuntos de máquinas e automatiza *scheduling*, recuperação automática (*self-healing*), escalonamento (*scaling*), gestão de rede (*service discovery*, *load balancing*) e ligação modular a armazenamento (iSCSI, NFS, Ceph, Cloud CSI).",
+        "en": "Docker manages building and running containers on individual hosts. **Kubernetes** orchestrates clusters of nodes, automating container scheduling, self-healing, autoscaling, service discovery/load balancing, and modular storage backends (iSCSI, NFS, Ceph, Cloud CSI)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa a arquitetura do cluster Kubernetes abaixo:\n\n```mermaid\nflowchart LR\n    CLI[\"kubectl / UI\"] -->|\"HTTP API\"| API[\"API Server\"]\n    subgraph CP[\"Control Plane\"]\n        API <--> ETCD[\"etcd\"]\n        API <--> SCH[\"Scheduler\"]\n        API <--> CM[\"Controller Manager\"]\n    end\n    subgraph WN[\"Worker Node\"]\n        KL[\"kubelet\"] --> RT[\"Container Runtime\"]\n        KP[\"kube-proxy\"] --> POD[\"Pods\"]\n        RT --> POD\n    end\n    API <--> KL\n    API <--> KP\n```",
+        "en": "Analyse the Kubernetes cluster architecture below:\n\n```mermaid\nflowchart LR\n    CLI[\"kubectl / UI\"] -->|\"HTTP API\"| API[\"API Server\"]\n    subgraph CP[\"Control Plane\"]\n        API <--> ETCD[\"etcd\"]\n        API <--> SCH[\"Scheduler\"]\n        API <--> CM[\"Controller Manager\"]\n    end\n    subgraph WN[\"Worker Node\"]\n        KL[\"kubelet\"] --> RT[\"Container Runtime\"]\n        KP[\"kube-proxy\"] --> POD[\"Pods\"]\n        RT --> POD\n    end\n    API <--> KL\n    API <--> KP\n```"
+      },
+      "question": {
+        "pt": "No **Control Plane** do Kubernetes, qual é a responsabilidade exata do **API Server** e do **etcd**?",
+        "en": "In the Kubernetes **Control Plane**, what are the exact responsibilities of the **API Server** and **etcd**?"
+      },
+      "options": {
+        "pt": [
+          "O API Server executa os containers das aplicações web nos nós de trabalho, enquanto o etcd encaminha pacotes HTTP externos para o porto 80.",
+          "O API Server expõe a interface HTTP central do cluster para validar e servir pedidos da API K8s, enquanto o etcd é o repositório chave-valor que persiste toda a configuração e estado do cluster.",
+          "O API Server decide em que nó físico correr cada Pod com base na RAM livre, enquanto o etcd funciona como repositório público de imagens Docker.",
+          "O API Server cria discos virtuais em cada máquina, enquanto o etcd traduz comandos de terminal SSH para instruções de hypervisor Type 1."
+        ],
+        "en": [
+          "The API Server executes web application containers on worker nodes, while etcd routes external HTTP packets to port 80.",
+          "The API Server exposes the central HTTP interface of the K8s cluster to validate and serve API requests, while etcd is the key-value store persisting all cluster configuration and state.",
+          "The API Server selects which worker node hosts each Pod based on free RAM, while etcd serves as a public registry for Docker images.",
+          "The API Server creates virtual disks on each host, while etcd translates SSH terminal commands into Type 1 hypervisor instructions."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O **API Server** é o ponto central de comunicação do cluster (expõe a API HTTP do Kubernetes, valida objetos YAML/JSON e coordena todos os restantes componentes). O **etcd** é o armazenamento distribuído chave-valor (*key-value store*) que guarda a fonte de verdade de toda a configuração e estado do cluster.",
+        "en": "The **API Server** is the central front end exposing the K8s HTTP API, validating submitted resources, and mediating communication. **etcd** is the key-value store holding all cluster configurations and desired/current state."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa a arquitetura do cluster Kubernetes abaixo:\n\n```mermaid\nflowchart LR\n    CLI[\"kubectl / UI\"] -->|\"HTTP API\"| API[\"API Server\"]\n    subgraph CP[\"Control Plane\"]\n        API <--> ETCD[\"etcd\"]\n        API <--> SCH[\"Scheduler\"]\n        API <--> CM[\"Controller Manager\"]\n    end\n    subgraph WN[\"Worker Node\"]\n        KL[\"kubelet\"] --> RT[\"Container Runtime\"]\n        KP[\"kube-proxy\"] --> POD[\"Pods\"]\n        RT --> POD\n    end\n    API <--> KL\n    API <--> KP\n```",
+        "en": "Analyse the Kubernetes cluster architecture below:\n\n```mermaid\nflowchart LR\n    CLI[\"kubectl / UI\"] -->|\"HTTP API\"| API[\"API Server\"]\n    subgraph CP[\"Control Plane\"]\n        API <--> ETCD[\"etcd\"]\n        API <--> SCH[\"Scheduler\"]\n        API <--> CM[\"Controller Manager\"]\n    end\n    subgraph WN[\"Worker Node\"]\n        KL[\"kubelet\"] --> RT[\"Container Runtime\"]\n        KP[\"kube-proxy\"] --> POD[\"Pods\"]\n        RT --> POD\n    end\n    API <--> KL\n    API <--> KP\n```"
+      },
+      "question": {
+        "pt": "Qual é a distinção funcional entre o **Scheduler** e o **Controller Manager** no Control Plane?",
+        "en": "What is the functional distinction between the **Scheduler** and the **Controller Manager** in the Control Plane?"
+      },
+      "options": {
+        "pt": [
+          "O Scheduler mantém os ciclos contínuos de reconciliação de réplicas e namespaces, enquanto o Controller Manager guarda cópias de segurança no etcd.",
+          "O Scheduler gere apenas regras de firewall de rede nos Worker Nodes, enquanto o Controller Manager arranca diretamente os containers via Docker.",
+          "O Scheduler distribui e atribui Pods ainda não alocados aos Worker Nodes disponíveis, enquanto o Controller Manager executa controladores (ex.: réplicas, namespaces) para manter o estado real sincronizado com o desejado.",
+          "O Scheduler atua apenas na inicialização do cluster via `kubeadm init`, enquanto o Controller Manager corre exclusivamente no portátil do programador."
+        ],
+        "en": [
+          "The Scheduler runs continuous reconciliation loops for replicas and namespaces, while the Controller Manager writes backups to etcd.",
+          "The Scheduler manages only firewall rules on Worker Nodes, while the Controller Manager directly launches containers via Docker.",
+          "The Scheduler assigns unscheduled Pods across available Worker Nodes, while the Controller Manager runs controllers (e.g., replication, namespaces) to keep actual state aligned with desired state.",
+          "The Scheduler runs only once during `kubeadm init`, while the Controller Manager executes solely on the developer's workstation."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **Scheduler** vigia Pods recém-criados sem nó atribuído e seleciona o Worker Node adequado (considerando recursos disponíveis, restrições e afinidades). O **Controller Manager** executa múltiplos ciclos de controlo (*controllers* de ReplicaSet, Deployment, Node, Namespace) que reconciliam continuamente o estado observado no cluster com o estado declarado no `etcd`.",
+        "en": "The **Scheduler** watches newly created unassigned Pods and binds each to a suitable Worker Node. The **Controller Manager** runs control loops (for replication, endpoints, namespaces, nodes) to continuously reconcile cluster reality with the desired state in `etcd`."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa a arquitetura do cluster Kubernetes abaixo:\n\n```mermaid\nflowchart LR\n    CLI[\"kubectl / UI\"] -->|\"HTTP API\"| API[\"API Server\"]\n    subgraph CP[\"Control Plane\"]\n        API <--> ETCD[\"etcd\"]\n        API <--> SCH[\"Scheduler\"]\n        API <--> CM[\"Controller Manager\"]\n    end\n    subgraph WN[\"Worker Node\"]\n        KL[\"kubelet\"] --> RT[\"Container Runtime\"]\n        KP[\"kube-proxy\"] --> POD[\"Pods\"]\n        RT --> POD\n    end\n    API <--> KL\n    API <--> KP\n```",
+        "en": "Analyse the Kubernetes cluster architecture below:\n\n```mermaid\nflowchart LR\n    CLI[\"kubectl / UI\"] -->|\"HTTP API\"| API[\"API Server\"]\n    subgraph CP[\"Control Plane\"]\n        API <--> ETCD[\"etcd\"]\n        API <--> SCH[\"Scheduler\"]\n        API <--> CM[\"Controller Manager\"]\n    end\n    subgraph WN[\"Worker Node\"]\n        KL[\"kubelet\"] --> RT[\"Container Runtime\"]\n        KP[\"kube-proxy\"] --> POD[\"Pods\"]\n        RT --> POD\n    end\n    API <--> KL\n    API <--> KP\n```"
+      },
+      "question": {
+        "pt": "Nos **Worker Nodes**, qual conjunto descreve corretamente os papéis de **kubelet**, **kube-proxy** e **Container Runtime**?",
+        "en": "On **Worker Nodes**, which option accurately describes the roles of **kubelet**, **kube-proxy**, and **Container Runtime**?"
+      },
+      "options": {
+        "pt": [
+          "O `kubelet` encaminha pacotes IP entre Services; o `kube-proxy` armazena o estado global do cluster; o Container Runtime cria os ficheiros YAML.",
+          "O `kubelet` valida ficheiros YAML antes do `etcd`; o `kube-proxy` agenda Pods em nós disponíveis; o Container Runtime substitui o kernel do host.",
+          "O `kubelet` funciona exclusivamente no Control Plane; o `kube-proxy` é o cliente de linha de comandos do administrador; o Container Runtime substitui a rede overlay.",
+          "O `kubelet` assegura que os containers dos Pods atribuídos ao nó estão em execução conforme a especificação; o `kube-proxy` gere regras e ligações de rede para os Pods/Services no nó; o Container Runtime executa os containers."
+        ],
+        "en": [
+          "`kubelet` routes IP packets between Services; `kube-proxy` persists global cluster state; the Container Runtime generates YAML manifests.",
+          "`kubelet` validates YAML before `etcd`; `kube-proxy` schedules Pods onto available nodes; the Container Runtime replaces the host kernel.",
+          "`kubelet` runs solely on the Control Plane; `kube-proxy` is the administrator's CLI client; the Container Runtime replaces the overlay network.",
+          "`kubelet` ensures containers in Pods assigned to the node are running as specified; `kube-proxy` maintains node network rules/connections for Pods and Services; the Container Runtime runs the containers."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Em cada Worker Node: o **kubelet** recebe as especificações dos Pods atribuídos ao nó e garante (em contacto com o **Container Runtime**, como containerd/Docker) que os respetivos containers estão saudáveis e a correr; o **kube-proxy** implementa no nó as regras de encaminhamento e balanceamento de rede associadas aos objetos *Service*.",
+        "en": "On each Worker Node: **kubelet** monitors PodSpecs assigned to that node and instructs the **Container Runtime** (e.g., containerd/Docker) to start and maintain those containers; **kube-proxy** maintains network routing/connection rules on the node for Kubernetes Services."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a diferença de finalidade entre as ferramentas de linha de comandos **`kubeadm`** e **`kubectl`**?",
+        "en": "What is the difference in purpose between the command-line tools **`kubeadm`** and **`kubectl`**?"
+      },
+      "options": {
+        "pt": [
+          "`kubeadm` inicializa e destrói o cluster (`init`, `reset`), enquanto `kubectl` interage com o Control Plane para gerir objetos e workloads.",
+          "`kubeadm` compila imagens Docker a partir de Dockerfiles locais, enquanto `kubectl` aprovisiona máquinas virtuais VirtualBox no servidor.",
+          "`kubeadm` expõe páginas web aos utilizadores finais na Internet, enquanto `kubectl` cifra variáveis sensíveis com Ansible Vault.",
+          "`kubeadm` e `kubectl` são sinónimos exatos na linha de comandos, executando ambos as mesmas operações sobre o API Server e o etcd."
+        ],
+        "en": [
+          "`kubeadm` bootstraps and tears down the cluster (`init`, `reset`), whereas `kubectl` talks to the Control Plane to manage workloads and objects.",
+          "`kubeadm` compiles Docker images from local Dockerfiles, whereas `kubectl` provisions VirtualBox virtual machines on the host server.",
+          "`kubeadm` exposes web applications to external users over HTTP, whereas `kubectl` encrypts sensitive variables inside Ansible Vault.",
+          "`kubeadm` and `kubectl` are exact command-line aliases, both executing identical operations against the API Server and etcd."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "`kubeadm` é a ferramenta administrativa de ciclo de vida do **cluster** (ex.: `kubeadm init`, `kubeadm join`, `kubeadm reset`). Depois de o cluster existir, `kubectl` (configurado via `~/.kube/config`) comunica com o API Server para gerir **objetos e workloads** (`kubectl apply`, `get`, `describe`, `logs`, `exec`, `delete`).",
+        "en": "`kubeadm` is the cluster bootstrap/lifecycle tool (`kubeadm init`, `kubeadm join`, `kubeadm reset`). Once the cluster is up, `kubectl` (using `~/.kube/config`) talks to the Control Plane API Server to deploy and manage workloads and resources (`apply`, `get`, `describe`, `logs`, `exec`, `delete`)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um engenheiro executa `kubectl apply -f app.yml` com um novo Deployment de 3 réplicas. Qual sequência descreve corretamente o fluxo declarativo interno do Kubernetes até os containers ficarem ativos?",
+        "en": "An engineer executes `kubectl apply -f app.yml` containing a new Deployment with 3 replicas. Which sequence accurately describes the internal Kubernetes declarative workflow until the containers are running?"
+      },
+      "options": {
+        "pt": [
+          "`kubectl` contacta o `kubelet` de cada nó por SSH → o `kubelet` grava o manifesto em disco local → o `etcd` valida portos de rede → o `Scheduler` gera o Deployment.",
+          "O `API Server` valida e grava no `etcd` → o `Scheduler` atribui Pods aos nós → o `kubelet` arranca os containers e o `Controller Manager` reconcilia o estado.",
+          "O `kube-proxy` recebe o YAML → compila uma imagem Docker no nó → envia a imagem para o `etcd` → o `API Server` corre os processos diretamente sem Worker Nodes.",
+          "O `Scheduler` envia o YAML para o `Docker Registry` → o `Controller Manager` cria VMs no VirtualBox → o `kubectl` executa os containers na sessão SSH local."
+        ],
+        "en": [
+          "`kubectl` connects to each node's `kubelet` over SSH → `kubelet` stores the YAML on local disk → `etcd` validates ports → `Scheduler` generates the Deployment.",
+          "The `API Server` validates and persists state in `etcd` → the `Scheduler` binds Pods to nodes → `kubelet` runs containers while the `Controller Manager` reconciles.",
+          "`kube-proxy` receives the YAML → builds a Docker image on the node → pushes the image to `etcd` → the `API Server` runs processes directly without Worker Nodes.",
+          "The `Scheduler` pushes the YAML to `Docker Registry` → the `Controller Manager` creates VirtualBox VMs → `kubectl` executes containers inside the local shell."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O fluxo declarativo segue a arquitetura centrada no **API Server** e no **etcd**: (1) submissão do YAML via `kubectl`; (2) validação pelo Control Plane e persistência do estado desejado no `etcd`; (3) criação de ReplicaSet/Pods pelo `Controller Manager` e atribuição aos nós pelo `Scheduler`; (4) arranque e vigilância dos containers pelo `kubelet` de cada nó; (5) reconciliação contínua pelo `Controller Manager`.",
+        "en": "The declarative workflow revolves around the **API Server** and **etcd**: (1) `kubectl` submits YAML; (2) Control Plane validates and persists desired state in `etcd`; (3) `Controller Manager` creates ReplicaSet/Pods and `Scheduler` binds Pods to nodes; (4) `kubelet` ensures containers run via the Container Runtime; (5) `Controller Manager` continuously keeps actual state in sync."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No Kubernetes, o componente `kube-proxy` do Worker Node é responsável por escolher em qual Worker Node um novo Pod recém-criado será agendado com base na CPU e memória disponíveis.",
+        "en": "In Kubernetes, the Worker Node component `kube-proxy` is responsible for deciding which Worker Node a newly created Pod is scheduled onto based on available CPU and memory."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Quem seleciona e atribui um Pod ainda não escalonado a um Worker Node disponível é o **Scheduler** (no Control Plane). O **kube-proxy** corre em cada Worker Node para gerir as regras de encaminhamento de rede dos *Services*.",
+        "en": "False. Selecting an available Worker Node for an unscheduled Pod is the job of the **Scheduler** (in the Control Plane). **kube-proxy** runs on each Worker Node to manage network forwarding/connection rules for Services."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual definição descreve corretamente um **Pod** em Kubernetes e o motivo pelo qual, na prática, raramente se criam Pods isolados diretamente?",
+        "en": "Which definition accurately describes a **Pod** in Kubernetes and why standalone Pods are rarely created directly in practice?"
+      },
+      "options": {
+        "pt": [
+          "Um Pod é sinónimo de um Worker Node físico completo; não se cria diretamente porque requer o comando `kubeadm init` para cada aplicação.",
+          "Um Pod é uma imagem Docker read-only guardada num Registry; não se cria diretamente porque apenas o kube-proxy consegue compilá-lo.",
+          "Um Pod é a menor unidade implantável no K8s (1 ou mais containers com rede/IP e armazenamento partilhados); não se cria isolado porque sem um controlador como Deployment/ReplicaSet não há réplicas nem recriação automática se o Pod ou nó falhar.",
+          "Um Pod é um disco persistente local montado em `/mnt/data`; não se cria diretamente porque só o StorageClass consegue alocar capacidade."
+        ],
+        "en": [
+          "A Pod is synonymous with an entire physical Worker Node; it is not created directly because each app would require `kubeadm init`.",
+          "A Pod is a read-only Docker image stored in a Registry; it is not created directly because only kube-proxy can compile it.",
+          "A Pod is the smallest deployable K8s unit (1 or more containers sharing network/IP and storage); standalone Pods are avoided because without a Deployment/ReplicaSet they lack replica scaling and automatic recreation upon failure.",
+          "A Pod is a local persistent disk mounted at `/mnt/data`; it is not created directly because only a StorageClass can allocate disk blocks."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **Pod** é a menor unidade computacional implantável no Kubernetes: encapsula um ou mais containers estreitamente acoplados que partilham o mesmo endereço IP/namespace de rede e volumes. Contudo, um Pod avulso é efémero e não é recriado automaticamente se morrer ou o nó falhar — por isso usam-se recursos de controlo como **Deployment**.",
+        "en": "A **Pod** is the smallest deployable unit in Kubernetes, wrapping one or more co-located containers that share a single network namespace/IP and storage volumes. Standalone Pods are not self-healed or scaled if a node fails, which is why higher-level workload controllers such as **Deployment** are used."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa o seguinte manifesto YAML de Kubernetes:\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-deployment\n  labels:\n    app: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.25\n        ports:\n        - containerPort: 80\n```",
+        "en": "Analyse the following Kubernetes YAML manifest:\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-deployment\n  labels:\n    app: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.25\n        ports:\n        - containerPort: 80\n```"
+      },
+      "question": {
+        "pt": "Qual é a relação hierárquica e funcional entre **Deployment**, **ReplicaSet** e **Pod** ao aplicar este manifesto?",
+        "en": "What is the hierarchical and functional relationship among **Deployment**, **ReplicaSet**, and **Pod** when applying this manifest?"
+      },
+      "options": {
+        "pt": [
+          "O Pod cria internamente o Deployment e o ReplicaSet através de um Dockerfile embutido na imagem `nginx:1.25`.",
+          "O ReplicaSet gere múltiplos Deployments independentes, cada um garantindo que apenas um único container corra no cluster.",
+          "O Deployment e o ReplicaSet são objetos mutuamente exclusivos que competem pelos mesmos 3 nós de trabalho.",
+          "O Deployment gere de forma declarativa (incluindo atualizações e escalonamento) um ReplicaSet, o qual assegura que existem sempre 3 réplicas ativas de Pods baseados no template definido."
+        ],
+        "en": [
+          "The Pod internally creates the Deployment and ReplicaSet using an embedded Dockerfile inside the `nginx:1.25` image.",
+          "The ReplicaSet manages multiple independent Deployments, each forcing only one single container to run in the cluster.",
+          "Deployment and ReplicaSet are mutually exclusive object types competing for the same 3 worker nodes.",
+          "The Deployment declaratively manages (including updates and scaling) a ReplicaSet, which in turn ensures 3 active Pod replicas matching the Pod template are running at all times."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A hierarquia é **Deployment → ReplicaSet → Pods**. O **ReplicaSet** garante que um número especificado ($3$) de réplicas de Pods esteja sempre em execução. O **Deployment** é uma abstração superior que cria e gere ReplicaSets declarativamente (facilitando atualizações controladas, rollbacks e escalonamento).",
+        "en": "The hierarchy is **Deployment → ReplicaSet → Pods**. The **ReplicaSet** maintains the desired count ($3$) of running Pod replicas. The **Deployment** sits one level higher, declaratively managing ReplicaSets (enabling controlled rollouts, rollbacks, and scaling)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa o seguinte manifesto YAML de Kubernetes:\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-deployment\n  labels:\n    app: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.25\n        ports:\n        - containerPort: 80\n```",
+        "en": "Analyse the following Kubernetes YAML manifest:\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-deployment\n  labels:\n    app: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.25\n        ports:\n        - containerPort: 80\n```"
+      },
+      "question": {
+        "pt": "Para que serve o campo `.spec.selector.matchLabels` (`app: web`) em conjunto com `.spec.template.metadata.labels` (`app: web`), e como permite também filtragem operacional via `kubectl`?",
+        "en": "What is the purpose of `.spec.selector.matchLabels` (`app: web`) together with `.spec.template.metadata.labels` (`app: web`), and how does it also aid operational filtering via `kubectl`?"
+      },
+      "options": {
+        "pt": [
+          "Indica ao ReplicaSet quais Pods deve gerir (coincidindo com os *labels* do template) e permite filtrar recursos com `kubectl get all --selector=app=web`.",
+          "Define o endereço IP estático `app: web` atribuído pela rede overlay Flannel a cada container Nginx ao longo de todo o ciclo de vida do Pod.",
+          "Encripta as variáveis de ambiente definidas no manifesto e bloqueia qualquer ligação de entrada não autenticada por chave SSH no Worker Node.",
+          "Força todos os 3 Pods do ReplicaSet a serem agendados juntos no mesmo Worker Node físico, impedindo a sua distribuição pelos restantes nós."
+        ],
+        "en": [
+          "It tells the ReplicaSet which Pods it owns (matching the Pod template labels) and lets operators filter objects with `kubectl get all --selector=app=web`.",
+          "It assigns a static overlay IP identifier `app: web` in Flannel to every Nginx container across the entire lifetime of the Pod in the cluster.",
+          "It encrypts container environment variables defined in the manifest and blocks inbound network connections lacking SSH key authentication on the node.",
+          "It forces all 3 ReplicaSet Pods to be scheduled together onto the exact same physical Worker Node, preventing distribution across the remaining nodes."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O `.spec.selector` define exatamente como o ReplicaSet identifica os Pods sob a sua gestão — por isso os rótulos (*labels*) de `matchLabels` têm de corresponder aos definidos em `template.metadata.labels` (caso contrário o API Server rejeita o manifesto). Operacionalmente, rótulos permitem consultar grupos lógicos com `kubectl get all --selector=app=web`.",
+        "en": "`.spec.selector` tells the ReplicaSet which Pods it owns by label matching, so `matchLabels` must match `template.metadata.labels` (or the API Server rejects the Deployment). Labels also let operators filter logical tiers via `kubectl get all --selector=app=web`."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa o seguinte manifesto YAML de Kubernetes:\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-deployment\n  labels:\n    app: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.25\n        ports:\n        - containerPort: 80\n```",
+        "en": "Analyse the following Kubernetes YAML manifest:\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-deployment\n  labels:\n    app: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.25\n        ports:\n        - containerPort: 80\n```"
+      },
+      "question": {
+        "pt": "Num cluster com 3 Worker Nodes (`node1`, `node2`, `node3`), cada nó aloja 1 das 3 réplicas de `web-deployment`. Se `node2` falhar fisicamente por completo, como atua o Kubernetes?",
+        "en": "In a 3-Worker-Node cluster (`node1`, `node2`, `node3`), each node hosts 1 of the 3 `web-deployment` replicas. If `node2` fails completely due to a hardware outage, how does Kubernetes respond?"
+      },
+      "options": {
+        "pt": [
+          "O Kubernetes reduz permanentemente `spec.replicas` para 2 no etcd para evitar falhas adicionais nos nós restantes.",
+          "O Controller Manager deteta que apenas 2 réplicas estão ativas face às 3 desejadas, cria um novo Pod de substituição e o Scheduler agenda-o para `node1` ou `node3` (*self-healing*).",
+          "O `kube-proxy` reinicia o hardware físico de `node2` enviando pacotes Wake-on-LAN através da rede overlay Flannel.",
+          "Os 2 Pods restantes são automaticamente parados pelo `kubelet` até um administrador executar `kubectl apply` novamente."
+        ],
+        "en": [
+          "Kubernetes permanently lowers `spec.replicas` to 2 in etcd to avoid stressing the remaining nodes.",
+          "The Controller Manager detects only 2 active replicas instead of the desired 3, creates a replacement Pod, and the Scheduler schedules it onto `node1` or `node3` (*self-healing*).",
+          "`kube-proxy` reboots `node2`'s physical hardware by sending Wake-on-LAN packets over the Flannel overlay network.",
+          "The remaining 2 Pods are automatically shut down by `kubelet` until an administrator manually reruns `kubectl apply`."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Este é o mecanismo de **self-healing**: o *Controller Manager* observa continuamente que o estado desejado (`replicas: 3`) deixou de corresponder ao estado real ($2$), pelo que solicita um novo Pod que o *Scheduler* aloca a um nó saudável (`node1` ou `node3`), onde o *kubelet* local o arranca.",
+        "en": "This illustrates **self-healing**: the *Controller Manager* continuously reconciles desired state (`replicas: 3`) against observed reality ($2$), spawning a replacement Pod that the *Scheduler* places on a healthy node (`node1` or `node3`), where `kubelet` starts it."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a função de uma **Network Overlay** (como **Flannel** ou **Calico**) num cluster Kubernetes distribuído por vários Worker Nodes?",
+        "en": "What is the role of a **Network Overlay** (such as **Flannel** or **Calico**) in a multi-node Kubernetes cluster?"
+      },
+      "options": {
+        "pt": [
+          "Atribuir um endereço IP público da Internet distinto a cada container sem qualquer rede virtual interna.",
+          "Impedir que Pods em nós físicos diferentes comuniquem entre si, isolando cada Worker Node num domínio separado.",
+          "Fornecer uma rede virtual onde cada Pod recebe um endereço IP único em todo o cluster, permitindo comunicação direta entre Pods mesmo em Worker Nodes distintos.",
+          "Substituir o armazenamento persistente `etcd` guardando ficheiros de bases de dados diretamente nos cabeçalhos dos pacotes IP."
+        ],
+        "en": [
+          "Assigning a distinct public Internet IP address to every container without any internal virtual network.",
+          "Preventing Pods on different physical nodes from communicating with each other by isolating every Worker Node.",
+          "Providing a virtual network where every Pod gets a unique cluster-wide IP address, enabling direct Pod-to-Pod communication even across distinct Worker Nodes.",
+          "Replacing persistent `etcd` storage by embedding database records inside IP packet headers."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "No modelo de rede Kubernetes, cada Pod tem o seu próprio **IP único à escala do cluster**. Uma **Network Overlay** (ex.: Flannel, Calico) abstrai a topologia física subjacente para encaminhar pacotes diretamente entre Pods, quer estejam no mesmo Worker Node quer em nós diferentes.",
+        "en": "In Kubernetes networking, each Pod receives a **unique cluster-wide IP address**. A **Network Overlay** (e.g., Flannel, Calico) creates the virtual fabric enabling seamless Pod-to-Pod communication across different Worker Nodes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa os dois manifestos de **Service** abaixo para uma aplicação de duas camadas (Frontend Web + Base de Dados MySQL):\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: db-service\nspec:\n  type: ClusterIP\n  selector:\n    app: MyDB\n  ports:\n    - port: 3306\n      targetPort: 3306\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: app-service\nspec:\n  type: NodePort\n  selector:\n    app: MyApp\n  ports:\n    - port: 80\n      targetPort: 8000\n      nodePort: 30007\n```",
+        "en": "Analyse the two **Service** manifests below for a two-tier application (Web Frontend + MySQL Database):\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: db-service\nspec:\n  type: ClusterIP\n  selector:\n    app: MyDB\n  ports:\n    - port: 3306\n      targetPort: 3306\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: app-service\nspec:\n  type: NodePort\n  selector:\n    app: MyApp\n  ports:\n    - port: 80\n      targetPort: 8000\n      nodePort: 30007\n```"
+      },
+      "question": {
+        "pt": "Por que razão `db-service` usa `type: ClusterIP` em vez de `NodePort` ou `LoadBalancer`?",
+        "en": "Why does `db-service` use `type: ClusterIP` rather than `NodePort` or `LoadBalancer`?"
+      },
+      "options": {
+        "pt": [
+          "Porque `ClusterIP` garante acesso direto à base de dados a partir da Internet pública sem passar pelo servidor web.",
+          "Porque `ClusterIP` cria automaticamente réplicas síncronas da base de dados em todos os nós do cluster.",
+          "Porque `ClusterIP` é o único tipo de Service que permite ao Deployment web escolher portos acima de 30000.",
+          "Porque `ClusterIP` expõe o Service apenas num IP interno do cluster (e nome DNS interno `db-service`), permitindo comunicação estável entre Pods internos sem expor a base de dados ao exterior."
+        ],
+        "en": [
+          "Because `ClusterIP` guarantees direct database access from the public Internet without going through the web tier.",
+          "Because `ClusterIP` automatically creates synchronous database replicas on every node in the cluster.",
+          "Because `ClusterIP` is the only Service type allowing a web Deployment to select ports above 30000.",
+          "Because `ClusterIP` exposes the Service strictly on a cluster-internal virtual IP (and internal DNS `db-service`), giving Pods a stable endpoint without exposing the database externally."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Os IPs individuais dos Pods mudam sempre que um Pod é recriado. Um Service **ClusterIP** fornece um ponto de acesso estável (IP virtual interno e DNS `db-service`) apenas dentro do cluster — ideal para comunicação interna segura entre o frontend web e a base de dados.",
+        "en": "Individual Pod IPs change whenever a Pod is recreated. A **ClusterIP** Service provides a stable cluster-internal virtual IP and DNS endpoint (`db-service`) unreachable from outside the cluster—ideal for internal tier-to-tier communication such as Web → DB."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa os dois manifestos de **Service** abaixo para uma aplicação de duas camadas (Frontend Web + Base de Dados MySQL):\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: db-service\nspec:\n  type: ClusterIP\n  selector:\n    app: MyDB\n  ports:\n    - port: 3306\n      targetPort: 3306\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: app-service\nspec:\n  type: NodePort\n  selector:\n    app: MyApp\n  ports:\n    - port: 80\n      targetPort: 8000\n      nodePort: 30007\n```",
+        "en": "Analyse the two **Service** manifests below for a two-tier application (Web Frontend + MySQL Database):\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: db-service\nspec:\n  type: ClusterIP\n  selector:\n    app: MyDB\n  ports:\n    - port: 3306\n      targetPort: 3306\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: app-service\nspec:\n  type: NodePort\n  selector:\n    app: MyApp\n  ports:\n    - port: 80\n      targetPort: 8000\n      nodePort: 30007\n```"
+      },
+      "question": {
+        "pt": "No manifesto de `app-service` (`type: NodePort`), qual é o significado distinto dos três campos `nodePort: 30007`, `port: 80` e `targetPort: 8000`?",
+        "en": "In the `app-service` (`type: NodePort`) manifest, what is the distinct meaning of `nodePort: 30007`, `port: 80`, and `targetPort: 8000`?"
+      },
+      "options": {
+        "pt": [
+          "`nodePort: 30007` é o porto estático aberto no IP de cada nó para tráfego externo; `port: 80` é o porto onde o Service está exposto internamente no cluster; `targetPort: 8000` é o porto onde a aplicação escuta dentro dos containers dos Pods `app: MyApp`.",
+          "`nodePort: 30007` é o porto interno da base de dados MySQL; `port: 80` é o porto do Docker Registry; `targetPort: 8000` é o porto SSH usado pelo Ansible.",
+          "`nodePort: 30007` limita o máximo de 30007 pedidos simultâneos; `port: 80` define o número de réplicas; `targetPort: 8000` define a memória RAM do Pod em megabytes.",
+          "`nodePort: 30007` só é aberto no Control Plane; `port: 80` é o porto do container; `targetPort: 8000` é o porto exposto no balanceador externo da nuvem."
+        ],
+        "en": [
+          "`nodePort: 30007` is the static port opened on every Node's IP for external traffic; `port: 80` is the port where the Service is exposed internally in the cluster; `targetPort: 8000` is the port the application listens on inside the `app: MyApp` Pod containers.",
+          "`nodePort: 30007` is the internal MySQL database port; `port: 80` is the Docker Registry port; `targetPort: 8000` is the SSH port used by Ansible.",
+          "`nodePort: 30007` caps concurrency at 30007 requests; `port: 80` sets the replica count; `targetPort: 8000` specifies Pod RAM in megabytes.",
+          "`nodePort: 30007` opens only on the Control Plane; `port: 80` is the container port; `targetPort: 8000` is the cloud external load balancer port."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O caminho do tráfego no `NodePort` é claro: clientes externos acedem a `<NodeIP>:30007` (`nodePort`), clientes internos do cluster podem usar `app-service:80` (`port`), e em ambos os casos o `kube-proxy` encaminha os pedidos para o porto `8000` (`targetPort`) onde o processo web realmente escuta dentro do container.",
+        "en": "Tracing traffic in `NodePort`: external clients hit `<NodeIP>:30007` (`nodePort`), internal cluster callers can reach `app-service:80` (`port`), and `kube-proxy` forwards requests to container port `8000` (`targetPort`) where the web app listens."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa os dois manifestos de **Service** abaixo para uma aplicação de duas camadas (Frontend Web + Base de Dados MySQL):\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: db-service\nspec:\n  type: ClusterIP\n  selector:\n    app: MyDB\n  ports:\n    - port: 3306\n      targetPort: 3306\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: app-service\nspec:\n  type: NodePort\n  selector:\n    app: MyApp\n  ports:\n    - port: 80\n      targetPort: 8000\n      nodePort: 30007\n```",
+        "en": "Analyse the two **Service** manifests below for a two-tier application (Web Frontend + MySQL Database):\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: db-service\nspec:\n  type: ClusterIP\n  selector:\n    app: MyDB\n  ports:\n    - port: 3306\n      targetPort: 3306\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: app-service\nspec:\n  type: NodePort\n  selector:\n    app: MyApp\n  ports:\n    - port: 80\n      targetPort: 8000\n      nodePort: 30007\n```"
+      },
+      "question": {
+        "pt": "Em comparação com `NodePort`, que vantagem oferece definir `type: LoadBalancer` quando o cluster corre numa plataforma Cloud pública?",
+        "en": "Compared with `NodePort`, what advantage does setting `type: LoadBalancer` provide when running the cluster on a public cloud platform?"
+      },
+      "options": {
+        "pt": [
+          "Impede que o tráfego externo alcance os Pods, restringindo o Service apenas à comunicação interna entre Worker Nodes no cluster.",
+          "Aprovisiona um balanceador externo na Cloud com ponto de entrada único, evitando expor IPs individuais de nós ou portos altos como `30007`.",
+          "Substitui a necessidade de criar um Deployment ou ReplicaSet, gerindo diretamente containers Docker isolados sem recorrer a Pods.",
+          "Garante replicação síncrona automática dos diretórios locais `/mnt/data` entre todas as zonas de disponibilidade do fornecedor Cloud."
+        ],
+        "en": [
+          "It prevents external traffic from reaching Pods, restricting the Service strictly to internal communication across Worker Nodes.",
+          "It provisions a managed cloud load balancer with a single entry point, avoiding reliance on individual node IPs or high ports like `30007`.",
+          "It removes the need for a Deployment or ReplicaSet by managing standalone Docker containers directly without Kubernetes Pods.",
+          "It ensures automatic synchronous replication of local `/mnt/data` directories across every availability zone in the cloud provider."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Com `NodePort`, o utilizador externo tem de apontar para o IP de um nó específico e um porto estático alto (tipicamente 30000–32767). O Service **`LoadBalancer`** integra-se com o fornecedor Cloud para criar um balanceador externo gerido (IP/DNS público único na porta 80/443) que distribui tráfego pelos nós do cluster.",
+        "en": "With `NodePort`, external clients must connect to a node IP plus a high static port (e.g., 30007). A **`LoadBalancer`** Service integrates with the cloud provider to provision a managed external load balancer with a single entry point distributing traffic cleanly across cluster nodes."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num cluster com 3 nós (`controlplane`, `node1`, `node2`), se um Service `NodePort` tiver `nodePort: 30007` e os seus Pods-alvo estiverem a correr apenas em `node1`, um pedido enviado para `<IP_node2>:30007` consegue ainda assim atingir o Pod em `node1`.",
+        "en": "In a 3-node cluster (`controlplane`, `node1`, `node2`), if a `NodePort` Service sets `nodePort: 30007` and its target Pods happen to run only on `node1`, a client request sent to `<node2_IP>:30007` still successfully reaches the Pod on `node1`."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Um Service `NodePort` abre o porto estático (`30007`) em **todos** os nós do cluster. O `kube-proxy` de `node2` interceta o pedido recebido em `node2:30007` e encaminha-o através da *network overlay* do cluster para um dos Pods saudáveis definidos pelo seletor em `node1`.",
+        "en": "True. A `NodePort` Service exposes the static port (`30007`) on **every** node in the cluster. `kube-proxy` on `node2` receives the packet on `node2:30007` and forwards it across the cluster overlay network to a healthy backend Pod on `node1`."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Por que razão armazenar os ficheiros de uma base de dados apenas no sistema de ficheiros efémero interno de um Pod é inaceitável num cluster Kubernetes?",
+        "en": "Why is storing database files exclusively in a Pod's ephemeral internal filesystem unacceptable in a Kubernetes cluster?"
+      },
+      "options": {
+        "pt": [
+          "Porque o Kubernetes proíbe operações de escrita em disco dentro de containers que pertençam a um Deployment.",
+          "Porque os ficheiros internos do Pod são automaticamente apagados a cada 60 segundos pelo `Controller Manager`.",
+          "Porque o armazenamento efémero só existe durante o tempo de vida do Pod; se o Pod for terminado ou reagendado noutro nó, todos os dados são perdidos.",
+          "Porque o armazenamento efémero de um Pod não pode ser acedido por processos em execução dentro do mesmo container."
+        ],
+        "en": [
+          "Because Kubernetes prohibits disk write operations inside any container managed by a Deployment.",
+          "Because internal Pod files are automatically purged every 60 seconds by the `Controller Manager`.",
+          "Because ephemeral storage exists only for the Pod's lifetime; if the Pod is terminated or rescheduled onto another node, all data is lost.",
+          "Because a Pod's ephemeral storage cannot be read by processes running inside the same container."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O armazenamento **efémero** está acoplado ao ciclo de vida do Pod: quando um Pod falha, é reiniciado após remoção ou é reagendado noutro nó, os dados internos desaparecem. Para bases de dados e estado duradouro é obrigatório usar **armazenamento persistente** (que sobrevive à terminação dos Pods).",
+        "en": "**Ephemeral storage** is tied to the Pod's lifecycle: when a Pod terminates, crashes, or is rescheduled onto another node, internal filesystem data vanishes. Databases require **persistent storage** that outlives individual Pods."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa a arquitetura de armazenamento persistente no Kubernetes:\n\n```mermaid\nflowchart LR\n    ADM[\"Cluster Admin / Cloud Provider\"] -->|\"provisions\"| PV[\"PersistentVolume (PV)\"]\n    SC[\"StorageClass (SC)\"] -.->|\"binding / dynamic provisioning\"| PV\n    DEV[\"App Developer\"] -->|\"creates\"| PVC[\"PersistentVolumeClaim (PVC)\"]\n    PVC -->|\"binds to\"| PV\n    POD[\"Pod (Volume)\"] -->|\"uses\"| PVC\n```",
+        "en": "Analyse Kubernetes persistent storage architecture:\n\n```mermaid\nflowchart LR\n    ADM[\"Cluster Admin / Cloud Provider\"] -->|\"provisions\"| PV[\"PersistentVolume (PV)\"]\n    SC[\"StorageClass (SC)\"] -.->|\"binding / dynamic provisioning\"| PV\n    DEV[\"App Developer\"] -->|\"creates\"| PVC[\"PersistentVolumeClaim (PVC)\"]\n    PVC -->|\"binds to\"| PV\n    POD[\"Pod (Volume)\"] -->|\"uses\"| PVC\n```"
+      },
+      "question": {
+        "pt": "Como se separam as responsabilidades entre **PersistentVolume (PV)**, **PersistentVolumeClaim (PVC)** e **StorageClass (SC)**?",
+        "en": "How are responsibilities separated among **PersistentVolume (PV)**, **PersistentVolumeClaim (PVC)**, and **StorageClass (SC)**?"
+      },
+      "options": {
+        "pt": [
+          "O PV é criado pelo programador dentro do Pod; o PVC representa o disco físico no servidor; a SC guarda a chave cifrada de acesso ao disco.",
+          "O PV e o PVC são exatamente o mesmo objeto YAML com nomes alternativos aplicados consoante corram em Worker Nodes ou no Control Plane.",
+          "O PVC aprovisiona discos físicos na Cloud; o PV é o pedido abstrato do Pod; a SC gere exclusivamente regras de firewall locais no kube-proxy.",
+          "O PV é um recurso de armazenamento no cluster (estático ou dinâmico); o PVC é o pedido de armazenamento de um Pod; a SC descreve os tipos oferecidos."
+        ],
+        "en": [
+          "A PV is created by the developer inside the Pod; a PVC represents the physical host disk; an SC stores the encrypted disk access password.",
+          "PV and PVC are identical YAML objects merely given different names depending on whether they target Worker Nodes or the Control Plane.",
+          "A PVC provisions physical cloud disks directly; a PV is the Pod's abstract request; an SC manages local firewall rules inside kube-proxy.",
+          "A PV is a cluster storage resource (static or dynamic); a PVC is a Pod's storage request; an SC describes the storage classes offered."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Esta separação desacopla **infraestrutura** de **aplicação**: o administrador/fornecedor disponibiliza armazenamento através de **StorageClasses** e **PersistentVolumes**; o programador da aplicação solicita apenas capacidade, modo de acesso e classe através de um **PersistentVolumeClaim** ligado ao Pod.",
+        "en": "This cleanly decouples **infrastructure** from **application**: cluster admins/cloud providers expose storage via **StorageClasses** and **PersistentVolumes**, while app developers simply request capacity, access mode, and class via a **PersistentVolumeClaim** mounted by Pods."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa os três manifestos de armazenamento abaixo:\n```yaml\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-storage\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-1\nspec:\n  capacity:\n    storage: 50Gi\n  accessModes:\n    - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: local-storage\n  local:\n    path: /mnt/data\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mysql-pvc\nspec:\n  accessModes:\n    - ReadWriteOnce\n  storageClassName: local-storage\n  resources:\n    requests:\n      storage: 20Gi\n```",
+        "en": "Analyse the three storage manifests below:\n```yaml\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-storage\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-1\nspec:\n  capacity:\n    storage: 50Gi\n  accessModes:\n    - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: local-storage\n  local:\n    path: /mnt/data\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mysql-pvc\nspec:\n  accessModes:\n    - ReadWriteOnce\n  storageClassName: local-storage\n  resources:\n    requests:\n      storage: 20Gi\n```"
+      },
+      "question": {
+        "pt": "Logo após aplicar apenas o manifesto de `mysql-pvc` (antes de criar o Deployment/Pod do MySQL), verifica-se com `kubectl get pvc` que o estado de `mysql-pvc` permanece **`Pending`**, apesar de `pv-1` já existir (`50Gi >= 20Gi`). Por que motivo isso acontece?",
+        "en": "Immediately after applying only `mysql-pvc` (before creating the MySQL Deployment/Pod), `kubectl get pvc` shows `mysql-pvc` staying in **`Pending`** state even though `pv-1` already exists (`50Gi >= 20Gi`). Why does this happen?"
+      },
+      "options": {
+        "pt": [
+          "Porque a StorageClass `local-storage` define `volumeBindingMode: WaitForFirstConsumer`, atrasando a vinculação (*binding*) entre PVC e PV até um Pod consumidor ser escalonado.",
+          "Porque o `pv-1` tem 50Gi e o `mysql-pvc` pediu apenas 20Gi, exigindo uma correspondência numérica exata de 50Gi para o vínculo ocorrer.",
+          "Porque `provisioner: kubernetes.io/no-provisioner` impede permanentemente qualquer PVC de ficar no estado `Bound`.",
+          "Porque um PVC nunca pode ser vinculado enquanto não existir também um Service `NodePort` associado ao mesmo namespace."
+        ],
+        "en": [
+          "Because the `local-storage` StorageClass sets `volumeBindingMode: WaitForFirstConsumer`, delaying binding between the PVC and PV until a consuming Pod is scheduled.",
+          "Because `pv-1` offers 50Gi while `mysql-pvc` requested 20Gi, requiring an exact 50Gi numerical match to bind.",
+          "Because `provisioner: kubernetes.io/no-provisioner` permanently prevents any PVC from ever reaching the `Bound` state.",
+          "Because a PVC can never bind until a `NodePort` Service exists in the same namespace."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Com `volumeBindingMode: WaitForFirstConsumer`, o Kubernetes adia intencionalmente o *binding* da PVC até existir um Pod a usá-la, garantindo que a escolha do PV respeita restrições de topologia e agendamento do Pod (como afinidades de nó, zonas ou recursos disponíveis). Assim que o Deployment/Pod do MySQL é criado, o estado passa a **`Bound`**.",
+        "en": "With `volumeBindingMode: WaitForFirstConsumer`, Kubernetes intentionally postpones binding the PVC until a Pod using it is being scheduled, ensuring PV selection aligns with Pod scheduling constraints. Once the MySQL Deployment/Pod is applied, the PVC transitions to **`Bound`**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa os três manifestos de armazenamento abaixo:\n```yaml\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-storage\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-1\nspec:\n  capacity:\n    storage: 50Gi\n  accessModes:\n    - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: local-storage\n  local:\n    path: /mnt/data\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mysql-pvc\nspec:\n  accessModes:\n    - ReadWriteOnce\n  storageClassName: local-storage\n  resources:\n    requests:\n      storage: 20Gi\n```",
+        "en": "Analyse the three storage manifests below:\n```yaml\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-storage\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-1\nspec:\n  capacity:\n    storage: 50Gi\n  accessModes:\n    - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: local-storage\n  local:\n    path: /mnt/data\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mysql-pvc\nspec:\n  accessModes:\n    - ReadWriteOnce\n  storageClassName: local-storage\n  resources:\n    requests:\n      storage: 20Gi\n```"
+      },
+      "question": {
+        "pt": "Qual é a função crítica da secção `nodeAffinity` (`kubernetes.io/hostname In [node1]`) definida em `pv-1`?",
+        "en": "What is the critical function of the `nodeAffinity` section (`kubernetes.io/hostname In [node1]`) defined in `pv-1`?"
+      },
+      "options": {
+        "pt": [
+          "Replica automaticamente os ficheiros de `/mnt/data` de `node1` para todos os outros nós do cluster em tempo real.",
+          "Informa o Scheduler do Kubernetes que este Local PV está fisicamente ligado a `node1`, garantindo que qualquer Pod que monte a PVC vinculada será sempre agendado para `node1`.",
+          "Impede que o utilizador root em `node1` aceda ao diretório `/mnt/data` através da linha de comandos local.",
+          "Permite que Pods em `node2` e `node3` montem o diretório local `/mnt/data` de `node1` simultaneamente em modo leitura-escrita."
+        ],
+        "en": [
+          "It automatically replicates `/mnt/data` files from `node1` to every other node in the cluster in real time.",
+          "It informs the Kubernetes Scheduler that this Local PV is physically tied to `node1`, ensuring any Pod using the bound PVC is always scheduled onto `node1`.",
+          "It prevents the local root user on `node1` from accessing `/mnt/data` via a local terminal.",
+          "It enables Pods on `node2` and `node3` to simultaneously mount `node1`'s local `/mnt/data` directory in read-write mode."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Como um **Local PV** usa um disco/caminho local de um servidor específico (`node1:/mnt/data`), os dados não existem nos restantes nós. A regra **`nodeAffinity`** comunica ao *Scheduler* que o volume só existe em `node1`, forçando o Pod a ser sempre escalonado para `node1` onde esses dados residem.",
+        "en": "Because a **Local PV** points to local storage on a specific host (`node1:/mnt/data`), the data is absent on other nodes. **`nodeAffinity`** tells the *Scheduler* that the PV belongs to `node1`, forcing any Pod using the bound PVC to be scheduled onto `node1`."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa os três manifestos de armazenamento abaixo:\n```yaml\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-storage\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-1\nspec:\n  capacity:\n    storage: 50Gi\n  accessModes:\n    - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: local-storage\n  local:\n    path: /mnt/data\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mysql-pvc\nspec:\n  accessModes:\n    - ReadWriteOnce\n  storageClassName: local-storage\n  resources:\n    requests:\n      storage: 20Gi\n```",
+        "en": "Analyse the three storage manifests below:\n```yaml\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-storage\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-1\nspec:\n  capacity:\n    storage: 50Gi\n  accessModes:\n    - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: local-storage\n  local:\n    path: /mnt/data\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mysql-pvc\nspec:\n  accessModes:\n    - ReadWriteOnce\n  storageClassName: local-storage\n  resources:\n    requests:\n      storage: 20Gi\n```"
+      },
+      "question": {
+        "pt": "Como difere o aprovisionamento com `local` + `kubernetes.io/no-provisioner` do aprovisionamento dinâmico via **CSI** (ex.: disco persistente Cloud) ou **NFS**?",
+        "en": "How does `local` + `kubernetes.io/no-provisioner` differ from dynamic provisioning via **CSI** (e.g., cloud persistent disks) or **NFS**?"
+      },
+      "options": {
+        "pt": [
+          "Volumes locais criam partições físicas automaticamente no `kubectl apply`, enquanto CSI obriga a pré-criar manualmente cada PV antes da PVC.",
+          "Volumes NFS só montam num único nó devido a `nodeAffinity`, ao passo que volumes locais são partilhados em simultâneo por todo o cluster.",
+          "Volumes locais não têm aprovisionamento dinâmico (PVs pré-criados + `WaitForFirstConsumer`), enquanto CSI cria volumes e PVs automaticamente a pedido.",
+          "O provisioner `no-provisioner` apaga automaticamente todos os ficheiros no disco sempre que o Pod reinicia, ao contrário dos provisioners CSI."
+        ],
+        "en": [
+          "Local volumes create physical partitions automatically on `kubectl apply`, whereas CSI requires pre-creating every PV before any PVC.",
+          "NFS volumes mount on only one node because of `nodeAffinity`, whereas local volumes are simultaneously mounted across all cluster nodes.",
+          "Local volumes lack dynamic provisioning (pre-created PVs + `WaitForFirstConsumer`), whereas CSI automatically provisions backing storage and PVs on demand.",
+          "`no-provisioner` automatically wipes all files on disk whenever a Pod restarts, unlike dynamic CSI cloud provisioners."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Volumes locais (`local`) **não suportam aprovisionamento dinâmico** — o administrador cria os PVs previamente e usa uma `StorageClass` com `kubernetes.io/no-provisioner` e `WaitForFirstConsumer`. Já plugins **CSI** de plataformas Cloud (ou provisioners de rede como NFS) criam volumes subjacentes e PVs dinamicamente a pedido.",
+        "en": "Local volumes do **not** support dynamic provisioning—administrators pre-create PVs and pair them with a `no-provisioner` `StorageClass` using `WaitForFirstConsumer`. By contrast, **CSI** cloud plugins (or network-backed provisioners) dynamically create PVs on demand."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa os três manifestos de armazenamento abaixo:\n```yaml\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-storage\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-1\nspec:\n  capacity:\n    storage: 50Gi\n  accessModes:\n    - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: local-storage\n  local:\n    path: /mnt/data\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mysql-pvc\nspec:\n  accessModes:\n    - ReadWriteOnce\n  storageClassName: local-storage\n  resources:\n    requests:\n      storage: 20Gi\n```",
+        "en": "Analyse the three storage manifests below:\n```yaml\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-storage\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-1\nspec:\n  capacity:\n    storage: 50Gi\n  accessModes:\n    - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: local-storage\n  local:\n    path: /mnt/data\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mysql-pvc\nspec:\n  accessModes:\n    - ReadWriteOnce\n  storageClassName: local-storage\n  resources:\n    requests:\n      storage: 20Gi\n```"
+      },
+      "question": {
+        "pt": "Se o utilizador apagar a PVC (`kubectl delete pvc mysql-pvc`), qual é o efeito de `persistentVolumeReclaimPolicy: Retain` em comparação com `Delete`?",
+        "en": "If the user deletes the PVC (`kubectl delete pvc mysql-pvc`), what is the effect of `persistentVolumeReclaimPolicy: Retain` compared with `Delete`?"
+      },
+      "options": {
+        "pt": [
+          "Com `Retain`, o PV e os seus dados são imediatamente apagados do disco, enquanto com `Delete` os dados ficam preservados para recuperação.",
+          "Com `Retain`, o PV fica bloqueado e não pode ser montado enquanto a PVC existe; com `Delete`, a PVC permanece bloqueada contra eliminação.",
+          "Não existe qualquer diferença prática quando a PVC é apagada, pois ambos os modos preservam cópias integrais dos ficheiros dentro do `etcd`.",
+          "Com `Retain`, os dados ficam preservados (PV passa a `Released` para recuperação manual), enquanto com `Delete` o PV e o volume subjacente são eliminados."
+        ],
+        "en": [
+          "With `Retain`, the PV and its data are immediately wiped from disk, whereas with `Delete` data stays preserved on disk for manual recovery.",
+          "With `Retain`, the PV stays locked from mounting while the PVC exists; with `Delete`, the PVC remains locked against user deletion.",
+          "There is no practical difference upon PVC deletion, because both reclaim modes automatically preserve full copies of files inside `etcd`.",
+          "With `Retain`, data is preserved (the PV becomes `Released` for manual handling), whereas with `Delete` both the PV and backing volume are removed."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "`Retain` protege dados críticos contra remoção acidental da PVC: os dados permanecem no armazenamento subjacente e o PV transita para `Released` até intervenção manual do administrador. Já `Delete` remove automaticamente o objeto PV e o volume associado no backend (ex.: disco Cloud).",
+        "en": "`Retain` protects critical data against accidental PVC deletion: data stays intact on the backing volume and the PV moves to `Released` pending manual admin action. `Delete` automatically deletes both the PV object and the underlying storage resource."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa os três manifestos de armazenamento abaixo:\n```yaml\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-storage\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-1\nspec:\n  capacity:\n    storage: 50Gi\n  accessModes:\n    - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: local-storage\n  local:\n    path: /mnt/data\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mysql-pvc\nspec:\n  accessModes:\n    - ReadWriteOnce\n  storageClassName: local-storage\n  resources:\n    requests:\n      storage: 20Gi\n```",
+        "en": "Analyse the three storage manifests below:\n```yaml\napiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: local-storage\nprovisioner: kubernetes.io/no-provisioner\nvolumeBindingMode: WaitForFirstConsumer\n---\napiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-1\nspec:\n  capacity:\n    storage: 50Gi\n  accessModes:\n    - ReadWriteOnce\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: local-storage\n  local:\n    path: /mnt/data\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n      - matchExpressions:\n        - key: kubernetes.io/hostname\n          operator: In\n          values:\n          - node1\n---\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: mysql-pvc\nspec:\n  accessModes:\n    - ReadWriteOnce\n  storageClassName: local-storage\n  resources:\n    requests:\n      storage: 20Gi\n```"
+      },
+      "question": {
+        "pt": "O que significa o modo de acesso **`ReadWriteOnce` (`RWO`)** face a **`ReadWriteMany` (`RWX`)**?",
+        "en": "What does the access mode **`ReadWriteOnce` (`RWO`)** mean compared with **`ReadWriteMany` (`RWX`)**?"
+      },
+      "options": {
+        "pt": [
+          "`ReadWriteOnce` permite que o volume seja montado em leitura-escrita apenas por um único nó de cada vez, enquanto `ReadWriteMany` permite montagem concorrente em leitura-escrita por múltiplos nós simultaneamente.",
+          "`ReadWriteOnce` permite apenas uma escrita total em toda a vida do volume antes de se tornar read-only, enquanto `ReadWriteMany` permite múltiplas escritas sequenciais.",
+          "`ReadWriteOnce` partilha automaticamente o disco em todos os nós do cluster via NFS, enquanto `ReadWriteMany` restringe o volume a um único container.",
+          "`ReadWriteOnce` aplica compressão ZIP nos dados escritos, enquanto `ReadWriteMany` desativa a persistência entre reinícios do Pod."
+        ],
+        "en": [
+          "`ReadWriteOnce` allows the volume to be mounted read-write by only a single node at a time, whereas `ReadWriteMany` allows concurrent read-write mounting by multiple nodes simultaneously.",
+          "`ReadWriteOnce` permits only a single write operation over the volume's entire lifetime before turning read-only, whereas `ReadWriteMany` permits repeated writes.",
+          "`ReadWriteOnce` automatically shares the disk across all cluster nodes via NFS, whereas `ReadWriteMany` locks the volume to a single container.",
+          "`ReadWriteOnce` applies ZIP compression on writes, whereas `ReadWriteMany` disables persistence across Pod restarts."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "**`ReadWriteOnce` (`RWO`)** significa que o volume pode ser montado em modo leitura-escrita por **um único nó** de cada vez (típico de discos locais ou *block storage* como EBS/PD). **`ReadWriteMany` (`RWX`)** permite que **múltiplos nós** montem o mesmo volume simultaneamente em leitura-escrita (típico de sistemas de ficheiros partilhados em rede como NFS).",
+        "en": "**`ReadWriteOnce` (`RWO`)** restricts read-write mounting to a **single node** at a time (typical for local disks or cloud block storage). **`ReadWriteMany` (`RWX`)** permits **multiple nodes** to mount the volume read-write concurrently (typical for network file systems like NFS)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Definir `persistentVolumeReclaimPolicy: Retain` num PersistentVolume faz com que, logo após apagar a PVC vinculada, o Kubernetes apague os dados e torne o PV imediatamente `Available` para outra PVC se vincular sem intervenção manual.",
+        "en": "Setting `persistentVolumeReclaimPolicy: Retain` on a PersistentVolume causes Kubernetes, immediately after deleting the bound PVC, to wipe the data and mark the PV `Available` for another PVC to bind without manual intervention."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Com `Retain`, os dados são preservados e o PV passa ao estado **`Released`** (não `Available`), permanecendo bloqueado contra vinculação automática a outra PVC até o administrador limpar/recuperar os dados e recriar ou limpar manualmente a referência da claim.",
+        "en": "False. Under `Retain`, data is preserved and the PV transitions to **`Released`** (not `Available`), preventing automatic binding to a new PVC until an administrator inspects/recovers the data and manually cleans up the PV."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Para desacoplar configurações dependentes do ambiente das imagens Docker dos Pods, o Kubernetes disponibiliza **ConfigMaps** e **Secrets**. Qual distinção rege a escolha entre os dois objetos?",
+        "en": "To decouple environment-dependent settings from Pod container images, Kubernetes provides **ConfigMaps** and **Secrets**. Which distinction governs choosing between the two objects?"
+      },
+      "options": {
+        "pt": [
+          "`ConfigMap` armazena dados binários cifrados com AES-256 em disco, enquanto `Secret` serve exclusivamente para guardar portas HTTP públicas de Services.",
+          "`ConfigMap` armazena pares chave-valor de configuração não confidencial (ex.: URLs públicos, parâmetros de aplicação), enquanto `Secret` é concebido para armazenar dados confidenciais (palavras-passe, tokens, chaves).",
+          "`ConfigMap` injeta apenas variáveis de ambiente, enquanto `Secret` só pode ser montado como discos Local PV no diretório `/mnt/data`.",
+          "Ambos são exatamente idênticos em finalidade semântica; `Secret` apenas aplica compressão gzip adicional aos ficheiros YAML."
+        ],
+        "en": [
+          "`ConfigMap` stores AES-256 encrypted binary blobs on disk, whereas `Secret` is strictly for storing public Service HTTP ports.",
+          "`ConfigMap` stores non-confidential key-value configuration (e.g., public endpoints, app flags), whereas `Secret` is intended for sensitive data (passwords, tokens, cryptographic keys).",
+          "`ConfigMap` injects only environment variables, whereas `Secret` can only be mounted as Local PVs under `/mnt/data`.",
+          "Both are semantically identical; `Secret` merely applies extra gzip compression to YAML manifests."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Ambos armazenam pares chave-valor que podem ser injetados como variáveis de ambiente, argumentos ou ficheiros montados em Pods, evitando hardcoding na imagem. Porém, **ConfigMaps** destinam-se a configurações **não confidenciais**, enquanto **Secrets** destinam-se a dados sensíveis como palavras-passe, tokens e chaves.",
+        "en": "Both hold key-value configuration decoupled from container images (injected via env vars, args, or mounted files). **ConfigMaps** are for **non-confidential** settings, whereas **Secrets** are specifically intended for sensitive credentials such as passwords, tokens, and keys."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é uma limitação de segurança bem conhecida dos **Kubernetes Secrets** por omissão que um engenheiro deve acautelar?",
+        "en": "What is a well-known default security limitation of **Kubernetes Secrets** that an engineer must account for?"
+      },
+      "options": {
+        "pt": [
+          "Os Secrets são automaticamente expirados e apagados do `etcd` após 24 horas, impedindo que Pods reiniciados arranquem.",
+          "Os Secrets funcionam apenas atrás de um Service `LoadBalancer` público e nunca podem ser lidos em redes `ClusterIP`.",
+          "Os valores num Secret são codificados em **Base64** (não cifrados por omissão), sendo trivialmente descodificados sem RBAC e cifra em repouso no `etcd`.",
+          "Os Secrets desativam automaticamente os registos de execução (`kubectl logs`) em todos os Pods pertencentes ao mesmo namespace."
+        ],
+        "en": [
+          "Secrets automatically expire and vanish from `etcd` after 24 hours, breaking Pods whenever they restart.",
+          "Secrets work only behind a public `LoadBalancer` Service and cannot be accessed over internal `ClusterIP` networks.",
+          "Secret values are encoded in **Base64** (not encrypted by default), making them trivially decodable without strict RBAC and `etcd` encryption at rest.",
+          "Secrets automatically disable container log retrieval (`kubectl logs`) for every Pod running in the same namespace."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A codificação **Base64** é uma representação reversível e **não é encriptação**. Sem políticas rigorosas de controlo de acessos (RBAC) e encriptação de `etcd` em repouso, qualquer agente que leia o Secret consegue descodificar imediatamente a palavra-passe em texto limpo.",
+        "en": "**Base64** is an encoding, **not encryption**. Without strict access control (RBAC) and encryption at rest for `etcd`, anyone authorised to read the Secret object or raw `etcd` data can immediately decode the plaintext secret."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa arquitetura completa de proteção de dados sensíveis dispondo de **Ansible Vault**, **Kubernetes Secrets** e um **serviço de armazenamento de ficheiros com encriptação**, qual combinação aplica corretamente cada mecanismo ao seu domínio?",
+        "en": "In an end-to-end sensitive-data protection architecture featuring **Ansible Vault**, **Kubernetes Secrets**, and a **file storage service with encryption**, which combination assigns each mechanism to its proper domain?"
+      },
+      "options": {
+        "pt": [
+          "Usar Ansible Vault para cifrar registos SQL na base de dados em produção; K8s Secrets para versionar código-fonte em texto limpo; armazenamento cifrado para autenticar sessões SSH.",
+          "Usar apenas armazenamento cifrado para tudo, eliminando Ansible Vault e K8s Secrets inclusive nos ficheiros YAML versionados e nas variáveis dos Pods.",
+          "Usar K8s Secrets para guardar playbooks inteiros no repositório Git; Ansible Vault para montar volumes `/mnt/data`; armazenamento cifrado para assinar certificados TLS.",
+          "Usar **Ansible Vault** nos repositórios IaC em repouso; **K8s Secrets** para injetar credenciais nos Pods; e **cifragem no armazenamento** para proteger ficheiros persistidos em disco."
+        ],
+        "en": [
+          "Use Ansible Vault to encrypt live SQL rows in production; K8s Secrets to commit plaintext source code; storage encryption to authenticate SSH sessions.",
+          "Use only storage encryption across the entire stack, removing Ansible Vault and K8s Secrets from Git-tracked YAML files and Pod variables.",
+          "Use K8s Secrets to store entire playbooks inside Git repositories; Ansible Vault to mount `/mnt/data` directories; storage encryption to sign TLS certificates.",
+          "Use **Ansible Vault** for IaC secrets at rest in repositories; **K8s Secrets** for runtime Pod credentials; and **storage encryption** for persisted files on disk."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Os três mecanismos cobrem fases e tipos de dados distintos em defesa em profundidade: (1) **Ansible Vault** protege segredos em repouso dentro dos playbooks/inventários versionados antes da implantação; (2) **Kubernetes Secrets** disponibilizam credenciais de execução aos Pods sem as incluir nas imagens Docker; (3) **cifragem do serviço de armazenamento** protege os dados e ficheiros persistidos da aplicação em disco contra acesso físico ou não autorizado ao backend.",
+        "en": "The three mechanisms cover complementary lifecycle layers: (1) **Ansible Vault** encrypts credentials stored in IaC repositories/playbooks before deployment; (2) **Kubernetes Secrets** deliver runtime credentials to Pods without baking them into images; (3) **storage-level encryption** protects persisted application and database files at rest on the storage backend."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual vantagem justifica combinar **Ansible** (com `python3-kubernetes` e *templates* Jinja2) com **Kubernetes** quando uma equipa precisa de implantar a mesma aplicação em múltiplos clusters distintos?",
+        "en": "Which advantage justifies combining **Ansible** (using `python3-kubernetes` and Jinja2 templates) with **Kubernetes** when a team must deploy the same application across many distinct clusters?"
+      },
+      "options": {
+        "pt": [
+          "Gera manifestos YAML parametrizados via *templates* e automatiza implantação/remoção em múltiplos clusters sem aplicar ficheiros manualmente em cada um.",
+          "Substitui o `API Server` e o `etcd` do Control Plane do Kubernetes por um único ficheiro de inventário INI estático em cada máquina de gestão.",
+          "Obriga todos os clusters distintos a partilharem exatamente o mesmo endereço IP de rede física através de uma interface privada Host-only.",
+          "Elimina a necessidade de criar PVCs ou Services no Kubernetes porque o Ansible converte os manifestos K8s em máquinas virtuais VirtualBox."
+        ],
+        "en": [
+          "It renders parameterised YAML manifests via templates and automates deployment/teardown across many clusters without applying files manually to each.",
+          "It replaces the Kubernetes Control Plane `API Server` and `etcd` with a single static INI inventory file stored on the management host.",
+          "It forces all separate clusters to share the exact same physical LAN IP address over a private Host-only virtual network interface.",
+          "It removes the need for PVCs or Services in Kubernetes because Ansible compiles K8s manifests into VirtualBox virtual machines."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O Kubernetes automatiza a execução *dentro* de um cluster, mas aplicar, parametrizar e remover dezenas de objetos YAML (Deployments, Services, PVCs, Secrets) em vários clusters diferentes seria tedioso e propenso a erros manuais. Usar **Ansible** com *roles*, variáveis e *templates* Jinja2 automatiza o ciclo completo entre clusters.",
+        "en": "Kubernetes automates execution *within* a cluster, yet parameterising and applying dozens of manifests across many distinct clusters manually is slow and error-prone. Combining **Ansible** roles, variables, and Jinja2 templates automates multi-cluster provisioning and teardown cleanly."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Alta Disponibilidade (questões seguintes):\nUm serviço originalmente instalado num único servidor é composto por uma **aplicação web *stateless*** (que delega sessão/estado à BD) e uma **base de dados relacional MySQL**. A equipa pretende dotar o serviço completo de **Alta Disponibilidade (HA)** migrando-o para um cluster Kubernetes de 3 Worker Nodes (`node1`, `node2`, `node3`).",
+        "en": "High Availability Scenario (following questions):\nA service originally deployed on a single server consists of a **stateless web application** and a **MySQL relational database**. The team aims to achieve end-to-end **High Availability (HA)** by migrating it onto a 3-Worker-Node Kubernetes cluster (`node1`, `node2`, `node3`)."
+      },
+      "question": {
+        "pt": "Para a componente **aplicação web (*stateless*)**, quais mecanismos do Kubernetes asseguram eficazmente Alta Disponibilidade perante falhas de Pods ou de um Worker Node?",
+        "en": "For the **stateless web application** tier, which Kubernetes mechanisms effectively deliver High Availability against Pod or Worker Node failures?"
+      },
+      "options": {
+        "pt": [
+          "Criar um único Pod avulso sem ReplicaSet nem Deployment, ligando-o diretamente a um `Local PV` fixado em `node1` por `nodeAffinity`.",
+          "Usar um **Deployment** com múltiplas réplicas e *self-healing* nos nós, combinado com um **Service** para balancear tráfego por Pods saudáveis.",
+          "Usar um `ConfigMap` com `volumeBindingMode: WaitForFirstConsumer` para replicar páginas HTML síncronas em memória RAM nos nós.",
+          "Executar todos os containers web com `--network host` fora da supervisão do `kubelet` e sem regras de rede do `kube-proxy`."
+        ],
+        "en": [
+          "Creating a single standalone Pod without a ReplicaSet or Deployment, pinning it directly to a `Local PV` on `node1` via `nodeAffinity`.",
+          "Using a multi-replica **Deployment** with automatic *self-healing* across nodes, paired with a **Service** load-balancing healthy Pods.",
+          "Using a `ConfigMap` with `volumeBindingMode: WaitForFirstConsumer` to synchronously replicate HTML pages in RAM across nodes.",
+          "Running all web containers with `--network host` outside `kubelet` supervision and without `kube-proxy` routing rules."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Como a camada web é **stateless**, múltiplas réplicas geridas por um **Deployment** podem correr simultaneamente em nós distintos. Um **Service** distribui os pedidos pelas réplicas disponíveis e remove endpoints falhados, enquanto o **ReplicaSet / Controller Manager** recria automaticamente réplicas em nós saudáveis se um Pod ou nó cair.",
+        "en": "Because the web tier is **stateless**, multiple replicas managed by a **Deployment** can run concurrently across distinct nodes. A **Service** load-balances incoming requests across active Pods while excluding failed endpoints, and the **ReplicaSet / Controller Manager** automatically replaces lost Pods onto surviving nodes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Alta Disponibilidade (questões seguintes):\nUm serviço originalmente instalado num único servidor é composto por uma **aplicação web *stateless*** (que delega sessão/estado à BD) e uma **base de dados relacional MySQL**. A equipa pretende dotar o serviço completo de **Alta Disponibilidade (HA)** migrando-o para um cluster Kubernetes de 3 Worker Nodes (`node1`, `node2`, `node3`).",
+        "en": "High Availability Scenario (following questions):\nA service originally deployed on a single server consists of a **stateless web application** and a **MySQL relational database**. The team aims to achieve end-to-end **High Availability (HA)** by migrating it onto a 3-Worker-Node Kubernetes cluster (`node1`, `node2`, `node3`)."
+      },
+      "question": {
+        "pt": "Por que razão usar apenas um `Deployment` com `replicas: 3` e `PersistentVolumeClaim` no Kubernetes **não é suficiente** por si só para garantir Alta Disponibilidade da **base de dados relacional**?",
+        "en": "Why is simply using a Kubernetes `Deployment` with `replicas: 3` and a `PersistentVolumeClaim` **not sufficient by itself** to guarantee High Availability for the **relational database**?"
+      },
+      "options": {
+        "pt": [
+          "Porque o Kubernetes proíbe executar bases de dados relacionais dentro de containers Docker em clusters com mais de um Worker Node.",
+          "Porque o `kube-proxy` encaminha todo o tráfego SQL exclusivamente para a réplica mais antiga do cluster e não suporta ligações TCP persistentes.",
+          "Porque não gere replicação nem consistência de escritas SQL entre réplicas (`ReadWriteOnce` limita a um nó; volumes separados divergem), exigindo replicação na BD.",
+          "Porque o `PersistentVolumeClaim` apaga automaticamente todas as tabelas SQL sempre que `spec.replicas` de um Deployment é aumentado acima de 1."
+        ],
+        "en": [
+          "Because Kubernetes prohibits running relational databases inside Docker containers on clusters containing more than one Worker Node.",
+          "Because `kube-proxy` routes all SQL traffic solely to the oldest cluster replica and lacks support for persistent TCP connections.",
+          "Because it does not manage SQL write consistency or replication (`ReadWriteOnce` binds one node; separate volumes diverge), requiring DB-level replication.",
+          "Because a `PersistentVolumeClaim` automatically drops all SQL tables whenever a Deployment's `spec.replicas` increases above 1."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O Kubernetes orquestra **contentores**, não o **estado consistente interno** de uma base de dados. Um `Deployment` simples com `replicas: 3` não replica transações nem elege *primary/replicas*: se os 3 Pods usarem um volume `ReadWriteOnce`, nem sequer arrancam em nós distintos (ou corrompem dados); se cada Pod tiver o seu volume separado, cada réplica fica com um estado divergente (*split-brain*). Para HA real na BD é necessário configurar replicação/clustering próprio da BD (ex.: *primary-replica* / StatefulSet / operadores) e armazenamento adequado.",
+        "en": "Kubernetes orchestrates **containers**, not **internal database state consistency**. A plain `Deployment` with `replicas: 3` does not replicate SQL transactions or manage primary-replica failover: a `ReadWriteOnce` PVC cannot be mounted concurrently across nodes (and raw multi-writer file sharing corrupts data), while separate PVs lead to diverging databases. Database-level replication/clustering is still mandatory."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Alta Disponibilidade (questões seguintes):\nUm serviço originalmente instalado num único servidor é composto por uma **aplicação web *stateless*** (que delega sessão/estado à BD) e uma **base de dados relacional MySQL**. A equipa pretende dotar o serviço completo de **Alta Disponibilidade (HA)** migrando-o para um cluster Kubernetes de 3 Worker Nodes (`node1`, `node2`, `node3`).",
+        "en": "High Availability Scenario (following questions):\nA service originally deployed on a single server consists of a **stateless web application** and a **MySQL relational database**. The team aims to achieve end-to-end **High Availability (HA)** by migrating it onto a 3-Worker-Node Kubernetes cluster (`node1`, `node2`, `node3`)."
+      },
+      "question": {
+        "pt": "Além da consistência ao nível da BD, que outros dois **pontos únicos de falha (SPOFs)** estruturais podem impedir a Alta Disponibilidade mesmo usando Kubernetes se o cluster tiver apenas um nó de Control Plane e a BD usar um `Local PV` em `node1`?",
+        "en": "Beyond database-level consistency, which other two structural **Single Points of Failure (SPOFs)** can prevent High Availability even with Kubernetes if the cluster has only one Control Plane node and the DB uses a `Local PV` on `node1`?"
+      },
+      "options": {
+        "pt": [
+          "O `ConfigMap` e o `Docker Registry`, porque ambos só podem armazenar variáveis de ambiente num máximo de dois Pods simultâneos.",
+          "O `kube-proxy` e os rótulos `matchLabels`, porque bloqueiam ligações de saída quando existe mais de um Worker Node.",
+          "O comando `kubectl` local e a codificação Base64 dos `Secrets`, porque impedem a criação de mais de uma réplica por Deployment.",
+          "Um Control Plane único (SPOF na orquestração/API Server/etcd) e um `Local PV` preso a `node1` (se `node1` cair, o Pod da BD não pode ser reagendado em `node2`/`node3` mantendo acesso aos dados locais)."
+        ],
+        "en": [
+          "The `ConfigMap` and `Docker Registry`, because both can serve environment variables to at most two Pods at once.",
+          "`kube-proxy` and `matchLabels`, because they drop outbound connections whenever more than one Worker Node exists.",
+          "The local `kubectl` binary and Base64-encoded `Secrets`, because they block Deployments from scaling past one replica.",
+          "A single Control Plane node (SPOF for orchestration/API Server/etcd) and a `Local PV` pinned to `node1` (if `node1` fails, the DB Pod cannot be rescheduled onto `node2`/`node3` with its local disk data)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Para HA verdadeira de ponta a ponta não basta replicar Pods: (1) se o **Control Plane** existir apenas numa máquina, a sua falha impede reagendamento e reconciliação em todo o cluster; (2) se a BD depender de um **Local PV** ligado a `node1` via `nodeAffinity`, a falha física de `node1` torna o disco inacessível e impede que o Pod da BD recupere noutro nó — exigindo armazenamento distribuído/em rede ou replicação de BD entre nós.",
+        "en": "True end-to-end HA goes beyond Pod replicas: (1) a single **Control Plane** node is an orchestration SPOF (`API Server`/`etcd` outage blocks rescheduling); (2) a **Local PV** tied to `node1` via `nodeAffinity` means if `node1` dies, the DB Pod cannot migrate to `node2`/`node3` with its data—requiring network/replicated storage or multi-node DB replication."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Escalar um `Deployment` de MySQL em Kubernetes de `replicas: 1` para `replicas: 3` configura automaticamente replicação síncrona de dados e eleição de primário entre os três Pods da base de dados.",
+        "en": "Scaling a MySQL `Deployment` in Kubernetes from `replicas: 1` to `replicas: 3` automatically configures synchronous data replication and primary failover election among the three database Pods."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Um `Deployment` do Kubernetes limita-se a garantir que existem 3 Pods a correr o mesmo template de container; **não** tem consciência semântica do protocolo interno da base de dados nem cria replicação ou failover SQL automaticamente.",
+        "en": "False. A Kubernetes `Deployment` merely maintains 3 running Pods from the same container template; it has no database-aware replication logic and does **not** automatically set up SQL replication or primary failover."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Descreva passo a passo o fluxo de controlo declarativo no Kubernetes quando um administrador submete um manifesto YAML com `kubectl apply -f app.yml`, explicando o papel específico de cada componente envolvido: **`kubectl`**, **`API Server`**, **`etcd`**, **`Controller Manager`**, **`Scheduler`**, **`kubelet`**, **`Container Runtime`** e **`kube-proxy`**.",
+        "en": "Describe step by step the declarative control workflow in Kubernetes when an administrator submits a YAML manifest via `kubectl apply -f app.yml`, explaining the specific role of each component involved: **`kubectl`**, **`API Server`**, **`etcd`**, **`Controller Manager`**, **`Scheduler`**, **`kubelet`**, **`Container Runtime`**, and **`kube-proxy`**."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n1. **Submissão (`kubectl` → `API Server`)**: O utilizador descreve o estado desejado em YAML e envia-o via `kubectl` para o **API Server** (interface HTTP central do Control Plane).\n2. **Validação e Persistência (`API Server` → `etcd`)**: O **API Server** autentica/valida o manifesto e persiste o estado desejado no **etcd** (base de dados chave-valor do estado e configuração do cluster).\n3. **Criação de Recursos (`Controller Manager`)**: O **Controller Manager** executa ciclos de reconciliação (ex.: controlador de Deployment/ReplicaSet), deteta discrepância entre estado desejado e atual e cria os objetos Pod necessários via API Server.\n4. **Alocação (`Scheduler`)**: O **Scheduler** deteta Pods ainda não atribuídos a nenhum nó e associa-os aos Worker Nodes disponíveis adequados.\n5. **Execução Local (`kubelet` + `Container Runtime`)**: Em cada Worker Node escolhido, o **kubelet** lê a especificação do Pod atribuído e instrui o **Container Runtime** (ex.: containerd/Docker) a descarregar imagens e iniciar/vigiar os containers.\n6. **Rede (`kube-proxy`)**: Se houver Services associados, o **kube-proxy** em cada nó atualiza as regras de encaminhamento de rede para encaminhar tráfego até aos Pods saudáveis na *network overlay*.\n7. **Reconciliação Contínua**: O **Controller Manager** continua continuamente a comparar estado desejado vs. observado para manter tudo sincronizado (*self-healing*).\n\n### Critérios de Avaliação\n- Ordem lógica correta do fluxo declarativo.\n- Papéis exatos e distintos dos 8 componentes nomeados (sem confundir `Scheduler` com `Controller Manager` nem `kubelet` com `kube-proxy`).",
+        "en": "### Model Answer\n\n1. **Submission (`kubectl` → `API Server`)**: The user submits the declarative YAML via `kubectl` to the **API Server** (central K8s HTTP API).\n2. **Validation & Persistence (`API Server` → `etcd`)**: The **API Server** validates the specification and writes desired state into **etcd** (the cluster's key-value store).\n3. **Reconciliation (`Controller Manager`)**: The **Controller Manager** runs control loops (e.g., Deployment/ReplicaSet controllers), detects the gap between desired and actual state, and creates Pod objects via the API Server.\n4. **Node Assignment (`Scheduler`)**: The **Scheduler** watches unscheduled Pods and assigns each to an eligible Worker Node.\n5. **Execution (`kubelet` + `Container Runtime`)**: On the target Worker Node, **kubelet** watches assigned PodSpecs and drives the **Container Runtime** (e.g., containerd/Docker) to pull images and run/monitor the containers.\n6. **Service Networking (`kube-proxy`)**: For exposed Services, **kube-proxy** on each node updates local forwarding rules to route Service traffic across the overlay network to healthy Pods.\n7. **Continuous Sync**: The **Controller Manager** keeps reconciling cluster state continuously (*self-healing*).\n\n### Assessment Rubric\n- Correct sequential order of the declarative control loop.\n- Accurate, distinct roles for all 8 named components."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Considere um serviço originalmente instalado num único servidor, composto por uma **aplicação web** e uma **base de dados**, que pretende dotar de **Alta Disponibilidade (HA)** usando Kubernetes.\n\nDiscuta:\n**(a)** Que mecanismos do Kubernetes ajudam a alcançar HA neste serviço.\n**(b)** Se esses mecanismos são suficientes, por si só, para garantir Alta Disponibilidade total da aplicação e da base de dados, justificando com limitações concretas de estado, armazenamento e Control Plane.",
+        "en": "Consider a service originally deployed on a single server, comprising a **web application** and a **database**, which you must make **Highly Available (HA)** using Kubernetes.\n\nDiscuss:\n**(a)** Which Kubernetes mechanisms help achieve HA for this service.\n**(b)** Whether those mechanisms are sufficient on their own to guarantee full end-to-end HA for both the application and the database, justifying your answer with concrete limitations regarding state, storage, and the Control Plane."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n**(a) Mecanismos do Kubernetes que ajudam na HA:**\n- **Deployment + ReplicaSet + Scheduler**: Mantêm múltiplas réplicas de Pods distribuídas por vários Worker Nodes.\n- **Self-healing (Controller Manager + kubelet)**: Se um Pod falhar ou um Worker Node cair, o Kubernetes recria e reagenda automaticamente os Pods noutros nós saudáveis.\n- **Services (`ClusterIP`, `NodePort`, `LoadBalancer`) + Network Overlay**: Fornecem IP/DNS estáveis e balanceiam pedidos automaticamente pelos Pods saudáveis, removendo endpoints caídos.\n- **Armazenamento Persistente (PV/PVC/StorageClass)**: Desacopla dados do ciclo de vida efémero de um Pod.\n\n**(b) Por que NÃO são suficientes por si só:**\n1. **Estado e Consistência da Base de Dados**: Um `Deployment` com `replicas > 1` funciona bem para a camada web *stateless*, mas **não** coordena replicação de escritas, coerência transacional nem failover *primary-replica* na base de dados. Com um volume `ReadWriteOnce`, múltiplos nós não podem montá-lo em simultâneo; com volumes independentes, os dados divergem (*split-brain*). É necessário configurar replicação/clustering nativo da própria BD (ex.: *primary-replica* / operadores).\n2. **Limitações do Armazenamento (`Local PV`)**: Se a BD usar um `Local PV` preso a um nó via `nodeAffinity`, a falha desse nó impede o Pod da BD de recuperar noutro nó com os dados; exige armazenamento partilhado/replicado em rede (ex.: CSI Cloud/Ceph/NFS) ou replicação ao nível da BD.\n3. **Control Plane e Infraestrutura**: Um único nó de Control Plane (`API Server`/`etcd`) constitui um SPOF; e o balanceamento externo exige um `LoadBalancer` redundante à frente do cluster.\n\n### Critérios de Avaliação\n- Identificar corretamente os mecanismos úteis de HA no K8s (Deployment/ReplicaSet, self-healing, Services, PV/PVC).\n- Concluir claramente que **não bastam** para a BD e justificar com consistência de estado/replicação de BD, restrições de `ReadWriteOnce`/`Local PV` e SPOFs de Control Plane/entrada.",
+        "en": "### Model Answer\n\n**(a) Kubernetes mechanisms supporting HA:**\n- **Deployment + ReplicaSet + Scheduler**: Maintain multiple Pod replicas distributed across Worker Nodes.\n- **Self-healing (Controller Manager + kubelet)**: Automatically recreate and reschedule Pods onto healthy nodes when containers or nodes fail.\n- **Services (`ClusterIP`, `NodePort`, `LoadBalancer`) + Network Overlay**: Provide stable endpoints and load-balance traffic exclusively across healthy Pods.\n- **Persistent Storage (PV/PVC/StorageClass)**: Decouple data persistence from ephemeral Pod lifetimes.\n\n**(b) Why they are NOT sufficient on their own:**\n1. **Database State & Consistency**: While `Deployment` scaling suffices for a *stateless* web tier, Kubernetes does **not** manage SQL write replication, consistency, or primary-replica failover. A `ReadWriteOnce` volume cannot be mounted concurrently across nodes, and separate volumes create split-brain divergence. Database-level replication/clustering is mandatory.\n2. **Storage Locality (`Local PV`)**: A `Local PV` bound via `nodeAffinity` ties data to one physical node—if that node fails, the DB Pod cannot reschedule elsewhere with its data without distributed/networked storage or DB-level replication.\n3. **Control Plane & Ingress SPOFs**: A single Control Plane node (`API Server`/`etcd`) is itself a SPOF, and external ingress requires a redundant external LoadBalancer rather than a single Node IP.\n\n### Assessment Rubric\n- Accurately list K8s HA mechanisms.\n- Explicitly state they are insufficient by themselves for stateful DBs and justify via DB replication/consistency, `RWO`/`Local PV` constraints, and Control Plane SPOFs."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique como interagem **StorageClass (SC)**, **PersistentVolume (PV)** e **PersistentVolumeClaim (PVC)** no Kubernetes, contrastando a configuração de um **Local PV** (`kubernetes.io/no-provisioner`, `WaitForFirstConsumer`, `nodeAffinity`, `ReadWriteOnce`) com o **aprovisionamento dinâmico** (`CSI`/Cloud ou `NFS`, `ReadWriteMany`), e explique o impacto de `persistentVolumeReclaimPolicy: Retain` vs. `Delete`.",
+        "en": "Explain how **StorageClass (SC)**, **PersistentVolume (PV)**, and **PersistentVolumeClaim (PVC)** interact in Kubernetes, contrasting a **Local PV** configuration (`kubernetes.io/no-provisioner`, `WaitForFirstConsumer`, `nodeAffinity`, `ReadWriteOnce`) against **dynamic provisioning** (`CSI`/cloud or `NFS`, `ReadWriteMany`), and explain the impact of `persistentVolumeReclaimPolicy: Retain` vs. `Delete`."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n1. **Interação PV / PVC / SC**:\n   - **StorageClass (SC)**: Define perfis/classes de armazenamento disponíveis (provisioner e modo de vinculação).\n   - **PersistentVolume (PV)**: Recurso de armazenamento no cluster (criado manualmente pelo administrador ou dinamicamente pela SC).\n   - **PersistentVolumeClaim (PVC)**: Pedido abstrato do utilizador (tamanho, `accessModes`, `storageClassName`) montado como volume num Pod.\n\n2. **Local PV vs. Aprovisionamento Dinâmico / Rede**:\n   - **Local PV**: Não suporta aprovisionamento dinâmico (`provisioner: kubernetes.io/no-provisioner`). Os PVs são pré-criados apontando a um caminho local do nó e incluem **`nodeAffinity`** para o *Scheduler* colocar o Pod sempre nesse nó. A SC usa **`volumeBindingMode: WaitForFirstConsumer`** para adiar o *binding* da PVC (que fica `Pending`) até o Pod ser agendado, evitando vincular ao nó errado. Usa tipicamente **`ReadWriteOnce`** (montagem leitura-escrita por um único nó).\n   - **CSI / Rede (NFS)**: Um provisioner dinâmico (ex.: CSI Cloud) cria o volume e o PV automaticamente quando surge uma PVC. Backends em rede (como NFS) permitem **`ReadWriteMany`**, aceitando montagem leitura-escrita simultânea por Pods em múltiplos nós sem `nodeAffinity` rígida.\n\n3. **Reclaim Policy (`Retain` vs. `Delete`)**:\n   - **`Retain`**: Ao apagar a PVC, o PV e os dados não são destruídos; o PV passa a `Released` para recuperação/limpeza manual.\n   - **`Delete`**: Ao apagar a PVC, o PV e o armazenamento subjacente são removidos automaticamente.\n\n### Critérios de Avaliação\n- Explicar claramente a separação entre SC, PV e PVC.\n- Justificar `no-provisioner`, `WaitForFirstConsumer` e `nodeAffinity` nos Local PVs vs. provisionamento dinâmico CSI e `ReadWriteOnce` vs. `ReadWriteMany`.\n- Contrastar rigorosamente `Retain` e `Delete` após remoção da PVC.",
+        "en": "### Model Answer\n\n1. **PV / PVC / SC Interaction**:\n   - **StorageClass (SC)**: Defines storage tiers/profiles (provisioner plugin and volume binding mode).\n   - **PersistentVolume (PV)**: Cluster storage resource (pre-provisioned by admins or dynamically created via an SC).\n   - **PersistentVolumeClaim (PVC)**: Developer's abstract storage request (capacity, `accessModes`, `storageClassName`) mounted into Pods.\n\n2. **Local PV vs. Dynamic / Network Provisioning**:\n   - **Local PV**: Does not support dynamic provisioning (`provisioner: kubernetes.io/no-provisioner`). PVs are pre-created pointing to local node paths and require **`nodeAffinity`** so the *Scheduler* keeps the Pod on that node. The SC sets **`volumeBindingMode: WaitForFirstConsumer`**, holding the PVC in `Pending` until a consuming Pod is scheduled. Typically uses **`ReadWriteOnce`** (read-write on one node).\n   - **CSI / Network (NFS)**: Dynamic provisioners (e.g., cloud CSI) allocate backing volumes and PVs automatically on demand. Network file systems (like NFS) support **`ReadWriteMany`**, enabling concurrent read-write mounts across multiple nodes.\n\n3. **Reclaim Policy (`Retain` vs. `Delete`)**:\n   - **`Retain`**: Deleting the PVC preserves the backing data and moves the PV to `Released` for manual recovery/cleanup.\n   - **`Delete`**: Deleting the PVC automatically deletes both the PV object and the underlying storage volume.\n\n### Assessment Rubric\n- Clearly explain the roles of SC, PV, and PVC.\n- Explain `no-provisioner`, `WaitForFirstConsumer`, and `nodeAffinity` for Local PVs vs. dynamic CSI and `RWO` vs. `RWX`.\n- Accurately contrast `Retain` and `Delete` upon PVC deletion."
+      }
+    }
+  ]
+}

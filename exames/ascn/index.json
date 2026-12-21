@@ -1,164 +1,326 @@
 [
   {
-    "id": "1_Fundamentos_Aplicacoes_Infraestrutura_e_Distribuicao",
+    "id": "1_Fundamentos_e_Arquiteturas_Distribuidas",
     "title": {
-      "pt": "Exame 1 — Fundamentos: Aplicações, Infraestrutura e Distribuição",
-      "en": "Exam 1 — Foundations: Applications, Infrastructure, and Distribution"
+      "pt": "Exame 1 — Fundamentos de Aplicações Complexas e Arquiteturas Distribuídas",
+      "en": "Exam 1 — Foundations of Complex Applications and Distributed Architectures"
     },
     "description": {
-      "pt": "Nível 1/6 — Introdutório. Objetivo: compreender a estrutura de uma aplicação, os desafios operacionais, as motivações para distribuir sistemas e os primeiros mecanismos de distribuição. A sequência começa nas aplicações tradicionais e termina na análise de arquiteturas distribuídas.",
-      "en": "Level 1/6 — Introductory. Objective: understand application structure, operational challenges, motivations for distributed systems, and initial distribution mechanisms. The sequence progresses from traditional applications to distributed architecture analysis."
+      "pt": "Exame progressivo sobre desafios de aplicações e infraestruturas heterogéneas, sistemas monolíticos versus distribuídos, Scale-up, Scale-out e Redundancy, padrões de distribuição (Replication, Sharding e SOA/Microservices), arquiteturas distribuídas (Client-Server, Proxy-Server, Manager-Worker, Server Group, Bus e Multi-tier), distinção rigorosa entre Stub e Proxy, gestão de estado entre camadas e composição de arquiteturas.",
+      "en": "Progressive exam covering complex applications and heterogeneous infrastructure challenges, monolithic versus distributed systems, Scale-up, Scale-out and Redundancy, distribution patterns (Replication, Sharding and SOA/Microservices), distributed architectures (Client-Server, Proxy-Server, Manager-Worker, Server Group, Bus and Multi-tier), the strict distinction between Stub and Proxy, state management across tiers, and architectural composition."
     },
     "languages": [
       "pt",
       "en"
     ],
-    "questions_count": 20,
+    "questions_count": 37,
     "question_types": [
       "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 13,
-      "boolean": 5,
-      "written": 2
+      "multiple_choice": 28,
+      "boolean": 6,
+      "written": 3
     },
-    "path": "exames/ascn/1_Fundamentos_Aplicacoes_Infraestrutura_e_Distribuicao.json"
+    "path": "exames/ascn/1_Fundamentos_e_Arquiteturas_Distribuidas.json",
+    "createdAt": "2026-12-17"
   },
   {
-    "id": "2_Arquiteturas_Distribuidas_e_Desafios_de_Coordenacao",
+    "id": "2_DevOps_IaC_e_System_Provisioning_Ansible",
     "title": {
-      "pt": "Exame 2 — Arquiteturas Distribuídas e Desafios de Coordenação",
-      "en": "Exam 2 — Distributed Architectures and Coordination Challenges"
+      "pt": "Exame 2 — DevOps, Infrastructure as Code (IaC) e Provisioning com Ansible",
+      "en": "Exam 2 — DevOps, Infrastructure as Code (IaC), and Provisioning with Ansible"
     },
     "description": {
-      "pt": "Nível 2/6 — Básico a intermédio. Aprofunda as arquiteturas client-server, proxy-server, manager-worker, server group, bus e multi-tier. Introduz problemas de estado, consistência, coordenação e pontos únicos de falha.",
-      "en": "Level 2/6 — Basic to intermediate. Explores client-server, proxy-server, manager-worker, server group, bus, and multi-tier architectures. Introduces state management, consistency, coordination challenges, and single points of failure."
+      "pt": "Exame progressivo sobre Desenvolvimento Ágil, operações manuais, Configuration Drift e Snowflake Servers, Infrastructure as Code (IaC), DevOps, Provisioning versus Deployment, Configuration Management e comparação de ferramentas (Ansible, Chef, Puppet, SaltStack), arquitetura e vocabulário do Ansible (Management Node, Inventory, SSH assimétrico, Modules, Tasks, Roles, Playbooks, Jinja2 Templates, Tags, ansible.cfg, become), Idempotência, Handlers, Conditionals, Loops, Host Facts, Ansible Vault, Dynamic Inventory, separação Cloud Provider vs App Developer e comparação Ansible vs VMs vs Containers.",
+      "en": "Progressive exam covering Agile Development, manual operations, Configuration Drift and Snowflake Servers, Infrastructure as Code (IaC), DevOps, Provisioning versus Deployment, Configuration Management and tool comparison (Ansible, Chef, Puppet, SaltStack), Ansible architecture and vocabulary (Management Node, Inventory, asymmetric SSH, Modules, Tasks, Roles, Playbooks, Jinja2 Templates, Tags, ansible.cfg, become), Idempotency, Handlers, Conditionals, Loops, Host Facts, Ansible Vault, Dynamic Inventory, Cloud Provider vs App Developer separation, and comparing Ansible vs VMs vs Containers."
     },
     "languages": [
       "pt",
       "en"
     ],
-    "questions_count": 20,
+    "questions_count": 39,
     "question_types": [
       "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 14,
-      "boolean": 4,
-      "written": 2
+      "multiple_choice": 30,
+      "boolean": 6,
+      "written": 3
     },
-    "path": "exames/ascn/2_Arquiteturas_Distribuidas_e_Desafios_de_Coordenacao.json"
+    "path": "exames/ascn/2_DevOps_IaC_e_System_Provisioning_Ansible.json",
+    "createdAt": "2026-12-17"
   },
   {
-    "id": "3_DevOps_Infrastructure_as_Code_e_System_Provisioning",
+    "id": "3_Cloud_Computing_IaaS_PaaS_SaaS_e_OpenStack",
     "title": {
-      "pt": "Exame 3 — DevOps, Infrastructure as Code e System Provisioning",
-      "en": "Exam 3 — DevOps, Infrastructure as Code, and System Provisioning"
+      "pt": "Exame 3 — Cloud Computing: IaaS, PaaS, SaaS e Arquitetura OpenStack",
+      "en": "Exam 3 — Cloud Computing: IaaS, PaaS, SaaS, and OpenStack Architecture"
     },
     "description": {
-      "pt": "Nível 3/6 — Intermédio. Desenvolve os conceitos de desenvolvimento ágil, operações, Infrastructure as Code, provisioning, deployment, gestão de configuração e Ansible. As questões progridem da motivação teórica para a interpretação de mecanismos de automatização.",
-      "en": "Level 3/6 — Intermediate. Covers agile development, operations, Infrastructure as Code, provisioning, deployment, configuration management, and Ansible. Questions progress from theoretical rationale to interpreting automation mechanisms."
+      "pt": "Exame progressivo sobre as três abstrações de Cloud Computing (IaaS, PaaS e SaaS), matriz de responsabilidades, aprovisionamento on-demand e pay-per-use, Multi-tenancy (benefícios e riscos de noisy neighbors), arquitetura modular do OpenStack (Nova, Keystone, Glance, Neutron/SDN, Placement, Telemetry), serviços de armazenamento (Ephemeral, Cinder, Manila e Swift), equivalências em AWS e GCP, vantagens comparadas (Convenience, Speed, Elasticity) e desvantagens (Loss of control, Dependability, Security, Privacy e legislação GDPR/HIPAA).",
+      "en": "Progressive exam covering the three Cloud Computing abstractions (IaaS, PaaS, SaaS), shared responsibility matrix, on-demand and pay-per-use provisioning, Multi-tenancy (benefits and noisy-neighbour risks), modular OpenStack architecture (Nova, Keystone, Glance, Neutron/SDN, Placement, Telemetry), storage services (Ephemeral, Cinder, Manila, Swift), AWS and GCP counterparts, comparative advantages (Convenience, Speed, Elasticity), and disadvantages (Loss of control, Dependability, Security, Privacy, and GDPR/HIPAA compliance)."
     },
     "languages": [
       "pt",
       "en"
     ],
-    "questions_count": 20,
+    "questions_count": 38,
     "question_types": [
       "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 14,
-      "boolean": 4,
-      "written": 2
+      "multiple_choice": 29,
+      "boolean": 6,
+      "written": 3
     },
-    "path": "exames/ascn/3_DevOps_Infrastructure_as_Code_e_System_Provisioning.json"
+    "path": "exames/ascn/3_Cloud_Computing_IaaS_PaaS_SaaS_e_OpenStack.json",
+    "createdAt": "2026-12-17"
   },
   {
-    "id": "4_Cloud_Computing_IaaS_PaaS_SaaS_e_OpenStack",
+    "id": "4_Virtualizacao_VMs_e_Hypervisors",
     "title": {
-      "pt": "Exame 4 — Cloud Computing: IaaS, PaaS, SaaS e OpenStack",
-      "en": "Exam 4 — Cloud Computing: IaaS, PaaS, SaaS, and OpenStack"
+      "pt": "Exame 4 — Virtualização, Máquinas Virtuais e Hypervisors",
+      "en": "Exam 4 — Virtualisation, Virtual Machines, and Hypervisors"
     },
     "description": {
-      "pt": "Nível 4/6 — Intermédio a avançado. Aborda modelos de serviço, responsabilidades do fornecedor e do utilizador, OpenStack, armazenamento, redes, monitorização, elasticidade, conveniência e perda de controlo.",
-      "en": "Level 4/6 — Intermediate to advanced. Addresses service models, cloud provider vs tenant responsibilities, OpenStack, storage, networking, monitoring, elasticity, convenience, and vendor lock-in/loss of control."
+      "pt": "Avaliação abrangente sobre fundamentos de virtualização (heterogeneidade, transparência, isolamento, consolidação), limitações (overhead, over-provisioning, cenários HPC/IA), partilha de CPU/RAM/armazenamento/rede (Host-only, NAT, Bridge), modos (Full Virtualization vs. Paravirtualization), tipos de hypervisors (Type 1 Bare Metal vs. Type 2 Hosted) e aprovisionamento reprodutível com Vagrant.",
+      "en": "Comprehensive assessment on virtualisation fundamentals (heterogeneity, transparency, isolation, consolidation), limitations (overhead, over-provisioning, HPC/AI scenarios), CPU/RAM/storage/network sharing (Host-only, NAT, Bridge), modes (Full Virtualization vs. Paravirtualization), hypervisor types (Type 1 Bare Metal vs. Type 2 Hosted), and reproducible provisioning with Vagrant."
     },
     "languages": [
       "pt",
       "en"
     ],
-    "questions_count": 20,
+    "questions_count": 32,
     "question_types": [
       "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 15,
+      "multiple_choice": 26,
       "boolean": 3,
-      "written": 2
+      "written": 3
     },
-    "path": "exames/ascn/4_Cloud_Computing_IaaS_PaaS_SaaS_e_OpenStack.json"
+    "path": "exames/ascn/4_Virtualizacao_VMs_e_Hypervisors.json",
+    "createdAt": "2026-12-17"
   },
   {
-    "id": "5_Aprofundamento_I_Analise_Arquiteturas_e_Resolucao_Problemas",
+    "id": "5_Linux_Containers_e_Docker",
     "title": {
-      "pt": "Exame 5 — Aprofundamento I: Análise de Arquiteturas e Resolução de Problemas",
-      "en": "Exam 5 — Advanced Focus I: Architecture Analysis and Problem Solving"
+      "pt": "Exame 5 — Linux Containers e Plataforma Docker",
+      "en": "Exam 5 — Linux Containers and the Docker Platform"
     },
     "description": {
-      "pt": "Nível 5/6 — Avançado. Primeiro exame de aprofundamento. Integra os conceitos de aplicações distribuídas, modularidade, escalabilidade, redundância, consistência, estado, proxy-server, manager-worker, server group e automatização. As perguntas exigem raciocínio sobre situações que combinam vários conceitos.",
-      "en": "Level 5/6 — Advanced. First advanced focus exam. Integrates distributed applications, modularity, scalability, redundancy, consistency, state, proxy-server, manager-worker, server group, and automation. Questions require reasoning across multi-concept architectural scenarios."
+      "pt": "Avaliação aprofundada sobre arquitetura de Linux Containers vs. Máquinas Virtuais, blocos fundamentais do kernel Linux (Namespaces, Control Groups / cgroups, SELinux), OS Containers vs. Application Containers, plataforma Docker (Client, Daemon, Registry, Dockerfile), camadas read-only vs. camada gravável (UnionFS), persistência (Bind Mounts vs. Volumes), redes (Host vs. Bridge) e complementaridade entre Ansible, VMs e Containers.",
+      "en": "In-depth assessment on Linux Containers vs. Virtual Machines architecture, Linux kernel building blocks (Namespaces, Control Groups / cgroups, SELinux), OS Containers vs. Application Containers, the Docker platform (Client, Daemon, Registry, Dockerfile), read-only layers vs. writable container layer (UnionFS), persistence (Bind Mounts vs. Volumes), networking (Host vs. Bridge), and the complementary roles of Ansible, VMs, and Containers."
     },
     "languages": [
       "pt",
       "en"
     ],
-    "questions_count": 20,
+    "questions_count": 30,
     "question_types": [
       "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 16,
-      "boolean": 2,
-      "written": 2
+      "multiple_choice": 24,
+      "boolean": 3,
+      "written": 3
     },
-    "path": "exames/ascn/5_Aprofundamento_I_Analise_Arquiteturas_e_Resolucao_Problemas.json"
+    "path": "exames/ascn/5_Linux_Containers_e_Docker.json",
+    "createdAt": "2026-12-17"
   },
   {
-    "id": "6_Aprofundamento_II_Integracao_Global_e_Decisoes_Arquitetura_Cloud",
+    "id": "6_Kubernetes_e_Alta_Disponibilidade",
     "title": {
-      "pt": "Exame 6 — Aprofundamento II: Integração Global e Decisões de Arquitetura Cloud",
-      "en": "Exam 6 — Advanced Focus II: Global Integration and Cloud Architecture Decisions"
+      "pt": "Exame 6 — Orquestração com Kubernetes e Alta Disponibilidade",
+      "en": "Exam 6 — Kubernetes Orchestration and High Availability"
     },
     "description": {
-      "pt": "Nível 6/6 — Avançado. Exame final integrador. Combina os quatro conjuntos teóricos através de problemas que exigem selecionar serviços cloud, compreender responsabilidades, planear automação, analisar armazenamento, avaliar falhas e estabelecer compromissos. A dificuldade aumenta até às questões finais de desenho e justificação arquitetural.",
-      "en": "Level 6/6 — Advanced. Final capstone exam. Combines all four theoretical modules through real-world scenarios: selecting cloud services, shared responsibility models, automation planning, storage trade-offs, fault evaluation, and architectural decision justification."
+      "pt": "Avaliação completa sobre orquestração de containers com Kubernetes: motivação, arquitetura do Control Plane (API Server, etcd, Scheduler, Controller Manager) e Worker Nodes (kubelet, kube-proxy, Container Runtime), fluxo declarativo, kubeadm vs. kubectl, Workloads (Pod, ReplicaSet, Deployment), Network Overlay e Services (ClusterIP, NodePort, LoadBalancer), armazenamento persistente (PV, PVC, StorageClass, Local PV, nodeAffinity, WaitForFirstConsumer, Retain vs. Delete, ReadWriteOnce vs. ReadWriteMany), ConfigMaps vs. Secrets (e defesa em profundidade com Ansible Vault e cifra em disco) e Alta Disponibilidade para serviços web vs. bases de dados stateful.",
+      "en": "Comprehensive assessment on container orchestration with Kubernetes: motivation, Control Plane (API Server, etcd, Scheduler, Controller Manager) and Worker Node (kubelet, kube-proxy, Container Runtime) architecture, declarative control loops, kubeadm vs. kubectl, Workloads (Pod, ReplicaSet, Deployment), Network Overlay and Services (ClusterIP, NodePort, LoadBalancer), persistent storage (PV, PVC, StorageClass, Local PV, nodeAffinity, WaitForFirstConsumer, Retain vs. Delete, ReadWriteOnce vs. ReadWriteMany), ConfigMaps vs. Secrets (plus defence-in-depth with Ansible Vault and storage encryption), and High Availability for stateless web apps vs. stateful databases."
     },
     "languages": [
       "pt",
       "en"
     ],
-    "questions_count": 19,
+    "questions_count": 35,
     "question_types": [
       "boolean",
       "multiple_choice",
       "written"
     ],
     "types_count": {
-      "multiple_choice": 15,
-      "boolean": 2,
+      "multiple_choice": 28,
+      "boolean": 4,
+      "written": 3
+    },
+    "path": "exames/ascn/6_Kubernetes_e_Alta_Disponibilidade.json",
+    "createdAt": "2026-12-17"
+  },
+  {
+    "id": "7_Sistemas_de_Armazenamento_e_SDS",
+    "title": {
+      "pt": "Exame 7 — Sistemas de Armazenamento Distribuídos e Software-Defined Storage (SDS)",
+      "en": "Exam 7 — Distributed Storage Systems and Software-Defined Storage (SDS)"
+    },
+    "description": {
+      "pt": "Exame teórico progressivo sobre sistemas de armazenamento em infraestruturas Cloud e distribuídas: classificação de workloads (Archival, Backup, Primary Storage), meios e interfaces (Block, File System, Object Storage), escopos arquiteturais (Local com VFS e Page Cache, Remote, Data Center com separação Dados vs Metadados, e Peer-to-Peer sob churn elevado), mecanismos de disponibilidade (RAID, Replicação e Erasure Coding), otimizações de desempenho e eficiência espacial (Data Locality, Caching, Compression, Deduplication), segurança (cifra em trânsito/repouso e proteção em camadas) e Software-Defined Storage (Data Plane vs Control Plane).",
+      "en": "Progressive theoretical exam on storage systems in Cloud and distributed infrastructures: workload classification (Archival, Backup, Primary Storage), storage mediums and interfaces (Block, File System, Object Storage), architectural scopes (Local with VFS and Page Cache, Remote, Data Center with Data vs Metadata separation, and Peer-to-Peer under high churn), availability mechanisms (RAID, Replication, and Erasure Coding), performance and space-efficiency optimisations (Data Locality, Caching, Compression, Deduplication), security (encryption in transit/at rest and layered secret protection), and Software-Defined Storage (Data Plane vs Control Plane)."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 34,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 25,
+      "boolean": 6,
+      "written": 3
+    },
+    "path": "exames/ascn/7_Sistemas_de_Armazenamento_e_SDS.json",
+    "createdAt": "2026-12-17"
+  },
+  {
+    "id": "8_Monitorizacao_Observabilidade_e_Elastic_Stack",
+    "title": {
+      "pt": "Exame 8 — Monitorização, Observabilidade e Elastic Stack",
+      "en": "Exam 8 — Monitoring, Observability, and Elastic Stack"
+    },
+    "description": {
+      "pt": "Exame teórico progressivo sobre monitorização e observabilidade em sistemas distribuídos: conceitos fundamentais (State, Events, Traces, Domain, Detail e Monitor Overhead), taxonomia de monitores (Event-driven vs Sampling, On-line vs Batch, Hardware vs Software, Design vs Escopo distribuído), arquitetura em 4 camadas (Observation, Collection, Analysis, Presentation), modelos Push vs Pull, impacto de más configurações no SUT, pipeline Elastic Stack (Beats, Logstash, Elasticsearch, Kibana) com isolamento da VM de monitorização e ordem de arranque, e ciclo fechado Monitoring and Actuation (Policy, Orchestrator, Actuator).",
+      "en": "Progressive theoretical exam on monitoring and observability in distributed systems: foundational concepts (State, Events, Traces, Domain, Detail, and Monitor Overhead), monitor taxonomy (Event-driven vs Sampling, On-line vs Batch, Hardware vs Software, Design vs Distributed Scope), the 4-layer monitor architecture (Observation, Collection, Analysis, Presentation), Push vs Pull models, SUT performance degradation from misconfiguration, the Elastic Stack pipeline (Beats, Logstash, Elasticsearch, Kibana) including monitor VM isolation and startup ordering, and closed-loop Monitoring and Actuation (Policy, Orchestrator, Actuator)."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 30,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 24,
+      "boolean": 4,
       "written": 2
     },
-    "path": "exames/ascn/6_Aprofundamento_II_Integracao_Global_e_Decisoes_Arquitetura_Cloud.json"
+    "path": "exames/ascn/8_Monitorizacao_Observabilidade_e_Elastic_Stack.json",
+    "createdAt": "2026-12-17"
+  },
+  {
+    "id": "9_Benchmarking_e_Avaliacao_Experimental",
+    "title": {
+      "pt": "Exame 9 — Benchmarking e Avaliação Experimental de Sistemas",
+      "en": "Exam 9 — Benchmarking and Experimental System Evaluation"
+    },
+    "description": {
+      "pt": "Exame teórico progressivo sobre avaliação experimental e benchmarking de sistemas distribuídos e Cloud: objetivos do benchmarking, ecossistema (Workload, SUT, Environment, Metrics), traces reais vs cargas sintéticas, caracterização do ambiente e isolamento do gerador de carga (modo Non-GUI, clientes dentro vs fora do cluster Cloud para Web e Base de Dados), métricas de desempenho (Response Time, Throughput, falácia RT = 1/Throughput, fases Idle/Near Capacity/Overload e trade-offs), métricas complementares (utilização, eficiência, fiabilidade, disponibilidade), análise temporal (warm-up vs memory leak), análise de frequência (histogramas, Long Tail, Bimodal, ECDF, SLAs e C.O.V.) e erros comuns.",
+      "en": "Progressive theoretical exam on experimental evaluation and benchmarking of distributed and Cloud systems: benchmarking goals, ecosystem (Workload, SUT, Environment, Metrics), real traces vs synthetic workloads, environment characterisation and load-generator isolation (Non-GUI mode, client placement inside vs outside Cloud clusters for Web and Database tiers), performance metrics (Response Time, Throughput, the RT = 1/Throughput fallacy, Idle/Near Capacity/Overload phases, and trade-offs), complementary metrics (utilisation, efficiency, reliability, availability), time-series analysis (warm-up vs memory leak), frequency analysis (histograms, Long Tail, Bimodal, ECDF, SLAs, and C.O.V.), and common mistakes."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 36,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 28,
+      "boolean": 4,
+      "written": 4
+    },
+    "path": "exames/ascn/9_Benchmarking_e_Avaliacao_Experimental.json",
+    "createdAt": "2026-12-17"
+  },
+  {
+    "id": "10_Exame_Modelo_1_Plataforma_Streaming_e_Media",
+    "title": {
+      "pt": "Exame Modelo 1 — Plataforma de Streaming e Catálogo Media (T1–T9)",
+      "en": "Sample Exam 1 — Video Streaming & Media Catalog Platform (T1–T9)"
+    },
+    "description": {
+      "pt": "Exame modelo integral no formato das provas reais de ASCN (10 questões escritas de desenvolvimento e justificação em 4 blocos temáticos sobre uma plataforma de streaming multi-região), cobrindo 100% das matérias T1–T9: arquiteturas distribuídas, IaC/Ansible, Cloud/OpenStack, VMs, Containers/Docker, Kubernetes, Storage/SDS, Monitorização/Elastic Stack/Atuação e Benchmarking com análise gráfica.",
+      "en": "Comprehensive sample exam matching real ASCN written exam structure (10 multi-part essay questions across 4 scenario blocks on a multi-region video streaming platform), covering 100% of T1–T9: distributed architectures, IaC/Ansible, Cloud/OpenStack, VMs, Containers/Docker, Kubernetes, Storage/SDS, Monitoring/Elastic Stack/Actuation, and Benchmarking with chart analysis."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 10,
+    "question_types": [
+      "written"
+    ],
+    "types_count": {
+      "written": 10
+    },
+    "path": "exames/ascn/10_Exame_Modelo_1_Plataforma_Streaming_e_Media.json",
+    "createdAt": "2026-12-17"
+  },
+  {
+    "id": "11_Exame_Modelo_2_Fintech_e_Dados_Sensiveis",
+    "title": {
+      "pt": "Exame Modelo 2 — Arquiteturas Fintech, Cloud, Storage, Observabilidade e Benchmarking",
+      "en": "Sample Exam 2 — Fintech Architectures, Cloud, Storage, Observability, and Benchmarking"
+    },
+    "description": {
+      "pt": "Exame modelo completo 100% de desenvolvimento e justificação (10 questões escritas organizadas em 4 blocos de cenário partilhado) centrado na plataforma de pagamentos digitais, faturação eletrónica e auditoria financeira PayLedger. Cobre integralmente toda a matéria: arquiteturas distribuídas, DevOps/IaC/Ansible/SSH/Vault, Cloud/IaaS/PaaS/SaaS/OpenStack, Virtualização/VMs/Hypervisors, Containers/Docker/Kubernetes, Storage/SDS, Monitorização/Elastic Stack/Atuação e Benchmarking experimental.",
+      "en": "Comprehensive 100% written-essay sample exam (10 open-ended questions organised into 4 shared-scenario blocks) centred on the PayLedger digital payments, electronic invoicing, and financial auditing platform. Covers the full syllabus: distributed architectures, DevOps/IaC/Ansible/SSH/Vault, Cloud/IaaS/PaaS/SaaS/OpenStack, Virtualisation/VMs/Hypervisors, Containers/Docker/Kubernetes, Storage/SDS, Monitoring/Elastic Stack/Actuation, and experimental Benchmarking."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 10,
+    "question_types": [
+      "written"
+    ],
+    "types_count": {
+      "written": 10
+    },
+    "path": "exames/ascn/11_Exame_Modelo_2_Fintech_e_Dados_Sensiveis.json",
+    "createdAt": "2026-12-17"
+  },
+  {
+    "id": "12_Exame_Modelo_3_HPC_IA_e_IoT_Descentralizado",
+    "title": {
+      "pt": "Exame Modelo 3 — Arquitetura Híbrida Cloud/HPC para IA e Rede IoT Descentralizada",
+      "en": "Mock Exam 3 — Hybrid Cloud/HPC Architecture for AI and Decentralised IoT Network"
+    },
+    "description": {
+      "pt": "Exame modelo integral em formato de prova escrita (10 questões de desenvolvimento estruturadas em 4 cenários temáticos) sobre um consórcio científico com cluster Cloud/HPC para treino de modelos de IA e rede IoT/Edge descentralizada. Cobre integralmente arquiteturas distribuídas, DevOps/Ansible, Cloud/OpenStack, virtualização e containers, Kubernetes e alta disponibilidade, armazenamento Data Center vs. P2P e SDS, monitorização/Elastic Stack com atuação e benchmarking experimental com análise de gráficos.",
+      "en": "Comprehensive written mock exam (10 open-ended questions organised across 4 scenario blocks) centred on a scientific consortium operating a Cloud/HPC cluster for AI model training alongside a decentralised IoT/Edge network. Covers distributed architectures, DevOps/Ansible, Cloud/OpenStack, virtualisation and containers, Kubernetes and high availability, Data Centre vs. P2P storage and SDS, monitoring/Elastic Stack with actuation, and experimental benchmarking with chart analysis."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 10,
+    "question_types": [
+      "written"
+    ],
+    "types_count": {
+      "written": 10
+    },
+    "path": "exames/ascn/12_Exame_Modelo_3_HPC_IA_e_IoT_Descentralizado.json",
+    "createdAt": "2026-12-17"
   }
 ]

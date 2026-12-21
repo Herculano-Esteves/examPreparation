@@ -1,0 +1,874 @@
+{
+  "title": {
+    "pt": "Exame 7 — Sistemas de Armazenamento Distribuídos e Software-Defined Storage (SDS)",
+    "en": "Exam 7 — Distributed Storage Systems and Software-Defined Storage (SDS)"
+  },
+  "description": {
+    "pt": "Exame teórico progressivo sobre sistemas de armazenamento em infraestruturas Cloud e distribuídas: classificação de workloads (Archival, Backup, Primary Storage), meios e interfaces (Block, File System, Object Storage), escopos arquiteturais (Local com VFS e Page Cache, Remote, Data Center com separação Dados vs Metadados, e Peer-to-Peer sob churn elevado), mecanismos de disponibilidade (RAID, Replicação e Erasure Coding), otimizações de desempenho e eficiência espacial (Data Locality, Caching, Compression, Deduplication), segurança (cifra em trânsito/repouso e proteção em camadas) e Software-Defined Storage (Data Plane vs Control Plane).",
+    "en": "Progressive theoretical exam on storage systems in Cloud and distributed infrastructures: workload classification (Archival, Backup, Primary Storage), storage mediums and interfaces (Block, File System, Object Storage), architectural scopes (Local with VFS and Page Cache, Remote, Data Center with Data vs Metadata separation, and Peer-to-Peer under high churn), availability mechanisms (RAID, Replication, and Erasure Coding), performance and space-efficiency optimisations (Data Locality, Caching, Compression, Deduplication), security (encryption in transit/at rest and layered secret protection), and Software-Defined Storage (Data Plane vs Control Plane)."
+  },
+  "createdAt": "2026-12-17",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque constituem os sistemas de armazenamento um alicerce crítico em infraestruturas de Cloud Computing, HPC, IoT e pipelines de *Machine Learning*?",
+        "en": "Why do storage systems form a critical cornerstone across Cloud Computing, HPC, IoT, and Machine Learning infrastructures?"
+      },
+      "options": {
+        "pt": [
+          "Porque asseguram simultaneamente persistência, disponibilidade e desempenho de I/O, cuja degradação torna lentos todos os serviços dependentes.",
+          "Porque substituem integralmente a memória RAM do servidor aplicacional, eliminando a necessidade de caches ou buffers em espaço de utilizador.",
+          "Porque executam automaticamente a compilação e o escalonamento de contentores, dispensando orquestradores ou gestores de recursos externos.",
+          "Porque garantem consistência linearizável entre quaisquer nós geográficos sem custos de latência de rede nem protocolos de coordenação."
+        ],
+        "en": [
+          "Because they simultaneously ensure data persistence, availability, and I/O performance, whose degradation slows down every dependent service.",
+          "Because they completely replace server RAM in application nodes, eliminating any need for user-space caches or memory buffers.",
+          "Because they automatically compile and schedule application containers, removing the need for external orchestrators or resource managers.",
+          "Because they guarantee linearisable consistency across arbitrary geographic nodes with zero network latency overhead or coordination protocols."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Os sistemas de armazenamento garantem três propriedades fundamentais: **persistência** (os dados sobrevivem a reinícios), **disponibilidade** (os dados mantêm-se acessíveis mesmo perante falhas) e **desempenho** (operações lentas de escrita ou leitura propagam-se diretamente como latência elevada para bases de dados, plataformas analíticas e aplicações web).",
+        "en": "Storage systems provide three foundational properties: **persistence** (data survives reboots), **availability** (data remains accessible despite failures), and **performance** (slow read/write paths translate directly into slow databases, analytics engines, and web services)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num *workload* classificado como **Archival data** (ex.: registos históricos de auditoria legal guardados num serviço como o Amazon Glacier), qual é o perfil dominante de acesso e atualização?",
+        "en": "In a workload classified as **Archival data** (e.g., long-term legal audit records stored in a service such as Amazon Glacier), what is the dominant access and update profile?"
+      },
+      "options": {
+        "pt": [
+          "Acesso frequente e aleatório a pequenos registos, priorizando latência mínima e atualizações contínuas *in-place*.",
+          "Acesso intermitente a dados recentes com atualizações esporádicas baseadas em diferenças (*diffs*) entre versões.",
+          "Acesso raro, padrão sequencial e *append-only* (escrita única sem alterações *in-place*), priorizando *throughput*.",
+          "Acesso intensivo a metadados com leitura aleatória concorrente de blocos pequenos diretamente sobre memória volátil."
+        ],
+        "en": [
+          "Frequent random access to small records, prioritising minimal latency and continuous in-place updates.",
+          "Intermittent access to fresh data with sporadic updates stored as incremental diffs across snapshots.",
+          "Rare access, sequential and append-only pattern (write-once without in-place updates), favouring throughput.",
+          "Metadata-intensive access with concurrent random reads of small blocks directly over volatile memory."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O armazenamento **Archival** destina-se a informação digital raramente acedida mas relevante no futuro. Como envolve grandes volumes escritos ou lidos de forma **sequencial** e ***append-only*** (sem alterações *in-place*), privilegia-se o ***throughput*** (débito) em detrimento da latência individual.",
+        "en": "**Archival** storage targets digital information that is rarely accessed yet must be preserved for future reference. Because large volumes are written and read **sequentially** in an **append-only** manner (write-once, no in-place updates), **throughput** is favoured over low latency."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em comparação direta com o perfil *Archival*, o que distingue um *workload* de **Backup** (ex.: cópias de segurança periódicas em Amazon S3)?",
+        "en": "Compared directly with an Archival profile, what distinguishes a **Backup** workload (e.g., periodic snapshots stored in Amazon S3)?"
+      },
+      "options": {
+        "pt": [
+          "Passa a exigir latência sub-milissegundo em leituras aleatórias de 4 KB para suportar transações concorrentes de bases de dados.",
+          "Trata dados recentes que podem ser necessários em breve e admite atualizações esporádicas (ex.: *diffs*), mantendo foco em *throughput*.",
+          "Elimina totalmente o acesso sequencial, operando exclusivamente por atualizações aleatórias *in-place* em memória persistente.",
+          "Descarta qualquer controlo de integridade ou retenção de versões anteriores, sobrescrevendo o ficheiro original a cada segundo."
+        ],
+        "en": [
+          "It requires sub-millisecond latency on random 4 KB reads to sustain concurrent transactional database queries.",
+          "It covers fresh data likely needed soon and allows sporadic updates (e.g., modified diffs), while still favouring throughput.",
+          "It eliminates sequential access altogether, operating exclusively through random in-place updates on persistent memory.",
+          "It discards version retention and integrity checks, overwriting the original file in place every second."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Os **Backups** preservam cópias de dados recentes ainda em uso, que podem precisar de restauro rápido no curto prazo. Embora o padrão continue maioritariamente sequencial e orientado a *throughput*, admite **atualizações esporádicas** (frequentemente armazenando apenas *diffs* entre cópias) e recuperação seletiva de ficheiros específicos.",
+        "en": "**Backup** workloads protect fresh, active data that may need restoring in the near future. Although still predominantly sequential and throughput-oriented, backups allow **sporadic updates** (often saving only modified *diffs*) and selective retrieval of individual files or portions."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes descrições caracteriza rigorosamente o conceito de **Primary Storage** no contexto de sistemas de armazenamento para bases de dados, *analytics*, IA e máquinas virtuais?",
+        "en": "Which description accurately characterises **Primary Storage** in the context of storage systems supporting databases, analytics, AI frameworks, and virtual machines?"
+      },
+      "options": {
+        "pt": [
+          "Refere-se exclusivamente à memória RAM volátil do servidor, excluindo qualquer dispositivo persistente como SSDs ou volumes em rede.",
+          "Corresponde apenas a arquivos frios em fita magnética onde o tempo de acesso aleatório não influencia o desempenho do serviço.",
+          "Restringe-se a objetos imutáveis *write-once* sem suporte para modificação parcial de conteúdo nem acesso concorrente de utilizadores.",
+          "Suporta leituras/escritas sequenciais e aleatórias, é intensivo em dados e metadados, sofre atualizações frequentes e exige alto *throughput* ou baixa latência."
+        ],
+        "en": [
+          "It refers exclusively to volatile server RAM, excluding all persistent media such as SSDs or network-attached block volumes.",
+          "It corresponds solely to cold magnetic tape archives where random-access seek time has no service impact.",
+          "It is restricted to immutable write-once objects without support for partial content modification or concurrent updates.",
+          "It supports sequential and random I/O, is data- and metadata-intensive, sees frequent updates, and demands high throughput or low latency."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Em engenharia de armazenamento, **Primary Storage** não significa apenas RAM (embora a RAM possa atuar como *cache*). É a camada persistente ativa que serve diretamente bases de dados, VMs e frameworks de IA (ex.: Amazon EBS), combinando acessos sequenciais e **aleatórios**, intensa atividade de **dados e metadados** e **atualizações frequentes**.",
+        "en": "In storage systems literature, **Primary Storage** does not mean RAM alone (though RAM serves as a cache). It is the active persistent layer supporting databases, VMs, and AI workloads (e.g., Amazon EBS), characterised by **sequential and random** accesses, heavy **data and metadata** traffic, and **frequent updates**."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No contexto da classificação de *workloads* de armazenamento, o termo **Primary Storage** designa exclusivamente a memória principal volátil (RAM) de um computador, não abrangendo discos SSD nem volumes persistentes como o Amazon EBS.",
+        "en": "In storage workload classification, the term **Primary Storage** refers exclusively to a computer's volatile main memory (RAM) and does not encompass SSDs or persistent block services such as Amazon EBS."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** *Primary Storage* designa o armazenamento ativo que suporta aplicações em execução (bases de dados, VMs, analítica), utilizando frequentemente SSDs NVMe, HDDs rápidos ou volumes em nuvem (como Amazon EBS), além de poder empregar RAM e memória persistente como camadas de *cache*.",
+        "en": "**False.** *Primary Storage* denotes the active storage tier backing live applications (databases, VMs, analytics), typically implemented over NVMe/SATA SSDs, fast HDDs, or cloud block volumes (e.g., Amazon EBS), with RAM serving as a caching layer."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao selecionar meios físicos (*Storage Mediums*) para diferentes camadas de armazenamento, qual combinação apresenta uma correspondência tecnicamente rigorosa entre meio, características físicas e *workload* alvo?",
+        "en": "When selecting physical storage mediums for different storage tiers, which pairing accurately matches medium, physical characteristics, and target workload?"
+      },
+      "options": {
+        "pt": [
+          "SSD (SATA/NVMe): mais caro que HDD mas muito mais rápido sobretudo em acessos aleatórios, adequado para *Backup* e *Primary Storage*.",
+          "Fita magnética (*Tape*): barata e fiável para *Primary Storage* com acessos aleatórios intensos e atualizações frequentes *in-place*.",
+          "HDD: mais caro e mais rápido do que SSD NVMe em acessos aleatórios, sendo reservado exclusivamente a *caches* de CPU.",
+          "RAM: não volátil e de baixo custo por terabyte, garantindo persistência integral dos ficheiros após reinício do servidor."
+        ],
+        "en": [
+          "SSD (SATA/NVMe): costlier than HDDs yet markedly faster—especially on random accesses—suited to Backup and Primary Storage.",
+          "Magnetic Tape: low-cost and reliable for Primary Storage requiring heavy random accesses and frequent in-place updates.",
+          "HDD: more expensive and faster than NVMe SSDs for random I/O, therefore reserved exclusively for processor caching.",
+          "RAM: non-volatile and low-cost per terabyte, guaranteeing full persistence of stored files across server reboots."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A hierarquia de meios segue um compromisso claro entre custo, velocidade, volatilidade e suporte aleatório: **Tape** serve *Archival* (suporte limitado a acessos aleatórios e *in-place updates*); **HDD** serve *Archival/Backup* e algum *Primary* com suporte aleatório; **SSD** destaca-se em *Backup* e *Primary Storage* pela elevada velocidade aleatória; **RAM** (volátil) e **Persistent Memory** (cara) funcionam sobretudo como *cache* em *Primary Storage*.",
+        "en": "Storage media trade off cost, speed, volatility, and random-I/O capability: **Tape** targets *Archival* (poor random access/in-place updates); **HDD** covers *Archival/Backup* and some *Primary*; **SSD** excels in *Backup* and *Primary Storage* due to fast random I/O; **RAM** (volatile) and **Persistent Memory** (expensive) primarily act as caching tiers for *Primary Storage*."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes associações compara corretamente as três principais interfaces lógicas de armazenamento (**Block Device**, **File System** e **Object Storage**)?",
+        "en": "Which option accurately distinguishes the three primary logical storage interfaces (**Block Device**, **File System**, and **Object Storage**)?"
+      },
+      "options": {
+        "pt": [
+          "Block Device gere diretórios POSIX (Ext4); File System expõe blocos crus sem metadados (iSCSI); Object Storage usa árvores de inodes locais (CephFS).",
+          "Block Device apenas opera sobre HTTP REST (S3); File System não suporta permissões nem pastas; Object Storage exige formatação local por blocos.",
+          "Block Device gere conjuntos de blocos próximos do disco (iSCSI, EBS); File System gere hierarquia de ficheiros (Ext4, NFS, HDFS); Object Storage usa chave-valor único (S3, Swift).",
+          "Todas as três interfaces impõem semântica POSIX completa de bloqueio de ficheiros e escrita aleatória por offset diretamente no servidor remoto."
+        ],
+        "en": [
+          "Block Device manages POSIX directory trees (Ext4); File System exposes raw metadata-free blocks (iSCSI); Object Storage uses local inode trees (CephFS).",
+          "Block Device operates solely over HTTP REST (S3); File System lacks directories or permissions; Object Storage requires local block formatting.",
+          "Block Device manages raw disk-like blocks (iSCSI, EBS); File System manages hierarchical files/directories (Ext4, NFS, HDFS); Object Storage maps unique keys to payloads (S3, Swift).",
+          "All three interfaces enforce full POSIX file-locking semantics and byte-range random writes directly at the remote storage server."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "- **Block Device:** abstração mais próxima do disco físico (ex.: Linux block device, iSCSI, Amazon EBS, Ceph RBD).\n- **File System:** hierarquia de ficheiros e diretórios com metadados estruturados (ex.: Ext4, NFS, HDFS, Lustre, CephFS).\n- **Object Storage:** espaço plano onde cada objeto corresponde a um par chave-valor (ID único → conteúdo + metadados) (ex.: Amazon S3, OpenStack Swift, Ceph RGW). Sistemas como o **Ceph** conseguem expor todas as três interfaces sobre o mesmo núcleo distribuído.",
+        "en": "- **Block Device:** lowest-level abstraction managing fixed-size blocks (e.g., Linux block devices, iSCSI, Amazon EBS, Ceph RBD).\n- **File System:** hierarchical namespace of files and directories (e.g., Ext4, NFS, HDFS, Lustre, CephFS).\n- **Object Storage:** flat key-value namespace mapping a unique object identifier to its payload (e.g., Amazon S3, OpenStack Swift, Ceph RGW). Notably, platforms like **Ceph** expose all three interfaces."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num serviço de **Object Storage** (como Amazon S3 ou OpenStack Swift), os dados são organizados numa árvore hierárquica estrita de diretórios POSIX onde a aplicação altera diretamente bytes isolados no meio de um ficheiro sem reescrever o objeto.",
+        "en": "In an **Object Storage** service (such as Amazon S3 or OpenStack Swift), data is organised in a strict POSIX directory tree where applications directly overwrite isolated byte offsets inside a file without rewriting the object."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** O *Object Storage* utiliza um modelo chave-valor baseado num identificador único do objeto (e não uma hierarquia POSIX nativa com atualizações aleatórias de bytes *in-place* típicas de *Block Devices* ou *File Systems* locais).",
+        "en": "**False.** *Object Storage* uses a key-value model keyed by a unique object identifier rather than a native POSIX directory hierarchy supporting arbitrary in-place byte-offset writes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o percurso de I/O na pilha de armazenamento local de um sistema operativo moderno:\n\n```mermaid\nflowchart TD\n    App[\"Aplicação (User Space)\"] -->|\"POSIX API: open, read, write\"| VFS[\"Virtual File System (VFS)\"]\n    VFS --> PC[\"Page Cache (RAM)\"]\n    VFS --> FS1[\"Ext4\"]\n    VFS --> FS2[\"ZFS\"]\n    FS1 -->|\"Generic Block Interface\"| GBL[\"Generic Block Layer\"]\n    FS2 -->|\"Generic Block Interface\"| GBL\n    GBL -->|\"Specific Block Interface\"| DRV[\"Device Driver (NVMe/SCSI/ATA)\"]\n    DRV --> DISK[\"Disco Físico\"]\n```",
+        "en": "Examine the I/O path across the local storage stack of a modern operating system:\n\n```mermaid\nflowchart TD\n    App[\"Application (User Space)\"] -->|\"POSIX API: open, read, write\"| VFS[\"Virtual File System (VFS)\"]\n    VFS --> PC[\"Page Cache (RAM)\"]\n    VFS --> FS1[\"Ext4\"]\n    VFS --> FS2[\"ZFS\"]\n    FS1 -->|\"Generic Block Interface\"| GBL[\"Generic Block Layer\"]\n    FS2 -->|\"Generic Block Interface\"| GBL\n    GBL -->|\"Specific Block Interface\"| DRV[\"Device Driver (NVMe/SCSI/ATA)\"]\n    DRV --> DISK[\"Physical Disk\"]\n```"
+      },
+      "question": {
+        "pt": "Qual é o papel arquitetural do componente **Virtual File System (VFS)** no kernel do sistema operativo?",
+        "en": "What is the architectural role of the **Virtual File System (VFS)** component inside the operating system kernel?"
+      },
+      "options": {
+        "pt": [
+          "Converter chamadas ao nível de blocos físicos em pedidos HTTP REST para serviços de *Object Storage* externos.",
+          "Fornecer uma interface comum de abstração acima de implementações distintas de sistemas de ficheiros (como Ext4 ou ZFS), que a especializam.",
+          "Substituir os *device drivers* específicos (ATA, SCSI, NVMe) comunicando diretamente com o controlador elétrico do disco sem camada intermédia.",
+          "Garantir replicação síncrona automática dos ficheiros locais para outros servidores do *data center* sem intervenção da camada de rede."
+        ],
+        "en": [
+          "Converting physical block-level operations into HTTP REST calls targeting external Object Storage services.",
+          "Providing a unified abstraction interface above diverse file system implementations (such as Ext4 or ZFS), which specialise it for their needs.",
+          "Replacing hardware-specific device drivers (ATA, SCSI, NVMe) by speaking directly to the disk firmware without an intermediate layer.",
+          "Guaranteeing automatic synchronous replication of local files to peer data-centre servers without engaging the networking stack."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O **VFS** oferece uma interface uniforme às aplicações (via chamadas POSIX como `open`, `read`, `write`), desacoplando-as dos detalhes internos de cada sistema de ficheiros concreto (`Ext4`, `ZFS`, `XFS`, `NFS`), cada qual implementa as operações definidas pela abstração VFS.",
+        "en": "The **VFS** exposes a uniform abstraction to applications (via POSIX calls such as `open`, `read`, `write`), decoupling applications from the internal layout of concrete file systems (`Ext4`, `ZFS`, `XFS`, `NFS`), each of which implements the VFS contract."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o percurso de I/O na pilha de armazenamento local de um sistema operativo moderno:\n\n```mermaid\nflowchart TD\n    App[\"Aplicação (User Space)\"] -->|\"POSIX API: open, read, write\"| VFS[\"Virtual File System (VFS)\"]\n    VFS --> PC[\"Page Cache (RAM)\"]\n    VFS --> FS1[\"Ext4\"]\n    VFS --> FS2[\"ZFS\"]\n    FS1 -->|\"Generic Block Interface\"| GBL[\"Generic Block Layer\"]\n    FS2 -->|\"Generic Block Interface\"| GBL\n    GBL -->|\"Specific Block Interface\"| DRV[\"Device Driver (NVMe/SCSI/ATA)\"]\n    DRV --> DISK[\"Disco Físico\"]\n```",
+        "en": "Examine the I/O path across the local storage stack of a modern operating system:\n\n```mermaid\nflowchart TD\n    App[\"Application (User Space)\"] -->|\"POSIX API: open, read, write\"| VFS[\"Virtual File System (VFS)\"]\n    VFS --> PC[\"Page Cache (RAM)\"]\n    VFS --> FS1[\"Ext4\"]\n    VFS --> FS2[\"ZFS\"]\n    FS1 -->|\"Generic Block Interface\"| GBL[\"Generic Block Layer\"]\n    FS2 -->|\"Generic Block Interface\"| GBL\n    GBL -->|\"Specific Block Interface\"| DRV[\"Device Driver (NVMe/SCSI/ATA)\"]\n    DRV --> DISK[\"Physical Disk\"]\n```"
+      },
+      "question": {
+        "pt": "De que modo a **Page Cache** acelera o acesso local e quando é que uma aplicação (como certas bases de dados) pode interagir diretamente com a *Block Layer*?",
+        "en": "How does the **Page Cache** accelerate local file access, and when might an application (such as certain databases) interact directly with the Block Layer?"
+      },
+      "options": {
+        "pt": [
+          "A Page Cache persiste dados permanentemente em SSD; as aplicações usam a Block Layer apenas quando desejam criar pastas POSIX.",
+          "A Page Cache cifra os blocos em trânsito na rede local; as aplicações contornam-na para desativar o protocolo VFS em sistemas NFS.",
+          "A Page Cache comprime automaticamente cada ficheiro antes da escrita; as aplicações usam a Block Layer para executar replicação Raft entre discos locais.",
+          "A Page Cache mantém conteúdo de ficheiros em RAM para acesso rápido; aplicações que gerem a sua própria *cache* podem aceder diretamente a dispositivos de blocos."
+        ],
+        "en": [
+          "The Page Cache persists data permanently onto SSD; applications bypass to the Block Layer only when creating POSIX directory trees.",
+          "The Page Cache encrypts blocks in transit across the local network; applications bypass it to disable the VFS protocol on NFS mounts.",
+          "The Page Cache automatically compresses every file prior to disk flush; applications use the Block Layer to run Raft replication across local drives.",
+          "The Page Cache keeps file contents in RAM for fast access; applications managing their own buffer pools can access block devices directly."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A **Page Cache** do sistema operativo mantém em memória RAM páginas de ficheiros acedidas recentemente, evitando idas repetidas ao disco físico. Contudo, aplicações especializadas (como motores de bases de dados) podem optar por aceder diretamente à camada de **Block Device** para controlar o seu próprio *buffering* e escalonamento de I/O.",
+        "en": "The OS **Page Cache** retains recently accessed file pages in RAM, avoiding costly disk trips. However, specialised software (such as database engines) may interact directly with the **Block Device** layer when they prefer managing their own caching, alignment, and I/O scheduling."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num sistema de armazenamento remoto com arquitetura cliente-servidor (como **NFS** ou **iSCSI**), qual é o fluxo correto de uma operação de escrita emitida por uma aplicação no cliente?",
+        "en": "In a remote storage system built on a client-server architecture (such as **NFS** or **iSCSI**), what is the correct path of a write operation issued by an application on the client?"
+      },
+      "options": {
+        "pt": [
+          "A aplicação escreve diretamente no disco remoto via DMA físico, ignorando o VFS do cliente e o sistema de ficheiros local do servidor.",
+          "O cliente grava primeiro no seu disco local e apenas envia metadados para o servidor quando o utilizador desmonta manualmente o volume.",
+          "O pedido POSIX é intercetado no kernel do cliente (via VFS e cliente NFS), enviado pela rede ao servidor remoto e gravado via FS local no disco.",
+          "O pedido é fragmentado em múltiplos *Data Nodes* P2P sem qualquer servidor de ficheiros central nem encapsulamento em camada de rede."
+        ],
+        "en": [
+          "The application writes directly to the remote platter via physical DMA, bypassing both the client VFS and the server's local file system.",
+          "The client commits the payload to its own local disk first and only transmits metadata to the remote server upon manual unmount.",
+          "The POSIX call is intercepted by the client kernel (VFS/NFS), transmitted over the network to the server, and written via its local FS to disk.",
+          "The request is sharded across multiple P2P data nodes without any dedicated file server or network protocol encapsulation."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "No armazenamento remoto (ex.: **NFS**), a especialização do **VFS** no cliente interceta as chamadas POSIX e envia os pedidos através da pilha de rede para o servidor remoto (*File Server*). No servidor, o componente servidor traduz o pedido para o sistema de ficheiros local (ex.: Ext4) que o grava no disco físico.",
+        "en": "In remote storage (e.g., **NFS**), the client's **VFS** routes POSIX requests into the client-side NFS module and across the network stack to the remote **File Server**, which forwards them through its local file system (e.g., Ext4) onto the server's disk."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Compare as duas arquiteturas de armazenamento distribuído em larga escala representadas abaixo:\n\n```mermaid\nflowchart LR\n    subgraph DC[\"Arquitetura A: Data Center (ex.: HDFS, Ceph, Lustre)\"]\n        direction TB\n        C1[\"Client FS\"] -->|\"1. Localizar Ficheiro A\"| MN[\"Metadata Servers (Independentes)\"]\n        C1 <-->|\"2. Ler/Escrever Conteúdo Direto\"| DN[\"Data Servers (Replicados/Sharded)\"]\n    end\n    subgraph P2P[\"Arquitetura B: Peer-to-Peer (ex.: CFS, DataFlasks)\"]\n        direction TB\n        App[\"Aplicação\"] --> N1[\"Nó 1 (Client + Metadata + Data)\"]\n        N1 <--> N2[\"Nó 2 (Client + Metadata + Data)\"]\n        N2 <--> N3[\"Nó 3 (Client + Metadata + Data)\"]\n    end\n```",
+        "en": "Compare the two large-scale distributed storage architectures illustrated below:\n\n```mermaid\nflowchart LR\n    subgraph DC[\"Architecture A: Data Centre (e.g., HDFS, Ceph, Lustre)\"]\n        direction TB\n        C1[\"Client FS\"] -->|\"1. Locate File A\"| MN[\"Metadata Servers (Independent)\"]\n        C1 <-->|\"2. Direct Content I/O\"| DN[\"Data Servers (Replicated/Sharded)\"]\n    end\n    subgraph P2P[\"Architecture B: Peer-to-Peer (e.g., CFS, DataFlasks)\"]\n        direction TB\n        App[\"Application\"] --> N1[\"Node 1 (Client + Metadata + Data)\"]\n        N1 <--> N2[\"Node 2 (Client + Metadata + Data)\"]\n        N2 <--> N3[\"Node 3 (Client + Metadata + Data)\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Na **Arquitetura A (Data Center)**, qual é a principal vantagem de desempenho e escalabilidade obtida ao separar os servidores de **Metadados** dos servidores de **Dados**?",
+        "en": "In **Architecture A (Data Centre)**, what is the primary performance and scalability benefit achieved by separating **Metadata** servers from **Data** servers?"
+      },
+      "options": {
+        "pt": [
+          "Os clientes contactam os nós de metadados apenas para resolver localização e permissões, realizando depois o I/O de conteúdo diretamente nos *Data Servers*.",
+          "Os servidores de metadados processam e armazenam integralmente o conteúdo dos ficheiros em memória RAM antes de os replicar assincronamente aos *Data Servers*.",
+          "A separação elimina a necessidade de rede entre nós, permitindo que cada cliente leia blocos de outros servidores através da sua própria *Page Cache* local.",
+          "Os *Data Servers* assumem a eleição de líderes e a verificação de permissões POSIX para evitar qualquer comunicação do cliente com os *Metadata Servers*."
+        ],
+        "en": [
+          "Clients contact metadata nodes only to resolve file locations and permissions, then transfer bulk payload directly with Data Servers.",
+          "Metadata servers process and buffer the full file contents in RAM first before asynchronously streaming them down to Data Servers.",
+          "Separation eliminates inter-node networking, allowing every client to read remote blocks through its own local Page Cache.",
+          "Data Servers handle leader election and POSIX permission enforcement so clients never communicate with Metadata Servers."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Ao separar **Metadados** (localização dos blocos/ficheiros, permissões, árvore de diretórios) de **Dados** (conteúdo bruto), o cliente apenas consulta os *Metadata Servers* para descobrir onde residem os blocos; todo o tráfego pesado de leitura/escrita flui **diretamente** entre o cliente e múltiplos *Data Servers* em paralelo, além de permitir escalar capacidade de armazenamento e capacidade de metadados de forma independente.",
+        "en": "Separating **Metadata** (file locations, permissions, directory tree) from **Data** (raw contents) keeps bulk I/O off the metadata path: clients query Metadata Servers to obtain block locations and then stream content **directly** to and from multiple Data Servers in parallel, while allowing metadata and data tiers to scale independently."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Compare as duas arquiteturas de armazenamento distribuído em larga escala representadas abaixo:\n\n```mermaid\nflowchart LR\n    subgraph DC[\"Arquitetura A: Data Center (ex.: HDFS, Ceph, Lustre)\"]\n        direction TB\n        C1[\"Client FS\"] -->|\"1. Localizar Ficheiro A\"| MN[\"Metadata Servers (Independentes)\"]\n        C1 <-->|\"2. Ler/Escrever Conteúdo Direto\"| DN[\"Data Servers (Replicados/Sharded)\"]\n    end\n    subgraph P2P[\"Arquitetura B: Peer-to-Peer (ex.: CFS, DataFlasks)\"]\n        direction TB\n        App[\"Aplicação\"] --> N1[\"Nó 1 (Client + Metadata + Data)\"]\n        N1 <--> N2[\"Nó 2 (Client + Metadata + Data)\"]\n        N2 <--> N3[\"Nó 3 (Client + Metadata + Data)\"]\n    end\n```",
+        "en": "Compare the two large-scale distributed storage architectures illustrated below:\n\n```mermaid\nflowchart LR\n    subgraph DC[\"Architecture A: Data Centre (e.g., HDFS, Ceph, Lustre)\"]\n        direction TB\n        C1[\"Client FS\"] -->|\"1. Locate File A\"| MN[\"Metadata Servers (Independent)\"]\n        C1 <-->|\"2. Direct Content I/O\"| DN[\"Data Servers (Replicated/Sharded)\"]\n    end\n    subgraph P2P[\"Architecture B: Peer-to-Peer (e.g., CFS, DataFlasks)\"]\n        direction TB\n        App[\"Application\"] --> N1[\"Node 1 (Client + Metadata + Data)\"]\n        N1 <--> N2[\"Node 2 (Client + Metadata + Data)\"]\n        N2 <--> N3[\"Node 3 (Client + Metadata + Data)\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Que pressuposto operacional relativo a falhas e rotatividade de nós (**churn**) sustenta o desenho *Manager-Worker* da **Arquitetura A (Data Center)**?",
+        "en": "What operational assumption regarding node failures and membership turnover (**churn**) underpins the Manager-Worker design of **Architecture A (Data Centre)**?"
+      },
+      "options": {
+        "pt": [
+          "Assume *churn* elevado e imprevisível, onde milhares de servidores entram e saem do cluster a cada segundo sem infraestrutura gerida.",
+          "Assume ausência total de falhas de hardware, dispensando replicação tanto nos servidores de dados como nos servidores de metadados.",
+          "Assume que todos os nós de metadados devem residir fora do *data center*, em dispositivos móveis ligados por redes sem fios intermitentes.",
+          "Assume *churn* reduzido e estável, típico de centros de dados geridos com dezenas a centenas de servidores e replicação para evitar SPOF."
+        ],
+        "en": [
+          "It assumes high, unpredictable churn where thousands of servers join and depart every second without managed infrastructure.",
+          "It assumes zero hardware failures, eliminating the need for replication across both data servers and metadata servers.",
+          "It assumes all metadata nodes run outside the data centre on mobile devices connected over intermittent wireless links.",
+          "It assumes low, stable churn typical of managed data centres with tens to hundreds of servers, using replication to avoid SPOFs."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Sistemas de armazenamento em *Data Centers* (HDFS, Ceph, Lustre) operam tipicamente sobre dezenas a centenas de servidores sob gestão controlada, otimizados para **churn baixo e estável** (falhas e substituições ocasionais de servidores). Replicam tanto os servidores de metadados como os de dados para evitar pontos únicos de falha (SPOF).",
+        "en": "Data-centre storage platforms (HDFS, Ceph, Lustre) typically span tens to hundreds of managed servers and are optimised for **low, stable churn** (occasional server failures and replacements). Both metadata and data nodes are replicated/sharded to eliminate single points of failure."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Compare as duas arquiteturas de armazenamento distribuído em larga escala representadas abaixo:\n\n```mermaid\nflowchart LR\n    subgraph DC[\"Arquitetura A: Data Center (ex.: HDFS, Ceph, Lustre)\"]\n        direction TB\n        C1[\"Client FS\"] -->|\"1. Localizar Ficheiro A\"| MN[\"Metadata Servers (Independentes)\"]\n        C1 <-->|\"2. Ler/Escrever Conteúdo Direto\"| DN[\"Data Servers (Replicados/Sharded)\"]\n    end\n    subgraph P2P[\"Arquitetura B: Peer-to-Peer (ex.: CFS, DataFlasks)\"]\n        direction TB\n        App[\"Aplicação\"] --> N1[\"Nó 1 (Client + Metadata + Data)\"]\n        N1 <--> N2[\"Nó 2 (Client + Metadata + Data)\"]\n        N2 <--> N3[\"Nó 3 (Client + Metadata + Data)\"]\n    end\n```",
+        "en": "Compare the two large-scale distributed storage architectures illustrated below:\n\n```mermaid\nflowchart LR\n    subgraph DC[\"Architecture A: Data Centre (e.g., HDFS, Ceph, Lustre)\"]\n        direction TB\n        C1[\"Client FS\"] -->|\"1. Locate File A\"| MN[\"Metadata Servers (Independent)\"]\n        C1 <-->|\"2. Direct Content I/O\"| DN[\"Data Servers (Replicated/Sharded)\"]\n    end\n    subgraph P2P[\"Architecture B: Peer-to-Peer (e.g., CFS, DataFlasks)\"]\n        direction TB\n        App[\"Application\"] --> N1[\"Node 1 (Client + Metadata + Data)\"]\n        N1 <--> N2[\"Node 2 (Client + Metadata + Data)\"]\n        N2 <--> N3[\"Node 3 (Client + Metadata + Data)\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Por oposição à Arquitetura A, que desafio estrutural caracteriza a **Arquitetura B (Peer-to-Peer)** em redes de escala maciça (milhares a milhões de nós, ex.: IoT)?",
+        "en": "In contrast to Architecture A, which structural challenge characterises **Architecture B (Peer-to-Peer)** at massive scale (thousands to millions of nodes, e.g., IoT)?"
+      },
+      "options": {
+        "pt": [
+          "A dependência de um único nó gestor centralizado para coordenar todas as leituras de blocos entre os vários pares ligados.",
+          "O *churn* elevado (entradas e saídas frequentes) e a dificuldade de manter uma visão consistente de dados e metadados entre todos os pares.",
+          "A incapacidade de tolerar qualquer falha de nó porque apenas existe uma cópia isolada de cada bloco num servidor dedicado.",
+          "O facto de apenas um nó predefinido poder receber pedidos das aplicações clientes, impedindo o balanceamento distribuído entre pares."
+        ],
+        "en": [
+          "Reliance on a single centralised manager node to mediate every block read across the connected peers.",
+          "High churn (frequent node departures/rejoins) and the difficulty of keeping a consistent data and metadata view across all peers.",
+          "Inability to tolerate any node failure because each block resides solely once on a dedicated server.",
+          "Restriction whereby only one designated node may accept application requests, preventing load sharing across peers."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Nos sistemas **Peer-to-Peer** (Napster, Gnutella, CFS, DataFlasks), não existem nós especializados: cada par aloja simultaneamente interface cliente, metadados e dados replicados, e as aplicações podem contactar qualquer nó. Contudo, são desenhados para **churn elevado** (nós que falham e regressam constantemente), o que torna muito difícil garantir uma **visão consistente** dos ficheiros quando clientes diferentes acedem a nós distintos em simultâneo.",
+        "en": "In **Peer-to-Peer** storage (Napster, Gnutella, CFS, DataFlasks), there are no specialised nodes: every peer combines client interface, metadata, and replicated data, and any node can serve requests. Designed for **high churn** (frequent node joins/failures), they face major challenges maintaining a **consistent data view** when concurrent clients query different peers."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num sistema de armazenamento *Peer-to-Peer* totalmente descentralizado, a ausência de nós especializados de metadados facilita a manutenção de uma visão global estritamente consistente face a um cluster gerido em *Data Center*.",
+        "en": "In a fully decentralised Peer-to-Peer storage system, the absence of specialised metadata nodes makes it easier to maintain a strictly consistent global view compared with a managed Data Centre cluster."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Precisamente pela ausência de nós especializados de metadados, pela possibilidade de contacto com qualquer nó e pelo **churn elevado** em milhares/milhões de nós, manter uma visão consistente dos dados e metadados entre todos os pares é significativamente mais difícil em P2P do que num *data center* gerido.",
+        "en": "**False.** Because there are no dedicated metadata nodes, any peer can accept client requests, and **high churn** occurs across thousands to millions of nodes, maintaining a globally consistent view is far harder in P2P systems than in a managed data centre."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Analise dois desafios arquiteturais fundamentais em sistemas de armazenamento distribuídos:\n1. Explique a vantagem de implementar a gestão de **dados** (conteúdo) e **metadados** (localização, tamanho, permissões) em componentes independentes instalados em conjuntos distintos de servidores num *Data Center*.\n2. Compare essa arquitetura Cloud/*Data Center* com um ambiente **Peer-to-Peer (P2P)** totalmente descentralizado, destacando dois desafios específicos que moldam o desenho de cada uma (ex.: *churn*, especialização de nós e consistência).",
+        "en": "Analyse two fundamental architectural challenges in distributed storage systems:\n1. Explain the advantage of implementing **data** (content) and **metadata** (location, size, permissions) management as independent components deployed on separate sets of servers inside a Data Centre.\n2. Compare that Cloud/Data Centre architecture against a fully decentralised **Peer-to-Peer (P2P)** environment, highlighting two distinct challenges that shape each system's architecture (e.g., churn, node specialisation, and consistency)."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Separação Dados vs. Metadados em Data Center (ex.: HDFS, Ceph, Lustre):**\n   - **Desempenho e ausência de gargalo no caminho de dados:** Os clientes consultam os servidores de metadados apenas para resolver permissões e localização dos blocos/ficheiros; de seguida, transferem o conteúdo diretamente com os servidores de dados (frequentemente em paralelo). Evita-se que todo o tráfego de I/O passe pelos servidores de metadados.\n   - **Escalabilidade e otimização independentes:** Cargas ricas em metadados (muitos ficheiros pequenos, listagens) exigem escalar servidores de metadados (ex.: mais RAM/CPU rápida), enquanto grandes volumes de conteúdo exigem escalar servidores de dados (capacidade de disco e largura de banda), com replicação em ambos para eliminar SPOFs.\n\n2. **Cloud / Data Center vs. Peer-to-Peer (P2P):**\n   - **Rotatividade de nós (*Churn*):** Num *Data Center*, a infraestrutura é gerida e o *churn* é baixo e estável (dezenas a centenas de servidores); em P2P (ex.: IoT, milhares a milhões de nós), o *churn* é elevado (nós entram, falham e regressam continuamente), exigindo protocolos epidémicos/descentralizados e re-replicação constante.\n   - **Especialização de nós vs. Consistência da visão global:** Na Cloud existem papéis especializados (servidores de metadados vs. servidores de dados), o que simplifica a coordenação e a consistência forte/estrita; em P2P não há nós especializados (qualquer nó guarda dados e metadados e recebe pedidos), tornando muito difícil garantir que dois clientes ligados a pares distintos observem exatamente o mesmo estado em simultâneo.",
+        "en": "**Model answer and marking criteria:**\n1. **Data vs. Metadata separation in a Data Centre (e.g., HDFS, Ceph, Lustre):**\n   - **Performance and bypassing the metadata bottleneck:** Clients contact metadata servers solely to check permissions and obtain block/object locations, then read/write payloads directly against data servers (often in parallel), preventing bulk I/O from saturating the metadata tier.\n   - **Independent scaling and resource tuning:** Metadata-heavy workloads (many small files, directory traversals) scale metadata servers independently (fast CPU/RAM), whereas capacity/bandwidth workloads scale data servers independently, with replication on both tiers to eliminate SPOFs.\n\n2. **Cloud / Data Centre vs. Peer-to-Peer (P2P):**\n   - **Membership churn:** Data centres operate managed infrastructure with low, stable churn (tens to hundreds of nodes), whereas P2P deployments (e.g., IoT at thousands to millions of nodes) experience high churn (frequent failures and rejoins), requiring decentralised recovery and epidemic/gossip state dissemination.\n   - **Node specialisation vs. Global consistency:** Data centres use specialised metadata/data roles that simplify strong coordination; P2P systems have homogeneous nodes (every peer stores metadata/data and handles client requests), making it very difficult to maintain a consistent data view across concurrent clients querying different peers."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere três estratégias usadas para aumentar a disponibilidade dos dados e equilibrar carga:\n- **Estratégia 1 (RAID local):** múltiplos discos num único servidor.\n- **Estratégia 2 (Replicação distribuída):** ficheiro $F_1$ copiado integralmente com fator de replicação $R = 3$ entre servidores distintos.\n- **Estratégia 3 (*Erasure Coding* Reed-Solomon):** ficheiro $F_1$ dividido em $k = 6$ blocos de dados mais $m = 3$ blocos de paridade distribuídos por $9$ servidores distintos.",
+        "en": "Consider three strategies used to improve data availability and load balancing:\n- **Strategy 1 (Local RAID):** multiple local drives inside a single server.\n- **Strategy 2 (Distributed Replication):** file $F_1$ copied in full with replication factor $R = 3$ across distinct servers.\n- **Strategy 3 (Reed-Solomon Erasure Coding):** file $F_1$ split into $k = 6$ data blocks plus $m = 3$ parity blocks spread across $9$ distinct servers."
+      },
+      "question": {
+        "pt": "Porque não basta utilizar **RAID local** (Estratégia 1) num único servidor como único mecanismo de disponibilidade num cluster Cloud?",
+        "en": "Why is **local RAID** (Strategy 1) inside a single server insufficient as the sole availability mechanism in a Cloud cluster?"
+      },
+      "options": {
+        "pt": [
+          "Porque o RAID apenas funciona em sistemas *Peer-to-Peer* sem sistema de ficheiros local nem controlador de blocos no kernel.",
+          "Porque o RAID introduz um *overhead* de armazenamento sempre superior a $5\\times$, tornando-o mais caro do que a replicação distribuída tripla.",
+          "Porque o RAID protege contra falhas de discos individuais locais, mas o servidor inteiro continua a ser um ponto único de falha.",
+          "Porque o RAID proíbe qualquer leitura simultânea em discos diferentes, degradando o *throughput* sequencial abaixo de um único disco."
+        ],
+        "en": [
+          "Because RAID only operates in Peer-to-Peer environments lacking a local file system or kernel block layer.",
+          "Because RAID always incurs over $5\\times$ storage overhead, making it costlier than triple distributed replication.",
+          "Because RAID protects against individual local drive failures, yet the server itself remains a single point of failure.",
+          "Because RAID forbids parallel reads across drives, degrading sequential throughput below that of a single disk."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **RAID** (*Redundant Array of Inexpensive Drives*) replica ou particiona dados entre discos locais **de um único servidor**. Se falhar a alimentação, a placa-mãe, a rede ou o próprio servidor ficar incontactável, todos os seus discos ficam indisponíveis — razão pela qual sistemas distribuídos replicam ou codificam dados entre **vários servidores**.",
+        "en": "**RAID** (*Redundant Array of Inexpensive Drives*) stripes or mirrors data across local drives **within one machine**. If the host loses power, network connectivity, or suffers a motherboard/CPU failure, the entire machine becomes a single point of failure—hence distributed systems spread redundancy across **multiple servers**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere três estratégias usadas para aumentar a disponibilidade dos dados e equilibrar carga:\n- **Estratégia 1 (RAID local):** múltiplos discos num único servidor.\n- **Estratégia 2 (Replicação distribuída):** ficheiro $F_1$ copiado integralmente com fator de replicação $R = 3$ entre servidores distintos.\n- **Estratégia 3 (*Erasure Coding* Reed-Solomon):** ficheiro $F_1$ dividido em $k = 6$ blocos de dados mais $m = 3$ blocos de paridade distribuídos por $9$ servidores distintos.",
+        "en": "Consider three strategies used to improve data availability and load balancing:\n- **Strategy 1 (Local RAID):** multiple local drives inside a single server.\n- **Strategy 2 (Distributed Replication):** file $F_1$ copied in full with replication factor $R = 3$ across distinct servers.\n- **Strategy 3 (Reed-Solomon Erasure Coding):** file $F_1$ split into $k = 6$ data blocks plus $m = 3$ parity blocks spread across $9$ distinct servers."
+      },
+      "question": {
+        "pt": "Comparando a **Estratégia 2 (Replicação $R=3$)** com a **Estratégia 3 (Reed-Solomon $k=6, m=3$)**, quantas falhas simultâneas de servidores tolera cada uma e qual é o respetivo *overhead* de espaço?",
+        "en": "Comparing **Strategy 2 (Replication $R=3$)** with **Strategy 3 (Reed-Solomon $k=6, m=3$)**, how many simultaneous server failures does each tolerate and what is its respective storage overhead?"
+      },
+      "options": {
+        "pt": [
+          "Replicação tolera $3$ falhas com $2\\times$ de *overhead*; Reed-Solomon tolera $6$ falhas com $3\\times$ de *overhead*.",
+          "Replicação tolera $2$ falhas com $3\\times$ de *overhead*; Reed-Solomon tolera $3$ falhas com $1.5\\times$ de *overhead*.",
+          "Replicação tolera $1$ falha com $3\\times$ de *overhead*; Reed-Solomon tolera $2$ falhas com $1.33\\times$ de *overhead*.",
+          "Ambas toleram exatamente $3$ falhas com o mesmo *overhead* de $1.5\\times$, variando apenas a latência de escrita."
+        ],
+        "en": [
+          "Replication tolerates $3$ failures at $2\\times$ overhead; Reed-Solomon tolerates $6$ failures at $3\\times$ overhead.",
+          "Replication tolerates $2$ failures at $3\\times$ overhead; Reed-Solomon tolerates $3$ failures at $1.5\\times$ overhead.",
+          "Replication tolerates $1$ failure at $3\\times$ overhead; Reed-Solomon tolerates $2$ failures at $1.33\\times$ overhead.",
+          "Both tolerate exactly $3$ failures at identical $1.5\\times$ overhead, differing only in write latency."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "- **Replicação ($R=3$):** existem $3$ cópias idênticas, pelo que se perderem até $R - 1 = 2$ servidores ainda resta $1$ cópia íntegra, com custo de espaço de $3\\times$.\n- **Reed-Solomon ($k=6, m=3$):** qualquer subconjunto de $k = 6$ dos $k + m = 9$ fragmentos permite reconstruir $F_1$, logo tolera até $m = 3$ falhas simultâneas, ocupando $\\frac{6+3}{6} = 1.5\\times$ do tamanho original!",
+        "en": "- **Replication ($R=3$):** $3$ full copies tolerate up to $R - 1 = 2$ simultaneous server failures while consuming $3\\times$ storage space.\n- **Reed-Solomon ($k=6, m=3$):** any $k = 6$ out of $k + m = 9$ fragments suffice to reconstruct $F_1$, so it tolerates up to $m = 3$ failures at just $\\frac{6+3}{6} = 1.5\\times$ storage overhead."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere três estratégias usadas para aumentar a disponibilidade dos dados e equilibrar carga:\n- **Estratégia 1 (RAID local):** múltiplos discos num único servidor.\n- **Estratégia 2 (Replicação distribuída):** ficheiro $F_1$ copiado integralmente com fator de replicação $R = 3$ entre servidores distintos.\n- **Estratégia 3 (*Erasure Coding* Reed-Solomon):** ficheiro $F_1$ dividido em $k = 6$ blocos de dados mais $m = 3$ blocos de paridade distribuídos por $9$ servidores distintos.",
+        "en": "Consider three strategies used to improve data availability and load balancing:\n- **Strategy 1 (Local RAID):** multiple local drives inside a single server.\n- **Strategy 2 (Distributed Replication):** file $F_1$ copied in full with replication factor $R = 3$ across distinct servers.\n- **Strategy 3 (Reed-Solomon Erasure Coding):** file $F_1$ split into $k = 6$ data blocks plus $m = 3$ parity blocks spread across $9$ distinct servers."
+      },
+      "question": {
+        "pt": "Um ficheiro de $600\\text{ GiB}$ é protegido com *Erasure Coding* configurado com $k=10$ blocos de dados e $m=4$ blocos de paridade. Qual o espaço total ocupado no cluster e qual é o principal compromisso operacional face à replicação simples?",
+        "en": "A $600\\text{ GiB}$ file is protected using Erasure Coding configured with $k=10$ data blocks and $m=4$ parity blocks. What total cluster storage does it consume, and what is the main operational trade-off compared with plain replication?"
+      },
+      "options": {
+        "pt": [
+          "Ocupa $2400\\text{ GiB}$ ($4.0\\times$), mas elimina qualquer consumo de largura de banda de rede durante a recuperação de um servidor falhado.",
+          "Ocupa $600\\text{ GiB}$ ($1.0\\times$), porque os blocos de paridade são comprimidos em memória volátil sem ocuparem espaço persistente em disco.",
+          "Ocupa $1400\\text{ GiB}$ ($2.33\\times$), e apenas tolera $1$ falha de servidor independentemente do valor escolhido para os blocos de paridade.",
+          "Ocupa $840\\text{ GiB}$ ($1.4\\times$), mas exige maior custo de CPU e tráfego de rede entre $k$ nós para codificar e reconstruir blocos."
+        ],
+        "en": [
+          "It occupies $2400\\text{ GiB}$ ($4.0\\times$), while eliminating all network bandwidth consumption during recovery of a failed server.",
+          "It occupies $600\\text{ GiB}$ ($1.0\\times$), because parity fragments stay compressed in volatile memory without taking persistent disk capacity.",
+          "It occupies $1400\\text{ GiB}$ ($2.33\\times$), and tolerates only $1$ server failure regardless of the chosen parity count.",
+          "It occupies $840\\text{ GiB}$ ($1.4\\times$), but incurs higher CPU cost and network traffic across $k$ nodes to encode and reconstruct blocks."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Com $k=10$ e $m=4$, cada bloco tem $\\frac{600}{10} = 60\\text{ GiB}$, totalizando $(10+4) \\times 60 = 840\\text{ GiB}$ ($1.4\\times$ de *overhead*), tolerando até $4$ falhas. O compromisso é o custo computacional (aritmética de codificação/descodificação) e o tráfego de rede necessário para ler $k$ fragmentos ao reconstruir um bloco perdido, face à simplicidade de copiar uma réplica inteira.",
+        "en": "With $k=10, m=4$, each fragment is $\\frac{600}{10} = 60\\text{ GiB}$, giving $(10+4)\\times 60 = 840\\text{ GiB}$ ($1.4\\times$ overhead) while tolerating $4$ failures. The trade-off relative to replication is higher CPU overhead (encoding/decoding) and reading from $k$ nodes over the network when reconstructing a lost fragment."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um motor analítico distribuído precisa de processar $50\\text{ TB}$ de registos guardados num sistema distribuído (como HDFS). De que forma as otimizações de **Data Locality** e **Caching** atuam para acelerar esse processamento?",
+        "en": "A distributed analytics engine needs to process $50\\text{ TB}$ of records stored in a distributed file system (such as HDFS). How do **Data Locality** and **Caching** optimisations accelerate this workload?"
+      },
+      "options": {
+        "pt": [
+          "Data Locality coloca a computação junto aos nós com os dados (HBase+HDFS); Caching mantém cópias próximas ou em RAM (Page Cache, Alluxio).",
+          "Data Locality replica os discos por redes WAN geográficas; Caching comprime blocos inativos em fita magnética para reduzir ocupação física.",
+          "Data Locality garante cifra ponta a ponta antes do transporte; Caching substitui o sistema distribuído por um único disco RAID local.",
+          "Ambas as técnicas atuam apenas para reduzir o espaço ocupado em disco eliminando bytes duplicados antes de qualquer operação de leitura."
+        ],
+        "en": [
+          "Data Locality co-locates computation on nodes holding the data (HBase+HDFS); Caching keeps data closer or in RAM (Page Cache, Alluxio).",
+          "Data Locality replicates disks across geographic WAN links; Caching compresses cold blocks onto tape to shrink physical storage footprint.",
+          "Data Locality enforces end-to-end encryption prior to transport; Caching replaces the distributed file system with a single local RAID array.",
+          "Both techniques operate solely to reclaim disk capacity by removing duplicate byte sequences before any read operation executes."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "- **Data Locality** move a computação para perto dos dados (co-localização de processamento e armazenamento no mesmo nó/dispositivo, como HBase+HDFS ou *active storage*), evitando transferir terabytes pela rede.\n- **Caching** mantém cópias frequentes mais perto do cliente ou num meio mais rápido como RAM (ex.: *OS Page Cache* ou sistema distribuído em memória como *Alluxio*), evitando esperar por leituras/escritas em disco local ou remoto.",
+        "en": "- **Data Locality** pushes computation next to the storage nodes/devices holding the data (co-location such as HBase + HDFS or active storage), avoiding massive network transfers.\n- **Caching** keeps hot data closer to clients or in faster tiers like RAM (e.g., OS Page Cache or Alluxio), avoiding slow local or remote disk trips."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A técnica de **Data Locality** consiste em copiar continuamente todos os conjuntos de dados para a memória RAM de um servidor central exclusivo de computação antes de iniciar qualquer tarefa analítica.",
+        "en": "**Data Locality** consists of continuously copying all datasets into the RAM of a single dedicated compute-only server before executing any analytics task."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** *Data Locality* faz precisamente o inverso: **envia ou agenda a computação para os servidores/discos onde os dados já residem** (co-localização entre processamento e armazenamento), minimizando a movimentação de dados pela rede.",
+        "en": "**False.** *Data Locality* does the opposite: it **schedules or pushes computation onto the servers/devices already holding the data** (co-locating compute and storage) to minimise network data movement."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Para poupar capacidade num sistema de armazenamento que aloja imagens de máquinas virtuais e ficheiros sujeitos a alterações frequentes ao longo do tempo, qual é a distinção rigorosa entre **Compression** e **Deduplication**?",
+        "en": "To save capacity in a storage system hosting virtual machine images and files updated over time, what is the precise distinction between **Compression** and **Deduplication**?"
+      },
+      "options": {
+        "pt": [
+          "Compression elimina cópias redundantes dinamicamente entre blocos após atualizações; Deduplication aplica-se estaticamente apenas a um ficheiro fechado.",
+          "Compression exige hardware dedicado de rede SDN para inspecionar pacotes; Deduplication opera exclusivamente sobre ligações iSCSI bloqueando escritas.",
+          "Compression remove bytes redundantes em ficheiros como técnica estática (sem atualizações); Deduplication remove blocos/ficheiros duplicados dinamicamente.",
+          "Ambas atuam apenas na camada de apresentação de registos de auditoria e não reduzem o volume real de bytes gravados nos discos de dados."
+        ],
+        "en": [
+          "Compression dynamically eliminates duplicate blocks across updates; Deduplication applies statically to a single finalised file.",
+          "Compression requires dedicated SDN hardware to inspect streams; Deduplication operates solely over iSCSI by blocking concurrent writes.",
+          "Compression removes byte redundancy in files as a static technique (non-updated sets); Deduplication removes duplicate files/blocks dynamically.",
+          "Both act solely at the audit log presentation tier and leave the physical volume of bytes written to data disks unchanged."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "- **Compression:** remove conteúdo redundante (sequências de bytes) dentro e entre ficheiros, sendo tipicamente usada como **técnica estática** para conjuntos de ficheiros que não voltarão a ser atualizados (ex.: arquivos compactados).\n- **Deduplication:** identifica e elimina cópias redundantes de **blocos ou ficheiros inteiros** no sistema de armazenamento, atuando como **técnica dinâmica** ideal quando alguns ficheiros/blocos continuam a ser atualizados (ex.: imagens de VMs ou *backups* incrementais).",
+        "en": "- **Compression:** removes byte-level redundancy inside and across files, typically applied as a **static technique** to datasets no longer expected to be modified.\n- **Deduplication:** eliminates duplicate **files or blocks** across a storage system, operating as a **dynamic technique** suited to datasets where files/blocks undergo future updates."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A **Deduplication** é particularmente adequada como técnica **dinâmica** de eficiência espacial quando parte dos ficheiros ou blocos armazenados continuará a receber atualizações futuras.",
+        "en": "**Deduplication** is particularly suited as a **dynamic** space-efficiency technique when some stored files or blocks are expected to undergo future updates."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Ao contrário da compressão típica de conjuntos estáticos, a deduplicação ao nível de blocos ou ficheiros permite atualizar apenas os blocos modificados enquanto os blocos inalterados permanecem partilhados sem duplicação.",
+        "en": "**True.** Unlike static compression over immutable archives, block- or file-level deduplication lets modified blocks be updated while unmodified blocks remain shared without redundant copies."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Uma plataforma hospitalar em nuvem grava exames clínicos sensíveis num serviço de armazenamento remoto acessível pela rede corporativa e por ligações entre zonas.",
+        "en": "A cloud healthcare platform stores sensitive clinical scans on a remote storage service accessed across the corporate network and inter-zone links."
+      },
+      "question": {
+        "pt": "De que modo a **Encryption in transit**, a **Encryption at rest** e o **Access Control** protegem os dados em pontos distintos do percurso?",
+        "en": "How do **Encryption in transit**, **Encryption at rest**, and **Access Control** protect data at distinct stages of the storage path?"
+      },
+      "options": {
+        "pt": [
+          "Encryption in transit cifra os dados apenas depois de estes chegarem ao disco físico; Encryption at rest protege exclusivamente cabeçalhos TCP.",
+          "Access Control substitui ambas as formas de cifra comprimindo blocos em formato proprietário; Encryption at rest dispensa autenticação.",
+          "Encryption in transit impede apenas leituras locais no cliente; Encryption at rest é executada exclusivamente pelos switches da rede corporativa.",
+          "Encryption in transit cifra no cliente antes do envio em rede; Encryption at rest cifra antes de gravar em disco; Access Control bloqueia acessos indevidos."
+        ],
+        "en": [
+          "Encryption in transit encrypts payloads only after they reach the physical disk; Encryption at rest protects solely TCP packet headers.",
+          "Access Control replaces both encryption layers by compressing blocks into a proprietary layout; Encryption at rest removes user authentication.",
+          "Encryption in transit stops only local reads on the client; Encryption at rest is performed exclusively by corporate network switches.",
+          "Encryption in transit encrypts at the client before network transfer; Encryption at rest encrypts before disk writes; Access Control blocks unauthorised access."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Uma postura completa de segurança no armazenamento combina:\n1. **Encryption in transit:** os dados são cifrados ainda no lado do cliente antes de atravessarem a rede rumo ao armazenamento remoto (protege contra interceção em trânsito).\n2. **Encryption at rest:** os dados são cifrados antes de serem gravados persistentemente no meio físico (protege contra roubo físico ou acesso indevido aos discos).\n3. **Access Control:** garante que apenas utilizadores ou serviços autorizados conseguem ler/escrever os dados.",
+        "en": "Comprehensive storage security combines three complementary defences:\n1. **Encryption in transit:** data is encrypted at the client premises before travelling over the network (defends against eavesdropping).\n2. **Encryption at rest:** data is encrypted before persistent disk writes (defends against media theft or unauthorised disk inspection).\n3. **Access Control:** enforces authorisation policies preventing illegitimate users or workloads from accessing data."
+      }
+    },
+    {
+      "type": "written",
+      "header": {
+        "pt": "Considere uma aplicação web distribuída com base de dados relacional que é aprovisionada via *Infrastructure as Code* (Ansible), executada num cluster **Kubernetes** e apoiada num serviço de armazenamento que exporta um **File System** com mecanismos de **Encryption at rest**.",
+        "en": "Consider a distributed web application backed by a relational database that is provisioned via Infrastructure as Code (Ansible), deployed on a **Kubernetes** cluster, and connected to a **File System** storage service offering **Encryption at rest**."
+      },
+      "question": {
+        "pt": "Explique como combinaria os três mecanismos — **Ansible Vault**, **Kubernetes Secrets** e **armazenamento cifrado em repouso** — para proteger a informação sensível desta aplicação. Para cada mecanismo, especifique:\n1. O seu propósito no ciclo de vida (*provisioning*, execução ou persistência).\n2. Que tipo concreto de informação sensível deve proteger.",
+        "en": "Explain how you would combine the three mechanisms — **Ansible Vault**, **Kubernetes Secrets**, and **encrypted-at-rest storage** — to safeguard this application's sensitive data. For each mechanism, specify:\n1. Its exact role in the lifecycle (provisioning, runtime, or persistence).\n2. Which concrete kind of sensitive information it protects."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\nOs três mecanismos atuam em camadas complementares e não se substituem mutuamente:\n\n1. **Ansible Vault (camada de Aprovisionamento / IaC em repositório):**\n   - **Propósito:** Cifrar variáveis e ficheiros confidenciais nos *playbooks* e inventários guardados em repositórios versionados (Git), evitando credenciais em texto limpo antes e durante o *deployment*.\n   - **Informação protegida:** Palavras-passe iniciais da base de dados, chaves SSH/API de infraestrutura, certificados TLS, tokens de acesso a registos privados e credenciais administrativas usadas na criação dos recursos.\n\n2. **Kubernetes Secrets (camada de Execução / Orquestração no cluster):**\n   - **Propósito:** Injetar de forma controlada dados confidenciais nos *Pods* em tempo de execução (via variáveis de ambiente ou volumes montados em memória `tmpfs`), desacoplando credenciais das imagens de contentor e dos manifestos públicos (complementado com RBAC e cifra do `etcd` em repouso).\n   - **Informação protegida:** Strings de ligação à BD, passwords de runtime da aplicação web, chaves de assinatura de sessões/JWT e tokens de API consumidos pelos contentores.\n\n3. **Serviço de Armazenamento com File System Cifrado (camada de Persistência em disco):**\n   - **Propósito:** Garantir *Encryption at rest* (idealmente combinada com *Encryption in transit* e *Access Control*) para os dados persistidos pelos *PersistentVolumes* da aplicação e da base de dados, protegendo contra roubo de discos ou acesso físico/indevido ao *backend* de armazenamento.\n   - **Informação protegida:** Ficheiros da base de dados (tabelas de utilizadores, registos clínicos/financeiros), anexos carregados pelos utilizadores, ficheiros de configuração persistidos e cópias de segurança gravadas no volume partilhado.",
+        "en": "**Model answer and marking criteria:**\nThe three mechanisms protect complementary lifecycle stages and do not replace one another:\n\n1. **Ansible Vault (Provisioning / IaC Repository layer):**\n   - **Role:** Encrypts sensitive variables and credential files inside version-controlled playbooks/inventories (e.g., Git), preventing plaintext leaks prior to deployment.\n   - **Protected data:** Initial database root/user passwords, cloud/API tokens, SSH keys, TLS private keys, and registry credentials used during provisioning.\n\n2. **Kubernetes Secrets (Runtime / Orchestration layer):**\n   - **Role:** Decouples runtime credentials from container images and plain YAML manifests, mounting or injecting them into Pods at runtime (paired with RBAC and `etcd` encryption at rest).\n   - **Protected data:** Database connection passwords, application session/JWT signing keys, and service-to-service API tokens read by running Pods.\n\n3. **Encrypted File System Storage (Persistence layer):**\n   - **Role:** Enforces *Encryption at rest* (ideally alongside *Encryption in transit* and *Access Control*) on persistent volumes mounted by the database and web Pods, guarding against raw disk theft or unauthorised backend inspection.\n   - **Protected data:** Persistent database data files (user accounts, domain records), user-uploaded documents/media, and persisted application state written to the file system."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual limitação estrutural das pilhas de I/O tradicionais motivou o surgimento do paradigma **Software-Defined Storage (SDS)** em centros de dados modernos?",
+        "en": "Which structural limitation of traditional I/O stacks motivated the emergence of **Software-Defined Storage (SDS)** in modern data centres?"
+      },
+      "options": {
+        "pt": [
+          "As pilhas tradicionais não suportam sistemas de ficheiros locais como Ext4 ou ZFS, obrigando todas as aplicações a comunicarem por HTTP.",
+          "As pilhas tradicionais são longas, monolíticas e rígidas, não adaptando funcionalidades a requisitos distintos de acesso, tamanho e sensibilidade.",
+          "As pilhas tradicionais impedem o uso de memória RAM no servidor, forçando cada chamada POSIX a bloquear até à escrita em fita magnética.",
+          "As pilhas tradicionais aplicam automaticamente *Erasure Coding* Reed-Solomon em todos os *caches* de CPU, tornando impossível usar discos SSD."
+        ],
+        "en": [
+          "Traditional stacks lack support for local file systems like Ext4 or ZFS, forcing all applications to communicate over HTTP.",
+          "Traditional I/O stacks are long, monolithic, and rigid, failing to tailor features to diverse file sizes, access patterns, and sensitivity.",
+          "Traditional stacks prevent servers from using RAM, forcing every POSIX call to block until data reaches magnetic tape.",
+          "Traditional stacks enforce Reed-Solomon Erasure Coding inside CPU caches, making SSD storage impossible to integrate."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Nos centros de dados modernos, o caminho de I/O atravessa múltiplos componentes (aplicações, VMs, sistemas de ficheiros locais, armazenamento remoto, discos), cada um com políticas rígidas e acopladas. Uma base de dados transacional precisa de baixa latência, enquanto ficheiros sensíveis exigem cifra e arquivos frios beneficiam de compressão — algo difícil de adaptar em arquiteturas monolíticas estáticas.",
+        "en": "In modern data centres, the I/O path traverses many stacked components (apps, VMs, local file systems, remote storage, disks), each exposing fixed, tightly coupled features. Different workloads—small vs. large files, random vs. sequential access, sensitive vs. public data—require tailored feature pipelines that rigid monolithic stacks cannot flexibly configure."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a arquitetura conceptual de um sistema **Software-Defined Storage (SDS)** representada abaixo:\n\n```mermaid\nflowchart TD\n    CA[\"Control Applications (Políticas de QoS e Transformação)\"] --> CP[\"Control Plane (Visibilidade Global | Logicamente Centralizado, Implementado de Forma Distribuída)\"]\n    CP -->|\"Configura e ajusta regras\"| S1[\"Estágio 1: Caching\"]\n    CP -->|\"Configura e ajusta regras\"| S2[\"Estágio 2: Compression\"]\n    CP -->|\"Configura e ajusta regras\"| S3[\"Estágio 3: Encryption\"]\n    subgraph DP[\"Data Plane (Caminho de I/O em Camadas Extensíveis)\"]\n        direction LR\n        REQ[\"Pedidos de I/O\"] --> S1 --> S2 --> S3 --> BACK[\"Storage Backend\"]\n    end\n```",
+        "en": "Examine the conceptual architecture of a **Software-Defined Storage (SDS)** system shown below:\n\n```mermaid\nflowchart TD\n    CA[\"Control Applications (QoS & Transformation Policies)\"] --> CP[\"Control Plane (Global Visibility | Logically Centralised, Physically Distributed)\"]\n    CP -->|\"Configures & tunes stages\"| S1[\"Stage 1: Caching\"]\n    CP -->|\"Configures & tunes stages\"| S2[\"Stage 2: Compression\"]\n    CP -->|\"Configures & tunes stages\"| S3[\"Stage 3: Encryption\"]\n    subgraph DP[\"Data Plane (Extensible Layered I/O Path)\"]\n        direction LR\n        REQ[\"I/O Requests\"] --> S1 --> S2 --> S3 --> BACK[\"Storage Backend\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Qual é o princípio arquitetural central representado por esta divisão num sistema **Software-Defined Storage (SDS)**?",
+        "en": "What is the central architectural principle illustrated by this split in a **Software-Defined Storage (SDS)** system?"
+      },
+      "options": {
+        "pt": [
+          "Separar os fluxos de I/O de dados (**Data Plane**) do fluxo de decisão (**Control Plane**), garantindo controlo global logicamente centralizado.",
+          "Eliminar totalmente qualquer camada de processamento no caminho de I/O, transferindo a cifra e a compressão exclusivamente para o *Control Plane*.",
+          "Mover todos os pedidos de leitura e escrita das aplicações para atravessarem um único processo síncrono de controlo antes de chegarem ao disco.",
+          "Substituir os protocolos de bloco e ficheiro por uma interface física direta ao controlador RAID local sem abstrações programáveis."
+        ],
+        "en": [
+          "Separating data I/O flows (**Data Plane**) from control flows (**Control Plane**), providing logically centralised global control.",
+          "Removing all processing stages from the I/O path so encryption and compression execute exclusively inside the Control Plane.",
+          "Routing every application read and write payload through a single synchronous control process before reaching physical disk.",
+          "Replacing block and file abstractions with a fixed local RAID hardware interface devoid of any programmable stages."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "À semelhança de SDN (*Software-Defined Networking*), o **SDS** separa o **Data Plane** (por onde passam e são transformados os pedidos de I/O) do **Control Plane** (que mantém visão global do sistema e configura dinamicamente as políticas aplicadas ao Data Plane).",
+        "en": "Analogous to SDN (*Software-Defined Networking*), **SDS** decouples the **Data Plane** (where I/O requests flow and undergo stage processing) from the **Control Plane** (which maintains global visibility and dynamically configures policies over the Data Plane)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a arquitetura conceptual de um sistema **Software-Defined Storage (SDS)** representada abaixo:\n\n```mermaid\nflowchart TD\n    CA[\"Control Applications (Políticas de QoS e Transformação)\"] --> CP[\"Control Plane (Visibilidade Global | Logicamente Centralizado, Implementado de Forma Distribuída)\"]\n    CP -->|\"Configura e ajusta regras\"| S1[\"Estágio 1: Caching\"]\n    CP -->|\"Configura e ajusta regras\"| S2[\"Estágio 2: Compression\"]\n    CP -->|\"Configura e ajusta regras\"| S3[\"Estágio 3: Encryption\"]\n    subgraph DP[\"Data Plane (Caminho de I/O em Camadas Extensíveis)\"]\n        direction LR\n        REQ[\"Pedidos de I/O\"] --> S1 --> S2 --> S3 --> BACK[\"Storage Backend\"]\n    end\n```",
+        "en": "Examine the conceptual architecture of a **Software-Defined Storage (SDS)** system shown below:\n\n```mermaid\nflowchart TD\n    CA[\"Control Applications (QoS & Transformation Policies)\"] --> CP[\"Control Plane (Global Visibility | Logically Centralised, Physically Distributed)\"]\n    CP -->|\"Configures & tunes stages\"| S1[\"Stage 1: Caching\"]\n    CP -->|\"Configures & tunes stages\"| S2[\"Stage 2: Compression\"]\n    CP -->|\"Configures & tunes stages\"| S3[\"Stage 3: Encryption\"]\n    subgraph DP[\"Data Plane (Extensible Layered I/O Path)\"]\n        direction LR\n        REQ[\"I/O Requests\"] --> S1 --> S2 --> S3 --> BACK[\"Storage Backend\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Que propriedades estruturais caracterizam o **Data Plane** nesta arquitetura SDS?",
+        "en": "Which structural properties characterise the **Data Plane** in this SDS architecture?"
+      },
+      "options": {
+        "pt": [
+          "É um bloco binário imutável sem estágios configuráveis, dedicado apenas a recolher estatísticas globais de consumo de energia do *data center*.",
+          "Funciona exclusivamente num único servidor dedicado fora do caminho das aplicações, comunicando apenas com as *Control Applications* por fila de mensagens.",
+          "Tem desenho em camadas organizado por estágios programáveis e extensíveis no caminho de I/O (*caching*, *compression*, *encryption*).",
+          "Impede a adição de novos módulos funcionais após a instalação inicial, exigindo recompilar o kernel do sistema operativo do cliente."
+        ],
+        "en": [
+          "It is an immutable monolithic binary without configurable stages, dedicated solely to collecting data-centre power statistics.",
+          "It executes exclusively on a single out-of-band server, communicating solely with Control Applications over a message queue.",
+          "It uses a layered design of programmable, extensible stages along the I/O path (such as caching, compression, and encryption).",
+          "It forbids adding new functional modules after initial deployment, requiring kernel recompilation on every client machine."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **Data Plane** possui um desenho modular em camadas organizadas como **estágios** (*stages*) ao longo do caminho de I/O. É **programável e extensível**, permitindo ativar, ajustar ou acrescentar novos estágios (como *caching*, compressão, deduplicação ou cifra) consoante os requisitos de cada fluxo.",
+        "en": "The **Data Plane** has a layered architecture composed of **stages** along the I/O path. It is **programmable and extensible**, allowing stages (such as caching, compression, or encryption) to be configured, tuned, or extended with new features."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a arquitetura conceptual de um sistema **Software-Defined Storage (SDS)** representada abaixo:\n\n```mermaid\nflowchart TD\n    CA[\"Control Applications (Políticas de QoS e Transformação)\"] --> CP[\"Control Plane (Visibilidade Global | Logicamente Centralizado, Implementado de Forma Distribuída)\"]\n    CP -->|\"Configura e ajusta regras\"| S1[\"Estágio 1: Caching\"]\n    CP -->|\"Configura e ajusta regras\"| S2[\"Estágio 2: Compression\"]\n    CP -->|\"Configura e ajusta regras\"| S3[\"Estágio 3: Encryption\"]\n    subgraph DP[\"Data Plane (Caminho de I/O em Camadas Extensíveis)\"]\n        direction LR\n        REQ[\"Pedidos de I/O\"] --> S1 --> S2 --> S3 --> BACK[\"Storage Backend\"]\n    end\n```",
+        "en": "Examine the conceptual architecture of a **Software-Defined Storage (SDS)** system shown below:\n\n```mermaid\nflowchart TD\n    CA[\"Control Applications (QoS & Transformation Policies)\"] --> CP[\"Control Plane (Global Visibility | Logically Centralised, Physically Distributed)\"]\n    CP -->|\"Configures & tunes stages\"| S1[\"Stage 1: Caching\"]\n    CP -->|\"Configures & tunes stages\"| S2[\"Stage 2: Compression\"]\n    CP -->|\"Configures & tunes stages\"| S3[\"Stage 3: Encryption\"]\n    subgraph DP[\"Data Plane (Extensible Layered I/O Path)\"]\n        direction LR\n        REQ[\"I/O Requests\"] --> S1 --> S2 --> S3 --> BACK[\"Storage Backend\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "De que modo o **Control Plane** coordena os estágios do *Data Plane* e que papel desempenham as **Control Applications**?",
+        "en": "How does the **Control Plane** coordinate Data Plane stages, and what role do **Control Applications** play?"
+      },
+      "options": {
+        "pt": [
+          "O Control Plane executa diretamente as leituras POSIX no disco físico quando as Control Applications solicitam blocos individuais.",
+          "As Control Applications substituem o Data Plane durante picos de carga para executar a compressão diretamente dentro do servidor de controlo.",
+          "O Control Plane atua de forma cega sobre cada nó isolado sem recolher estado global nem permitir políticas diferenciadas entre aplicações.",
+          "O Control Plane tem visibilidade global e configura os estágios para impor políticas de QoS e transformações definidas via Control Applications."
+        ],
+        "en": [
+          "The Control Plane directly executes POSIX reads against physical disks whenever Control Applications request individual blocks.",
+          "Control Applications replace the Data Plane during traffic spikes to run payload compression directly inside the control server.",
+          "The Control Plane operates blindly per isolated node without collecting global state or supporting per-application policies.",
+          "The Control Plane holds global visibility and configures stages to enforce QoS and transformation policies defined via Control Applications."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O **Control Plane** é o «cérebro» do sistema SDS: mantém **visibilidade global** das aplicações, dos estágios e dos recursos de infraestrutura, coordena holisticamente o *Data Plane* e configura os estágios para impor políticas de **Quality of Service** (ex.: equidade ou priorização de I/O) e **transformações** (ex.: cifra, compressão), especificadas por **Control Applications**.",
+        "en": "The **Control Plane** acts as the brain of the SDS architecture: it holds **global visibility** across applications, stages, and infrastructure resources, coordinating Data Plane stages to enforce **Quality of Service** (e.g., I/O fairness or prioritisation) and **transformation** policies (e.g., encryption, compression) authored via **Control Applications**."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa arquitetura SDS bem desenhada, o **Control Plane** mantém uma visão **logicamente centralizada** do sistema global, mas a sua implementação física é frequentemente **distribuída** para garantir escalabilidade e disponibilidade.",
+        "en": "In a well-designed SDS architecture, the **Control Plane** provides a **logically centralised** global view of the system while typically being implemented in a **distributed** manner to ensure scalability and availability."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** *Logicamente centralizado* significa que as decisões de política consideram o estado global unificado (como um único cérebro coordenador), ao passo que *fisicamente distribuído* evita que o próprio *Control Plane* se torne um ponto único de falha ou gargalo à medida que o cluster cresce.",
+        "en": "**True.** *Logically centralised* means policy decisions operate over a unified global view, whereas *physically distributed* prevents the Control Plane itself from becoming a single point of failure or scalability bottleneck."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num cluster partilhado em nuvem gerido via SDS, duas aplicações partilham o mesmo *backend* de armazenamento: uma base de dados transacional sensível à latência e um trabalho noturno de *Backup* que envia grandes fluxos sequenciais. Que política deve uma *Control Application* impor no *Data Plane*?",
+        "en": "In a shared cloud cluster managed via SDS, two workloads share the same storage backend: a latency-sensitive transactional database and a bulk sequential Backup job. Which policy should a Control Application enforce on the Data Plane?"
+      },
+      "options": {
+        "pt": [
+          "Desativar o *Control Plane* durante a execução do *Backup* para que ambos os fluxos saturem livremente a fila do disco físico.",
+          "Ativar estágios de QoS para limitar a largura de banda do trabalho de *Backup* ou priorizar a base de dados, evitando contenção de I/O.",
+          "Forçar a base de dados a gravar exclusivamente em fita magnética *append-only* enquanto o *Backup* ocupa a *Page Cache*.",
+          "Aplicar cifra dupla idêntica no *Control Plane* apenas aos pedidos da base de dados para igualar a sua latência à do *Backup*."
+        ],
+        "en": [
+          "Shut down the Control Plane during Backup runs so both flows compete unconstrained for the physical disk queue.",
+          "Configure QoS stages to rate-limit the Backup job or prioritise database requests, preventing I/O contention.",
+          "Force the database to write exclusively to append-only magnetic tape while the Backup job occupies the OS Page Cache.",
+          "Apply double encryption inside the Control Plane only to database requests so their latency matches that of the Backup."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O *Backup* tende a saturar o *throughput* e as filas dos discos/rede, degradando a latência da base de dados (*noisy neighbor* de I/O). Através da visão global do **Control Plane**, uma *Control Application* ajusta os estágios de **QoS** no *Data Plane* para garantir **priorização ou equidade de I/O**.",
+        "en": "Bulk sequential backups can saturate disk queues and degrade database tail latency (I/O noisy neighbour). Leveraging global visibility in the **Control Plane**, a Control Application tunes **QoS stages** in the Data Plane to enforce I/O prioritisation or fairness."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num mesmo sistema SDS, os ficheiros de texto de logs públicos não precisam de confidencialidade mas beneficiam de poupança de espaço, enquanto registos financeiros exigem privacidade rigorosa. Como resolve o SDS esta heterogeneidade?",
+        "en": "Within the same SDS platform, public text logs require space savings rather than confidentiality, whereas financial records demand strict privacy. How does SDS resolve this heterogeneity?"
+      },
+      "options": {
+        "pt": [
+          "Cifrando e comprimindo obrigatoriamente todos os ficheiros com os mesmos parâmetros estáticos para simplificar o código do kernel.",
+          "Migrando automaticamente os registos financeiros para uma rede *Peer-to-Peer* pública sem controlo de acesso para poupar espaço.",
+          "Aplicando seletivamente o estágio de *Compression* ao fluxo de logs e o estágio de *Encryption* ao fluxo financeiro por configuração do *Control Plane*.",
+          "Desativando todos os estágios do *Data Plane* e delegando a transformação integral para o firmware dos discos físicos SATA."
+        ],
+        "en": [
+          "Mandatory encryption and compression of every file with identical static settings to keep kernel paths uniform.",
+          "Migrating financial records onto a public Peer-to-Peer overlay without access control to conserve cluster capacity.",
+          "Selectively enabling the Compression stage on the log flow and the Encryption stage on the financial flow via Control Plane policies.",
+          "Disabling all Data Plane stages and delegating all transformations strictly to physical SATA disk firmware."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Uma das forças centrais do **SDS** é permitir composições distintas de funcionalidades por aplicação ou fluxo de dados: o *Control Plane* ativa estágios de transformação específicos (ex.: *Compression* num fluxo, *Encryption* noutro) sem obrigar todas as cargas a pagar o custo de funcionalidades desnecessárias.",
+        "en": "A core strength of **SDS** is per-flow feature composition: the *Control Plane* enables distinct transformation stages per workload (e.g., *Compression* for logs, *Encryption* for sensitive records) without forcing unneeded overhead on every tenant."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma organização pretende guardar $200\\text{ TB}$ de imagens médicas históricas que raramente serão consultadas, mas que precisam de sobreviver até 3 falhas simultâneas de servidores com baixo custo de espaço. Qual combinação arquitetural é mais coerente?",
+        "en": "An organisation needs to store $200\\text{ TB}$ of historical medical scans that are rarely accessed yet must survive up to 3 simultaneous server failures at low storage cost. Which architectural combination is most coherent?"
+      },
+      "options": {
+        "pt": [
+          "Perfil *Archival*, interface *Object Storage*, proteção por *Erasure Coding* (ex.: $m=3$) e *Encryption at rest/in transit*.",
+          "Perfil *Primary Storage*, interface *Block Device* em RAM volátil, proteção por RAID-0 local e ausência de controlo de acesso.",
+          "Perfil *Primary Storage*, replicação distribuída $R=2$ em NVMe de alta frequência, sem cifra para minimizar latência aleatória.",
+          "Perfil *Backup* em *Page Cache* local num único servidor, atualizado *in-place* continuamente a cada milissegundo."
+        ],
+        "en": [
+          "Archival workload profile, Object Storage interface, Erasure Coding (e.g., $m=3$), and Encryption at rest/in transit.",
+          "Primary Storage profile, Block Device in volatile RAM, local RAID-0 striping, and no access control.",
+          "Primary Storage profile, distributed replication $R=2$ on high-end NVMe, omitting encryption to minimise random latency.",
+          "Backup profile inside a single server's local Page Cache, updated in place every millisecond."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Trata-se de um caso clássico de **Archival** (*write-once*, acesso raro, prioridade a custo/throughput). O **Object Storage** escala facilmente para $200\\text{ TB}$; o **Erasure Coding** com $m=3$ tolera 3 falhas de servidores com muito menor *overhead* do que replicação $R=4$ ($4\\times$); e dados médicos exigem **Encryption at rest/in transit** e controlo de acesso.",
+        "en": "This fits an **Archival** profile (rare reads, cost/throughput priority). **Object Storage** scales cleanly to $200\\text{ TB}$; **Erasure Coding** with $m=3$ tolerates 3 server failures at far lower overhead than $4\\times$ replication; and medical scans require **Encryption at rest/in transit** plus access control."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Sintetize o paradigma de **Software-Defined Storage (SDS)** respondendo aos seguintes pontos:\n1. Porque é que pilhas de I/O monolíticas tradicionais falham em centros de dados multi-aplicação?\n2. Descreva o papel do **Data Plane** (incluindo a organização em estágios e extensibilidade) e do **Control Plane** (incluindo visibilidade global, implementação distribuída e *Control Applications*).\n3. Dê um exemplo concreto de política de **QoS** e um de política de **transformação** impostas num sistema SDS.",
+        "en": "Synthesise the **Software-Defined Storage (SDS)** paradigm by addressing the following points:\n1. Why do traditional monolithic I/O stacks fall short in multi-application data centres?\n2. Describe the roles of the **Data Plane** (including layered stages and extensibility) and the **Control Plane** (including global visibility, distributed implementation, and Control Applications).\n3. Provide one concrete example of a **QoS** policy and one of a **transformation** policy enforced in an SDS system."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Limitação das pilhas monolíticas:** A pilha de I/O atravessa múltiplas camadas (aplicações, VMs, sistemas de ficheiros locais, armazenamento remoto, discos) que oferecem combinações rígidas de funcionalidades. Como as aplicações têm requisitos distintos (tamanho de ficheiros, padrão aleatório vs. sequencial, sensibilidade dos dados), uma configuração estática única penaliza desempenho ou segurança.\n2. **Separação Data Plane vs. Control Plane:**\n   - **Data Plane:** Caminho efetivo dos pedidos de I/O, organizado em camadas/estágios modulares (ex.: *caching*, compressão, cifra). É programável e extensível, permitindo inserir novos estágios ou reconfigurar os existentes.\n   - **Control Plane:** Cérebro do sistema com visibilidade global (logicamente centralizada) sobre aplicações, estágios e recursos da infraestrutura. É implementado de forma **distribuída** para garantir escalabilidade e disponibilidade, traduzindo regras definidas em **Control Applications** para afinações concretas no *Data Plane*.\n3. **Exemplos de políticas:**\n   - **QoS:** Limitar o débito de tarefas de *backup* em segundo plano ou atribuir prioridade/equidade (*fairness*) de I/O a uma base de dados transacional crítica para proteger a sua latência.\n   - **Transformação:** Ativar dinamicamente um estágio de **cifra** apenas para fluxos com dados pessoais/sensíveis e ativar **compressão** ou **deduplicação** em fluxos redundantes com baixa sensibilidade.",
+        "en": "**Model answer and marking criteria:**\n1. **Limitations of monolithic stacks:** Modern I/O stacks span many components (apps, VMs, local FS, remote storage, disks) with rigid, coupled feature sets. Because applications vary widely in file sizes, access patterns, and sensitivity, one static pipeline compromises either performance or compliance.\n2. **Data Plane vs. Control Plane separation:**\n   - **Data Plane:** Layered I/O path composed of programmable, extensible stages (e.g., caching, compression, encryption) that process requests.\n   - **Control Plane:** Logically centralised brain holding global visibility over applications, stages, and infrastructure resources, typically physically distributed for scalability and availability. It configures Data Plane stages according to rules specified via **Control Applications**.\n3. **Concrete policy examples:**\n   - **QoS:** Enforcing I/O fairness or prioritising latency-critical database requests while throttling background backup bandwidth.\n   - **Transformation:** Selectively enabling encryption stages on confidential tenant workloads and compression stages on cold, compressible log streams."
+      }
+    }
+  ]
+}

@@ -1,0 +1,970 @@
+{
+  "title": {
+    "pt": "Exame 3 — Cloud Computing: IaaS, PaaS, SaaS e Arquitetura OpenStack",
+    "en": "Exam 3 — Cloud Computing: IaaS, PaaS, SaaS, and OpenStack Architecture"
+  },
+  "description": {
+    "pt": "Exame progressivo sobre as três abstrações de Cloud Computing (IaaS, PaaS e SaaS), matriz de responsabilidades, aprovisionamento on-demand e pay-per-use, Multi-tenancy (benefícios e riscos de noisy neighbors), arquitetura modular do OpenStack (Nova, Keystone, Glance, Neutron/SDN, Placement, Telemetry), serviços de armazenamento (Ephemeral, Cinder, Manila e Swift), equivalências em AWS e GCP, vantagens comparadas (Convenience, Speed, Elasticity) e desvantagens (Loss of control, Dependability, Security, Privacy e legislação GDPR/HIPAA).",
+    "en": "Progressive exam covering the three Cloud Computing abstractions (IaaS, PaaS, SaaS), shared responsibility matrix, on-demand and pay-per-use provisioning, Multi-tenancy (benefits and noisy-neighbour risks), modular OpenStack architecture (Nova, Keystone, Glance, Neutron/SDN, Placement, Telemetry), storage services (Ephemeral, Cinder, Manila, Swift), AWS and GCP counterparts, comparative advantages (Convenience, Speed, Elasticity), and disadvantages (Loss of control, Dependability, Security, Privacy, and GDPR/HIPAA compliance)."
+  },
+  "createdAt": "2026-12-17",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a matriz de responsabilidades entre cliente (*User*) e fornecedor (*Cloud Provider*) nos três modelos principais de computação em nuvem:\n\n```mermaid\nflowchart LR\n    subgraph IaaS[\"IaaS\"]\n        direction TB\n        I_U[\"Cliente gere: Aplicação, Dados, Runtime/Middleware, SO\"]\n        I_P[\"Fornecedor gere: Virtualização, Hardware, Rede, Storage físico\"]\n    end\n    subgraph PaaS[\"PaaS\"]\n        direction TB\n        P_U[\"Cliente gere: Aplicação, Dados\"]\n        P_P[\"Fornecedor gere: Runtime/Middleware, SO, Virtualização, Hardware\"]\n    end\n    subgraph SaaS[\"SaaS\"]\n        direction TB\n        S_U[\"Cliente gere: Utilização / Configuração mínima\"]\n        S_P[\"Fornecedor gere: Aplicação, Dados/Plataforma, Runtime, SO, Hardware\"]\n    end\n```",
+        "en": "Consider the responsibility split between customer (*User*) and provider (*Cloud Provider*) across the three main cloud computing models:\n\n```mermaid\nflowchart LR\n    subgraph IaaS[\"IaaS\"]\n        direction TB\n        I_U[\"Customer manages: Application, Data, Runtime/Middleware, OS\"]\n        I_P[\"Provider manages: Virtualisation, Hardware, Network, Physical Storage\"]\n    end\n    subgraph PaaS[\"PaaS\"]\n        direction TB\n        P_U[\"Customer manages: Application, Data\"]\n        P_P[\"Provider manages: Runtime/Middleware, OS, Virtualisation, Hardware\"]\n    end\n    subgraph SaaS[\"SaaS\"]\n        direction TB\n        S_U[\"Customer manages: Usage / Minimal configuration\"]\n        S_P[\"Provider manages: Application, Platform/Data, Runtime, OS, Hardware\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "À medida que uma organização migra de **IaaS** para **PaaS** e depois para **SaaS**, o que acontece respetivamente ao controlo sobre o sistema operativo e ao conceito de *deployment item*?",
+        "en": "As an organisation moves from **IaaS** to **PaaS** and then to **SaaS**, what happens to control over the operating system and to the deployment item respectively?"
+      },
+      "options": {
+        "pt": [
+          "Em IaaS o cliente gere o SO e VMs; em PaaS o SO torna-se transparente e o *deployment item* passa a ser a aplicação; em SaaS não existe *deployment item* do cliente.",
+          "Em IaaS o fornecedor gere o SO; em PaaS o cliente compila o *kernel* do hipervisor; em SaaS o cliente faz *deployment* manual dos servidores web.",
+          "Em IaaS e PaaS o *deployment item* é sempre uma máquina virtual inteira, enquanto em SaaS o cliente implanta apenas contentores Docker.",
+          "Em IaaS o cliente perde controlo do runtime aplicacional; em PaaS ganha acesso direto ao hardware físico; em SaaS gere apenas atualizações do SO."
+        ],
+        "en": [
+          "In IaaS the customer manages the OS and VMs; in PaaS the OS becomes transparent and the application is the deployment item; in SaaS there is no customer deployment item.",
+          "In IaaS the provider manages the OS; in PaaS the customer compiles the hypervisor kernel; in SaaS the customer manually deploys web servers.",
+          "In both IaaS and PaaS the deployment item is always a full virtual machine, whereas in SaaS the customer deploys only Docker containers.",
+          "In IaaS the customer loses control over the app runtime; in PaaS they gain raw hardware access; in SaaS they manage only OS security patches."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A progressão **IaaS → PaaS → SaaS** eleva o nível de abstração: em **IaaS**, o cliente controla o sistema operativo convidado, bibliotecas e aplicação; em **PaaS**, hardware e SO são transparentes e o cliente entrega apenas a **aplicação** (*deployment item*); em **SaaS**, o utilizador consome software completo remoto sem qualquer *deployment item*.",
+        "en": "The **IaaS → PaaS → SaaS** progression raises the abstraction level: in **IaaS**, the customer manages the guest OS, libraries, and app; in **PaaS**, hardware and OS are transparent and the customer deploys only the **application** (deployment item); in **SaaS**, users consume complete remote software with no deployment item."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quais são os dois princípios económicos e operacionais centrais que definem o aprovisionamento de recursos em **IaaS** (*Infrastructure-as-a-Service*)?",
+        "en": "Which two core economic and operational principles define resource provisioning in **IaaS** (*Infrastructure-as-a-Service*)?"
+      },
+      "options": {
+        "pt": [
+          "Alocação estática anual antecipada e pagamento fixo independente da utilização real de CPU ou armazenamento.",
+          "Alocação *on-demand* conforme as necessidades do utilizador e faturação *pay-per-use* apenas pelos recursos efetivamente consumidos.",
+          "Partilha obrigatória do mesmo processo aplicacional entre clientes e proibição de acesso virtualizado à rede.",
+          "Execução exclusiva em centros de dados locais privados sem ligação de rede a outros continentes."
+        ],
+        "en": [
+          "Static annual upfront allocation and fixed flat-rate billing regardless of actual CPU or storage consumption.",
+          "On-demand allocation as users require resources and pay-per-use billing strictly for resources actually consumed.",
+          "Mandatory sharing of a single application process across tenants and prohibition of virtualised networking.",
+          "Exclusive execution inside local private datacentres without network connectivity across regions."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Os grandes fornecedores *IaaS* (como AWS, Google e Microsoft, com centros de dados de dezenas de milhares de servidores em vários continentes) disponibilizam computação, armazenamento e rede virtualizados **on-demand** (alocados rapidamente quando pedidos) e **pay-per-use** (pagando apenas pelo uso efetivo, evitando custos iniciais pesados de hardware).",
+        "en": "Major *IaaS* providers (such as Amazon, Google, and Microsoft, operating datacentres with tens of thousands of servers worldwide) deliver virtualised compute, storage, and networking **on demand** and **pay per use** (paying only for resources actually used, avoiding upfront hardware capital costs)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na computação em nuvem, o modelo **Multi-tenancy** permite que várias aplicações de clientes distintos partilhem a mesma infraestrutura física de hardware (CPU, RAM, disco, rede). Qual par descreve corretamente uma implicação positiva e uma implicação negativa desta partilha?",
+        "en": "In cloud computing, **Multi-tenancy** allows applications from multiple distinct customers to share the same physical hardware infrastructure (CPU, RAM, disk, network). Which pair accurately describes one positive implication and one negative implication of this resource sharing?"
+      },
+      "options": {
+        "pt": [
+          "Positiva: elimina qualquer latência de rede entre clientes; Negativa: impede a criação de mais de uma máquina virtual por servidor físico.",
+          "Positiva: dispensa hipervisores ou isolamento entre utilizadores; Negativa: aumenta os custos iniciais de aquisição de hardware pelo cliente.",
+          "Positiva: maior eficiência de utilização, consolidação e redução de custos; Negativa: contenção de recursos (*noisy neighbors*) e riscos de isolamento/segurança.",
+          "Positiva: garante desempenho máximo dedicado mesmo em picos globais; Negativa: obriga todos os clientes a usar o mesmo sistema operativo."
+        ],
+        "en": [
+          "Positive: eliminates all network latency between customers; Negative: prevents running more than one virtual machine per physical host.",
+          "Positive: eliminates hypervisors or isolation between users; Negative: increases upfront hardware acquisition costs for customers.",
+          "Positive: higher hardware utilisation, consolidation, and cost efficiency; Negative: resource contention (*noisy neighbors*) and isolation/security risks.",
+          "Positive: guarantees dedicated peak performance even during global bursts; Negative: forces every customer to run the exact same OS."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "**Multi-tenancy** aumenta a eficiência energética e económica do centro de dados porque recursos ociosos de um cliente são aproveitados por outros (consolidação). Contudo, partilhar hardware físico cria dois riscos clássicos: **(1) Noisy neighbors** (um vizinho intensivo em I/O de disco, rede ou memória degrada o desempenho dos restantes no mesmo servidor físico) e **(2) Segurança/isolamento** (falhas no hipervisor ou ataques *side-channel* podem comprometer outros inquilinos).",
+        "en": "**Multi-tenancy** raises datacentre cost and energy efficiency by pooling spare capacity across workloads (server consolidation). However, sharing physical hosts creates two classic risks: **(1) Noisy neighbors** (a tenant saturating shared disk I/O, network, or memory bandwidth degrades co-located tenants) and **(2) Security/isolation risks** (hypervisor flaws or side-channel leaks can expose co-tenants)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "O **OpenStack** é uma plataforma *open-source* utilizada para construir e gerir nuvens privadas e públicas, orquestrando grandes conjuntos de computação, armazenamento e rede através de um painel web (*dashboard*) ou de APIs.",
+        "en": "**OpenStack** is an open-source software platform used to build and manage private and public clouds, orchestrating large pools of compute, storage, and networking resources via a dashboard or APIs."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** O OpenStack é a referência *open-source* para infraestruturas *IaaS* em nuvens privadas e públicas, oferecendo controlo modular sobre computação, armazenamento e redes via *dashboard* ou API.",
+        "en": "**True.** OpenStack is the canonical open-source *IaaS* platform for private and public clouds, providing modular control over compute, storage, and networking via dashboard or API."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a interação entre os serviços centrais de computação, rede, identidade e monitorização numa arquitetura **OpenStack**:\n\n```mermaid\nflowchart TB\n    K[\"Keystone (Identidade & Auth)\"] --> N[\"Nova (Compute: VMs / Baremetal / Containers)\"]\n    G[\"Glance (Repositório de Imagens)\"] --> N\n    P[\"Placement (Rastreio e Alocação Física)\"] --> N\n    NT[\"Neutron (NaaS / SDN)\"] --> N\n    T[\"Telemetry (Métricas & Regras de Atuação)\"] -.->|\"Escala instâncias\"| N\n```",
+        "en": "Observe the interaction among core compute, networking, identity, and monitoring services in an **OpenStack** architecture:\n\n```mermaid\nflowchart TB\n    K[\"Keystone (Identity & Auth)\"] --> N[\"Nova (Compute: VMs / Baremetal / Containers)\"]\n    G[\"Glance (Image Repository)\"] --> N\n    P[\"Placement (Resource Tracking & Allocation)\"] --> N\n    NT[\"Neutron (NaaS / SDN)\"] --> N\n    T[\"Telemetry (Metrics & Actuation Rules)\"] -.->|\"Scale instances\"| N\n```"
+      },
+      "question": {
+        "pt": "Quando um utilizador solicita ao serviço **Nova** a criação de uma nova máquina virtual Ubuntu, que papel desempenham exatamente os serviços **Keystone**, **Glance** e **Placement**?",
+        "en": "When a user requests **Nova** to launch a new Ubuntu virtual machine, what exact roles do **Keystone**, **Glance**, and **Placement** perform?"
+      },
+      "options": {
+        "pt": [
+          "Keystone cifra o disco da VM; Glance encaminha pacotes de rede entre sub-redes; Placement guarda ficheiros não estruturados em chave-valor.",
+          "Keystone monitoriza o uso de CPU; Glance aloca os nós físicos disponíveis; Placement armazena volumes de blocos persistentes.",
+          "Keystone fornece autenticação/identidade; Glance fornece a imagem base da VM; Placement rastreia recursos físicos livres e aloca o anfitrião.",
+          "Keystone cria o sistema de ficheiros partilhado NFS; Glance executa os contentores; Placement substitui o protocolo SDN."
+        ],
+        "en": [
+          "Keystone encrypts the VM disk; Glance routes network packets across subnets; Placement stores unstructured key-value objects.",
+          "Keystone monitors CPU usage; Glance allocates available physical hosts; Placement stores persistent block volumes.",
+          "Keystone provides authentication/identity; Glance supplies the base VM image; Placement tracks free physical hardware and allocates the host.",
+          "Keystone creates a shared NFS file system; Glance runs containers; Placement replaces the SDN protocol."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O serviço **Nova** (que gere instâncias *Baremetal*, *VMs* e *Containers*) depende da cooperação modular com os restantes serviços: **Keystone** valida identidade e tokens de autorização; **Glance** fornece a imagem do sistema operativo; **Placement** acompanha a capacidade física disponível no centro de dados para escolher onde alojar a VM; e **Neutron** configura as redes virtuais.",
+        "en": "**Nova** (managing *Baremetal*, *VM*, and *Container* compute instances) relies on modular OpenStack services: **Keystone** handles identity and authentication; **Glance** serves the compute image; **Placement** tracks available physical hardware capacity and selects host allocation; and **Neutron** provides virtual networking."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a interação entre os serviços centrais de computação, rede, identidade e monitorização numa arquitetura **OpenStack**:\n\n```mermaid\nflowchart TB\n    K[\"Keystone (Identidade & Auth)\"] --> N[\"Nova (Compute: VMs / Baremetal / Containers)\"]\n    G[\"Glance (Repositório de Imagens)\"] --> N\n    P[\"Placement (Rastreio e Alocação Física)\"] --> N\n    NT[\"Neutron (NaaS / SDN)\"] --> N\n    T[\"Telemetry (Métricas & Regras de Atuação)\"] -.->|\"Escala instâncias\"| N\n```",
+        "en": "Observe the interaction among core compute, networking, identity, and monitoring services in an **OpenStack** architecture:\n\n```mermaid\nflowchart TB\n    K[\"Keystone (Identity & Auth)\"] --> N[\"Nova (Compute: VMs / Baremetal / Containers)\"]\n    G[\"Glance (Image Repository)\"] --> N\n    P[\"Placement (Resource Tracking & Allocation)\"] --> N\n    NT[\"Neutron (NaaS / SDN)\"] --> N\n    T[\"Telemetry (Metrics & Actuation Rules)\"] -.->|\"Scale instances\"| N\n```"
+      },
+      "question": {
+        "pt": "De que forma o serviço **Neutron** entrega *Networking-as-a-Service* (NaaS) seguindo os princípios de **Software-Defined Networking (SDN)**?",
+        "en": "How does **Neutron** deliver Networking-as-a-Service (NaaS) following **Software-Defined Networking (SDN)** principles?"
+      },
+      "options": {
+        "pt": [
+          "Ligando fisicamente cada máquina virtual a um *switch* hardware dedicado exclusivo sem virtualização lógica.",
+          "Eliminando tabelas de encaminhamento e forçando todo o tráfego inter-VM a passar pelo repositório de imagens Glance.",
+          "Associando o plano de encaminhamento de pacotes diretamente ao código aplicacional de cada contentor do cliente.",
+          "Dissociando o plano de encaminhamento de pacotes (*packet forwarding*) do plano de decisões de *routing*, permitindo redes programáveis."
+        ],
+        "en": [
+          "Physically cabling each virtual machine to a dedicated exclusive hardware switch without logical virtualisation.",
+          "Removing routing tables and forcing all inter-VM traffic to pass through the Glance image repository.",
+          "Embedding packet-forwarding logic directly inside each customer container's application source code.",
+          "Decoupling packet forwarding from routing control decisions, enabling programmable virtual networks."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O princípio central de **SDN** (*Software-Defined Networking*) implementado pelo **Neutron** consiste em separar o plano de dados (**encaminhamento rápido de pacotes**) do plano de controlo (**decisões de routing e políticas programáveis**), permitindo criar topologias virtuais, sub-redes e regras de *firewall* por software.",
+        "en": "The core **SDN** (*Software-Defined Networking*) principle implemented by **Neutron** separates the data plane (**packet forwarding**) from the control plane (**routing and policy decisions**), enabling software-programmable virtual topologies, subnets, and network isolation."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a interação entre os serviços centrais de computação, rede, identidade e monitorização numa arquitetura **OpenStack**:\n\n```mermaid\nflowchart TB\n    K[\"Keystone (Identidade & Auth)\"] --> N[\"Nova (Compute: VMs / Baremetal / Containers)\"]\n    G[\"Glance (Repositório de Imagens)\"] --> N\n    P[\"Placement (Rastreio e Alocação Física)\"] --> N\n    NT[\"Neutron (NaaS / SDN)\"] --> N\n    T[\"Telemetry (Métricas & Regras de Atuação)\"] -.->|\"Escala instâncias\"| N\n```",
+        "en": "Observe the interaction among core compute, networking, identity, and monitoring services in an **OpenStack** architecture:\n\n```mermaid\nflowchart TB\n    K[\"Keystone (Identity & Auth)\"] --> N[\"Nova (Compute: VMs / Baremetal / Containers)\"]\n    G[\"Glance (Image Repository)\"] --> N\n    P[\"Placement (Resource Tracking & Allocation)\"] --> N\n    NT[\"Neutron (NaaS / SDN)\"] --> N\n    T[\"Telemetry (Metrics & Actuation Rules)\"] -.->|\"Scale instances\"| N\n```"
+      },
+      "question": {
+        "pt": "Quais são as três responsabilidades encadeadas do serviço **Telemetry** no OpenStack?",
+        "en": "What are the three chained responsibilities of OpenStack's **Telemetry** service?"
+      },
+      "options": {
+        "pt": [
+          "Recolher métricas de recursos físicos/virtuais, persisti-las para consulta/análise posterior e disparar ações automáticas quando regras são satisfeitas.",
+          "Autenticar utilizadores via tokens, armazenar imagens ISO de sistemas operativos e exportar volumes de blocos iSCSI para as VMs.",
+          "Fornecer balanceamento de carga HTTP, gerir chaves privadas SSH dos clientes e replicar tabelas SQL entre zonas geográficas.",
+          "Substituir o hipervisor Tipo 1 em nós *baremetal*, gerir permissões POSIX em sistemas NFS e cifrar objetos em formato chave-valor."
+        ],
+        "en": [
+          "Collecting metrics from physical/virtual resources, persisting them for retrieval/analysis, and triggering automated actions when rules are met.",
+          "Authenticating users via tokens, storing OS ISO images, and exporting iSCSI block volumes to VMs.",
+          "Providing HTTP load balancing, managing customer SSH private keys, and replicating SQL tables across regions.",
+          "Replacing the Type 1 hypervisor on baremetal nodes, enforcing POSIX permissions on NFS shares, and encrypting key-value objects."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O **Telemetry** fecha o ciclo de observabilidade e atuação na nuvem: **(1) recolhe** métricas de hardware e instâncias virtuais, **(2) persiste** essas séries para análise histórica e **(3) atua** automaticamente perante regras configuradas (por exemplo, lançar novas VMs no *Nova* quando o limiar médio de CPU é ultrapassado).",
+        "en": "**Telemetry** closes the cloud observability-and-actuation loop: **(1) collects** physical and virtual metrics, **(2) persists** them for historical retrieval and analysis, and **(3) triggers** automated actions when defined rules fire (such as launching additional VMs via *Nova* when a CPU threshold is crossed)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No **OpenStack**, que serviço de computação gere instâncias de *Baremetal Servers*, *Virtual Machines* e *Containers*?",
+        "en": "In **OpenStack**, which compute service manages *Baremetal Servers*, *Virtual Machines*, and *Containers*?"
+      },
+      "options": {
+        "pt": [
+          "Cinder.",
+          "Nova.",
+          "Manila.",
+          "Keystone."
+        ],
+        "en": [
+          "Cinder.",
+          "Nova.",
+          "Manila.",
+          "Keystone."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O **Nova** é o serviço de computação (*Compute*) do OpenStack e suporta aprovisionamento de instâncias em *Baremetal*, *VMs* e *Containers* (com suporte de *Keystone*, *Glance*, *Neutron* e *Placement*).",
+        "en": "**Nova** is OpenStack's Compute service and supports provisioning *Baremetal*, *VM*, and *Container* compute instances (integrating with *Keystone*, *Glance*, *Neutron*, and *Placement*)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Uma equipa implementa uma plataforma multimédia sobre OpenStack com quatro requisitos de armazenamento distintos:\n1. Ficheiros temporários de compilação que podem desaparecer quando a VM for terminada.\n2. Disco persistente onde reside a base de dados transacional de uma VM.\n3. Diretório partilhado montado simultaneamente por 8 instâncias de processamento para ler e escrever ficheiros comuns.\n4. Repositório altamente escalável de milhões de vídeos e imagens não estruturadas acedido por identificador/chave.",
+        "en": "A team deploys a media platform on OpenStack with four distinct storage requirements:\n1. Temporary build scratch files that can vanish once the VM is terminated.\n2. A persistent disk holding a VM's transactional database.\n3. A shared directory mounted simultaneously by 8 compute instances to read and write common files.\n4. A highly scalable repository of millions of unstructured videos and images accessed by key/identifier."
+      },
+      "question": {
+        "pt": "Qual mapeamento associa corretamente cada um dos 4 requisitos ao serviço de armazenamento adequado do OpenStack?",
+        "en": "Which mapping correctly matches each of the 4 requirements to the appropriate OpenStack storage service?"
+      },
+      "options": {
+        "pt": [
+          "1 → Swift; 2 → Ephemeral; 3 → Cinder; 4 → Manila.",
+          "1 → Cinder; 2 → Manila; 3 → Swift; 4 → Ephemeral.",
+          "1 → Ephemeral (Nova); 2 → Cinder; 3 → Manila; 4 → Swift.",
+          "1 → Manila; 2 → Swift; 3 → Ephemeral (Nova); 4 → Cinder."
+        ],
+        "en": [
+          "1 → Swift; 2 → Ephemeral; 3 → Cinder; 4 → Manila.",
+          "1 → Cinder; 2 → Manila; 3 → Swift; 4 → Ephemeral.",
+          "1 → Ephemeral (Nova); 2 → Cinder; 3 → Manila; 4 → Swift.",
+          "1 → Manila; 2 → Swift; 3 → Ephemeral (Nova); 4 → Cinder."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "No OpenStack: **Ephemeral** (Nova) desaparece ao destruir a instância; **Cinder** fornece volumes persistentes de *Block Storage* (anexados a VMs, ideais para bases de dados); **Manila** fornece *File System* partilhado (tipo NFS) acessível em simultâneo por várias instâncias; e **Swift** fornece *Object Storage* (API chave-valor tipo mapa distribuído) altamente escalável para dados não estruturados.",
+        "en": "In OpenStack: **Ephemeral** (Nova) is lost when the instance terminates; **Cinder** provides persistent *Block Storage* volumes (attached to VMs, ideal for databases); **Manila** offers shared *File System* storage (NFS-like) across instances; and **Swift** delivers highly scalable *Object Storage* (key-value API like a distributed hash map) for unstructured media."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Uma equipa implementa uma plataforma multimédia sobre OpenStack com quatro requisitos de armazenamento distintos:\n1. Ficheiros temporários de compilação que podem desaparecer quando a VM for terminada.\n2. Disco persistente onde reside a base de dados transacional de uma VM.\n3. Diretório partilhado montado simultaneamente por 8 instâncias de processamento para ler e escrever ficheiros comuns.\n4. Repositório altamente escalável de milhões de vídeos e imagens não estruturadas acedido por identificador/chave.",
+        "en": "A team deploys a media platform on OpenStack with four distinct storage requirements:\n1. Temporary build scratch files that can vanish once the VM is terminated.\n2. A persistent disk holding a VM's transactional database.\n3. A shared directory mounted simultaneously by 8 compute instances to read and write common files.\n4. A highly scalable repository of millions of unstructured videos and images accessed by key/identifier."
+      },
+      "question": {
+        "pt": "Qual dos quatro tipos de armazenamento acima implica **perda garantida dos dados** quando a instância de computação correspondente é terminada (*terminated*)?",
+        "en": "Which of the four storage types above entails **guaranteed data loss** when its associated compute instance is terminated?"
+      },
+      "options": {
+        "pt": [
+          "Cinder, porque volumes em bloco estão sempre acoplados fisicamente à memória volátil da VM.",
+          "Manila, porque sistemas de ficheiros partilhados apagam todos os diretórios quando um cliente se desconecta.",
+          "Swift, porque objetos chave-valor expiram automaticamente assim que a instância que os criou é parada.",
+          "Armazenamento Ephemeral (fornecido pelo Nova), cujo ciclo de vida termina juntamente com a instância."
+        ],
+        "en": [
+          "Cinder, because block volumes are always physically coupled to the VM's volatile RAM.",
+          "Manila, because shared file systems wipe all directories whenever a compute client disconnects.",
+          "Swift, because key-value objects automatically expire as soon as the instance that wrote them stops.",
+          "Ephemeral storage (provided by Nova), whose lifecycle terminates together with the compute instance."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O armazenamento **Ephemeral** associado a uma instância no **Nova** destina-se apenas a dados temporários ou descartáveis: é apagado quando a instância é terminada. Para dados que têm de sobreviver ao ciclo de vida da VM, é obrigatório usar **Cinder**, **Manila** ou **Swift**.",
+        "en": "**Ephemeral** storage provided by **Nova** is strictly meant for scratch/temporary data: it is wiped when the instance is terminated. Data that must survive VM termination requires **Cinder**, **Manila**, or **Swift**."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "O serviço **Swift** do OpenStack expõe uma interface de sistema de ficheiros hierárquico POSIX idêntica ao NFS, ao passo que o **Manila** expõe uma API de armazenamento de objetos chave-valor.",
+        "en": "OpenStack's **Swift** exposes a hierarchical POSIX file-system interface like NFS, whereas **Manila** exposes a key-value object storage API."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso — está invertido.** O **Manila** é o serviço de *File System* partilhado (semelhante a NFS) para partilhar ficheiros e diretórios entre instâncias, enquanto o **Swift** é o serviço de *Object Storage* com API chave-valor (semelhante a um mapa de dispersão distribuído).",
+        "en": "**False — they are swapped.** **Manila** provides shared *File System* storage (similar to NFS) across compute instances, whereas **Swift** provides *Object Storage* via a key-value API (like a distributed hash map)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma equipa pretende migrar uma infraestrutura desenhada em **OpenStack** para **Amazon Web Services (AWS)** ou **Google Cloud Platform (GCP)**. Qual tabela de equivalências entre `Nova`, `Cinder`, `Swift`, `Neutron` e `Telemetry` está integralmente correta?",
+        "en": "A team plans to port an infrastructure designed on **OpenStack** to **Amazon Web Services (AWS)** or **Google Cloud Platform (GCP)**. Which table of counterparts for `Nova`, `Cinder`, `Swift`, `Neutron`, and `Telemetry` is completely accurate?"
+      },
+      "options": {
+        "pt": [
+          "Nova → EC2 / GCE; Cinder → EBS / Persistent Disks; Swift → S3 / Cloud Storage; Neutron → AWS Networking / Google Cloud Virtual Network; Telemetry → CloudWatch / Stackdriver.",
+          "Nova → S3 / Cloud Storage; Cinder → EC2 / GCE; Swift → EBS / Persistent Disks; Neutron → CloudWatch / Stackdriver; Telemetry → AWS Networking / Virtual Network.",
+          "Nova → EBS / Persistent Disks; Cinder → S3 / Cloud Storage; Swift → EC2 / GCE; Neutron → AWS Networking / Virtual Network; Telemetry → CloudWatch / Stackdriver.",
+          "Nova → EC2 / GCE; Cinder → S3 / Cloud Storage; Swift → EBS / Persistent Disks; Neutron → CloudWatch / Stackdriver; Telemetry → AWS Networking / Virtual Network."
+        ],
+        "en": [
+          "Nova → EC2 / GCE; Cinder → EBS / Persistent Disks; Swift → S3 / Cloud Storage; Neutron → AWS Networking / Google Cloud Virtual Network; Telemetry → CloudWatch / Stackdriver.",
+          "Nova → S3 / Cloud Storage; Cinder → EC2 / GCE; Swift → EBS / Persistent Disks; Neutron → CloudWatch / Stackdriver; Telemetry → AWS Networking / Virtual Network.",
+          "Nova → EBS / Persistent Disks; Cinder → S3 / Cloud Storage; Swift → EC2 / GCE; Neutron → AWS Networking / Virtual Network; Telemetry → CloudWatch / Stackdriver.",
+          "Nova → EC2 / GCE; Cinder → S3 / Cloud Storage; Swift → EBS / Persistent Disks; Neutron → CloudWatch / Stackdriver; Telemetry → AWS Networking / Virtual Network."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "As equivalências diretas entre os três ecossistemas são: **Compute** (`Nova` = `EC2` = `Google Compute Engine`), **Block Storage** (`Cinder` = `EBS` = `Persistent Disks`), **Object Storage** (`Swift` = `S3` = `Cloud Storage`), **Networking** (`Neutron` = `AWS Networking` = `Google Cloud Virtual Network`) e **Monitoring/Telemetry** (`Telemetry` = `CloudWatch` = `Google Stackdriver`).",
+        "en": "The direct cross-cloud counterparts are: **Compute** (`Nova` = `EC2` = `Google Compute Engine`), **Block Storage** (`Cinder` = `EBS` = `Persistent Disks`), **Object Storage** (`Swift` = `S3` = `Cloud Storage`), **Networking** (`Neutron` = `AWS Networking` = `Google Cloud Virtual Network`), and **Monitoring** (`Telemetry` = `CloudWatch` = `Google Stackdriver`)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao utilizar uma plataforma **PaaS** como o *Google App Engine* (baseado em instâncias contentorizadas), qual é o significado preciso de dizer que os recursos subjacentes se tornam *transparentes* para o programador?",
+        "en": "When using a **PaaS** such as *Google App Engine* (based on container instances), what is the exact meaning of saying that underlying resources become *transparent* to the developer?"
+      },
+      "options": {
+        "pt": [
+          "Os dados da aplicação ficam publicamente visíveis a todos os outros clientes da mesma região do centro de dados.",
+          "O programador não precisa de conhecer nem gerir os recursos físicos/virtuais exatos onde a aplicação corre, concentrando-se no código e nas APIs.",
+          "O programador ganha acesso *root* direto ao hipervisor subjacente para ajustar escalonadores de disco e CPU do anfitrião.",
+          "A plataforma impede a utilização de linguagens como Python ou Java, exigindo compilação nativa para o hardware físico específico."
+        ],
+        "en": [
+          "Application data becomes publicly readable to every other tenant located in the same datacentre region.",
+          "The developer does not need to know or manage the exact physical/virtual hardware running the app, focusing instead on code and platform APIs.",
+          "The developer gains direct root access to the underlying hypervisor to fine-tune host disk and CPU schedulers.",
+          "The platform prohibits high-level languages like Python or Java, requiring native compilation for specific physical hardware."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em **PaaS**, *transparência* significa que o utilizador não sabe nem precisa de gerir em que servidor físico ou VM exata o seu código está implantado. O foco desloca-se para o desenvolvimento da aplicação (*deployment item*), usando ambientes multi-linguagem, SDKs, versionamento, testes, monitorização, *logging* e APIs integradas (ex.: *Cloud Storage*).",
+        "en": "In **PaaS**, *transparency* means users do not need to know or manage the exact physical or virtual hardware hosting their app. Effort focuses on the application (*deployment item*) using multi-language runtimes, SDKs, versioning, testing, monitoring, logging, and integrated APIs (e.g., *Cloud Storage*)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual dos seguintes conjuntos agrupa **exclusivamente** exemplos de serviços enquadrados na abstração **SaaS** (*Software-as-a-Service*)?",
+        "en": "Which set consists **exclusively** of examples belonging to the **SaaS** (*Software-as-a-Service*) abstraction?"
+      },
+      "options": {
+        "pt": [
+          "Amazon EC2, OpenStack Nova e Google Compute Engine.",
+          "Google App Engine, Ansible Playbooks e OpenStack Glance.",
+          "Amazon DynamoDB (BD gerida), Gmail, Salesforce e plataformas de IA como Amazon SageMaker.",
+          "OpenStack Cinder, Amazon EBS e discos virtuais locais de um hipervisor Tipo 2."
+        ],
+        "en": [
+          "Amazon EC2, OpenStack Nova, and Google Compute Engine.",
+          "Google App Engine, Ansible Playbooks, and OpenStack Glance.",
+          "Amazon DynamoDB (managed DB), Gmail, Salesforce, and AI platforms such as Amazon SageMaker.",
+          "OpenStack Cinder, Amazon EBS, and local virtual disks of a Type 2 hypervisor."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **SaaS** não abrange apenas aplicações de produtividade no browser (como *Gmail* ou *Salesforce*): inclui também **componentes de software completos geridos pelo fornecedor** que expõem APIs tradicionais sem item de *deployment* pelo utilizador, como sistemas de base de dados geridos (*Amazon DynamoDB*) ou plataformas completas de IA/analítica (*Amazon SageMaker*).",
+        "en": "**SaaS** covers not only browser-based end-user applications (like *Gmail* or *Salesforce*), but also **complete provider-managed software components** exposing standard APIs with no deployment item from the user, such as managed database systems (*Amazon DynamoDB*) and AI/analytics platforms (*Amazon SageMaker*)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Um serviço de base de dados gerida na nuvem como o *Amazon DynamoDB* enquadra-se em **SaaS** (e não em IaaS) porque o cliente consome a base de dados diretamente através de uma API com configuração mínima, sem gerir SO nem ter um *deployment item* de servidor.",
+        "en": "A cloud-managed database service such as *Amazon DynamoDB* falls under **SaaS** (rather than IaaS) because the customer consumes the database directly via an API with minimal configuration, without managing an OS or having a server deployment item."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Ao contrário de instalar o MySQL numa VM (*IaaS*), numa base de dados gerida (*SaaS*) não há item de *deployment* de software de servidor: o cliente apenas cria tabelas e consulta a BD remotamente pela API.",
+        "en": "**True.** Unlike installing MySQL inside a VM (*IaaS*), a managed database (*SaaS*) involves no server software deployment item: the customer simply defines data structures and queries the database remotely through its API."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere uma empresa com uma aplicação legada monolítica antiga dependente de bibliotecas específicas de uma versão particular de Linux, que quer abandonar a compra antecipada de servidores físicos mantendo controlo total sobre o sistema operativo. Que abstração *Cloud* oferece maior **conveniência** imediata para este cenário?",
+        "en": "Consider an enterprise with an old legacy monolithic application dependent on specific libraries of a particular Linux version, seeking to eliminate upfront physical server purchases while retaining full OS control. Which Cloud abstraction offers the most immediate **convenience** for this scenario?"
+      },
+      "options": {
+        "pt": [
+          "SaaS, porque permite enviar o código legado para uma plataforma de email e CRM sem sistema operativo.",
+          "PaaS, porque exige reescrever o código legado para as APIs proprietárias e *containers* geridos do fornecedor.",
+          "Baremetal não virtualizado local, porque evita custos de rede mesmo exigindo compra antecipada do servidor.",
+          "IaaS, porque evita custos iniciais de hardware físico e permite instalar facilmente aplicações legadas dentro de VMs configuradas à medida."
+        ],
+        "en": [
+          "SaaS, because it lets the company run legacy binaries inside an email and CRM platform without an OS.",
+          "PaaS, because it forces rewriting the legacy application for proprietary provider APIs and managed containers.",
+          "Local non-virtualised baremetal, because it avoids network overhead even though hardware must be purchased upfront.",
+          "IaaS, because it avoids upfront physical infrastructure costs and lets legacy apps run easily inside custom-configured VMs."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A conveniência varia consoante a necessidade: **IaaS** destaca-se precisamente por eliminar custos de aquisição e manutenção de hardware físico enquanto permite migrar com facilidade (**lift-and-shift**) aplicações legadas que exigem controlo sobre o SO.",
+        "en": "Convenience differs by need: **IaaS** excels specifically at avoiding upfront hardware/infrastructure costs while making it straightforward to deploy legacy applications that still require full guest OS control."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como difere o mecanismo de **Elasticity** (capacidade de aumentar ou diminuir recursos/componentes consoante a carga) quando comparamos **IaaS**, **PaaS** e **SaaS**?",
+        "en": "How does **Elasticity** (the capacity to scale resources or components up and down with demand) differ when comparing **IaaS**, **PaaS**, and **SaaS**?"
+      },
+      "options": {
+        "pt": [
+          "Em IaaS o cliente escala recursos manualmente; em PaaS a unidade de escala é a app; em SaaS o serviço escala por si.",
+          "Em IaaS a elasticidade é automática por função; em PaaS o cliente liga hardware físico; em SaaS inexiste elasticidade.",
+          "Em IaaS escala-se apenas cada linha da BD; em PaaS escala-se o disco físico; em SaaS escrevem-se regras *Telemetry*.",
+          "Em todos os modelos o cliente aprovisiona VMs manualmente via *scripts* Ansible sempre que o tráfego web oscila."
+        ],
+        "en": [
+          "In IaaS users scale resources manually; in PaaS the app is the unit of scale; in SaaS the service scales itself.",
+          "In IaaS scaling runs per function automatically; in PaaS users attach physical servers; in SaaS no elasticity exists.",
+          "In IaaS only individual database rows scale; in PaaS physical disks scale; in SaaS users write Telemetry rules.",
+          "In all models users manually provision and tear down VMs via Ansible scripts whenever web traffic fluctuates."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A elasticidade torna-se progressivamente mais automatizada: em **IaaS**, dá a ilusão de recursos infinitos, mas o cliente ajusta capacidade computacional/armazenamento manualmente ou recorrendo a ferramentas de terceiros / regras externas (ex.: *Telemetry*); em **PaaS**, o fornecedor gere a elasticidade subjacente ao nível de instâncias da aplicação ou componentes; em **SaaS**, a elasticidade é tratada de forma totalmente automática pelo serviço.",
+        "en": "Elasticity grows progressively more automated: **IaaS** provides the illusion of infinite resources while users adjust compute/storage manually or via external/third-party tools; **PaaS** delegates resource elasticity to the provider with the application (or its components) as the unit of scale; and **SaaS** handles elasticity automatically inside the offered service."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quando avaliamos o fator **Speed** (rapidez para desenvolver, implantar e integrar aplicações), qual é a diferença entre o ganho de velocidade em **IaaS**, **PaaS** e **SaaS**?",
+        "en": "When evaluating **Speed** (how fast applications can be developed, deployed, and integrated), what distinguishes the speed benefit of **IaaS**, **PaaS**, and **SaaS**?"
+      },
+      "options": {
+        "pt": [
+          "Em IaaS a aplicação já está pronta para utilizadores finais; em PaaS apenas o hardware físico está desligado; em SaaS é preciso instalar o SO.",
+          "Em IaaS a infraestrutura já vem instalada/configurada; em PaaS a plataforma/framework de desenvolvimento já vem instalada/configurada; em SaaS integram-se soluções prontas rapidamente.",
+          "Apenas o IaaS oferece ganhos de velocidade porque instalar manualmente o sistema operativo e o *runtime* em VMs é mais rápido do que usar serviços SaaS.",
+          "Em PaaS e SaaS a velocidade de entrega diminui face a *on-premises* porque todos os pacotes têm de ser compilados no cliente."
+        ],
+        "en": [
+          "In IaaS the finished application is ready for end users; in PaaS only unpowered physical hardware is supplied; in SaaS the OS must be installed.",
+          "In IaaS the infrastructure is already installed/configured; in PaaS the development framework/runtime is already ready; in SaaS ready-made software integrates quickly.",
+          "Only IaaS speeds up delivery because manually installing OS and runtime packages on VMs is faster than consuming SaaS services.",
+          "In PaaS and SaaS delivery speed drops relative to on-premises because all packages must be compiled locally on the client."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Cada camada poupa tempo numa fase anterior do ciclo: **IaaS** entrega infraestrutura pronta; **PaaS** entrega o ambiente e ferramentas de desenvolvimento/execução prontos; **SaaS** permite integrar componentes completos de software (bases de dados, autenticação, analítica) quase de imediato.",
+        "en": "Each abstraction saves setup time at a higher layer: **IaaS** delivers pre-installed/configured infrastructure; **PaaS** delivers a pre-configured development and deployment framework; and **SaaS** enables rapid integration of turnkey cloud software."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma equipa de computação de alto desempenho descobre que precisa de ajustar parâmetros finos do hipervisor e do *kernel* do hardware físico para extrair latência mínima num serviço crítico. Porque é que **nem mesmo o IaaS** resolve completamente esta limitação (*Loss of control*)?",
+        "en": "A high-performance engineering team realises they need to tune low-level hypervisor and physical hardware parameters to achieve minimal latency for a critical service. Why does **even IaaS** fail to eliminate this constraint (*Loss of control*)?"
+      },
+      "options": {
+        "pt": [
+          "Porque no IaaS o cliente controla apenas a sua aplicação web, mas não tem acesso ao sistema operativo convidado da VM.",
+          "Porque no IaaS os dados são guardados exclusivamente em Object Storage sem suporte a discos locais.",
+          "Porque no IaaS o fornecedor continua a gerir o hardware físico e o software de virtualização, impedindo o *fine-tuning* dessa camada pelo cliente.",
+          "Porque o IaaS proíbe a instalação de ferramentas de monitorização ou compiladores C/C++ dentro do sistema operativo da máquina virtual."
+        ],
+        "en": [
+          "Because in IaaS the customer controls only their web application and has no access to the VM's guest operating system.",
+          "Because in IaaS data is stored exclusively in Object Storage without supporting block disks.",
+          "Because in IaaS the provider still owns and manages the physical hardware and virtualisation layer, preventing low-level tuning by the customer.",
+          "Because IaaS forbids installing monitoring agents or C/C++ compilers inside the virtual machine's operating system."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A perda de controlo cresce de **IaaS** para **SaaS**, mas já existe logo no **IaaS**: o cliente não controla o hardware físico nem o hipervisor subjacente. Em **PaaS**, perde também controlo sobre o SO/plataforma (restringido às ferramentas da plataforma); em **SaaS**, a otimização e configuração pertencem quase inteiramente ao fornecedor.",
+        "en": "*Loss of control* increases from **IaaS** to **SaaS**, yet begins right at **IaaS**: customers have no control over physical hardware or the hypervisor/virtualisation stack. In **PaaS**, they also lose OS/platform control (limited to platform tools); in **SaaS**, third-party software configuration rests mainly with the provider."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Relativamente a **Dependability** e **Security** nas arquiteturas IaaS, PaaS e SaaS, qual afirmação traduz corretamente a relação de risco entre o dono da aplicação e o fornecedor da nuvem?",
+        "en": "Regarding **Dependability** and **Security** across IaaS, PaaS, and SaaS, which statement accurately captures the risk relationship between the application owner and the cloud provider?"
+      },
+      "options": {
+        "pt": [
+          "Se o fornecedor sofrer uma falha global, o dono da aplicação pode reiniciar autonomamente os servidores físicos do centro de dados via SSH.",
+          "Uma vulnerabilidade na infraestrutura do fornecedor nunca afeta a aplicação do cliente se este usar encriptação no código JavaScript do browser.",
+          "As correções de segurança em serviços geridos pelo fornecedor são aplicadas imediatamente pelo código do cliente sem depender do fornecedor.",
+          "A aplicação é no máximo tão segura quanto o fornecedor, e se o fornecedor falhar, a recuperação fica fora do controlo do dono da aplicação."
+        ],
+        "en": [
+          "If the cloud provider suffers a regional outage, the application owner can autonomously reboot the datacentre's physical hosts over SSH.",
+          "A vulnerability in the provider's infrastructure never affects the customer's application as long as client-side JavaScript uses TLS.",
+          "Security patches for provider-managed cloud services are applied directly by customer scripts without waiting for the provider.",
+          "The application is at most as secure as the provider, and if the provider fails, recovery lies outside the application owner's control."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na nuvem pública existem duas dependências estruturais inevitáveis: **(1) Dependability**: embora raras, se o fornecedor falhar, a aplicação falha e o tempo/método de recuperação fogem ao controlo do cliente; **(2) Security**: qualquer vulnerabilidade no fornecedor torna-se vulnerabilidade da aplicação, e as respetivas correções têm de ser aplicadas pelo próprio fornecedor.",
+        "en": "Public cloud introduces two unavoidable dependencies: **(1) Dependability**: if the provider fails (even infrequently), the application fails and recovery is out of the owner's hands; **(2) Security**: any vulnerability in the provider becomes a vulnerability of the application, and patching managed services depends on the provider."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um hospital europeu pondera alojar registos clínicos eletrónicos de pacientes num serviço *SaaS* de terceiros hospedado fora da União Europeia, sem garantias contratuais ou técnicas de conformidade. Que risco específico impede frequentemente esta adoção?",
+        "en": "A European hospital considers hosting electronic patient clinical records on a third-party *SaaS* service hosted outside the EU without contractual or technical compliance guarantees. Which specific risk frequently blocks this adoption?"
+      },
+      "options": {
+        "pt": [
+          "Privacidade e legislação (**GDPR/RGPD**, **HIPAA**), que restringem dados clínicos em terceiros por risco de fugas.",
+          "Incompatibilidade estrutural entre esquemas SQL hospitalares e o protocolo HTTP usado nos navegadores modernos.",
+          "Limitação técnica que impede serviços *SaaS* de suportar cifragem TLS ou autenticação forte na rede pública.",
+          "Bloqueio imposto pelos fornecedores *IaaS* ao armazenamento de registos médicos em volumes *Cinder* ou *EBS*."
+        ],
+        "en": [
+          "Privacy and regulation (**GDPR**, **HIPAA**), restricting third-party clinical hosting due to data leakage risks.",
+          "Structural incompatibility between hospital SQL database schemas and the HTTP protocol used by modern browsers.",
+          "Technical limitation preventing SaaS offerings from supporting TLS encryption or strong auth over public networks.",
+          "Prohibition enforced by IaaS providers against storing medical records inside persistent Cinder or EBS volumes."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Quando o fornecedor *Cloud* detém os dados dos utilizadores, existe risco de fuga por ataques externos ou internos (*insider threats*). Além disso, dados críticos ou clínicos estão frequentemente protegidos por legislação rigorosa (**GDPR/RGPD**, **HIPAA**) que impede ou condiciona fortemente instituições como hospitais de usarem serviços externos de terceiros.",
+        "en": "Because the cloud provider holds customer data, there is exposure to both external breaches and internal leaks. Moreover, critical or healthcare data is governed by strict regulations (**GDPR**, **HIPAA**) that prohibit or heavily constrain institutions such as hospitals from entrusting such data to third-party services."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No **PaaS**, como o fornecedor gere automaticamente a elasticidade e abstrai o hardware, o cliente mantém controlo completo sobre os parâmetros de agendamento do *kernel* do sistema operativo anfitrião para afinar o desempenho.",
+        "en": "In **PaaS**, although the provider manages elasticity and abstracts hardware, the customer retains full control over the host operating system kernel's scheduling parameters for performance tuning."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Em **PaaS**, o cliente perde controlo tanto sobre o hardware específico como sobre a plataforma/SO subjacente: a gestão, o *fine-tuning* e a monitorização ficam limitados às APIs e ferramentas expostas pela própria plataforma PaaS.",
+        "en": "**False.** In **PaaS**, the customer loses control over both specific hardware and the underlying platform/OS: management, fine-tuning, and monitoring are restricted to the tools and APIs exposed by the PaaS platform."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma equipa pretende construir uma nuvem privada *on-premises* usando OpenStack e precisa de garantir que, quando 50 utilizadores pedem novas VMs em simultâneo, estas são atribuídas apenas a servidores físicos que possuam CPU e RAM disponíveis, recebendo sub-redes isoladas por equipa. Que par de serviços OpenStack assegura respetivamente estas duas funções?",
+        "en": "A team builds an on-premises private cloud with OpenStack and must ensure that when 50 users request new VMs concurrently, instances are placed only onto physical hosts with free CPU and RAM, while each team receives isolated subnets. Which pair of OpenStack services handles these two tasks respectively?"
+      },
+      "options": {
+        "pt": [
+          "Glance e Swift.",
+          "Placement e Neutron.",
+          "Cinder e Manila.",
+          "Keystone e Telemetry."
+        ],
+        "en": [
+          "Glance and Swift.",
+          "Placement and Neutron.",
+          "Cinder and Manila.",
+          "Keystone and Telemetry."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O **Placement** rastreia os recursos físicos disponíveis na nuvem e gere a alocação de capacidade ao criar instâncias (trabalhando com o *Nova*), enquanto o **Neutron** disponibiliza redes virtuais isoladas (*NaaS* baseado em *SDN*).",
+        "en": "**Placement** tracks available physical hardware resources in the cloud and allocates capacity when creating instances (working alongside *Nova*), while **Neutron** provides isolated virtual networks (*SDN*-based *NaaS*)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere três empresas que adotam modelos diferentes para uma mesma necessidade de negócio:\n- **Empresa A:** Aluga VMs na AWS (`EC2` + `EBS`), instala Ubuntu, Nginx e PostgreSQL via Ansible.\n- **Empresa B:** Empacota o código Python numa aplicação e envia-o para o *Google App Engine*.\n- **Empresa C:** Subscreve *Salesforce* e armazena registos numa base de dados gerida *Amazon DynamoDB*.\n\nOrdenando da abordagem que oferece **menor controlo infraestrutural** para a que oferece **maior controlo infraestrutural**, qual é a ordem correta?",
+        "en": "Consider three companies adopting different cloud models:\n- **Company A:** Rents VMs on AWS (`EC2` + `EBS`), installs Ubuntu, Nginx, and PostgreSQL via Ansible.\n- **Company B:** Packages Python application code and deploys it to *Google App Engine*.\n- **Company C:** Subscribes to *Salesforce* and stores records in a managed *Amazon DynamoDB* database.\n\nOrdering from the approach offering the **least infrastructure control** to the **most infrastructure control**, what is the correct sequence?"
+      },
+      "options": {
+        "pt": [
+          "Empresa A → Empresa B → Empresa C.",
+          "Empresa B → Empresa C → Empresa A.",
+          "Empresa C → Empresa B → Empresa A.",
+          "Empresa C → Empresa A → Empresa B."
+        ],
+        "en": [
+          "Company A → Company B → Company C.",
+          "Company B → Company C → Company A.",
+          "Company C → Company B → Company A.",
+          "Company C → Company A → Company B."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "**Empresa C** usa **SaaS** (menor controlo: software de terceiros configurado pelo fornecedor, sem *deployment item*), **Empresa B** usa **PaaS** (controla código/configuração da aplicação, mas não SO/hardware), e **Empresa A** usa **IaaS** (maior controlo entre os três: gere SO, pacotes, bases de dados e escalonamento nas VMs).",
+        "en": "**Company C** uses **SaaS** (least control: provider-configured third-party software, no deployment item), **Company B** uses **PaaS** (controls app code/settings but not OS/hardware), and **Company A** uses **IaaS** (most control of the three: manages OS, packages, database, and VM scaling)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num serviço web alojado em **IaaS**, o tráfego duplica subitamente às 21h00. Se o administrador não tiver configurado regras externas de auto-escalonamento nem ferramentas como *Telemetry* / *CloudWatch*, o que acontece por omissão?",
+        "en": "In a web service hosted on **IaaS**, traffic suddenly doubles at 21:00. If the administrator has not configured external auto-scaling rules or tools such as *Telemetry* / *CloudWatch*, what happens by default?"
+      },
+      "options": {
+        "pt": [
+          "O fornecedor IaaS analisa o código Python da aplicação e cria réplicas automáticas da camada web sem qualquer regra definida.",
+          "O hipervisor do fornecedor duplica automaticamente os discos Cinder e converte a VM numa instância PaaS.",
+          "Os serviços Neutron redistribuem o excesso de tráfego HTTP para clientes vizinhos com CPU ociosa no mesmo bastidor.",
+          "As instâncias existentes permanecem com os recursos inicialmente alocados, pois em IaaS a elasticidade exige intervenção manual ou ferramentas externas."
+        ],
+        "en": [
+          "The IaaS provider inspects the application's Python code and spawns automatic web replicas without any configured rules.",
+          "The provider's hypervisor automatically clones Cinder volumes and converts the VM into a PaaS instance.",
+          "Neutron services spill excess HTTP requests onto neighbouring tenants' idle CPUs inside the same rack.",
+          "Existing instances stay at their initially allocated capacity, because in IaaS elasticity requires manual action or external automation tools."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Ao contrário do **PaaS** (onde o fornecedor escala automaticamente instâncias da aplicação) e do **SaaS** (elasticidade transparente interna), em **IaaS** o fornecedor oferece recursos *on-demand*, mas a decisão de aumentar ou reduzir capacidade tem de ser tomada manualmente pelo utilizador ou automatizada através de ferramentas/serviços de monitorização e atuação (como *Telemetry*, *CloudWatch* ou *Stackdriver*).",
+        "en": "Unlike **PaaS** (where the provider automatically scales app instances) and **SaaS** (built-in automatic elasticity), **IaaS** offers on-demand resources whose scaling must be triggered manually by the customer or automated via external/monitoring tools (such as *Telemetry*, *CloudWatch*, or *Stackdriver*)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A utilização de um serviço **SaaS** dispensa o cliente de possuir conhecimentos básicos sobre redes, segurança, privacidade ou dependências de disponibilidade, uma vez que toda a responsabilidade técnica é transferida integralmente para o fornecedor.",
+        "en": "Using a **SaaS** service removes any need for the customer to understand security, privacy, or dependability trade-offs, since every technical and legal responsibility transfers entirely to the cloud provider."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Mesmo no SaaS (e igualmente em IaaS/PaaS), gerir e utilizar serviços na nuvem exige compreender as implicações de **Dependability** (falha do fornecedor), **Security** (responsabilidade partilhada e vulnerabilidades do fornecedor) e **Privacy/Legislação** (RGPD/HIPAA quanto ao local e forma como dados sensíveis são guardados).",
+        "en": "**False.** Even in SaaS (as well as IaaS and PaaS), cloud users must understand **Dependability** (provider outages), **Security** (shared responsibility and provider vulnerabilities), and **Privacy/Compliance** (GDPR/HIPAA restrictions on where and how sensitive data is stored)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere uma aplicação de *streaming* de vídeo composta por: (1) servidor de metadados relacionais em base de dados sobre uma VM Linux, (2) catálogo de milhões de ficheiros de vídeo em alta definição acedidos por URL/chave, e (3) ficheiros de configuração partilhados entre vários nós de transcodificação. Que combinação de serviços **OpenStack** é mais adequada?",
+        "en": "Consider a video-streaming platform composed of: (1) a relational metadata database running on a Linux VM, (2) millions of HD video files accessed by key/URL, and (3) shared configuration files mounted across multiple transcoding nodes. Which combination of **OpenStack** services fits best?"
+      },
+      "options": {
+        "pt": [
+          "Cinder para a base de dados da VM; Swift para o catálogo de milhões de vídeos; Manila para os ficheiros partilhados entre nós.",
+          "Ephemeral para a base de dados; Manila para o catálogo de vídeos em chave-valor; Cinder para partilha simultânea multi-nó.",
+          "Swift para a base de dados relacional transacional; Ephemeral para os vídeos duráveis; Glance para partilha de ficheiros em execução.",
+          "Manila para armazenamento efémero; Keystone para o catálogo de vídeos; Cinder como sistema de ficheiros distribuído para todos os nós."
+        ],
+        "en": [
+          "Cinder for the VM database; Swift for the millions-of-videos catalogue; Manila for shared files across nodes.",
+          "Ephemeral for the database; Manila for the key-value video catalogue; Cinder for simultaneous multi-node sharing.",
+          "Swift for the transactional relational database; Ephemeral for durable video assets; Glance for runtime file sharing.",
+          "Manila for ephemeral scratch space; Keystone for the video catalogue; Cinder as a simultaneous multi-node file system."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "**Cinder** fornece volumes de blocos persistentes (ideais para uma base de dados transacional anexada a uma VM); **Swift** fornece *Object Storage* altamente escalável com API chave-valor para grandes volumes de dados não estruturados (vídeos/imagens); e **Manila** fornece um sistema de ficheiros partilhado (tipo NFS) montável por várias instâncias de computação em paralelo.",
+        "en": "**Cinder** provides persistent block volumes (ideal for a transactional database attached to a VM); **Swift** provides highly scalable key-value *Object Storage* for massive unstructured media (videos/images); and **Manila** provides a shared file system (NFS-like) mountable by multiple compute nodes concurrently."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa infraestrutura onde um **Cloud Provider** fornece máquinas virtuais e orquestradores em modelo *IaaS/PaaS* e um **App Developer** implanta a aplicação sobre eles, qual alteração ocorre quando o projeto passa de instalar a aplicação manualmente em VMs (*IaaS*) para entregá-la numa plataforma gerida (*PaaS*)?",
+        "en": "In a workflow where a **Cloud Provider** supplies VMs/platforms and an **App Developer** deploys applications on top, what changes when moving from installing software manually inside VMs (*IaaS*) to deploying onto a managed platform (*PaaS*)?"
+      },
+      "options": {
+        "pt": [
+          "O App Developer passa a ser responsável por atualizar o *kernel* Linux e o hipervisor de cada máquina física.",
+          "O Cloud Provider assume a gestão do *runtime*, sistema operativo e escalonamento da plataforma, enquanto o App Developer entrega apenas a aplicação e a sua configuração.",
+          "O App Developer perde o controlo sobre o próprio código-fonte aplicacional, passando o Cloud Provider a programar as funcionalidades de negócio.",
+          "O Cloud Provider deixa de gerir a rede virtual e o armazenamento físico subjacente, transferindo o bastidor físico para o App Developer."
+        ],
+        "en": [
+          "The App Developer becomes responsible for patching the Linux kernel and hypervisor on every physical host.",
+          "The Cloud Provider assumes management of the OS, runtime, and platform scaling, while the App Developer delivers only the application and its config.",
+          "The App Developer loses control over application source code, with the Cloud Provider writing business logic instead.",
+          "The Cloud Provider stops managing virtual networking and physical storage, handing the physical rack over to the App Developer."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na transição de **IaaS** para **PaaS**, a fronteira de responsabilidade sobe: o **Cloud Provider** gere não só hardware e virtualização, mas também o sistema operativo, *runtime*/orquestrador e elasticidade da plataforma; o **App Developer** foca-se estritamente na aplicação (*deployment item*) e nos seus dados.",
+        "en": "Moving from **IaaS** to **PaaS** shifts the responsibility boundary upward: the **Cloud Provider** manages not only hardware and virtualisation, but also the OS, runtime/orchestrator, and platform elasticity; the **App Developer** focuses strictly on the application (*deployment item*) and its data."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num ambiente **Multi-tenant** de nuvem pública, duas máquinas virtuais de empresas concorrentes correm no mesmo servidor físico. A VM 1 executa subitamente cargas intensivas de leitura/escrita em disco e largura de banda de rede, causando aumentos súbitos na latência da VM 2 mesmo que a VM 2 esteja a utilizar apenas 10% da sua CPU alocada. Como se designa este fenómeno e por que ocorre?",
+        "en": "In a public cloud **Multi-tenant** host, two VMs belonging to competing companies share the same physical server. VM 1 suddenly runs heavy disk I/O and network bursts, causing VM 2's response times to spike even though VM 2 uses only 10% of its allocated CPU. What is this phenomenon called and why does it happen?"
+      },
+      "options": {
+        "pt": [
+          "*Configuration Drift*, causado por discrepâncias entre o ficheiro de inventário do Ansible e a API do OpenStack Placement.",
+          "*Snowflake Effect*, causado pela execução de imagens imutáveis sem armazenamento efémero no Nova.",
+          "*Noisy Neighbor* (contenção de recursos partilhados), causado pela saturação de subsistemas físicos partilhados (disco/rede/cache) no anfitrião.",
+          "*Split-Brain*, causado pela separação entre o plano de dados e o plano de controlo na arquitetura SDN do Neutron."
+        ],
+        "en": [
+          "*Configuration Drift*, caused by mismatches between an Ansible inventory file and the OpenStack Placement API.",
+          "*Snowflake Effect*, caused by launching immutable images without Nova ephemeral storage.",
+          "*Noisy Neighbor* (shared resource contention), caused by saturating shared physical host subsystems (disk, network, memory bandwidth).",
+          "*Split-Brain*, caused by decoupling the data plane from the control plane in Neutron's SDN architecture."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Mesmo quando o hipervisor reparte vCPUs, os inquilinos partilham barramentos físicos, placas de rede, controladores de disco e *caches* do processador. Um inquilino agressivo (**Noisy Neighbor**) gera contenção nestes recursos partilhados, degradando o desempenho e a previsibilidade dos vizinhos (*performance isolation* imperfeita).",
+        "en": "Even when a hypervisor slices vCPUs, co-located tenants still share physical buses, NICs, storage controllers, and CPU caches. An aggressive co-tenant (**Noisy Neighbor**) saturates these shared subsystems, degrading neighbour latency and predictability."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao comparar armazenamento **Ephemeral**, **Cinder** (Block Storage) e **Swift** (Object Storage) no OpenStack, qual afirmação distingue corretamente os seus casos de uso típicos?",
+        "en": "When comparing **Ephemeral**, **Cinder** (Block Storage), and **Swift** (Object Storage) in OpenStack, which statement accurately distinguishes their typical use cases?"
+      },
+      "options": {
+        "pt": [
+          "Ephemeral serve para dados permanentes multi-VM; Cinder serve exclusivamente para objetos multimédia HTTP; Swift monta-se como disco local de arranque.",
+          "Ephemeral e Cinder apagam-se automaticamente quando a VM para; apenas Swift persiste após o reinício de uma máquina virtual.",
+          "Swift é o único serviço indicado para bases de dados relacionais POSIX que requerem atualizações *in-place* de blocos em disco.",
+          "Ephemeral serve apenas para dados descartáveis da vida da instância; Cinder fornece volumes persistentes em bloco para VMs; Swift armazena objetos não estruturados em larga escala."
+        ],
+        "en": [
+          "Ephemeral is for permanent multi-VM sharing; Cinder is exclusively for HTTP media objects; Swift mounts as a VM's raw boot block device.",
+          "Both Ephemeral and Cinder wipe data whenever a VM stops; only Swift survives a virtual machine reboot.",
+          "Swift is the sole service suited for POSIX relational databases requiring frequent in-place disk block updates.",
+          "Ephemeral is strictly for scratch data tied to instance lifetime; Cinder delivers persistent block volumes for VMs; Swift stores massive unstructured objects."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "**Ephemeral** existe apenas durante a vida da instância *Nova*; **Cinder** fornece volumes em bloco persistentes (análogos a discos rígidos ligados à VM, adequados para bases de dados e sistemas de ficheiros locais); **Swift** fornece armazenamento de objetos (*Object Storage*) chave-valor com elevada escalabilidade e redundância para ficheiros multimédia, *backups* e grandes volumes não estruturados.",
+        "en": "**Ephemeral** lives only as long as the *Nova* instance; **Cinder** delivers persistent block volumes (analogous to attached drives, suited for databases and local file systems); **Swift** delivers highly scalable, dependable key-value *Object Storage* for media, backups, and massive unstructured datasets."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma startup escolhe **Google App Engine (PaaS)** em vez de gerir VMs no **Google Compute Engine (IaaS)** para lançar rapidamente uma API em Python. Qual conjunto resume simultaneamente o ganho principal e a limitação principal dessa escolha?",
+        "en": "A startup chooses **Google App Engine (PaaS)** over managing VMs on **Google Compute Engine (IaaS)** to rapidly launch a Python API. Which pair simultaneously summarises the main gain and main limitation of this choice?"
+      },
+      "options": {
+        "pt": [
+          "Ganho: foco no código da aplicação com *deployment*, testes, *logging* e elasticidade automática integrados; Limitação: perda de controlo sobre o SO/hardware e dependência das ferramentas da plataforma.",
+          "Ganho: controlo total do hipervisor e afinação do *kernel* Linux; Limitação: obrigatoriedade de aprovisionar manualmente novas instâncias sempre que o tráfego aumenta.",
+          "Ganho: ausência total de dependência face à disponibilidade do fornecedor Cloud; Limitação: impossibilidade de usar APIs externas como Object Storage.",
+          "Ganho: redução de zero custos em tráfego de rede; Limitação: impossibilidade de executar aplicações em linguagens como Python ou Java."
+        ],
+        "en": [
+          "Gain: focus on app code with built-in deployment, logging, and automatic scaling; Limitation: loss of OS/hardware control and reliance on platform-provided tooling.",
+          "Gain: full hypervisor control and Linux kernel tuning; Limitation: having to provision new instances manually whenever traffic rises.",
+          "Gain: complete independence from Cloud provider availability; Limitation: inability to consume external APIs such as Object Storage.",
+          "Gain: zero network bandwidth fees; Limitation: inability to execute applications written in Python or Java."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Em **PaaS**, a startup ganha *Convenience*, *Speed* e *Elasticity* automática ao nível da aplicação (sem gerir VMs, SO ou patches), mas aceita **Loss of control** (não pode afinar o hardware nem o runtime fora do permitido pela plataforma) além de **Dependability/Security** acoplados ao fornecedor.",
+        "en": "In **PaaS**, the startup gains *Convenience*, *Speed*, and application-level *Elasticity* (no VM, OS, or patching toil), in exchange for **Loss of control** (unable to tune underlying hardware/OS outside platform boundaries) plus provider-coupled **Dependability/Security**."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Tanto em **IaaS** como em **PaaS** e **SaaS**, o cliente consegue sempre eliminar o risco de indisponibilidade causado por uma falha total do fornecedor *Cloud* apenas configurando mais réplicas dentro da mesma conta e região desse único fornecedor.",
+        "en": "Across **IaaS**, **PaaS**, and **SaaS**, a customer can always eliminate outage risk from a total Cloud provider failure simply by provisioning more replicas inside the same account and region of that single provider."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Essa é exatamente a desvantagem de **Dependability** na nuvem: se a infraestrutura ou o serviço do fornecedor falhar, todas as réplicas dependentes desse fornecedor falham e a recuperação está fora do controlo do dono da aplicação.",
+        "en": "**False.** This highlights the **Dependability** drawback of cloud adoption: if the provider's underlying infrastructure or service fails, replicas inside that same failing domain also fail and recovery lies outside the application owner's control."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere a equivalência funcional entre nuvens: um engenheiro migrou uma arquitetura de **OpenStack** onde usava `Swift` para objetos, `Telemetry` para alarmes de auto-escalonamento e `Cinder` para discos persistentes, para a **Google Cloud Platform (GCP)**. Que trio de serviços GCP substitui respetivamente esses três componentes?",
+        "en": "Consider cross-cloud equivalence: an engineer migrates an **OpenStack** architecture using `Swift` for objects, `Telemetry` for auto-scaling alarms, and `Cinder` for persistent disks onto **Google Cloud Platform (GCP)**. Which trio of GCP services replaces these three components respectively?"
+      },
+      "options": {
+        "pt": [
+          "Google Compute Engine, Google Cloud Virtual Network e Persistent Disks.",
+          "Google Cloud Storage, Google Stackdriver e Persistent Disks.",
+          "Persistent Disks, Google Cloud Storage e Google Compute Engine.",
+          "Google App Engine, Google Cloud Virtual Network e Cloud Storage."
+        ],
+        "en": [
+          "Google Compute Engine, Google Cloud Virtual Network, and Persistent Disks.",
+          "Google Cloud Storage, Google Stackdriver, and Persistent Disks.",
+          "Persistent Disks, Google Cloud Storage, and Google Compute Engine.",
+          "Google App Engine, Google Cloud Virtual Network, and Cloud Storage."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na GCP, **Cloud Storage** corresponde ao *Swift* (Object Storage, análogo ao S3 da AWS); **Google Stackdriver** corresponde ao *Telemetry* (monitorização/alarmes, análogo ao CloudWatch da AWS); e **Persistent Disks** corresponde ao *Cinder* (Block Storage, análogo ao EBS da AWS).",
+        "en": "On GCP, **Cloud Storage** corresponds to *Swift* (Object Storage, AWS S3 equivalent); **Google Stackdriver** corresponds to *Telemetry* (monitoring/alerts, AWS CloudWatch equivalent); and **Persistent Disks** corresponds to *Cinder* (Block Storage, AWS EBS equivalent)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O conceito de **SDN (Software-Defined Networking)**, implementado no OpenStack pelo serviço **Neutron**, baseia-se numa separação arquitetural fundamental. Qual das seguintes opções descreve corretamente essa separação?",
+        "en": "The **SDN (Software-Defined Networking)** paradigm, implemented in OpenStack by **Neutron**, rests on a fundamental architectural separation. Which option describes this separation accurately?"
+      },
+      "options": {
+        "pt": [
+          "Separa o armazenamento de blocos do armazenamento de ficheiros dentro das máquinas virtuais.",
+          "Separa a autenticação de utilizadores (*Keystone*) da recolha de métricas de largura de banda (*Telemetry*).",
+          "Separa o encaminhamento físico dos pacotes de rede (*forwarding*) das decisões lógicas de encaminhamento (*routing*).",
+          "Separa o código da aplicação web da base de dados relacional através de um balanceador Nginx."
+        ],
+        "en": [
+          "It separates block storage from file-system storage inside virtual machines.",
+          "It separates user authentication (*Keystone*) from network bandwidth metrics collection (*Telemetry*).",
+          "It separates physical network packet forwarding from logical routing decisions.",
+          "It separates web application code from the relational database through an Nginx load balancer."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **SDN** dissocia o plano de dados (reencaminhamento de pacotes nos comutadores/switches virtuais ou físicos) do plano de controlo (decisões de *routing* e políticas de rede), tornando as redes virtualizadas programáveis e dinâmicas através de APIs como as do **Neutron**.",
+        "en": "**SDN** decouples the data plane (packet forwarding on physical or virtual switches) from the control plane (routing decisions and network policies), making virtual networks programmable and dynamic via APIs such as **Neutron**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a diferença essencial na **unidade de escala** quando se aplica elasticidade em **IaaS** versus **PaaS**?",
+        "en": "What is the essential difference in the **unit of scale** when applying elasticity in **IaaS** versus **PaaS**?"
+      },
+      "options": {
+        "pt": [
+          "Em IaaS escalam-se apenas funções isoladas de código, enquanto em PaaS o cliente escala bastidores físicos.",
+          "Em IaaS escalam-se recursos infraestruturais (VMs, vCPUs); em PaaS escala-se a própria aplicação ou componentes.",
+          "Em ambos os modelos a unidade de escala resume-se ao tamanho da imagem armazenada no serviço Glance.",
+          "Em PaaS é inviável escalar bases de dados ou servidores web, restando apenas aumentos manuais de RAM."
+        ],
+        "en": [
+          "In IaaS only individual source-code functions scale, whereas in PaaS customers manually scale physical racks.",
+          "In IaaS infrastructure resources (VMs, vCPUs) scale; in PaaS the application or its components serve as the scale unit.",
+          "In both models the unit of scale is strictly the byte size of the Docker image stored in Glance.",
+          "In PaaS it is impossible to scale databases or web servers, restricting scaling to manual RAM upgrades."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em **IaaS**, o cliente gere a elasticidade pedindo ou removendo recursos infraestruturais (poder computacional, espaço em disco, rede). Em **PaaS**, o fornecedor trata da elasticidade dos recursos subjacentes e expõe como unidade de escala a **própria aplicação** (aumentar ou diminuir instâncias da app ou dos seus componentes, como servidores web ou base de dados).",
+        "en": "In **IaaS**, users manage elasticity by adding or removing infrastructure resources (compute capacity, disk space, networking). In **PaaS**, the provider handles underlying resource elasticity and typically uses the **application** (or its components such as web servers or databases) as the unit of scale."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "A computação em nuvem permite partilhar recursos físicos de hardware (CPU, RAM, disco, rede) entre múltiplas aplicações e clientes através de **Multi-tenancy**.\n\n**(a)** Indique e justifique uma **implicação positiva** desta partilha de recursos.\n**(b)** Indique e justifique duas **implicações negativas** (uma ligada ao desempenho e outra à segurança/privacidade) provenientes da mesma partilha.",
+        "en": "Cloud computing allows sharing physical hardware resources (CPU, RAM, disk, network) across multiple applications and customers via **Multi-tenancy**.\n\n**(a)** State and justify one **positive implication** of this resource sharing.\n**(b)** State and justify two **negative implications** (one related to performance and one to security/privacy) arising from this same sharing."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n#### (a) Implicação positiva\n- **Eficiência de utilização e consolidação de recursos (redução de custos):** Como diferentes aplicações têm picos de procura em momentos distintos, partilhar o mesmo hardware físico permite aumentar a taxa de utilização média dos servidores (*consolidation*), evitando desperdício de máquinas ociosas, reduzindo consumo energético e permitindo aos clientes pagar apenas pelos recursos usados (*pay-per-use*) sem investimento inicial em hardware.\n\n#### (b) Implicações negativas\n1. **Desempenho — *Noisy Neighbors* / Contenção de recursos:** Embora os hipervisores e gestores de recursos isolem quotas nominais, os inquilinos partilham subsistemas físicos (largura de banda de memória, *cache* de CPU, controladores de disco, interface de rede). Um inquilino com picos intensivos de I/O ou rede pode degradar severamente a latência e o débito das restantes aplicações co-alojadas.\n2. **Segurança e Privacidade:** Se existir uma vulnerabilidade no hipervisor, no sistema operativo anfitrião ou nos mecanismos de isolamento de hardware (ex.: ataques *side-channel*), um inquilino malicioso ou comprometido pode aceder indevidamente a dados de outros clientes no mesmo servidor físico — além de riscos de acesso interno/externo junto do fornecedor.\n\n### Critérios de Avaliação\n- Apresenta e justifica corretamente o ganho de consolidação/eficiência/custo (35%).\n- Explica rigorosamente o problema de contenção (*noisy neighbors*) em recursos físicos partilhados (35%).\n- Explica os riscos de isolamento/segurança ou fugas entre inquilinos co-alojados no mesmo host (30%).",
+        "en": "### Model Answer\n\n#### (a) Positive implication\n- **Resource utilisation efficiency and server consolidation (cost reduction):** Because distinct workloads peak at different times, multiplexing them onto shared physical servers improves average hardware utilisation (*consolidation*), reduces idle capacity and energy waste, and enables *pay-per-use* pricing without upfront hardware capital expenditure.\n\n#### (b) Negative implications\n1. **Performance — *Noisy Neighbors* / Resource Contention:** Even when hypervisors partition nominal quotas, co-located tenants share physical hardware paths (memory bandwidth, CPU caches, disk controllers, NICs). A tenant generating heavy disk I/O or network bursts can degrade latency and throughput for neighbouring workloads.\n2. **Security and Privacy:** Any vulnerability in the hypervisor, host OS, or hardware isolation boundaries (e.g., side-channel attacks) can allow a compromised or malicious tenant to leak or tamper with data belonging to co-located tenants on the same physical host.\n\n### Grading Criteria\n- Clearly justifies consolidation, utilisation efficiency, and cost reduction (35%).\n- Accurately explains *noisy neighbor* / shared physical contention effects (35%).\n- Explains isolation/security or cross-tenant leakage risks on shared hosts (30%)."
+      },
+      "explanation": {
+        "pt": "O equilíbrio entre consolidação económica e isolamento rigoroso é o desafio central de engenharia nas nuvens *multi-tenant*.",
+        "en": "Balancing economic consolidation against strict performance and security isolation is the core engineering challenge of multi-tenant clouds."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Considere o ecossistema **OpenStack** para construir e gerir uma infraestrutura *IaaS*.\n\n**(a)** Explique como o serviço **Nova** interage com **Keystone**, **Glance**, **Placement**, **Neutron** e **Telemetry** desde o lançamento de uma instância até à sua adaptação automática sob carga.\n**(b)** Compare as opções de armazenamento **Ephemeral**, **Cinder**, **Manila** e **Swift**, indicando um caso de uso adequado para cada uma.",
+        "en": "Consider the **OpenStack** ecosystem for building and operating an *IaaS* infrastructure.\n\n**(a)** Explain how **Nova** interacts with **Keystone**, **Glance**, **Placement**, **Neutron**, and **Telemetry** from launching an instance through automated load-driven scaling.\n**(b)** Compare **Ephemeral**, **Cinder**, **Manila**, and **Swift** storage options, specifying a suitable use case for each."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n#### (a) Interação dos serviços OpenStack em torno do Nova\n- **Keystone:** Autentica o utilizador/projeto e valida permissões antes de qualquer operação.\n- **Placement:** Rastreia os recursos físicos livres no centro de dados e seleciona/aloca capacidade adequada para a nova instância (VM, Baremetal ou Container).\n- **Glance:** Fornece a imagem base (ex.: imagem Linux) a partir da qual o **Nova** arranca a instância.\n- **Neutron:** Configura as redes virtuais (*NaaS* com princípios *SDN*, separando *packet forwarding* de decisões de *routing*) e liga a instância à topologia correta.\n- **Telemetry:** Recolhe e persiste métricas contínuas de recursos físicos e virtuais; quando uma regra é atingida (ex.: CPU média acima de 80%), dispara ações automáticas (como pedir ao *Nova* que lance réplicas adicionais).\n\n#### (b) Comparação dos serviços de armazenamento\n1. **Ephemeral (Nova):** Armazenamento temporário acoplado à instância, perdido quando a VM é terminada. *Caso de uso:* ficheiros temporários, *cache* descartável ou área de *scratch*.\n2. **Cinder (Block Storage):** Volumes persistentes em bloco anexáveis a VMs. *Caso de uso:* discos de dados para bases de dados relacionais (ex.: MySQL/PostgreSQL).\n3. **Manila (File System):** Sistema de ficheiros partilhado (semelhante a NFS). *Caso de uso:* partilha concorrente de diretórios/ficheiros de configuração ou artefactos entre múltiplas instâncias.\n4. **Swift (Object Storage):** Armazenamento chave-valor altamente escalável e tolerante a faltas. *Caso de uso:* grandes volumes de dados não estruturados (vídeos, imagens, *backups*, *logs* arquivados).\n\n### Critérios de Avaliação\n- Descreve corretamente o papel de Nova + Keystone, Glance, Placement, Neutron (SDN) e Telemetry (recolha/persistência/atuação) (50%).\n- Distingue rigorosamente Ephemeral vs. Cinder (blocos) vs. Manila (ficheiros partilhados/NFS) vs. Swift (objetos chave-valor) com um exemplo concreto válido para cada (50%).",
+        "en": "### Model Answer\n\n#### (a) OpenStack service orchestration around Nova\n- **Keystone:** Authenticates the user/tenant and validates authorisation before provisioning begins.\n- **Placement:** Tracks available physical hardware capacity and selects/allocates host resources for the new instance (VM, Baremetal, or Container).\n- **Glance:** Supplies the compute base image (e.g., Linux OS image) booted by **Nova**.\n- **Neutron:** Provisions virtual networks (*SDN*-based *NaaS*, decoupling packet forwarding from routing decisions) and attaches the instance.\n- **Telemetry:** Collects and persists physical and virtual metrics; when configured rules trigger (e.g., average CPU > 80%), it actuates automated scaling actions via *Nova*.\n\n#### (b) Comparison of storage services\n1. **Ephemeral (Nova):** Temporary storage bound to the instance lifecycle and wiped on termination. *Use case:* temporary build files or disposable scratch space.\n2. **Cinder (Block Storage):** Persistent block volumes attached to VMs. *Use case:* durable storage for transactional databases (e.g., MySQL/PostgreSQL).\n3. **Manila (File System):** Shared file-system service (NFS-like). *Use case:* concurrently sharing directories and files across multiple compute instances.\n4. **Swift (Object Storage):** Highly scalable, dependable key-value object store. *Use case:* massive unstructured data such as videos, images, and backups.\n\n### Grading Criteria\n- Accurately explains Nova + Keystone, Glance, Placement, Neutron (SDN), and Telemetry (collect/persist/actuate) (50%).\n- Clearly differentiates Ephemeral vs. Cinder (block) vs. Manila (shared FS/NFS) vs. Swift (key-value object) with a valid example for each (50%)."
+      },
+      "explanation": {
+        "pt": "Compreender os papéis modulares do OpenStack torna imediata a leitura de arquiteturas equivalentes em AWS (`EC2`, `EBS`, `S3`, `VPC`, `CloudWatch`) e GCP (`GCE`, `Persistent Disks`, `Cloud Storage`, `Virtual Network`, `Stackdriver`).",
+        "en": "Understanding OpenStack's modular services translates directly to equivalent building blocks on AWS (`EC2`, `EBS`, `S3`, `VPC`, `CloudWatch`) and GCP (`GCE`, `Persistent Disks`, `Cloud Storage`, `Virtual Network`, `Stackdriver`)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Uma instituição de saúde pretende modernizar a sua plataforma de gestão de consultas e exames médicos e avalia três opções na nuvem pública: **IaaS**, **PaaS** e **SaaS**.\n\nCompare as três abstrações quanto a:\n1. **Vantagens:** *Convenience*, *Speed* e *Elasticity*.\n2. **Desvantagens:** *Loss of control*, *Dependability*, *Security* e *Privacy / Legislação* (ex.: RGPD/GDPR e HIPAA), explicando que cuidados específicos a instituição tem de ponderar antes de decidir.",
+        "en": "A healthcare institution plans to modernise its patient appointment and medical imaging platform and evaluates three public cloud models: **IaaS**, **PaaS**, and **SaaS**.\n\nCompare the three abstractions regarding:\n1. **Advantages:** *Convenience*, *Speed*, and *Elasticity*.\n2. **Disadvantages:** *Loss of control*, *Dependability*, *Security*, and *Privacy / Legislation* (e.g., GDPR and HIPAA), explaining what specific concerns the institution must weigh before deciding."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n#### 1. Comparação das Vantagens (IaaS → PaaS → SaaS)\n- **Convenience:** *IaaS* elimina investimento e gestão de hardware físico e facilita alojar software legado; *PaaS* permite focar na lógica da aplicação com ferramentas de *deployment*, *debugging* e *benchmarking* incluídas; *SaaS* reutiliza componentes completos prontos (ex.: bases de dados geridas ou serviços web).\n- **Speed:** Infraestrutura já configurada (*IaaS*) → *framework* de desenvolvimento já pronta (*PaaS*) → integração rápida de soluções prontas (*SaaS*).\n- **Elasticity:** Em *IaaS* o utilizador escala recursos manualmente ou com ferramentas externas; em *PaaS* o fornecedor gere a elasticidade de recursos tendo a aplicação/componentes como unidade de escala; em *SaaS* a elasticidade é automática e transparente.\n\n#### 2. Desvantagens e Cuidados para a Instituição de Saúde\n- **Loss of control:** Em *IaaS* já não há controlo sobre hardware nem virtualização; em *PaaS* perde-se também controlo sobre SO/plataforma e monitorização fora das ferramentas da plataforma; em *SaaS* o software é otimizado/configurado sobretudo pelo fornecedor.\n- **Dependability:** Uma falha do fornecedor (ainda que rara) derruba o serviço clínico, ficando a recuperação fora do controlo do hospital.\n- **Security:** A aplicação é no máximo tão segura quanto o fornecedor; vulnerabilidades na nuvem exigem correção pelo fornecedor.\n- **Privacy e Legislação (RGPD/GDPR, HIPAA):** Tratando-se de dados clínicos sensíveis, o armazenamento por terceiros cria risco de fugas internas ou externas e pode violar requisitos legais de soberania, consentimento e proteção de dados, impedindo o uso direto de certos serviços *Cloud* externos ou exigindo encriptação controlada pelo cliente / nuvens privadas dedicadas.\n\n### Critérios de Avaliação\n- Contrasta rigorosamente Convenience, Speed e Elasticity entre IaaS, PaaS e SaaS (45%).\n- Analisa Loss of control, Dependability e Security nas três abstrações (30%).\n- Aplica Privacy e legislação (GDPR/HIPAA) especificamente ao contexto clínico/hospitalar com justificação sólida (25%).",
+        "en": "### Model Answer\n\n#### 1. Comparative Advantages (IaaS → PaaS → SaaS)\n- **Convenience:** *IaaS* removes upfront hardware/infrastructure costs and eases deploying legacy apps; *PaaS* shifts focus to app development with ready deployment, debugging, and benchmarking tooling; *SaaS* leverages complete turnkey components (e.g., managed DBs or web apps).\n- **Speed:** Pre-installed infrastructure (*IaaS*) → ready development framework (*PaaS*) → rapid integration of turnkey cloud software (*SaaS*).\n- **Elasticity:** *IaaS* relies on manual or third-party scaling of infrastructure resources; *PaaS* delegates resource elasticity to the provider using the app/components as the unit of scale; *SaaS* handles elasticity automatically.\n\n#### 2. Disadvantages and Healthcare-Specific Considerations\n- **Loss of control:** *IaaS* forfeits physical hardware and hypervisor tuning; *PaaS* further restricts OS/platform control and monitoring to platform tools; *SaaS* leaves software optimisation primarily to the provider.\n- **Dependability:** Any provider outage disrupts clinical operations with recovery outside hospital control.\n- **Security:** Overall security is bounded by the provider's security posture, and patching cloud-service flaws depends on the provider.\n- **Privacy & Legislation (GDPR, HIPAA):** Medical records are strictly regulated; entrusting them to third-party cloud providers entails internal/external leakage risks and legal compliance constraints (GDPR/HIPAA) that may forbid standard third-party SaaS/public hosting or demand dedicated private clouds and customer-controlled encryption.\n\n### Grading Criteria\n- Accurately contrasts Convenience, Speed, and Elasticity across IaaS, PaaS, and SaaS (45%).\n- Analyses Loss of control, Dependability, and Security across the models (30%).\n- Applies Privacy and GDPR/HIPAA constraints rigorously to the healthcare scenario (25%)."
+      },
+      "explanation": {
+        "pt": "A escolha entre IaaS, PaaS e SaaS nunca é puramente técnica: envolve equilibrar agilidade e elasticidade com requisitos de controlo, disponibilidade e conformidade legal.",
+        "en": "Choosing among IaaS, PaaS, and SaaS is never purely technical: it balances agility and elasticity against control, dependability, and legal compliance."
+      }
+    }
+  ]
+}

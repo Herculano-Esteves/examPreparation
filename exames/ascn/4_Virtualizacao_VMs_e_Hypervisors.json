@@ -1,0 +1,858 @@
+{
+  "title": {
+    "pt": "Exame 4 — Virtualização, Máquinas Virtuais e Hypervisors",
+    "en": "Exam 4 — Virtualisation, Virtual Machines, and Hypervisors"
+  },
+  "description": {
+    "pt": "Avaliação abrangente sobre fundamentos de virtualização (heterogeneidade, transparência, isolamento, consolidação), limitações (overhead, over-provisioning, cenários HPC/IA), partilha de CPU/RAM/armazenamento/rede (Host-only, NAT, Bridge), modos (Full Virtualization vs. Paravirtualization), tipos de hypervisors (Type 1 Bare Metal vs. Type 2 Hosted) e aprovisionamento reprodutível com Vagrant.",
+    "en": "Comprehensive assessment on virtualisation fundamentals (heterogeneity, transparency, isolation, consolidation), limitations (overhead, over-provisioning, HPC/AI scenarios), CPU/RAM/storage/network sharing (Host-only, NAT, Bridge), modes (Full Virtualization vs. Paravirtualization), hypervisor types (Type 1 Bare Metal vs. Type 2 Hosted), and reproducible provisioning with Vagrant."
+  },
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "createdAt": "2026-12-17",
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes afirmações define com maior rigor o conceito geral de virtualização em sistemas computacionais?",
+        "en": "Which of the following statements most accurately defines the general concept of virtualisation in computing systems?"
+      },
+      "options": {
+        "pt": [
+          "É uma técnica baseada em software que cria um dispositivo ou recurso virtual apresentado como abstração sobre recursos físicos ou de software subjacentes.",
+          "É um protocolo de rede exclusivamente desenhado para interligar servidores físicos geograficamente distribuídos através de túneis cifrados permanentes.",
+          "É uma arquitetura de compilação que converte diretamente código de alto nível em microcódigo proprietário sem intervenção do sistema operativo.",
+          "É um método de replicação física de discos rígidos em arranjos redundantes que elimina por completo qualquer camada de software intermediária."
+        ],
+        "en": [
+          "It is a software-based technique that creates a virtual device or resource presented as an abstraction built on top of existing hardware or software resources.",
+          "It is a network protocol exclusively designed to interconnect geographically distributed physical servers through permanent encrypted tunnels.",
+          "It is a compilation architecture that directly converts high-level code into proprietary microcode without intervention from the operating system.",
+          "It is a physical hard-disk replication method using redundant arrays that completely eliminates any intermediate software layer."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A virtualização cria dispositivos ou recursos virtuais baseados em software sobre hardware ou software existente (ex.: Máquinas Virtuais, redes virtuais, memória virtual e volumes lógicos de armazenamento). Não se restringe a protocolos de rede, compilação ou RAID físico.",
+        "en": "Virtualisation creates software-based virtual devices or resources as abstractions over existing hardware or software (e.g., Virtual Machines, virtual networks, virtual memory, and logical storage volumes). It is not limited to network protocols, compilation, or physical disk arrays."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num ambiente empresarial com centenas de colaboradores remotos, os ambientes de trabalho (*desktops*) completos são executados num cluster central de servidores sob a forma de VMs e acedidos remotamente a partir de terminais leves. A que caso de uso clássico corresponde esta arquitetura?",
+        "en": "In an enterprise environment with hundreds of remote employees, full desktop environments run on a central server cluster as VMs and are accessed remotely from thin terminals. Which classic use case does this architecture represent?"
+      },
+      "options": {
+        "pt": [
+          "Computação Peer-to-Peer descentralizada com partilha direta de ficheiros entre estações de trabalho.",
+          "Virtual Desktop Infrastructure (VDI), centralizando gestão, segurança e recursos de secretária.",
+          "Arquitetura Bare-Metal dedicada sem qualquer partilha de recursos computacionais no servidor.",
+          "Armazenamento de objetos imutáveis para arquivo frio de longa duração fora de linha."
+        ],
+        "en": [
+          "Decentralised Peer-to-Peer computing with direct file sharing among workstations.",
+          "Virtual Desktop Infrastructure (VDI), centralising desktop management, security, and resources.",
+          "Dedicated bare-metal architecture with zero sharing of compute resources on the server.",
+          "Immutable object storage for long-term offline cold archival."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Uma **Virtual Desktop Infrastructure (VDI)** fornece ambientes de secretária aos utilizadores a partir de um serviço centralizado (tipicamente VMs num cluster de servidores), como acontece em plataformas como VMware Horizon ou Amazon WorkSpaces.",
+        "en": "A **Virtual Desktop Infrastructure (VDI)** delivers user desktop environments from a central service (typically VMs running on a server cluster), as in platforms such as VMware Horizon or Amazon WorkSpaces."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Embora sistemas *mainframe* já suportassem isolamento há décadas, a virtualização generalizou-se na arquitetura de servidores x86 no início dos anos 2000 principalmente devido a que conjunto de fatores?",
+        "en": "Although mainframe systems supported isolation decades earlier, x86 server virtualisation became mainstream in the early 2000s mainly due to which combination of factors?"
+      },
+      "options": {
+        "pt": [
+          "A extinção completa de sistemas operativos proprietários e a adoção universal de um único kernel padrão em todos os servidores.",
+          "O fim da necessidade de ligações de rede locais e a substituição total de memória RAM por discos magnéticos sequenciais.",
+          "O elevado custo dos servidores físicos, a subutilização da sua capacidade real e a dificuldade de portar aplicações entre diferentes SOs.",
+          "A imposição legal de executar apenas uma aplicação isolada por cada servidor físico sem possibilidade de consolidação."
+        ],
+        "en": [
+          "The complete extinction of proprietary operating systems and universal adoption of a single standard kernel across all servers.",
+          "The end of local network connectivity requirements and total replacement of RAM with sequential magnetic tape drives.",
+          "High physical server infrastructure costs, severely under-utilised hardware capacity, and the high cost of porting applications across OSs.",
+          "Regulatory mandates requiring only one isolated application per physical server with no consolidation allowed."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Nos anos 2000, servidores x86 eram dispendiosos e frequentemente operavam muito abaixo da sua capacidade máxima; além disso, reescrever aplicações para correrem em diferentes sistemas operativos era custoso e complexo. A virtualização permitiu consolidar vários SOs num mesmo servidor físico.",
+        "en": "In the early 2000s, x86 servers were expensive and frequently under-utilised, while porting applications across different operating systems was costly and difficult. Virtualisation enabled consolidating multiple OSs onto a single physical server."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um centro de dados possui servidores físicos com modelos distintos de placas de rede, controladores de disco e processadores de várias gerações. Ao expor interfaces uniformes de vCPU, disco virtual e NIC virtual às VMs, qual vantagem fundamental da virtualização está a ser explorada?",
+        "en": "A data centre operates physical servers with distinct models of network cards, disk controllers, and multi-generation CPUs. By exposing uniform vCPU, virtual disk, and virtual NIC interfaces to VMs, which fundamental advantage of virtualisation is being leveraged?"
+      },
+      "options": {
+        "pt": [
+          "Eliminação total do consumo energético da infraestrutura física através da remoção de controladores de hardware.",
+          "Supressão absoluta de qualquer latência adicional nas chamadas de sistema efetuadas pelo sistema operativo convidado.",
+          "Garantia de compatibilidade automática entre código binário x86 e processadores ARM sem tradução nem emulação.",
+          "Abstração da heterogeneidade do hardware físico, oferecendo uma interface virtual unificada independente do modelo subjacente."
+        ],
+        "en": [
+          "Complete elimination of physical infrastructure power consumption by removing hardware device drivers.",
+          "Absolute suppression of any additional latency on system calls executed by the guest operating system.",
+          "Automatic compatibility between x86 binary code and ARM processors without translation or emulation.",
+          "Abstraction of physical hardware heterogeneity, providing a single unified virtual interface independent of the underlying model."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A vantagem de **Heterogeneity** consiste em esconder diferenças de modelos e *drivers* do hardware físico real por trás de recursos virtuais com interface única e unificada (vCPUs, discos virtuais, redes virtuais).",
+        "en": "The **Heterogeneity** advantage hides model-specific hardware interfaces and drivers behind unified virtual resources (vCPUs, virtual disks, virtual networks) with a consistent interface."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um administrador liga-se via `ssh` a uma máquina remota e executa exatamente os mesmos scripts de gestão e comandos de sistema, sem saber nem precisar de alterar nada consoante a máquina seja uma VM ou um servidor *bare-metal*. Que propriedade da virtualização descreve este comportamento?",
+        "en": "An administrator connects via `ssh` to a remote machine and runs the exact same management scripts and system commands without knowing or changing anything depending on whether it is a VM or a bare-metal server. Which property of virtualisation describes this behaviour?"
+      },
+      "options": {
+        "pt": [
+          "Transparência (*Transparency*): a interação do utilizador e das aplicações com o recurso virtual é semelhante à interação com um recurso físico.",
+          "Elasticidade automática (*Auto-scaling*): o servidor aumenta autonomamente o número de núcleos físicos disponíveis sem intervenção.",
+          "Paravirtualização (*Paravirtualization*): os comandos de terminal do utilizador são reescritos manualmente para invocar o hypervisor.",
+          "Multiplexagem temporal (*Time slicing*): as sessões SSH são agrupadas num único processo partilhado por todos os inquilinos."
+        ],
+        "en": [
+          "Transparency: user and application interaction with the virtual resource mirrors interaction with a physical resource.",
+          "Auto-scaling elasticity: the server autonomously increases the number of available physical CPU cores without intervention.",
+          "Paravirtualization: the user's terminal commands are manually rewritten to invoke the hypervisor directly.",
+          "Time slicing: SSH sessions are merged into a single OS process shared across all tenants."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "**Transparency** significa que utilizadores, comandos, programas e scripts não precisam de ser alterados ao utilizar recursos virtuais: a experiência (como uma ligação SSH) é idêntica à de um servidor físico.",
+        "en": "**Transparency** means users do not need to change their commands, programmes, or scripts when using virtual resources: interacting with a VM (e.g., via SSH) feels identical to interacting with a bare-metal server."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Três clientes distintos executam as suas VMs no mesmo servidor físico. Num dado instante, a VM do Cliente A sofre um *kernel panic* grave, enquanto a VM do Cliente B tenta ler endereços de memória física fora do seu espaço. Para que a arquitetura seja segura e estável, o isolamento entre VMs tem de abranger que três dimensões principais?",
+        "en": "Three distinct tenants run their VMs on the same physical server. At a given moment, Tenant A's VM suffers a severe kernel panic while Tenant B's VM attempts to read physical memory addresses outside its allocation. For the architecture to remain safe and stable, VM isolation must cover which three core dimensions?"
+      },
+      "options": {
+        "pt": [
+          "Portabilidade de código-fonte, compilação cruzada de binários e balanceamento DNS externo.",
+          "Segurança (impedir acesso/corrupção de memória alheia), desempenho (evitar degradação cruzada) e falhas (conter crashes numa VM).",
+          "Encriptação assimétrica de chaves SSH, versionamento de imagens em Git e replicação geográfica síncrona.",
+          "Redimensionamento automático da banda larga do ISP, alocação estática de endereços IPv6 e cifragem de cabos físicos."
+        ],
+        "en": [
+          "Source-code portability, binary cross-compilation, and external DNS load balancing.",
+          "Security (preventing unauthorised memory access/corruption), performance (preventing cross-VM degradation), and failures (containing VM crashes).",
+          "Asymmetric SSH key encryption, Git image versioning, and synchronous geo-replication.",
+          "Automatic ISP bandwidth resizing, static IPv6 address allocation, and physical cable encryption."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O isolamento na virtualização protege em três frentes essenciais: **Segurança** (impedir acesso/corrupção de memória de outras VMs), **Desempenho** (uma VM não deve degradar CPU, RAM, disco ou rede das restantes) e **Falhas** (a falha de uma VM não deve derrubar as outras no mesmo host).",
+        "en": "Virtualisation isolation addresses three essential dimensions: **Security** (preventing memory access/corruption across VMs), **Performance** (preventing one VM from starving CPU, memory, disk, or network of co-located VMs), and **Failures** (containing a VM crash so other VMs on the host keep running)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "De que forma as propriedades de consolidação e gestão tornam as Máquinas Virtuais vantajosas face à operação direta de servidores físicos dedicados?",
+        "en": "How do consolidation and management properties make Virtual Machines advantageous compared to operating dedicated physical servers directly?"
+      },
+      "options": {
+        "pt": [
+          "Permitem executar múltiplos sistemas operativos num único servidor para melhor aproveitamento do hardware e facilitam criar, destruir e migrar ambientes.",
+          "Eliminam por completo a necessidade de sistemas operativos nos servidores, executando aplicações web diretamente sobre firmware BIOS.",
+          "Garantem que uma falha de alimentação elétrica no bastidor físico nunca afeta as máquinas virtuais em execução nesse servidor.",
+          "Impedem que o consumo de CPU ou memória de uma máquina virtual exceda o valor mínimo configurado durante toda a sua vida útil."
+        ],
+        "en": [
+          "They allow running multiple operating systems on one server for better hardware utilisation and make setting up, destroying, and migrating environments faster and more flexible.",
+          "They completely remove the need for operating systems on servers, running web applications directly on BIOS firmware.",
+          "They guarantee that a physical power failure in the server rack never affects the virtual machines running on that host.",
+          "They prevent a virtual machine's CPU or memory consumption from ever exceeding its minimum configured baseline during its lifetime."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A **consolidação** reduz custos e aproveita melhor hardware subutilizado ao alojar vários SOs/VMs no mesmo servidor físico. Em termos de **gestão**, VMs são muito mais rápidas e flexíveis de criar, destruir e migrar do que máquinas físicas.",
+        "en": "**Consolidation** lowers costs and makes better use of hardware by running multiple OSs/VMs on one server, while **management** is more flexible because VMs are far easier and faster to provision, destroy, and migrate than physical servers."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Por que razão uma aplicação executada dentro de uma Máquina Virtual sofre tipicamente uma penalização de desempenho (*performance overhead*) quando comparada com a execução direta sobre o hardware físico?",
+        "en": "Why does an application running inside a Virtual Machine typically incur a performance penalty compared to executing directly on physical hardware?"
+      },
+      "options": {
+        "pt": [
+          "Porque todas as comunicações de rede locais entre processos da mesma VM têm obrigatoriamente de atravessar um router externo na Internet.",
+          "Porque o sistema operativo convidado desativa automaticamente todas as caches L1/L2/L3 do processador físico ao iniciar.",
+          "Porque os mecanismos de abstração do hardware têm de executar tarefas adicionais para mediar e traduzir pedidos virtuais para o hardware real.",
+          "Porque os ficheiros armazenados em discos virtuais são comprimidos e descomprimidos manualmente pelo utilizador a cada leitura."
+        ],
+        "en": [
+          "Because all local network communications between processes inside the same VM must traverse an external Internet router.",
+          "Because the guest operating system automatically disables all L1/L2/L3 physical CPU caches upon booting.",
+          "Because the hardware abstraction mechanisms must perform additional work to mediate and translate virtual requests onto the real hardware.",
+          "Because files stored on virtual disks are manually compressed and decompressed by the user on every read operation."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A camada de abstração (hypervisor) introduz trabalho suplementar para intercetar, mediar e traduzir instruções e pedidos de CPU, memória, disco e rede entre o ambiente virtual e o hardware físico real.",
+        "en": "The abstraction layer (hypervisor) performs extra work to intercept, mediate, and translate CPU, memory, disk, and network requests from the virtual guest onto the underlying physical hardware."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um servidor físico com 16 núcleos de CPU e 64 GiB de RAM aloja 12 VMs, cada uma configurada com 4 vCPUs e 8 GiB de RAM. Quando todas as VMs sofrem um pico simultâneo de tráfego, a latência dispara drasticamente. Qual fenómeno explica esta degradação?",
+        "en": "A physical server with 16 CPU cores and 64 GiB of RAM hosts 12 VMs, each configured with 4 vCPUs and 8 GiB of RAM. When all VMs experience a simultaneous traffic spike, latency skyrockets. Which phenomenon explains this degradation?"
+      },
+      "options": {
+        "pt": [
+          "Transparência de interface, uma vez que os scripts SSH estão a consumir toda a largura de banda de gestão.",
+          "Isolamento de falhas, pois o hypervisor reinicia preventivamente metade das VMs a cada segundo.",
+          "Subaprovisionamento estático, em que o hypervisor bloqueia permanentemente 75% dos núcleos físicos disponíveis.",
+          "Over-provisioning (sobrealocação), levando à saturação de recursos físicos partilhados (CPU, RAM, disco ou rede)."
+        ],
+        "en": [
+          "Interface transparency, since SSH scripts are consuming all available management bandwidth.",
+          "Failure isolation, because the hypervisor preemptively reboots half of the VMs every second.",
+          "Static under-provisioning, in which the hypervisor permanently locks 75% of available physical cores.",
+          "Over-provisioning, leading to contention and saturation of shared physical resources (CPU, RAM, disk, or network)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Foram atribuídos 48 vCPUs ($12 \\times 4$) e 96 GiB de RAM ($12 \\times 8$) em cima de 16 núcleos e 64 GiB físicos. Aumentar o número de recursos virtuais sobre o mesmo hardware provoca **over-provisioning** e contenção grave quando a procura agregada excede a capacidade física real.",
+        "en": "48 vCPUs ($12 \\times 4$) and 96 GiB of RAM ($12 \\times 8$) were allocated onto 16 physical cores and 64 GiB of RAM. Scaling virtual allocations beyond physical capacity causes **over-provisioning** and severe resource saturation when concurrent demand peaks."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num servidor físico multi-inquilino com 20 VMs em execução, que dois riscos críticos de segurança e dependabilidade permanecem mesmo quando o isolamento entre VMs individuais está bem configurado?",
+        "en": "On a multi-tenant physical server running 20 VMs, which two critical security and dependability risks remain even when isolation between individual VMs is properly configured?"
+      },
+      "options": {
+        "pt": [
+          "Um utilizador com acesso privilegiado (root) ao host físico pode comprometer todas as VMs, e uma falha do servidor físico derruba todas as VMs nele alojadas.",
+          "As VMs não conseguem usar chaves SSH assimétricas para autenticação e perdem automaticamente os dados do disco ao suspender o processo.",
+          "Os discos virtuais passam a ser acessíveis publicamente pela Internet sem firewall, e o relógio do sistema operativo recua a cada reinício.",
+          "O hypervisor impede a instalação de bibliotecas dinâmicas nas VMs e força todos os clientes a partilharem exatamente o mesmo endereço IP público."
+        ],
+        "en": [
+          "A privileged user (root) on the physical host can compromise all resident VMs, and a physical server failure takes down all VMs running on it.",
+          "VMs cannot use asymmetric SSH keys for authentication and automatically lose disk contents whenever a process pauses.",
+          "Virtual disks become publicly readable over the Internet without firewall rules, and the guest clock resets backwards on every reboot.",
+          "The hypervisor blocks installing dynamic libraries inside VMs and forces all tenants to share the exact same public IP address."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Mesmo com bom isolamento horizontal entre VMs, há dois pontos críticos verticais: (1) **Segurança**: um atacante ou administrador malicioso com privilégios `root` no host subjacente pode comprometer todas as VMs desse servidor; (2) **Dependabilidade**: a falha de um único servidor físico derruba todas as VMs que dele dependem.",
+        "en": "Even with solid horizontal isolation across VMs, two vertical risks remain: (1) **Security**: someone with privileged (`root`) access to the physical host can compromise every VM on it; (2) **Dependability**: a single physical server failure causes all VMs running on that host to fail."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "As vantagens (heterogeneidade, transparência, isolamento, consolidação) e desvantagens (overhead de desempenho, saturação por over-provisioning, risco de falha ou compromisso no recurso físico subjacente) verificadas em Máquinas Virtuais aplicam-se igualmente a outros tipos de virtualização, como memória, rede e armazenamento.",
+        "en": "The advantages (heterogeneity, transparency, isolation, consolidation) and disadvantages (performance overhead, over-provisioning saturation, single physical resource failure or compromise) observed in Virtual Machines apply equally to other forms of virtualisation, such as memory, network, and storage."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Embora os exemplos mais frequentes envolvam Máquinas Virtuais, exatamente as mesmas propriedades e compromissos — abstração de heterogeneidade, transparência, isolamento, consolidação, overhead de mediação, over-provisioning e dependência do recurso físico — verificam-se na virtualização de memória, de rede e de armazenamento.",
+        "en": "True. While VMs are the most frequent examples, the very same trade-offs — heterogeneity abstraction, transparency, isolation, consolidation, mediation overhead, over-provisioning, and underlying physical resource risk — apply equally to memory, network, and storage virtualisation."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um centro de computação aloja tanto serviços web multi-inquilino como simulações científicas de Computação de Alto Desempenho (HPC) e treino intensivo de modelos de Inteligência Artificial com GPUs especializadas. Em qual cenário a virtualização pode tornar-se **desvantajosa** face à execução direta em *bare-metal*?",
+        "en": "A computing centre hosts both multi-tenant web services and High-Performance Computing (HPC) scientific simulations alongside intensive AI model training on specialised GPUs. In which scenario can virtualisation become **disadvantageous** compared to bare-metal execution?"
+      },
+      "options": {
+        "pt": [
+          "Quando se pretende consolidar dezenas de portais institucionais de baixo tráfego e sistemas operativos distintos num único servidor subutilizado.",
+          "Quando se executam cargas de HPC ou treino de IA que exigem acesso direto de baixíssima latência a GPUs e I/O máximo sem overhead de mediação.",
+          "Quando se necessita de criar rapidamente ambientes de desenvolvimento efémeros e isolados para testar atualizações de aplicações web.",
+          "Quando diferentes equipas precisam de executar versões incompatíveis de bibliotecas e serviços isolados no mesmo bastidor físico."
+        ],
+        "en": [
+          "When consolidating dozens of low-traffic institutional portals and distinct operating systems onto a single under-utilised server.",
+          "When running HPC simulations or AI training that require direct, ultra-low-latency access to specialised GPUs and maximum I/O without mediation overhead.",
+          "When rapidly spinning up ephemeral, isolated development environments to test web application updates.",
+          "When different teams need to run incompatible library versions and isolated services on the same physical rack."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em cargas de **HPC** e **treino de IA** de alto desempenho, o *overhead* de mediação do hypervisor (CPU, memória, rede, armazenamento) e a perda de acesso direto e exclusivo a aceleradores especializados (como GPUs e interligações de alta velocidade) prejudicam significativamente o desempenho, tornando a execução *bare-metal* (ou sem virtualização pesada) preferível.",
+        "en": "In **HPC** and intensive **AI training** workloads, hypervisor mediation overhead and restricted direct access to specialised hardware (such as GPUs and high-speed interconnects) degrade throughput and latency, making bare-metal execution preferable."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa a pilha arquitetural abaixo representada:\n\n```mermaid\nflowchart TB\n    subgraph VM1[\"VM 1\"]\n        A1[\"Applications\"] --> G1[\"Guest OS\"]\n    end\n    subgraph VM2[\"VM 2\"]\n        A2[\"Applications\"] --> G2[\"Guest OS\"]\n    end\n    G1 --> H[\"Hypervisor (VMM)\"]\n    G2 --> H\n    H --> HW[\"Hardware / Host OS\"]\n```",
+        "en": "Analyse the architectural stack shown below:\n\n```mermaid\nflowchart TB\n    subgraph VM1[\"VM 1\"]\n        A1[\"Applications\"] --> G1[\"Guest OS\"]\n    end\n    subgraph VM2[\"VM 2\"]\n        A2[\"Applications\"] --> G2[\"Guest OS\"]\n    end\n    G1 --> H[\"Hypervisor (VMM)\"]\n    G2 --> H\n    H --> HW[\"Hardware / Host OS\"]\n```"
+      },
+      "question": {
+        "pt": "Qual é o papel exato do componente **Hypervisor** (também designado *Virtual Machine Monitor — VMM*) nesta arquitetura?",
+        "en": "What is the exact role of the **Hypervisor** (also known as *Virtual Machine Monitor — VMM*) in this architecture?"
+      },
+      "options": {
+        "pt": [
+          "Compilar o código das aplicações dentro de cada Guest OS antes de as empacotar num repositório remoto de imagens.",
+          "Substituir a placa de rede física por ligações puramente em memória partilhada sem suporte a protocolos TCP/IP.",
+          "Controlar a interação de baixo nível entre as VMs e o hardware/SO do host, intercetando, traduzindo e escalonando acesso a CPU, RAM, disco e rede.",
+          "Gerir apenas permissões de utilizadores humanos no sistema de ficheiros local depois de o servidor físico ser desligado."
+        ],
+        "en": [
+          "Compiling application source code inside each Guest OS before packaging it into a remote image repository.",
+          "Replacing the physical network card with purely shared-memory links without TCP/IP protocol support.",
+          "Controlling low-level interaction between VMs and the host OS/hardware by intercepting, translating, and scheduling access to CPU, RAM, disk, and network.",
+          "Managing only human user file permissions on the local filesystem after the physical server has been powered off."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **Hypervisor (VMM)** — exemplos incluem Xen, KVM, VMware e VirtualBox — atua como mediador de baixo nível: interceta instruções e pedidos dos vários *Guest OS* e coordena o acesso partilhado a CPU, RAM, armazenamento persistente e rede do servidor anfitrião.",
+        "en": "The **Hypervisor (VMM)** — such as Xen, KVM, VMware, and VirtualBox — mediates low-level interaction between VMs and the underlying host hardware/OS, intercepting, translating, and scheduling access to CPU, RAM, disk, and network."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como é que o hypervisor partilha os núcleos físicos da CPU do host entre múltiplas VMs ativas, e qual é a principal armadilha de configuração a evitar?",
+        "en": "How does the hypervisor share the host's physical CPU cores among multiple active VMs, and what is the primary configuration pitfall to avoid?"
+      },
+      "options": {
+        "pt": [
+          "Por divisão física permanente de transístores (cada VM recebe um circuito exclusivo); deve evitar-se ativar paginação de memória.",
+          "Por execução sequencial em lote (uma VM só arranca quando a anterior termina); deve evitar-se usar discos SSD.",
+          "Por compilação antecipada do código do Guest OS para threads JavaScript; deve evitar-se usar ligações SSH.",
+          "Por *time slicing* (fatiamento temporal, análogo ao escalonamento de processos num SO); deve evitar-se fazer *overcommit* excessivo de vCPUs."
+        ],
+        "en": [
+          "By permanent physical transistor partitioning (each VM gets an exclusive circuit); enabling memory paging must be avoided.",
+          "By sequential batch execution (one VM boots only after the previous one terminates); using SSD disks must be avoided.",
+          "By ahead-of-time compilation of Guest OS code into JavaScript threads; using SSH connections must be avoided.",
+          "By *time slicing* (analogous to OS process scheduling across cores); excessive *overcommitting* of vCPUs must be avoided."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O hypervisor partilha a CPU física através de **time slicing**, alternando rapidamente fatias de tempo de processamento entre as VMs de forma análoga ao escalonador de processos de um SO. Contudo, fazer **overcommit** de vCPUs (atribuir muitas mais vCPUs do que núcleos físicos disponíveis sob carga concorrente) causa espera elevada e degrada gravemente o desempenho.",
+        "en": "The hypervisor shares physical CPU via **time slicing**, rapidly multiplexing execution slots across VMs just like an OS process scheduler. However, **overcommitting vCPUs** beyond physical core capacity under concurrent demand results in severe scheduling delays and poor performance."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No que respeita à gestão de **memória RAM** e **armazenamento persistente** entre várias VMs no mesmo servidor físico, qual afirmação é tecnicamente exata?",
+        "en": "Regarding **RAM** and **persistent storage** sharing across multiple VMs on the same physical server, which statement is technically accurate?"
+      },
+      "options": {
+        "pt": [
+          "A gestão de memória usa mecanismos clássicos de SO como *paging* e *TLB*, enquanto o armazenamento partilhado deve lidar com múltiplos leitores/escritores e suporta *thin-provisioning*.",
+          "A memória RAM é sempre partilhada sem qualquer isolamento de endereços, enquanto o armazenamento persistente só permite um único leitor global em todo o servidor.",
+          "O *thin-provisioning* reserva imediatamente 100% da capacidade declarada do disco virtual no SSD físico antes de qualquer ficheiro ser gravado pela VM.",
+          "O *Translation Lookaside Buffer (TLB)* serve exclusivamente para traduzir endereços IP privados de VMs em endereços públicos na interface NAT."
+        ],
+        "en": [
+          "Memory management relies on traditional OS mechanisms such as *paging* and *TLB*, while shared storage must handle multiple readers/writers efficiently and supports *thin-provisioning*.",
+          "RAM is always shared without address isolation, whereas persistent storage allows only a single global reader across the entire physical host.",
+          "*Thin-provisioning* immediately reserves 100% of the virtual disk's declared size on the physical SSD before the VM writes a single byte.",
+          "The *Translation Lookaside Buffer (TLB)* is used exclusively to translate private VM IP addresses into public addresses on a NAT interface."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Cada VM recebe uma porção da RAM e do armazenamento do host: a memória utiliza mecanismos tradicionais de SO (**paging**, **TLB**), e o armazenamento persistente partilhado (SSD/HDD) tem de suportar múltiplos leitores/escritores com eficiência, podendo alocar espaço físico dinamicamente à medida que é escrito (**thin-provisioning**).",
+        "en": "Each VM is allocated a portion of host RAM and persistent storage: memory relies on standard OS mechanisms (**paging**, **TLB**), and shared persistent storage must handle concurrent readers/writers efficiently and can allocate physical blocks on demand (**thin-provisioning**)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Rede Virtual (questões seguintes):\nUm engenheiro executa três VMs num servidor físico ligado à rede local corporativa (`10.20.0.0/24`) e com saída para a Internet. O hypervisor permite configurar cada placa de rede virtual em modo **Host-only**, **NAT** ou **Bridge**.",
+        "en": "Virtual Network Scenario (following questions):\nAn engineer runs three VMs on a physical host connected to a corporate LAN (`10.20.0.0/24`) with Internet access. The hypervisor allows configuring each virtual NIC in **Host-only**, **NAT**, or **Bridge** mode."
+      },
+      "question": {
+        "pt": "Se a VM1 precisar de permanecer estritamente confinada à comunicação local com o computador anfitrião (e rede privada interna do host), sem qualquer ligação à Internet nem visibilidade na LAN corporativa, que modo de rede deve ser selecionado?",
+        "en": "If VM1 must remain strictly confined to local communication with the host machine (and the host's private virtual network), with no Internet access and no visibility on the corporate LAN, which network mode should be selected?"
+      },
+      "options": {
+        "pt": [
+          "Bridge, atribuindo à VM1 um endereço IP próprio diretamente na sub-rede `10.20.0.0/24`.",
+          "Host-only, criando uma rede privada partilhada apenas entre o host e as VMs ligadas a essa interface.",
+          "NAT, mascarando o tráfego de saída da VM1 através do endereço IP público do computador anfitrião.",
+          "Host-direct passthrough, ligando diretamente o cabo Ethernet da LAN ao processo do navegador da VM1."
+        ],
+        "en": [
+          "Bridge, assigning VM1 its own IP address directly on the `10.20.0.0/24` subnet.",
+          "Host-only, creating a private network shared solely between the host and VMs attached to that interface.",
+          "NAT, masking VM1's outbound traffic behind the host machine's IP address.",
+          "Host-direct passthrough, wiring the physical Ethernet cable directly into VM1's browser process."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O modo **Host-only** cria uma rede privada isolada (ex.: `192.168.58.X`) onde apenas o host e as VMs ligadas a essa rede privada comunicam entre si, sem encaminhamento para recursos externos ou Internet.",
+        "en": "**Host-only** mode sets up an isolated private network (e.g., `192.168.58.X`) where only the host and attached VMs can communicate with one another, with no access to external resources or the Internet."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Rede Virtual (questões seguintes):\nUm engenheiro executa três VMs num servidor físico ligado à rede local corporativa (`10.20.0.0/24`) e com saída para a Internet. O hypervisor permite configurar cada placa de rede virtual em modo **Host-only**, **NAT** ou **Bridge**.",
+        "en": "Virtual Network Scenario (following questions):\nAn engineer runs three VMs on a physical host connected to a corporate LAN (`10.20.0.0/24`) with Internet access. The hypervisor allows configuring each virtual NIC in **Host-only**, **NAT**, or **Bridge** mode."
+      },
+      "question": {
+        "pt": "Se a VM2 precisar de descarregar pacotes de atualização da Internet, mas a política da rede corporativa proibir atribuir endereços IP da LAN (`10.20.0.0/24`) a máquinas virtuais, qual modo resolve o requisito mascarando o tráfego atrás da identidade de rede do host?",
+        "en": "If VM2 needs to download package updates from the Internet, yet corporate network policy forbids assigning LAN IP addresses (`10.20.0.0/24`) to virtual machines, which mode satisfies the requirement by masking traffic behind the host's network identity?"
+      },
+      "options": {
+        "pt": [
+          "Host-only, porque bloqueia pedidos internos mas abre ligações diretas de saída à Internet sem tradução de endereços.",
+          "Bridge, porque isola a VM2 numa sub-rede privada inatingível fora do núcleo do hypervisor.",
+          "NAT, porque apresenta o tráfego externo da VM2 como se tivesse origem no host (identidade de rede única), dando acesso à Internet.",
+          "Loopback virtual, porque encaminha pacotes HTTP da Internet através de ficheiros locais partilhados por thin-provisioning."
+        ],
+        "en": [
+          "Host-only, because it blocks internal traffic while opening direct outbound Internet connections without address translation.",
+          "Bridge, because it isolates VM2 on a private subnet unreachable outside the hypervisor kernel.",
+          "NAT, because it masks VM2's external traffic as originating from the host (single network identity), granting Internet access.",
+          "Virtual loopback, because it routes Internet HTTP packets through local files shared via thin-provisioning."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Em modo **NAT**, o hypervisor traduz os endereços de saída da VM para o endereço do próprio host: para o exterior, toda a atividade parece provir de uma única identidade (o host), permitindo à VM aceder à Internet sem consumir um IP próprio na LAN.",
+        "en": "In **NAT** mode, the hypervisor translates outbound VM traffic behind the host's IP address: externally, traffic appears as a single network identity (the host), granting the VM Internet access without allocating a dedicated LAN IP."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Rede Virtual (questões seguintes):\nUm engenheiro executa três VMs num servidor físico ligado à rede local corporativa (`10.20.0.0/24`) e com saída para a Internet. O hypervisor permite configurar cada placa de rede virtual em modo **Host-only**, **NAT** ou **Bridge**.",
+        "en": "Virtual Network Scenario (following questions):\nAn engineer runs three VMs on a physical host connected to a corporate LAN (`10.20.0.0/24`) with Internet access. The hypervisor allows configuring each virtual NIC in **Host-only**, **NAT**, or **Bridge** mode."
+      },
+      "question": {
+        "pt": "Se a VM3 alojar um servidor que outros computadores físicos na LAN (`10.20.0.0/24`) têm de contactar diretamente pelo seu próprio endereço IP na rede física, que modo deve ser utilizado?",
+        "en": "If VM3 hosts a server that other physical machines on the LAN (`10.20.0.0/24`) must reach directly via its own IP address on the physical network, which mode should be used?"
+      },
+      "options": {
+        "pt": [
+          "NAT sem encaminhamento de portos, permitindo que qualquer estação da LAN descubra automaticamente o IP privado interno da VM3.",
+          "Host-only, dado que partilha o namespace de rede local com todos os switches físicos da rede corporativa.",
+          "Paravirtualized loopback, uma vez que apenas redes locais não roteáveis suportam ligações de entrada.",
+          "Bridge, pois o hypervisor atribui um endereço IP específico à VM3 e expõe-na como mais um nó na rede física."
+        ],
+        "en": [
+          "NAT without port forwarding, allowing any LAN workstation to automatically discover VM3's internal private IP.",
+          "Host-only, since it shares the local network namespace with all physical switches across the corporate LAN.",
+          "Paravirtualised loopback, because only non-routable local networks support inbound connections.",
+          "Bridge, because the hypervisor assigns a dedicated IP to VM3 and exposes it as another peer node on the physical network."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Em modo **Bridge**, o hypervisor liga a interface virtual em ponte com a interface física do servidor, atribuindo à VM um endereço IP específico na rede física (`10.20.0.0/24`): a VM é vista pelos restantes dispositivos como mais um nó independente na LAN.",
+        "en": "In **Bridge** mode, the hypervisor bridges the virtual NIC onto the physical network adapter, assigning VM3 a dedicated IP on the physical LAN (`10.20.0.0/24`) so it behaves as another independent node on the physical network."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa VM configurada exclusivamente com interface de rede em modo NAT (sem regras explícitas de encaminhamento de portos), outras máquinas físicas da rede local conseguem iniciar ligações diretamente para o IP próprio da VM como se fosse um nó autónomo da LAN.",
+        "en": "For a VM configured solely with a NAT virtual network interface (and no explicit port-forwarding rules), other physical hosts on the local LAN can initiate connections directly to the VM's own IP as if it were an autonomous LAN node."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Esse comportamento de aparecer como um nó autónomo com IP próprio na rede física corresponde ao modo **Bridge**. No modo **NAT**, a atividade da VM é mascarada atrás da identidade do host, pelo que máquinas externas não contactam diretamente o IP privado da VM sem encaminhamento de portos.",
+        "en": "False. Appearing as an autonomous node with its own LAN IP corresponds to **Bridge** mode. In **NAT** mode, the VM is hidden behind the host's IP identity, so external LAN machines cannot directly initiate connections to the VM's private IP without port forwarding."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Modos de Virtualização (questões seguintes):\nUma equipa compara duas arquiteturas de virtualização para consolidar sistemas operativos heterogéneos (incluindo distribuições antigas de Linux e versões proprietárias de Windows cujo código-fonte do kernel não pode ser alterado) e cargas de trabalho sensíveis à latência de I/O.",
+        "en": "Virtualisation Modes Scenario (following questions):\nA team compares two virtualisation architectures to consolidate heterogeneous operating systems (including legacy Linux distributions and proprietary Windows versions whose kernel source cannot be modified) alongside I/O-latency-sensitive workloads."
+      },
+      "question": {
+        "pt": "Qual característica distingue estruturalmente a **Full Virtualization** e explica a sua elevada portabilidade e amplitude de sistemas operativos suportados?",
+        "en": "Which characteristic structurally distinguishes **Full Virtualization** and explains its high portability and broad range of supported operating systems?"
+      },
+      "options": {
+        "pt": [
+          "O sistema operativo convidado (Guest OS) é totalmente abstraído do hardware sem exigir quaisquer modificações no seu kernel.",
+          "O Guest OS exige a inserção manual de *hypercalls* no código-fonte do kernel para contornar o hypervisor em cada chamada de sistema.",
+          "Todas as VMs partilham obrigatoriamente exatamente o mesmo kernel Linux do servidor anfitrião através de *namespaces* isolados.",
+          "O hypervisor converte o sistema operativo convidado num container leve sem camada de paginação nem virtualização de dispositivos."
+        ],
+        "en": [
+          "The Guest OS is completely abstracted from the underlying hardware without requiring any modifications to its kernel.",
+          "The Guest OS requires manually inserting *hypercalls* into its kernel source code to bypass the hypervisor on every system call.",
+          "All VMs must strictly share the exact same host Linux kernel using isolated *namespaces*.",
+          "The hypervisor converts the guest operating system into a lightweight container without paging or virtualised device layers."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Na **Full Virtualization** (ex.: VirtualBox), o *Guest OS* é totalmente abstraído do hardware e não sofre qualquer modificação. Por isso, suporta uma grande variedade de sistemas operativos (incluindo sistemas proprietários fechados) e simplifica a migração e portabilidade de VMs.",
+        "en": "In **Full Virtualization** (e.g., VirtualBox), the Guest OS is completely abstracted from the hardware and requires no modifications. Consequently, it supports a wide variety of operating systems (including closed-source OSs) and offers strong portability and ease of VM migration."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Modos de Virtualização (questões seguintes):\nUma equipa compara duas arquiteturas de virtualização para consolidar sistemas operativos heterogéneos (incluindo distribuições antigas de Linux e versões proprietárias de Windows cujo código-fonte do kernel não pode ser alterado) e cargas de trabalho sensíveis à latência de I/O.",
+        "en": "Virtualisation Modes Scenario (following questions):\nA team compares two virtualisation architectures to consolidate heterogeneous operating systems (including legacy Linux distributions and proprietary Windows versions whose kernel source cannot be modified) alongside I/O-latency-sensitive workloads."
+      },
+      "question": {
+        "pt": "Na **Full Virtualization**, qual é a principal desvantagem de desempenho sem apoio dedicado do processador, e de que modo tecnologias como **Intel VT-x** e **AMD-V** mitigam esse custo?",
+        "en": "In **Full Virtualization**, what is the main performance drawback without dedicated processor support, and how do technologies such as **Intel VT-x** and **AMD-V** mitigate this cost?"
+      },
+      "options": {
+        "pt": [
+          "Os discos virtuais duplicam automaticamente todos os ficheiros gravados; VT-x e AMD-V aplicam deduplicação em hardware.",
+          "Todas as instruções privilegiadas do Guest OS têm de ser traduzidas pelo hypervisor, baixando CPU/I/O; VT-x/AMD-V oferecem assistência em hardware para reduzir o custo dessa tradução.",
+          "A rede virtual limita cada ligação a 10 Mbps em modo NAT; VT-x e AMD-V substituem o hypervisor por um switch físico dedicado.",
+          "O Guest OS fica impedido de usar memória virtual; VT-x e AMD-V desativam o TLB para executar tudo diretamente em cache L1."
+        ],
+        "en": [
+          "Virtual disks automatically duplicate every written file; VT-x and AMD-V perform hardware-level deduplication.",
+          "All privileged Guest OS instructions must be translated by the hypervisor, lowering CPU/I/O performance; VT-x/AMD-V provide hardware-assisted virtualisation to reduce instruction-translation penalties.",
+          "Virtual networking caps every connection at 10 Mbps in NAT mode; VT-x and AMD-V replace the hypervisor with a dedicated physical switch.",
+          "The Guest OS is prevented from using virtual memory; VT-x and AMD-V disable the TLB to execute everything directly from L1 cache."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Como o *Guest OS* não foi modificado na *Full Virtualization*, as suas instruções privilegiadas precisam de ser intercetadas e traduzidas pelo hypervisor, penalizando CPU e I/O. A **virtualização assistida por hardware** (**Intel VT-x**, **AMD-V**) adiciona extensões diretamente no CPU para executar grande parte dessas operações com muito menor penalização.",
+        "en": "Because the Guest OS is unmodified in *Full Virtualization*, its privileged instructions must be trapped and translated by the hypervisor, penalising CPU and I/O performance. **Hardware-assisted virtualisation** (**Intel VT-x**, **AMD-V**) adds CPU extensions to reduce the translation penalty."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Modos de Virtualização (questões seguintes):\nUma equipa compara duas arquiteturas de virtualização para consolidar sistemas operativos heterogéneos (incluindo distribuições antigas de Linux e versões proprietárias de Windows cujo código-fonte do kernel não pode ser alterado) e cargas de trabalho sensíveis à latência de I/O.",
+        "en": "Virtualisation Modes Scenario (following questions):\nA team compares two virtualisation architectures to consolidate heterogeneous operating systems (including legacy Linux distributions and proprietary Windows versions whose kernel source cannot be modified) alongside I/O-latency-sensitive workloads."
+      },
+      "question": {
+        "pt": "Em contraste, como funciona a **Paravirtualization** (ex.: Xen em modo paravirtualizado) e qual compromisso (*trade-off*) impõe ao administrador?",
+        "en": "By contrast, how does **Paravirtualization** (e.g., Xen in paravirtualised mode) work, and what trade-off does it impose on the administrator?"
+      },
+      "options": {
+        "pt": [
+          "Não altera qualquer linha do Guest OS, ganhando portabilidade máxima ao preço de dobrar o consumo de RAM por VM.",
+          "Elimina por completo a figura do hypervisor, executando todos os sistemas operativos em modo utilizador sem privilégios.",
+          "Introduz *hooks*/modificações no Guest OS para contornar a tradução de instruções dispendiosas, melhorando CPU e I/O à custa de pior manutenibilidade e portabilidade.",
+          "Exige hardware Intel VT-x obrigatório, mas impede que qualquer sistema operativo baseado em Linux seja executado como convidado."
+        ],
+        "en": [
+          "It leaves the Guest OS completely unmodified, achieving maximum portability at the cost of doubling RAM consumption per VM.",
+          "It eliminates the hypervisor entirely, running all operating systems in unprivileged user space.",
+          "It introduces *hooks*/modifications in the Guest OS to bypass costly instruction translation, improving CPU and I/O performance at the expense of maintainability and portability.",
+          "It strictly requires Intel VT-x hardware while preventing any Linux-based operating system from running as a guest."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na **Paravirtualization**, o *Guest OS* é modificado com *hooks* explícitos que comunicam com o hypervisor, evitando o custo de traduzir instruções caras. Isso melhora o desempenho de **CPU e I/O**, mas obriga a manter e distribuir imagens de SO modificadas (pior **portabilidade** e **manutenibilidade**).",
+        "en": "In **Paravirtualization**, the Guest OS is modified with hooks to bypass expensive instruction translation. This yields higher **CPU and I/O performance**, but forces operators to maintain and run modified OS images, hurting **portability** and **maintainability**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Se a equipa do cenário anterior tiver de migrar rapidamente imagens de um sistema operativo proprietário cujo código-fonte do kernel não está disponível, qual modo de virtualização é viável sem reescrever o sistema operativo?",
+        "en": "If the team in the previous scenario must rapidly migrate images of a proprietary operating system whose kernel source code is unavailable, which virtualisation mode is viable without modifying the OS?"
+      },
+      "options": {
+        "pt": [
+          "Paravirtualization pura, pois aplica automaticamente *hooks* no código-fonte fechado durante o arranque da VM.",
+          "Containerização nativa Linux com *cgroups*, pois executa diretamente binários de kernels proprietários no kernel do host.",
+          "Partilha direta sem hypervisor, porque o hardware físico traduz automaticamente chamadas proprietárias entre sistemas operativos.",
+          "Full Virtualization (idealmente com assistência por hardware Intel VT-x ou AMD-V), pois não requer alterações no Guest OS."
+        ],
+        "en": [
+          "Pure Paravirtualization, because it automatically patches closed kernel source code during VM boot.",
+          "Native Linux containerisation with *cgroups*, because it runs proprietary OS kernels directly on top of the host kernel.",
+          "Direct unvirtualised sharing, because physical hardware automatically translates proprietary system calls across operating systems.",
+          "Full Virtualization (ideally with hardware assistance such as Intel VT-x or AMD-V), because it requires no modifications to the Guest OS."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Um sistema operativo proprietário sem acesso ao código do kernel não pode ser recompilado com *hooks* de paravirtualização pura. A **Full Virtualization** — especialmente apoiada por **Intel VT-x / AMD-V** — mantém o Guest OS intacto e garante portabilidade imediata.",
+        "en": "A proprietary OS without modifiable kernel source cannot be rebuilt with pure paravirtualisation hooks. **Full Virtualization** — particularly with **Intel VT-x / AMD-V** hardware support — runs the Guest OS unmodified and preserves portability."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Compara as duas arquiteturas de hypervisor abaixo:\n\n```mermaid\nflowchart LR\n    subgraph T1[\"Type 1 - Bare Metal\"]\n        V1[\"VMs (Guest OS + Apps)\"] --> H1[\"Hypervisor (Small OS)\"] --> HW1[\"Physical Hardware\"]\n    end\n    subgraph T2[\"Type 2 - Hosted\"]\n        V2[\"VMs (Guest OS + Apps)\"] --> H2[\"Hypervisor (+ Kernel Modules)\"] --> OS2[\"General-Purpose Host OS\"] --> HW2[\"Physical Hardware\"]\n    end\n```",
+        "en": "Compare the two hypervisor architectures below:\n\n```mermaid\nflowchart LR\n    subgraph T1[\"Type 1 - Bare Metal\"]\n        V1[\"VMs (Guest OS + Apps)\"] --> H1[\"Hypervisor (Small OS)\"] --> HW1[\"Physical Hardware\"]\n    end\n    subgraph T2[\"Type 2 - Hosted\"]\n        V2[\"VMs (Guest OS + Apps)\"] --> H2[\"Hypervisor (+ Kernel Modules)\"] --> OS2[\"General-Purpose Host OS\"] --> HW2[\"Physical Hardware\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Qual descrição caracteriza corretamente um hypervisor **Type 1 (Bare Metal)**, tal como VMware ESX?",
+        "en": "Which description accurately characterises a **Type 1 (Bare Metal)** hypervisor, such as VMware ESX?"
+      },
+      "options": {
+        "pt": [
+          "É instalado diretamente sobre o hardware físico sem necessitar de um SO de uso geral, funcionando como um pequeno SO otimizado para virtualização, oferecendo bom desempenho mas exigindo suporte específico no hardware.",
+          "É executado como uma aplicação comum sobre Windows ou macOS de secretária, sem privilégios especiais nem dependência de suporte de virtualização no hardware físico.",
+          "Partilha sempre o mesmo kernel de uso geral entre todas as VMs através de *namespaces* e *cgroups*, dispensando por completo qualquer *Guest OS* dentro das VMs.",
+          "Tem desempenho inferior ao Type 2 porque o pequeno sistema operativo de base inclui ambiente gráfico completo e servidores de impressão em segundo plano."
+        ],
+        "en": [
+          "It runs directly on physical hardware without a general-purpose host OS, acting as a small OS optimised for virtualisation, delivering strong performance while usually requiring specific hardware support.",
+          "It runs as an ordinary user-space desktop application on Windows or macOS without special privileges or hardware virtualisation support.",
+          "It always shares a single general-purpose kernel across all VMs via *namespaces* and *cgroups*, eliminating the Guest OS inside VMs.",
+          "It performs worse than Type 2 because the small underlying OS ships with a full desktop GUI and background print spoolers."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Um hypervisor **Type 1 (Bare Metal)** (como VMware ESX) corre diretamente no hardware como um «pequeno SO» otimizado exclusivamente para virtualização. Não precisa de um SO de uso geral no host, oferece melhor desempenho, mas exige tipicamente suporte específico a nível de hardware.",
+        "en": "A **Type 1 (Bare Metal)** hypervisor (e.g., VMware ESX) runs directly on the physical hardware as a small OS dedicated to virtualisation. Without a general-purpose host OS in between, it achieves better performance, though it generally requires specific hardware support."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Compara as duas arquiteturas de hypervisor abaixo:\n\n```mermaid\nflowchart LR\n    subgraph T1[\"Type 1 - Bare Metal\"]\n        V1[\"VMs (Guest OS + Apps)\"] --> H1[\"Hypervisor (Small OS)\"] --> HW1[\"Physical Hardware\"]\n    end\n    subgraph T2[\"Type 2 - Hosted\"]\n        V2[\"VMs (Guest OS + Apps)\"] --> H2[\"Hypervisor (+ Kernel Modules)\"] --> OS2[\"General-Purpose Host OS\"] --> HW2[\"Physical Hardware\"]\n    end\n```",
+        "en": "Compare the two hypervisor architectures below:\n\n```mermaid\nflowchart LR\n    subgraph T1[\"Type 1 - Bare Metal\"]\n        V1[\"VMs (Guest OS + Apps)\"] --> H1[\"Hypervisor (Small OS)\"] --> HW1[\"Physical Hardware\"]\n    end\n    subgraph T2[\"Type 2 - Hosted\"]\n        V2[\"VMs (Guest OS + Apps)\"] --> H2[\"Hypervisor (+ Kernel Modules)\"] --> OS2[\"General-Purpose Host OS\"] --> HW2[\"Physical Hardware\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Qual descrição caracteriza corretamente um hypervisor **Type 2 (Hosted)** (ex.: VirtualBox, KVM, Xen sobre SO de uso geral)?",
+        "en": "Which description accurately characterises a **Type 2 (Hosted)** hypervisor (e.g., VirtualBox, KVM, Xen on top of a general-purpose OS)?"
+      },
+      "options": {
+        "pt": [
+          "Substitui completamente o sistema operativo do servidor no arranque BIOS/UEFI, impedindo que qualquer outra aplicação corra no host.",
+          "É implementado sobre um sistema operativo de uso geral (frequentemente instalando módulos específicos de kernel), tendo desempenho inferior por esse SO não ser otimizado apenas para virtualização.",
+          "Garante sempre latência de I/O menor do que o Type 1 porque aproveita a interface gráfica do sistema operativo hospedeiro para acelerar discos.",
+          "Suporta exclusivamente sistemas operativos convidados idênticos ao sistema operativo anfitrião devido à ausência de camada hypervisor."
+        ],
+        "en": [
+          "It completely replaces the server's operating system at BIOS/UEFI boot, preventing any other applications from running on the host.",
+          "It is deployed on top of a general-purpose OS (often requiring specific kernel modules), resulting in lower performance because that OS is not optimised solely for virtualisation.",
+          "It always guarantees lower I/O latency than Type 1 because it uses the host OS desktop GUI to accelerate disk access.",
+          "It supports only guest operating systems identical to the host OS due to the absence of a hypervisor layer."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Um hypervisor **Type 2 (Hosted)** corre sobre um sistema operativo de uso geral (frequentemente recorrendo a módulos específicos instalados no kernel desse SO, como acontece com VirtualBox, KVM ou Xen nesta classificação). Por depender de um SO de uso geral não otimizado exclusivamente para virtualização, apresenta pior desempenho do que o Type 1, embora seja muito flexível.",
+        "en": "A **Type 2 (Hosted)** hypervisor runs on top of a general-purpose OS (many, such as VirtualBox, KVM, or Xen in this classification, install specific kernel modules on the host OS). Because the general-purpose OS is not dedicated/optimised solely for virtualisation, raw performance is lower than Type 1."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Um hypervisor Type 2 (Hosted), por ser instalado sobre um sistema operativo de uso geral, nunca recorre à instalação de módulos específicos no kernel do sistema operativo anfitrião.",
+        "en": "Because a Type 2 (Hosted) hypervisor is installed on top of a general-purpose operating system, it never installs or relies on specific kernel modules in the host operating system."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Muitos hypervisors instalados sobre um sistema operativo de uso geral (como VirtualBox, KVM ou Xen) instalam e utilizam módulos específicos no kernel do SO hospedeiro para gerir o acesso ao hardware e às extensões de virtualização.",
+        "en": "False. Many hypervisors deployed on top of a general-purpose OS (e.g., VirtualBox, KVM, Xen) still require installing specific kernel modules on the host OS to mediate hardware and virtualisation extensions."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Aprovisionamento Reprodutível (questões seguintes):\nUma equipa necessita de levantar de forma idêntica um cluster de 4 VMs Linux (`control`, `node1`, `node2`, `monitor`) nos portáteis de vários programadores com VirtualBox. Em vez de configurar cada VM manualmente num assistente gráfico, opta por definir um `Vagrantfile` que referencia a imagem base `ubuntu-24.04` e especifica RAM, vCPUs, redes privadas e chaves SSH.",
+        "en": "Reproducible Provisioning Scenario (following questions):\nA team must identically spin up a 4-VM Linux cluster (`control`, `node1`, `node2`, `monitor`) across several developers' laptops using VirtualBox. Rather than configuring each VM manually via a GUI wizard, they define a `Vagrantfile` referencing a `ubuntu-24.04` base image and specifying RAM, vCPUs, private networks, and SSH keys."
+      },
+      "question": {
+        "pt": "Qual é o papel conceptual do **Vagrant** e das suas *boxes* neste fluxo de trabalho?",
+        "en": "What is the conceptual role of **Vagrant** and its *boxes* in this workflow?"
+      },
+      "options": {
+        "pt": [
+          "Substituir o hypervisor VirtualBox em hardware bare-metal, traduzindo diretamente instruções x86 sem usar o sistema operativo anfitrião.",
+          "Construir aplicações web em tempo de compilação substituindo gestores de dependências linguísticas como pip ou npm.",
+          "Gerir e aprovisionar ambientes virtuais portáteis e reprodutíveis de forma declarativa sobre hypervisors, clonando rapidamente VMs a partir de imagens base (*boxes*).",
+          "Atuar como protocolo criptográfico de transporte para substituir o daemon `sshd` nas comunicações entre máquinas virtuais."
+        ],
+        "en": [
+          "Replacing the VirtualBox hypervisor on bare-metal hardware by translating x86 instructions directly without a host OS.",
+          "Building web applications at compile time by replacing language-level package managers such as pip or npm.",
+          "Declaratively managing and provisioning portable, reproducible virtual environments over hypervisors by quickly cloning VMs from base images (*boxes*).",
+          "Acting as a cryptographic transport protocol to replace the `sshd` daemon in inter-VM communications."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **Vagrant** não é um hypervisor em si; é uma camada de automação sobre hypervisors (VirtualBox, VMware, etc.) que utiliza imagens base pré-empacotadas (**boxes**) e um ficheiro declarativo (**Vagrantfile**) para clonar, configurar redes e aprovisionar ambientes de forma idêntica e reproduzível (`vagrant up`, `halt`, `provision`, `destroy`).",
+        "en": "**Vagrant** is not a hypervisor itself; it is an automation layer on top of hypervisors (VirtualBox, VMware, etc.) that uses pre-packaged base images (**boxes**) and a declarative **Vagrantfile** to clone, network, and reproducibly provision VMs (`vagrant up`, `halt`, `provision`, `destroy`)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Aprovisionamento Reprodutível (questões seguintes):\nUma equipa necessita de levantar de forma idêntica um cluster de 4 VMs Linux (`control`, `node1`, `node2`, `monitor`) nos portáteis de vários programadores com VirtualBox. Em vez de configurar cada VM manualmente num assistente gráfico, opta por definir um `Vagrantfile` que referencia a imagem base `ubuntu-24.04` e especifica RAM, vCPUs, redes privadas e chaves SSH.",
+        "en": "Reproducible Provisioning Scenario (following questions):\nA team must identically spin up a 4-VM Linux cluster (`control`, `node1`, `node2`, `monitor`) across several developers' laptops using VirtualBox. Rather than configuring each VM manually via a GUI wizard, they define a `Vagrantfile` referencing a `ubuntu-24.04` base image and specifying RAM, vCPUs, private networks, and SSH keys."
+      },
+      "question": {
+        "pt": "Depois de executar `vagrant up`, o programador acede a `node1` via `ssh` sem palavra-passe. Como funciona corretamente a criptografia assimétrica SSH entre o host (cliente) e a VM (servidor)?",
+        "en": "After running `vagrant up`, the developer logs into `node1` via `ssh` without a password. How does asymmetric SSH cryptography work between the host (client) and the VM (server)?"
+      },
+      "options": {
+        "pt": [
+          "A chave privada (`id_rsa`) é copiada para `~/.ssh/authorized_keys` dentro da VM, enquanto a chave pública permanece secreta no portátil do cliente.",
+          "Ambas as máquinas partilham exatamente a mesma palavra-passe em texto limpo dentro da *box* sem recorrer a nenhum par de chaves.",
+          "O servidor `sshd` envia a sua chave privada por rede para o cliente validar a identidade do utilizador em cada ligação.",
+          "A chave privada (`id_rsa` / `id_ed25519`) permanece secreta no cliente, e a chave pública correspondente é colocada em `~/.ssh/authorized_keys` na VM onde corre o servidor `sshd`."
+        ],
+        "en": [
+          "The private key (`id_rsa`) is copied into `~/.ssh/authorized_keys` inside the VM, while the public key remains secret on the client laptop.",
+          "Both machines share the exact same plaintext password inside the *box* without using any cryptographic key pair.",
+          "The `sshd` server transmits its private key over the network to the client so it can verify user identity on each connection.",
+          "The private key (`id_rsa` / `id_ed25519`) stays secret on the client, and the corresponding public key is placed in `~/.ssh/authorized_keys` inside the VM running `sshd`."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na autenticação SSH por chave pública: a **chave privada** (`~/.ssh/id_rsa` ou `id_ed25519`) nunca deve sair em segurança da máquina cliente; a **chave pública** (`.pub`) é partilhada livremente e registada no ficheiro `~/.ssh/authorized_keys` do servidor remoto (`sshd`), frequentemente automatizada pelo aprovisionamento do Vagrant.",
+        "en": "In SSH public-key authentication, the **private key** (`~/.ssh/id_rsa` or `id_ed25519`) stays secret on the client machine, whereas the **public key** (`.pub`) can be freely placed in `~/.ssh/authorized_keys` on the remote VM running `sshd` (often automated during Vagrant provisioning)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um servidor físico possui 500 GB de SSD disponível. O administrador cria 4 VMs, atribuindo a cada uma um disco virtual de 200 GB em modo *thin-provisioning* (total virtual = 800 GB). No arranque, cada VM ocupa apenas 15 GB reais (60 GB no total). Qual risco operacional exige monitorização contínua nesta configuração?",
+        "en": "A physical server has 500 GB of available SSD space. The administrator creates 4 VMs, each assigned a 200 GB virtual disk using *thin-provisioning* (800 GB virtual total). At boot, each VM uses only 15 GB physically (60 GB total). Which operational risk requires continuous monitoring in this setup?"
+      },
+      "options": {
+        "pt": [
+          "As VMs podem crescer progressivamente em dados escritos e esgotar os 500 GB físicos antes de atingirem os seus limites virtuais individuais de 200 GB, causando falhas de escrita.",
+          "O modo *thin-provisioning* apaga automaticamente os ficheiros mais antigos de cada VM assim que a soma dos discos ultrapassa 50% da capacidade física.",
+          "Cada VM fica fisicamente bloqueada a ler e escrever no máximo 15 GB durante toda a sua vida útil, ignorando a configuração de 200 GB.",
+          "O hypervisor converte automaticamente os discos virtuais em interfaces de rede *Host-only* sempre que o espaço físico desce abaixo de 100 GB."
+        ],
+        "en": [
+          "The VMs may progressively write more data and exhaust the 500 GB physical SSD before reaching their individual 200 GB virtual caps, causing write failures.",
+          "*Thin-provisioning* automatically deletes the oldest files inside each VM as soon as total disk usage exceeds 50% of physical capacity.",
+          "Each VM is permanently capped at reading and writing at most 15 GB over its entire lifetime, ignoring the 200 GB virtual limit.",
+          "The hypervisor automatically converts virtual disks into *Host-only* network interfaces whenever free physical space drops below 100 GB."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O **thin-provisioning** melhora a eficiência inicial alocando blocos físicos apenas conforme são escritos, permitindo sobrealocação aparente. Porém, se várias VMs crescerem simultaneamente em dados persistentes acima dos 500 GB reais, o armazenamento físico satura (**over-provisioning**) antes que qualquer VM atinja o seu teto virtual de 200 GB.",
+        "en": "**Thin-provisioning** improves initial storage utilisation by allocating physical blocks only as data is written. However, if multiple VMs grow concurrently beyond the 500 GB physical ceiling, the host runs out of real disk space (**over-provisioning**) before any individual VM hits its 200 GB virtual cap."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Discuta as vantagens e desvantagens da utilização de Máquinas Virtuais nos modos de **Full Virtualization** e **Paravirtualization**, explicando também o papel das extensões de hardware (como Intel VT-x / AMD-V).",
+        "en": "Discuss the advantages and disadvantages of using Virtual Machines in **Full Virtualization** and **Paravirtualization** modes, also explaining the role of hardware extensions (such as Intel VT-x / AMD-V)."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n1. **Full Virtualization**:\n   - **Mecanismo**: O *Guest OS* é totalmente abstraído do hardware físico e corre sem qualquer modificação.\n   - **Vantagens**: Suporte a uma gama muito ampla de sistemas operativos (incluindo sistemas proprietários/fechados) e elevada portabilidade/facilidade de migração de VMs entre hosts.\n   - **Desvantagens**: Todas as instruções privilegiadas do *Guest OS* precisam de ser intercetadas e traduzidas pelo hypervisor, originando penalização de desempenho de CPU e I/O.\n   - **Assistência por hardware (Intel VT-x / AMD-V)**: Extensões no processador físico reduzem drasticamente o custo de tradução de instruções privilegiadas na *Full Virtualization*.\n\n2. **Paravirtualization** (ex.: Xen paravirtualizado):\n   - **Mecanismo**: Introduz *hooks*/modificações no *Guest OS* para comunicar diretamente com o hypervisor e contornar a tradução de instruções dispendiosas.\n   - **Vantagens**: Melhor desempenho de CPU e I/O ao reduzir o custo de tradução.\n   - **Desvantagens**: O *Guest OS* tem de ser modificado, piorando a **manutenibilidade** e a **portabilidade** (é necessário manter e executar imagens de SO modificadas).\n\n### Critérios de Avaliação\n- Explicar corretamente a ausência vs. necessidade de alteração no *Guest OS*.\n- Contrastar desempenho (CPU/I/O) vs. portabilidade/manutenibilidade/suporte de SOs.\n- Identificar o papel da virtualização assistida por hardware (VT-x/AMD-V) na redução do overhead da *Full Virtualization*.",
+        "en": "### Model Answer\n\n1. **Full Virtualization**:\n   - **Mechanism**: The Guest OS is completely abstracted from the physical hardware and requires no modifications.\n   - **Advantages**: Broad OS compatibility (including closed-source/proprietary OSs) and high VM portability and ease of migration.\n   - **Disadvantages**: Privileged Guest OS instructions must be translated by the hypervisor, creating potential CPU and I/O performance overhead.\n   - **Hardware-assisted virtualisation (Intel VT-x / AMD-V)**: Processor extensions that reduce the performance penalty of instruction translation.\n\n2. **Paravirtualization** (e.g., Xen PV):\n   - **Mechanism**: Requires hooks/modifications inside the Guest OS to bypass costly instruction translation.\n   - **Advantages**: Improved CPU and I/O performance because translation overhead is reduced.\n   - **Disadvantages**: Requires modifying the Guest OS, which harms **maintainability** and **portability** (modified OS images must be maintained).\n\n### Assessment Rubric\n- Clearly distinguish unmodified vs. modified Guest OS.\n- Contrast CPU/I/O performance against portability, maintainability, and OS diversity.\n- Explain the mitigating role of hardware-assisted virtualisation (Intel VT-x / AMD-V)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Os centros de dados modernos alojam simultaneamente serviços comerciais (ex.: lojas online, streaming) e aplicações que exigem hardware especializado de alto desempenho (ex.: simulações científicas HPC ou treino de modelos de IA).\n\n**(a)** Indique uma razão fundamental pela qual a virtualização é essencial para gerir estes centros de dados.\n**(b)** Indique e justifique um cenário concreto em que a utilização de virtualização pode ser desvantajosa.",
+        "en": "Modern data centres simultaneously host commercial services (e.g., online stores, streaming) and applications requiring specialised high-performance hardware (e.g., HPC scientific simulations or AI model training).\n\n**(a)** State one fundamental reason why virtualisation is essential for managing these data centres.\n**(b)** State and justify a concrete scenario in which using virtualisation can be disadvantageous."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n**(a) Porque a virtualização é essencial:**\n- **Consolidação e isolamento multi-inquilino (ou abstração da heterogeneidade e gestão flexível)**: Permite partilhar servidores físicos dispendiosos entre múltiplos serviços/utilizadores, aumentando a utilização de hardware e reduzindo custos, mantendo **isolamento** (segurança, desempenho e contenção de falhas) e permitindo criar, destruir ou migrar instâncias rapidamente sobre hardware físico heterogéneo.\n\n**(b) Cenário em que a virtualização é desvantajosa:**\n- **Cargas de trabalho HPC ou treino de modelos de IA em larga escala**: Estas aplicações necessitam de acesso direto, determinístico e de baixíssima latência a hardware especializado (GPUs, aceleradores, redes de alta velocidade e armazenamento paralelo). A camada de mediação do hypervisor introduz *overhead* adicional em CPU/memória/I/O e pode restringir o acesso direto aos dispositivos; além disso, em servidores partilhados existe risco de **over-provisioning** e contenção de recursos (*noisy neighbors*), degradando o desempenho.\n\n### Critérios de Avaliação\n- Alínea (a): Articular pelo menos uma vantagem central com justificação técnica (consolidação/custos, isolamento, gestão ágil ou abstração de heterogeneidade).\n- Alínea (b): Identificar um cenário adequado (HPC/IA com hardware especializado ou contenção sob carga máxima) e justificar pelo overhead de mediação/acesso ao hardware.",
+        "en": "### Model Answer\n\n**(a) Why virtualisation is essential:**\n- **Consolidation and multi-tenant isolation (or heterogeneity abstraction and flexible management)**: It allows expensive physical servers to be safely shared across multiple services and tenants, improving hardware utilisation and lowering costs while enforcing **isolation** (security, performance, failure containment) and enabling rapid provisioning, teardown, and migration across heterogeneous hardware.\n\n**(b) Scenario where virtualisation is disadvantageous:**\n- **HPC scientific simulations or large-scale AI model training**: These workloads require direct, low-latency, maximal-throughput access to specialised hardware (GPUs, accelerators, high-speed interconnects, parallel storage). Hypervisor mediation introduces CPU, memory, and I/O overhead and abstracts/restricts direct hardware access; additionally, shared hosts risk **over-provisioning** and resource contention.\n\n### Assessment Rubric\n- Part (a): Clearly justify a core virtualisation benefit (consolidation, isolation, management agility, or heterogeneity abstraction).\n- Part (b): Identify a valid high-performance/specialised-hardware or extreme-contention scenario and explain the mediation overhead/access penalty."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare os três modos de rede de uma Máquina Virtual (**Host-only**, **NAT** e **Bridge**) quanto à conectividade e visibilidade de endereços IP, e contraste a arquitetura de um hypervisor **Type 1 (Bare Metal)** com a de um hypervisor **Type 2 (Hosted)** em termos de pilha de software, desempenho e flexibilidade.",
+        "en": "Compare the three Virtual Machine network modes (**Host-only**, **NAT**, and **Bridge**) regarding connectivity and IP visibility, and contrast **Type 1 (Bare Metal)** against **Type 2 (Hosted)** hypervisor architectures in terms of software stack, performance, and flexibility."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n1. **Modos de Rede em VMs**:\n   - **Host-only**: A VM partilha uma rede privada isolada apenas com o host (e outras VMs ligadas a essa rede privada). Sem acesso à Internet nem visibilidade externa na LAN.\n   - **NAT**: A atividade de rede da VM é mascarada como se fosse originada pelo host (identidade de rede única). A VM consegue aceder à Internet/recursos externos, mas não possui IP próprio visível diretamente na LAN física.\n   - **Bridge**: O hypervisor atribui à VM um endereço IP específico na rede física; a VM apresenta-se como mais um nó autónomo na LAN, acessível diretamente por outros hosts.\n\n2. **Hypervisors Type 1 vs. Type 2**:\n   - **Type 1 (Bare Metal)** (ex.: VMware ESX): Corre diretamente sobre o hardware como um «pequeno SO» otimizado para virtualização, sem SO de uso geral subjacente. Oferece **melhor desempenho**, mas exige suporte específico no hardware.\n   - **Type 2 (Hosted)** (ex.: VirtualBox, KVM, Xen sobre SO de uso geral): Corre sobre um SO de uso geral (frequentemente instalando módulos específicos no kernel desse SO). É mais flexível para correr num sistema operativo comum, mas tem **pior desempenho** porque o SO hospedeiro não foi otimizado exclusivamente para virtualização.\n\n### Critérios de Avaliação\n- Distinguir rigorosamente os três modos de rede (alcance e visibilidade de IP).\n- Contrastar corretamente Type 1 e Type 2 quanto à presença de SO de uso geral, módulos de kernel, requisitos de hardware e impacto no desempenho.",
+        "en": "### Model Answer\n\n1. **VM Network Modes**:\n   - **Host-only**: The VM sits on an isolated private network shared only with the host (and co-located VMs on that network), with no external Internet access.\n   - **NAT**: Outbound VM traffic is masked behind the host's IP (single network identity); the VM can reach external/Internet resources, without exposing an independent IP on the physical LAN.\n   - **Bridge**: The hypervisor assigns the VM a dedicated IP on the physical LAN so the VM acts as another independent node on the physical network.\n\n2. **Type 1 vs. Type 2 Hypervisors**:\n   - **Type 1 (Bare Metal)** (e.g., VMware ESX): Runs directly on hardware as a small OS optimised for virtualisation, with no general-purpose host OS. Delivers **higher performance** while typically requiring specific hardware virtualisation support.\n   - **Type 2 (Hosted)** (e.g., VirtualBox, KVM, Xen on a general-purpose OS): Runs atop a general-purpose host OS (often installing specific kernel modules). Offers greater flexibility on general-purpose systems, at the cost of **lower performance** because the host OS is not dedicated solely to virtualisation.\n\n### Assessment Rubric\n- Accurately distinguish all three network modes (reachability and IP exposure).\n- Contrast Type 1 and Type 2 regarding general-purpose host OS presence, kernel modules, hardware support, and performance."
+      }
+    }
+  ]
+}

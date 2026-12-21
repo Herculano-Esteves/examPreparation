@@ -1,0 +1,802 @@
+{
+  "title": {
+    "pt": "Exame 5 — Linux Containers e Plataforma Docker",
+    "en": "Exam 5 — Linux Containers and the Docker Platform"
+  },
+  "description": {
+    "pt": "Avaliação aprofundada sobre arquitetura de Linux Containers vs. Máquinas Virtuais, blocos fundamentais do kernel Linux (Namespaces, Control Groups / cgroups, SELinux), OS Containers vs. Application Containers, plataforma Docker (Client, Daemon, Registry, Dockerfile), camadas read-only vs. camada gravável (UnionFS), persistência (Bind Mounts vs. Volumes), redes (Host vs. Bridge) e complementaridade entre Ansible, VMs e Containers.",
+    "en": "In-depth assessment on Linux Containers vs. Virtual Machines architecture, Linux kernel building blocks (Namespaces, Control Groups / cgroups, SELinux), OS Containers vs. Application Containers, the Docker platform (Client, Daemon, Registry, Dockerfile), read-only layers vs. writable container layer (UnionFS), persistence (Bind Mounts vs. Volumes), networking (Host vs. Bridge), and the complementary roles of Ansible, VMs, and Containers."
+  },
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "createdAt": "2026-12-17",
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual definição caracteriza com maior rigor um **Container** em sistemas Linux modernos?",
+        "en": "Which definition most accurately characterises a **Container** on modern Linux systems?"
+      },
+      "options": {
+        "pt": [
+          "Um ambiente virtual ligeiro que agrupa e isola um conjunto de processos e recursos (CPU, memória, disco) face ao host e a outros containers, partilhando o kernel do host.",
+          "Uma máquina virtual completa que emula instruções BIOS/UEFI e executa um sistema operativo convidado independente com o seu próprio kernel dedicado.",
+          "Um ficheiro binário estático compilado especificamente para correr sem sistema operativo diretamente sobre hardware bare-metal.",
+          "Um módulo de rede distribuída que replica automaticamente bases de dados relacionais entre vários centros de dados geográficos."
+        ],
+        "en": [
+          "A lightweight virtual environment that groups and isolates a set of processes and resources (CPU, memory, disk) from the host and other containers while sharing the host kernel.",
+          "A full virtual machine that emulates BIOS/UEFI firmware and boots an independent guest operating system with its own dedicated kernel.",
+          "A static binary image compiled to execute directly on bare-metal hardware with no operating system underneath.",
+          "A distributed networking module that automatically replicates relational databases across multiple geographic data centres."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Um **Container** é um ambiente virtual leve que isola processos e recursos (CPU, RAM, disco, rede) do anfitrião e dos restantes containers, **sem** virtualizar hardware completo nem executar um *Guest OS* separado: todos partilham o kernel/SO do host.",
+        "en": "A **Container** is a lightweight virtual environment that isolates a group of processes and resources (CPU, RAM, disk, network) from the host and other containers without full hardware virtualisation or a separate Guest OS—sharing the host's OS/kernel."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma equipa precisa de executar simultaneamente duas versões incompatíveis da mesma base de dados no mesmo servidor Linux e garantir que o serviço possa ser migrado facilmente para qualquer outro servidor Linux com o motor de containers instalado. Que benefícios centrais dos containers respondem diretamente a esta necessidade?",
+        "en": "A team needs to run two incompatible versions of the same database concurrently on a single Linux server and ensure the service can easily migrate to any other Linux server running the container engine. Which core benefits of containers directly address this requirement?"
+      },
+      "options": {
+        "pt": [
+          "Execução de kernels heterogéneos (Windows e BSD) dentro do mesmo motor e remoção de toda a configuração de rede TCP/IP.",
+          "Execução isolada de múltiplas versões de software num SO/kernel partilhado, empacotamento simples de dependências e portabilidade entre servidores.",
+          "Garantia de desempenho superior ao código nativo em C através da eliminação completa de chamadas de sistema ao kernel.",
+          "Isolamento criptográfico por hardware equivalente a servidores físicos separados, dispensando políticas de controlo de acesso no host."
+        ],
+        "en": [
+          "Executing heterogeneous kernels (Windows and BSD) inside the same engine and eliminating all TCP/IP network configuration.",
+          "Isolated execution of multiple software versions on a shared OS/kernel, straightforward packaging of dependencies, and portability across servers.",
+          "Achieving faster execution than native C binaries by completely bypassing kernel system calls.",
+          "Hardware-level cryptographic isolation equivalent to separate physical servers, removing the need for host access-control policies."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Os containers destacam-se precisamente por permitirem executar versões diferentes e isoladas da mesma aplicação/biblioteca num kernel partilhado, empacotar código e dependências num único artefacto e oferecer elevada portabilidade/migração entre servidores.",
+        "en": "Containers excel at running multiple isolated versions of the same software/libraries on a shared OS/kernel, cleanly packaging applications with all dependencies, and enabling seamless portability/migration across servers."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Compara as duas pilhas arquiteturais representadas no diagrama:\n\n```mermaid\nflowchart LR\n    subgraph VMs[\"Virtual Machines\"]\n        VA[\"App + Libs\"] --> VG[\"Guest OS\"] --> VH[\"Hypervisor\"] --> VHW[\"OS / Kernel + Hardware\"]\n    end\n    subgraph CT[\"Linux Containers\"]\n        CA[\"App + Libs\"] --> CE[\"Container Engine\"] --> CHW[\"OS / Kernel + Hardware\"]\n    end\n```",
+        "en": "Compare the two architectural stacks shown in the diagram:\n\n```mermaid\nflowchart LR\n    subgraph VMs[\"Virtual Machines\"]\n        VA[\"App + Libs\"] --> VG[\"Guest OS\"] --> VH[\"Hypervisor\"] --> VHW[\"OS / Kernel + Hardware\"]\n    end\n    subgraph CT[\"Linux Containers\"]\n        CA[\"App + Libs\"] --> CE[\"Container Engine\"] --> CHW[\"OS / Kernel + Hardware\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Ao comparar as duas arquiteturas, qual diferença estrutural explica que os containers consumam menos recursos e arranquem muito mais depressa do que Máquinas Virtuais?",
+        "en": "Comparing the two architectures, which structural difference explains why containers consume fewer resources and boot much faster than Virtual Machines?"
+      },
+      "options": {
+        "pt": [
+          "Os containers compilam cada aplicação diretamente para microcódigo de CPU antes do arranque, dispensando bibliotecas partilhadas.",
+          "Os containers substituem o kernel Linux por uma camada em espaço de utilizador que não requer memória RAM alocada.",
+          "Os containers não executam um Guest OS completo nem virtualizam pedidos de CPU, RAM, rede e disco por um hypervisor, partilhando diretamente o kernel do host.",
+          "Os containers armazenam todos os dados permanentes em registos da CPU, evitando qualquer leitura ou escrita em disco."
+        ],
+        "en": [
+          "Containers compile every application directly into CPU microcode prior to boot, eliminating shared libraries.",
+          "Containers replace the Linux kernel with a user-space layer that requires zero RAM allocation.",
+          "Containers neither boot a full Guest OS nor virtualise CPU, RAM, network, and disk requests through a hypervisor, directly sharing the host kernel.",
+          "Containers persist all state inside CPU registers, avoiding any disk reads or writes."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Cada VM carrega o seu próprio *Guest OS* completo e depende do hypervisor para virtualizar CPU, RAM, rede e disco. Os containers contêm apenas a aplicação e as suas bibliotecas, correndo sobre um **Container Engine** que partilha diretamente o **OS/Kernel** do host.",
+        "en": "Each VM boots an entire Guest OS and relies on a hypervisor to virtualise CPU, RAM, network, and disk. Containers package only the application and its libraries, running atop a **Container Engine** that shares the host's **OS/Kernel** directly."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a função do **Container Engine** no modelo de execução de containers Linux?",
+        "en": "What is the function of the **Container Engine** in the Linux container execution model?"
+      },
+      "options": {
+        "pt": [
+          "Reescrever o código-fonte das aplicações para Java antes de as executar em espaço de kernel.",
+          "Substituir o protocolo TCP/IP por chamadas locais exclusivas para impedir comunicação em rede.",
+          "Atuar como hypervisor Type 1 bare-metal, emulando dispositivos PCI virtuais distintos para cada sistema operativo convidado.",
+          "Isolar e configurar a compartimentalização de recursos (CPU, RAM, disco, rede) para cada container sobre o hardware e kernel partilhados do host."
+        ],
+        "en": [
+          "Rewriting application source code into Java prior to kernel-space execution.",
+          "Replacing TCP/IP networking with local-only calls to block any network communication.",
+          "Acting as a Type 1 bare-metal hypervisor emulating distinct virtual PCI devices for each guest OS.",
+          "Isolating and configuring resource compartmentalisation (CPU, RAM, disk, network) for each container over the host's shared hardware and kernel."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O **Container Engine** (ex.: Docker Engine / containerd) configura os mecanismos do kernel para isolar e compartimentalizar CPU, RAM, disco e rede entre os containers que partilham o mesmo host e kernel.",
+        "en": "The **Container Engine** configures kernel primitives to isolate and compartmentalise CPU, RAM, disk, and network across containers sharing the host hardware and kernel."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um processo dentro do Container A executa o comando `ps aux` e vê apenas os seus próprios processos (com PID 1), não conseguindo observar processos do host nem do Container B; além disso, possui a sua própria tabela de interfaces de rede e árvore de diretórios montados. Que bloco fundamental do kernel Linux assegura este isolamento de visibilidade?",
+        "en": "A process inside Container A runs `ps aux` and sees only its own processes (starting at PID 1), unable to observe processes on the host or Container B; it also has its own network interface table and mount tree. Which Linux kernel building block provides this visibility isolation?"
+      },
+      "options": {
+        "pt": [
+          "**Namespaces**, que particionam recursos do host (processos, rede, sistema de ficheiros) em recursos dedicados visíveis apenas ao grupo de processos desse namespace.",
+          "**Control Groups (cgroups)**, que definem tetos numéricos máximos de núcleos de CPU e megabytes de RAM consumíveis.",
+          "**SELinux**, que traduz instruções x86 não privilegiadas em chamadas seguras de paravirtualização.",
+          "**UnionFS**, que aplica cifragem assimétrica aos ficheiros temporários armazenados no diretório raiz."
+        ],
+        "en": [
+          "**Namespaces**, which partition host resources (processes, network, filesystem) into dedicated views accessible only to processes in that namespace.",
+          "**Control Groups (cgroups)**, which enforce numerical upper bounds on CPU cores and megabytes of RAM consumed.",
+          "**SELinux**, which translates unprivileged x86 instructions into safe paravirtualisation hypercalls.",
+          "**UnionFS**, which applies asymmetric encryption to temporary files stored under the root directory."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Os **Namespaces** do kernel Linux particionam recursos globais do sistema (PIDs, rede, pontos de montagem/sistema de ficheiros, utilizadores, hostname) para que cada container veja uma instância isolada apenas para os seus processos.",
+        "en": "Linux **Namespaces** partition global host resources (PIDs, network stack, filesystem mounts, users, hostnames) so that processes inside a container only perceive resources belonging to their own namespace."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Apesar de isolado em *namespaces*, um container defeituoso entra num ciclo infinito que aloca memória continuamente e satura todos os núcleos de CPU do servidor, prejudicando os restantes containers no mesmo host. Que componente do kernel Linux é especificamente responsável por limitar a quota de CPU, RAM, disco e rede atribuída a cada grupo de processos?",
+        "en": "Despite being isolated in *namespaces*, a buggy container enters an infinite allocation loop that exhausts RAM and saturates all CPU cores on the server, starving co-located containers. Which Linux kernel component is specifically responsible for limiting CPU, RAM, disk, and network quotas per group of processes?"
+      },
+      "options": {
+        "pt": [
+          "**Namespaces de rede**, porque bloqueiam pacotes IP sempre que a memória livre do servidor desce abaixo de 10%.",
+          "**Control Groups (`cgroups`)**, que alocam e limitam a quantidade de recursos físicos (CPU, RAM, disco, rede) utilizáveis por cada grupo de processos.",
+          "**Docker Registry**, que recompila automaticamente a imagem do container reduzindo o seu consumo máximo de memória.",
+          "**Thin-provisioning**, que cria memória RAM virtual no router externo da rede corporativa."
+        ],
+        "en": [
+          "**Network namespaces**, because they drop IP packets whenever free server memory drops below 10%.",
+          "**Control Groups (`cgroups`)**, which allocate and cap the amount of physical resources (CPU, RAM, disk, network) each process group may consume.",
+          "**Docker Registry**, which automatically recompiles the container image with a lower memory footprint.",
+          "**Thin-provisioning**, which creates virtual RAM inside the corporate network's external router."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Enquanto os *Namespaces* tratam do **isolamento** (o que o processo vê), os **Control Groups (`cgroups`)** tratam da **gestão e limitação de recursos** (quanto CPU, RAM, disco e rede o grupo de processos pode consumir).",
+        "en": "While *Namespaces* enforce **isolation** (what processes can see), **Control Groups (`cgroups`)** enforce **resource management and limits** (how much CPU, RAM, disk, and network a process group can use)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é o papel adicional desempenhado pelo **SELinux** em conjunto com *Namespaces* e *cgroups* na segurança de Linux Containers?",
+        "en": "What additional security role does **SELinux** play alongside *Namespaces* and *cgroups* in Linux Containers?"
+      },
+      "options": {
+        "pt": [
+          "Gerar automaticamente certificados TLS para todas as ligações HTTP recebidas pelos containers expostos na rede.",
+          "Substituir o daemon Docker na criação de camadas graváveis Copy-on-Write em discos partilhados.",
+          "Impor políticas obrigatórias de controlo de acesso sobre os namespaces para impedir que um container comprometa o sistema anfitrião ou outros containers.",
+          "Acelerar a tradução de endereços NAT atribuindo endereços IP públicos únicos a cada container."
+        ],
+        "en": [
+          "Automatically generating TLS certificates for all HTTP traffic entering exposed containers.",
+          "Replacing the Docker daemon when creating Copy-on-Write writable layers on shared disks.",
+          "Enforcing mandatory access control and security policies on top of namespaces so a compromised container cannot compromise the host or other containers.",
+          "Accelerating NAT address translation by assigning dedicated public IP addresses to each container."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **SELinux** acrescenta uma camada extra de segurança (*Mandatory Access Control*) sobre os *namespaces*, aplicando políticas rigorosas que confinam os processos do container e reduzem o risco de fuga (*container breakout*) para o host ou para outros containers.",
+        "en": "**SELinux** layers mandatory access control and security policies over namespaces, strictly confining container processes so a compromised container cannot compromise the host system or sibling containers."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Nos blocos fundamentais do kernel Linux que suportam containers, os *Namespaces* isolam o acesso e visibilidade dos recursos (ex.: PIDs, rede, sistema de ficheiros), enquanto os *Control Groups (cgroups)* limitam a quantidade de recursos (ex.: CPU, RAM) que cada container pode consumir.",
+        "en": "In the Linux kernel building blocks supporting containers, *Namespaces* isolate resource access and visibility (e.g., PIDs, network, filesystem), whereas *Control Groups (cgroups)* limit the amount of resources (e.g., CPU, RAM) each container can consume."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Essa é a separação de responsabilidades exata no kernel Linux: **Namespaces** garantem isolamento de visibilidade/ambiente e **cgroups** garantem alocação e limitação quantitativa de recursos.",
+        "en": "True. That is the exact division of responsibilities in the Linux kernel: **Namespaces** isolate visibility/environment views, and **cgroups** manage and cap quantitative resource consumption."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como se distinguem **OS Containers** (ex.: LXC) de **Application Containers** (ex.: Docker) quanto ao modelo de execução?",
+        "en": "How do **OS Containers** (e.g., LXC) differ from **Application Containers** (e.g., Docker) in their execution model?"
+      },
+      "options": {
+        "pt": [
+          "OS Containers correm exclusivamente em hypervisors Type 1 sem partilhar kernel, enquanto Application Containers requerem sempre hardware Intel VT-x.",
+          "OS Containers não suportam namespaces nem cgroups, ao passo que Application Containers não usam o kernel Linux do anfitrião.",
+          "OS Containers executam apenas um processo único sem sistema de arranque, enquanto Application Containers simulam obrigatoriamente um ambiente completo de secretária.",
+          "OS Containers executam múltiplos processos simulando um sistema operativo ligeiro, enquanto Application Containers focam-se em empacotar e correr cada aplicação como um processo independente."
+        ],
+        "en": [
+          "OS Containers run exclusively on Type 1 hypervisors without kernel sharing, whereas Application Containers always require Intel VT-x.",
+          "OS Containers do not support namespaces or cgroups, whereas Application Containers do not use the host Linux kernel.",
+          "OS Containers run only a single isolated process with no init system, whereas Application Containers always emulate a full desktop OS.",
+          "OS Containers run multiple processes to simulate a lightweight operating system, whereas Application Containers focus on deploying each application as an independent process."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "**OS Containers** (como **LXC**) comportam-se como sistemas operativos ligeiros executando vários processos/serviços internos (init, sshd, cron, etc.). **Application Containers** (como **Docker**) são orientados ao empacotamento e implantação de uma aplicação/serviço específico visto como um processo independente.",
+        "en": "**OS Containers** (e.g., **LXC**) run multiple processes to simulate a lightweight operating system. **Application Containers** (e.g., **Docker**) focus on application deployment, treating each application/service as an independent isolated process."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa a interação entre os componentes da plataforma Docker:\n\n```mermaid\nflowchart LR\n    C[\"Docker Client (CLI)\"] -->|\"Docker API\"| D[\"Docker Daemon\"]\n    D -->|\"manages\"| OBJ[\"Images / Containers / Volumes / Networks\"]\n    D <-->|\"pull / push\"| R[\"Docker Registry\"]\n```",
+        "en": "Analyse the interaction among Docker platform components:\n\n```mermaid\nflowchart LR\n    C[\"Docker Client (CLI)\"] -->|\"Docker API\"| D[\"Docker Daemon\"]\n    D -->|\"manages\"| OBJ[\"Images / Containers / Volumes / Networks\"]\n    D <-->|\"pull / push\"| R[\"Docker Registry\"]\n```"
+      },
+      "question": {
+        "pt": "Qual é a distinção exata entre as responsabilidades do **Docker Client** e do **Docker Daemon**?",
+        "en": "What is the exact distinction between the responsibilities of the **Docker Client** and the **Docker Daemon**?"
+      },
+      "options": {
+        "pt": [
+          "O Docker Client é a interface usada pelo utilizador para enviar pedidos pela Docker API, enquanto o Docker Daemon recebe esses pedidos e gere efetivamente imagens, containers, volumes e redes.",
+          "O Docker Client executa diretamente os processos isolados dentro do kernel, enquanto o Docker Daemon serve apenas para editar ficheiros Dockerfile num editor de texto.",
+          "O Docker Client aloja publicamente as imagens na nuvem como repositório central, enquanto o Docker Daemon apenas imprime registos de texto no terminal local.",
+          "O Docker Client funciona unicamente em máquinas Windows e o Docker Daemon funciona apenas como substituto do protocolo SSH em ligações remotas."
+        ],
+        "en": [
+          "The Docker Client is the user-facing component that sends commands via the Docker API, while the Docker Daemon receives those requests and actually manages images, containers, volumes, and networks.",
+          "The Docker Client directly executes isolated processes inside the kernel, while the Docker Daemon only edits Dockerfiles in a text editor.",
+          "The Docker Client acts as the public cloud image repository, while the Docker Daemon merely formats terminal log output locally.",
+          "The Docker Client runs exclusively on Windows machines, while the Docker Daemon serves solely as an SSH replacement for remote logins."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O **Docker Client** (ex.: comandos `docker run`, `docker build`, `docker ps`) é o cliente usado pelo utilizador para interagir com a plataforma através da **Docker API**. O **Docker Daemon** (`dockerd`) é o serviço em segundo plano que recebe os pedidos da API e cria, executa e gere os objetos Docker (imagens, containers, redes e volumes).",
+        "en": "The **Docker Client** (invoked via CLI commands like `docker run`, `docker build`) is the user's interface to the **Docker API**. The **Docker Daemon** (`dockerd`) listens to the API and performs the actual management of Docker objects (images, containers, volumes, and networks)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analisa a interação entre os componentes da plataforma Docker:\n\n```mermaid\nflowchart LR\n    C[\"Docker Client (CLI)\"] -->|\"Docker API\"| D[\"Docker Daemon\"]\n    D -->|\"manages\"| OBJ[\"Images / Containers / Volumes / Networks\"]\n    D <-->|\"pull / push\"| R[\"Docker Registry\"]\n```",
+        "en": "Analyse the interaction among Docker platform components:\n\n```mermaid\nflowchart LR\n    C[\"Docker Client (CLI)\"] -->|\"Docker API\"| D[\"Docker Daemon\"]\n    D -->|\"manages\"| OBJ[\"Images / Containers / Volumes / Networks\"]\n    D <-->|\"pull / push\"| R[\"Docker Registry\"]\n```"
+      },
+      "question": {
+        "pt": "No ciclo de vida `Dockerfile` → `Docker Image` → `Docker Container`, qual é o papel do **Dockerfile** e do **Docker Registry**?",
+        "en": "In the lifecycle `Dockerfile` → `Docker Image` → `Docker Container`, what are the roles of the **Dockerfile** and the **Docker Registry**?"
+      },
+      "options": {
+        "pt": [
+          "O Dockerfile armazena os registos de execução em tempo real de cada container, e o Docker Registry compila o código-fonte do kernel Linux do host.",
+          "O Dockerfile contém as instruções declarativas para construir automaticamente uma imagem (`docker build`), e o Docker Registry é o repositório onde essas imagens são armazenadas e distribuídas.",
+          "O Dockerfile cria máquinas virtuais VirtualBox a partir de boxes Vagrant, e o Docker Registry funciona como servidor DNS para resolver nomes de serviços.",
+          "O Dockerfile define políticas obrigatórias de acesso SELinux, e o Docker Registry atua como firewall de rede entre containers em modo Bridge."
+        ],
+        "en": [
+          "The Dockerfile records real-time runtime logs of each container, and the Docker Registry compiles the host's Linux kernel source code.",
+          "The Dockerfile contains the declarative instructions to build an image automatically (`docker build`), and the Docker Registry is the repository where those images are stored and distributed.",
+          "The Dockerfile creates VirtualBox VMs from Vagrant boxes, and the Docker Registry acts as a DNS server resolving container service names.",
+          "The Dockerfile defines SELinux mandatory access policies, and the Docker Registry acts as a network firewall between Bridge-mode containers."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Um **Dockerfile** é um ficheiro de configuração com todos os comandos/instruções necessários para montar automaticamente uma imagem via `docker build`. O **Docker Registry** é o repositório remoto ou privado que guarda e distribui imagens Docker (ex.: Docker Hub).",
+        "en": "A **Dockerfile** is a text configuration file listing the instructions needed to automatically assemble an image (`docker build`). A **Docker Registry** is the repository storing and distributing Docker images (e.g., Docker Hub)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual afirmação distingue com rigor uma **Docker Image** de um **Docker Container**?",
+        "en": "Which statement accurately distinguishes a **Docker Image** from a **Docker Container**?"
+      },
+      "options": {
+        "pt": [
+          "A Imagem é um processo ativo na memória RAM que pode ser pausado, enquanto o Container é um ficheiro estático comprimido apenas em disco.",
+          "A Imagem serve apenas para configurar redes Bridge entre servidores, enquanto o Container armazena exclusivamente ficheiros de configuração YAML.",
+          "A Imagem é um artefacto imutável (template read-only) com código-fonte, bibliotecas e dependências; o Container é uma instância executável dessa imagem em funcionamento.",
+          "Não existe distinção técnica real: ambos são sinónimos para o mesmo ficheiro executável armazenado no Docker Registry."
+        ],
+        "en": [
+          "An Image is an active process in RAM that can be paused, whereas a Container is a static compressed archive stored solely on disk.",
+          "An Image is used solely to configure Bridge networks across hosts, whereas a Container stores only YAML configuration templates.",
+          "An Image is an immutable (read-only) artefact containing source code, libraries, and dependencies; a Container is a runnable runtime instance of an image.",
+          "There is no technical distinction: both terms refer identically to the same executable file stored in a Docker Registry."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A analogia clássica é *classe vs. objeto/processo*: a **Docker Image** é um ficheiro/template **imutável** (*read-only*) contendo tudo o que é preciso para a aplicação correr (código, runtime, bibliotecas); o **Docker Container** é uma **instância executável** criada a partir dessa imagem (com o seu estado e camada gravável própria).",
+        "en": "Like *class vs. running instance*: a **Docker Image** is an **immutable** file/template packaging source code, libraries, and dependencies; a **Docker Container** is a **runnable instance** instantiated from an image."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Camadas UnionFS (questões seguintes):\nTrês containers (`web-1`, `web-2`, `web-3`) são iniciados a partir da mesma imagem `app:v2.1` (composta por 4 camadas inferiores *read-only*). Durante a execução, `web-1` escreve `/tmp/session.dat` e altera `/etc/app.conf`.",
+        "en": "UnionFS Layers Scenario (following questions):\nThree containers (`web-1`, `web-2`, `web-3`) are started from the same `app:v2.1` image (built from 4 lower *read-only* layers). At runtime, `web-1` writes `/tmp/session.dat` and modifies `/etc/app.conf`."
+      },
+      "question": {
+        "pt": "Como gere o Docker o sistema de ficheiros unificado (**UnionFS / Copy-on-Write**) entre a imagem `app:v2.1` e os três containers?",
+        "en": "How does Docker manage the unified filesystem (**UnionFS / Copy-on-Write**) between the `app:v2.1` image and the three containers?"
+      },
+      "options": {
+        "pt": [
+          "Cada container copia integralmente todas as 4 camadas da imagem antes de arrancar, triplicando o espaço em disco ocupado pelas bibliotecas base.",
+          "As alterações feitas por `web-1` são gravadas diretamente nas camadas inferiores da imagem `app:v2.1`, ficando imediatamente visíveis dentro de `web-2` e `web-3`.",
+          "Todas as escritas no sistema de ficheiros interno de um container são proibidas por omissão, lançando erro imediato ao tentar criar `/tmp/session.dat`.",
+          "Os três containers partilham em leitura as mesmas camadas *read-only* da imagem, recebendo cada um a sua própria camada gravável efémera no topo."
+        ],
+        "en": [
+          "Each container copies all 4 image layers in full before starting, tripling the disk space consumed by base libraries.",
+          "Changes made by `web-1` are written directly into the lower `app:v2.1` image layers, becoming immediately visible inside `web-2` and `web-3`.",
+          "All writes to a container's internal filesystem are blocked by default, throwing an immediate error when creating `/tmp/session.dat`.",
+          "All three containers share the same read-only image layers, while each receives its own separate ephemeral writable container layer on top."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "As **Docker Images** são formadas por camadas **read-only** partilhadas. Ao instanciar cada container (`docker run`), o Docker adiciona uma fina **camada gravável (writable layer)** no topo via UnionFS/Copy-on-Write: alterações em `web-1` ficam isoladas na sua camada gravável e nunca alteram a imagem nem os outros containers.",
+        "en": "**Docker Images** consist of shared **read-only** layers. When instantiating each container, Docker stacks a separate **writable container layer** on top via UnionFS/Copy-on-Write: `web-1`'s writes stay isolated in its own writable layer without mutating the base image or sibling containers."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Camadas UnionFS (questões seguintes):\nTrês containers (`web-1`, `web-2`, `web-3`) são iniciados a partir da mesma imagem `app:v2.1` (composta por 4 camadas inferiores *read-only*). Durante a execução, `web-1` escreve `/tmp/session.dat` e altera `/etc/app.conf`.",
+        "en": "UnionFS Layers Scenario (following questions):\nThree containers (`web-1`, `web-2`, `web-3`) are started from the same `app:v2.1` image (built from 4 lower *read-only* layers). At runtime, `web-1` writes `/tmp/session.dat` and modifies `/etc/app.conf`."
+      },
+      "question": {
+        "pt": "Se o administrador parar `web-1` (`docker stop web-1`) e voltar a arrancá-lo (`docker start web-1`), e posteriormente o apagar (`docker rm web-1`), o que acontece respetivamente ao ficheiro `/tmp/session.dat` gravado apenas na camada interna do container?",
+        "en": "If the administrator stops `web-1` (`docker stop web-1`) and restarts it (`docker start web-1`), and later removes it (`docker rm web-1`), what happens respectively to `/tmp/session.dat` stored solely in the container's internal layer?"
+      },
+      "options": {
+        "pt": [
+          "Sobrevive ao ciclo `stop`/`start` porque a camada gravável do container existe enquanto o container existir, mas é apagado permanentemente quando `docker rm` remove o container.",
+          "É apagado imediatamente no `docker stop`, não sendo possível recuperá-lo no `docker start` seguinte.",
+          "Permanece guardado na imagem `app:v2.1` mesmo depois de `docker rm`, aparecendo em qualquer novo container criado a partir dela.",
+          "É automaticamente exportado para um volume gerido pelo Docker no momento em que `docker rm` é executado."
+        ],
+        "en": [
+          "It survives `stop`/`start` because the container's writable layer persists as long as the container exists, but is permanently deleted once `docker rm` removes the container.",
+          "It is wiped immediately upon `docker stop`, making it inaccessible after the subsequent `docker start`.",
+          "It stays saved inside the `app:v2.1` image even after `docker rm`, appearing inside any newly created container from that image.",
+          "It is automatically exported to a Docker-managed volume the moment `docker rm` is executed."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O sistema de ficheiros interno de um container é **efémero relativamente ao ciclo de vida do container**: parar e arrancar (`stop`/`start`) preserva a camada gravável, mas remover o container (`docker rm`) destrói a camada gravável e todos os dados lá guardados.",
+        "en": "A container's internal filesystem is **ephemeral with respect to container removal**: stopping and starting (`stop`/`start`) preserves the container's writable layer, whereas `docker rm` destroys the writable layer and all data written inside it."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Quando um processo num container em execução modifica um ficheiro de configuração existente no seu sistema de ficheiros interno, essa alteração fica permanentemente gravada nas camadas *read-only* da Docker Image de origem.",
+        "en": "When a process inside a running container modifies an existing configuration file in its internal filesystem, that change is permanently persisted into the *read-only* layers of the source Docker Image."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. As camadas da imagem Docker são estritamente **imutáveis (read-only)**. Por *Copy-on-Write* (UnionFS), o ficheiro modificado é copiado para a camada gravável superior exclusiva daquele container, deixando a imagem intacta.",
+        "en": "False. Docker Image layers are strictly **immutable (read-only)**. Under Copy-on-Write (UnionFS), the modified file is copied up into that specific container's top writable layer, leaving the underlying image untouched."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Persistência em Docker (questões seguintes):\nUm servidor executa uma base de dados MySQL em container que precisa de manter os dados intactos mesmo quando o container é destruído e recriado para atualizar a versão da imagem.",
+        "en": "Docker Persistence Scenario (following questions):\nA host runs a containerised MySQL database that must preserve its data intact even when the container is destroyed and recreated to upgrade the image version."
+      },
+      "question": {
+        "pt": "Ao montar armazenamento externo com `-v /srv/mysql-data:/var/lib/mysql` (um **Bind Mount**), que propriedade caracteriza esta abordagem?",
+        "en": "When mounting external storage with `-v /srv/mysql-data:/var/lib/mysql` (a **Bind Mount**), which property characterises this approach?"
+      },
+      "options": {
+        "pt": [
+          "O Docker cria uma área abstrata opaca fora do sistema de ficheiros visível do host, inacessível a qualquer ferramenta externa do anfitrião.",
+          "Mapeia um diretório ou ficheiro específico do host para dentro do container, podendo qualquer processo do host ou outro container aceder e modificar diretamente esses dados.",
+          "Os dados sobreviverão a `docker stop`, mas continuam a ser apagados automaticamente assim que o container for removido com `docker rm`.",
+          "O mapeamento só funciona se o container estiver a correr com `--network host` e com políticas SELinux completamente desativadas."
+        ],
+        "en": [
+          "Docker creates an opaque abstract area outside the host's visible filesystem, completely inaccessible to host processes.",
+          "It maps a specific host file or directory into the container, allowing any container or host process to directly access and modify that data.",
+          "Data survives `docker stop`, yet is still automatically deleted as soon as the container is removed with `docker rm`.",
+          "The mapping works only if the container runs with `--network host` and SELinux policies completely disabled."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Um **Bind Mount** liga um caminho explícito do sistema de ficheiros do host (ex.: `/srv/mysql-data`) ao caminho dentro do container. Os dados persistem fora do UnionFS do container, mas ficam dependentes da estrutura de diretórios do host e acessíveis diretamente a processos do host.",
+        "en": "A **Bind Mount** maps an explicit host filesystem path (e.g., `/srv/mysql-data`) into the container. Data persists outside the container's UnionFS, remains coupled to the host's directory layout, and is directly accessible by host processes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Persistência em Docker (questões seguintes):\nUm servidor executa uma base de dados MySQL em container que precisa de manter os dados intactos mesmo quando o container é destruído e recriado para atualizar a versão da imagem.",
+        "en": "Docker Persistence Scenario (following questions):\nA host runs a containerised MySQL database that must preserve its data intact even when the container is destroyed and recreated to upgrade the image version."
+      },
+      "question": {
+        "pt": "Ao optar em alternativa por `-v db_data:/var/lib/mysql` (um **Docker Volume** nomeado), qual vantagem estrutural oferece face ao *Bind Mount*?",
+        "en": "When opting instead for `-v db_data:/var/lib/mysql` (a named **Docker Volume**), what structural advantage does it provide over a *Bind Mount*?"
+      },
+      "options": {
+        "pt": [
+          "Guarda os dados exclusivamente na camada gravável interna do container, acelerando a remoção automática em conjunto com o container.",
+          "Permite que processos arbitrários do host editem ficheiros binários da base de dados sem passar pelo Docker Daemon.",
+          "É uma localização de armazenamento gerida pelo Docker, independente do layout de diretórios do host e concebida para ser acedida por containers.",
+          "Elimina a necessidade de qualquer armazenamento físico em disco, mantendo todos os registos SQL replicados em memória RAM volátil."
+        ],
+        "en": [
+          "It stores data strictly inside the container's internal writable layer, speeding up automatic cleanup alongside the container.",
+          "It allows arbitrary host processes to edit raw database files directly without interacting with Docker management.",
+          "It is a Docker-managed storage location decoupled from the host's directory layout and intended to be accessed via containers.",
+          "It eliminates physical disk storage altogether, keeping all SQL records replicated only in volatile RAM."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Um **Docker Volume** é uma área especial gerida pelo próprio Docker, independente do layout concreto de pastas do host (tornando o deployment mais portável) e pensada para ser montada e acedida apenas através dos containers.",
+        "en": "A **Docker Volume** is a special storage area managed directly by Docker, independent of the host's directory layout (improving portability) and designed to be accessed through containers."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Persistência em Docker (questões seguintes):\nUm servidor executa uma base de dados MySQL em container que precisa de manter os dados intactos mesmo quando o container é destruído e recriado para atualizar a versão da imagem.",
+        "en": "Docker Persistence Scenario (following questions):\nA host runs a containerised MySQL database that must preserve its data intact even when the container is destroyed and recreated to upgrade the image version."
+      },
+      "question": {
+        "pt": "Num ambiente de desenvolvimento local em que o programador quer editar código-fonte com o seu editor no sistema anfitrião e ver as alterações em tempo real dentro do container, enquanto em produção quer persistir os dados da base de dados de forma independente da estrutura de pastas do servidor, que combinação é mais adequada?",
+        "en": "In a local development setup where a developer wants to edit source code with an editor on the host and see live changes inside the container, whereas in production database files must persist independently of the server's folder layout, which combination is best?"
+      },
+      "options": {
+        "pt": [
+          "Usar Docker Volumes em ambos os casos, porque um editor no host consegue sempre editar diretamente um volume sem configuração adicional.",
+          "Usar a camada gravável interna em desenvolvimento e Bind Mounts em produção para expor os ficheiros da base de dados a qualquer script local.",
+          "Usar Bind Mounts para código em desenvolvimento (e apenas para código) mas proibir persistência em produção usando imagens imutáveis.",
+          "Usar **Bind Mount** para partilhar código-fonte com o editor do host em desenvolvimento e **Docker Volume** para persistência gerida da base de dados em produção."
+        ],
+        "en": [
+          "Use Docker Volumes in both cases, because a host editor always edits Docker-managed volumes directly without extra setup.",
+          "Use the internal writable layer in development and Bind Mounts in production to expose database files to any local host script.",
+          "Use Bind Mounts for source code in development while forbidding any persistent storage in production via immutable images.",
+          "Use a **Bind Mount** to share source code with the host editor in development, and a **Docker Volume** for Docker-managed database persistence in production."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O **Bind Mount** é ideal quando processos no host (como um editor/IDE ou ferramentas de inspeção) precisam de aceder e editar diretamente um diretório partilhado com o container. O **Docker Volume** é o padrão recomendado para persistência gerida de bases de dados e estado de produção sem acoplamento ao layout do host.",
+        "en": "A **Bind Mount** fits workflows where host processes (like an IDE or host config tools) must directly read/write shared files with the container. A **Docker Volume** is preferred for production databases where Docker manages storage independently of the host's directory layout."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Rede Docker (questões seguintes):\nNum servidor anfitrião com IP `192.168.58.101`, pretende-se executar um container de Aplicação Web (que escuta internamente no porto `80`) e um container de Base de Dados MySQL (porto `3306`).",
+        "en": "Docker Networking Scenario (following questions):\nOn a host server with IP `192.168.58.101`, you want to run a Web App container (listening internally on port `80`) and a MySQL Database container (port `3306`)."
+      },
+      "question": {
+        "pt": "Se ligarmos ambos os containers a uma rede **Bridge** criada pelo utilizador (*user-defined bridge*) chamada `app-net` e iniciarmos a Aplicação Web com `-p 8080:80`, como funciona a comunicação interna e externa?",
+        "en": "If both containers are attached to a *user-defined bridge* network named `app-net` and the Web App starts with `-p 8080:80`, how do internal and external communications work?"
+      },
+      "options": {
+        "pt": [
+          "Os containers na mesma *user-defined bridge* alcançam-se entre si pelo nome do container (DNS interno), enquanto clientes externos acedem à Web App através de `192.168.58.101:8080`.",
+          "A Aplicação Web fica obrigada a usar o porto `80` diretamente no IP `192.168.58.101`, ignorando o parâmetro `-p 8080:80`.",
+          "A Base de Dados fica automaticamente exposta ao público no porto `3306` do IP `192.168.58.101` mesmo sem publicar portos.",
+          "Os dois containers perdem completamente a capacidade de comunicar entre si porque cada rede Bridge isola os containers uns dos outros."
+        ],
+        "en": [
+          "Containers on the same *user-defined bridge* reach each other by container name (internal DNS), while external clients reach the Web App via `192.168.58.101:8080`.",
+          "The Web App is forced to bind port `80` directly on `192.168.58.101`, ignoring the `-p 8080:80` flag.",
+          "The Database is automatically exposed externally on port `3306` of `192.168.58.101` even without publishing any port.",
+          "Both containers lose all ability to communicate with one another because a Bridge network isolates containers from each other."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Numa rede **Bridge**, os containers ligam-se a uma rede virtual privada no host. Numa *user-defined bridge*, o Docker fornece resolução DNS automática pelo **nome do container** (a Web App liga-se ao MySQL pelo nome sem precisar de publicar o porto 3306 no host), e apenas os portos explicitamente publicados com `-p <host_port>:<container_port>` (ex.: `8080:80`) ficam expostos fora do host.",
+        "en": "On a **Bridge** network, containers attach to a private virtual network on the host. On a *user-defined bridge*, Docker provides automatic DNS resolution by **container name** (the Web App reaches MySQL by name without exposing port 3306 to the host), and external access happens only through published ports (`-p 8080:80`)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Rede Docker (questões seguintes):\nNum servidor anfitrião com IP `192.168.58.101`, pretende-se executar um container de Aplicação Web (que escuta internamente no porto `80`) e um container de Base de Dados MySQL (porto `3306`).",
+        "en": "Docker Networking Scenario (following questions):\nOn a host server with IP `192.168.58.101`, you want to run a Web App container (listening internally on port `80`) and a MySQL Database container (port `3306`)."
+      },
+      "question": {
+        "pt": "Se executarmos o container da Aplicação Web com `--network host`, qual é o impacto imediato em termos de isolamento de rede e gestão de portos?",
+        "en": "If the Web App container is started with `--network host`, what is the immediate impact on network isolation and port management?"
+      },
+      "options": {
+        "pt": [
+          "O container ganha um endereço IP privado distinto do host na rede física e cria automaticamente resolução DNS isolada para o seu nome.",
+          "O container partilha o namespace de rede do host sem isolamento de rede entre eles, usando diretamente os portos do host (ex.: porto 80).",
+          "O container passa a bloquear qualquer tráfego de saída para a Internet, comunicando apenas com processos no mesmo volume Docker.",
+          "O Docker Daemon mapeia dinamicamente o porto interno 80 para um porto aleatório acima de 30000 para evitar colisões."
+        ],
+        "en": [
+          "The container obtains a separate private IP on the physical LAN and automatically creates an isolated DNS namespace for its name.",
+          "The container shares the host's network namespace with no network isolation between them, binding directly to the host's ports (e.g., port 80).",
+          "The container blocks all outbound Internet traffic and communicates solely with processes sharing the same Docker volume.",
+          "The Docker Daemon dynamically remaps internal port 80 to a random port above 30000 to prevent port collisions."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "No modo **Host** (`--network host`), o container partilha diretamente o *network namespace* do anfitrião. Não há isolamento de rede entre o container e o host: os serviços do container surgem na rede como se corressem diretamente no host e disputam diretamente os portos reais do host (ex.: porto 80).",
+        "en": "In **Host** mode (`--network host`), the container shares the host's network namespace directly. There is zero network isolation between container and host: services appear on the network as if run natively by the host and bind directly to the host's ports (e.g., port 80)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário de Rede Docker (questões seguintes):\nNum servidor anfitrião com IP `192.168.58.101`, pretende-se executar um container de Aplicação Web (que escuta internamente no porto `80`) e um container de Base de Dados MySQL (porto `3306`).",
+        "en": "Docker Networking Scenario (following questions):\nOn a host server with IP `192.168.58.101`, you want to run a Web App container (listening internally on port `80`) and a MySQL Database container (port `3306`)."
+      },
+      "question": {
+        "pt": "Um programador inicia dois containers (`web` e `db`) sem especificar `--network`, usando a rede `bridge` predefinida (*default bridge*), e tenta ligar `web` ao hostname `db`, mas a resolução DNS falha. Por que razão ocorre isto e como se resolve na rede Bridge?",
+        "en": "A developer starts two containers (`web` and `db`) without specifying `--network`, falling back to the default `bridge` network, and tries to connect `web` to hostname `db`, which fails DNS resolution. Why does this occur, and how is it resolved using Bridge networking?"
+      },
+      "options": {
+        "pt": [
+          "A rede Bridge não permite comunicação entre containers no mesmo host; é obrigatório usar `--network host` para que dois containers comuniquem.",
+          "Os containers só conseguem resolver nomes DNS quando são executados como máquinas virtuais VirtualBox com placa de rede em modo NAT.",
+          "A resolução automática de nomes de containers por DNS existe nas redes *user-defined bridge* (criadas via `docker network create`), não na bridge predefinida.",
+          "O erro deve-se à falta de um Docker Volume partilhado entre `web` e `db` para armazenar o ficheiro `/etc/hosts`."
+        ],
+        "en": [
+          "Bridge networking forbids container-to-container traffic on the same host; `--network host` is mandatory for two containers to communicate.",
+          "Containers can only resolve DNS names when running inside VirtualBox VMs configured with NAT network adapters.",
+          "Automatic container-name DNS resolution is provided on *user-defined bridge* networks (created via `docker network create`), not on the default bridge.",
+          "The failure happens because `web` and `db` lack a shared Docker Volume storing a common `/etc/hosts` file."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na rede *bridge* predefinida, os containers comunicam por IP mas não beneficiam da resolução DNS automática por nome. Ao criar uma **user-defined bridge** (`docker network create ...`) e ligar ambos os containers a ela, o Docker fornece DNS interno que resolve diretamente o nome do container (`db`).",
+        "en": "On the default `bridge` network, containers can communicate by IP but lack automatic name-based DNS resolution. Creating a **user-defined bridge** (`docker network create ...`) and attaching both containers enables Docker's internal DNS resolution by container name (`db`)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "É possível executar simultaneamente no mesmo servidor dois containers Apache configurados com `--network host`, ambos a escutar no porto TCP 80, sem conflito de portos porque cada container mantém um namespace de rede separado.",
+        "en": "It is possible to run two Apache containers concurrently on the same host with `--network host`, both listening on TCP port 80, without port conflicts because each container retains a separate network namespace."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Com `--network host`, o container **não** tem um *network namespace* isolado: partilha o namespace de rede do próprio host. Se o primeiro container vincular o porto 80 do host, o segundo falhará com erro de endereço/porto já em uso (*Address already in use*). Para isolar o porto 80 de cada container e mapear para portos distintos no host (ex.: `-p 8081:80` e `-p 8082:80`), usa-se modo **Bridge**.",
+        "en": "False. With `--network host`, a container does **not** have an isolated network namespace—it shares the host's network namespace directly. Once the first container binds host port 80, the second fails with *Address already in use*. Isolating port 80 per container and mapping to distinct host ports (`-p 8081:80`, `-p 8082:80`) requires **Bridge** mode."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Que conjunto resume corretamente as **vantagens dos Containers sobre Máquinas Virtuais**?",
+        "en": "Which option accurately summarises the **advantages of Containers over Virtual Machines**?"
+      },
+      "options": {
+        "pt": [
+          "Isolamento criptográfico superior do kernel, execução nativa de múltiplos kernels diferentes (Windows/Linux/BSD) no mesmo host e eliminação total de partilha de recursos.",
+          "Substituição do controlo de acessos SELinux por hypervisors bare-metal e garantia de que falhas do kernel do host nunca afetam containers em execução.",
+          "Garantia automática de persistência definitiva dos dados gravados internamente no container mesmo após `docker rm`.",
+          "Testes, aprovisionamento e migração mais rápidos; melhor utilização de recursos e desempenho por serem leves; e implantação simples tanto em servidores físicos como em VMs."
+        ],
+        "en": [
+          "Stronger kernel-level cryptographic isolation, native execution of heterogeneous kernels (Windows/Linux/BSD) on one host, and zero resource sharing.",
+          "Replacing SELinux access control with bare-metal hypervisors and ensuring host kernel crashes never affect running containers.",
+          "Automatic permanent persistence of data written inside the container filesystem even after `docker rm`.",
+          "Faster testing, provisioning, and migration; higher resource utilisation and performance due to lower weight; and easy deployment on both physical servers and VMs."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Por não carregarem múltiplos *Guest OS* nem emulação de hardware, os containers são mais leves: oferecem **aprovisionamento/testes/migração mais rápidos**, **melhor eficiência de recursos e desempenho**, e podem correr facilmente quer em servidores físicos quer dentro de VMs.",
+        "en": "Without per-instance Guest OSs or hardware virtualisation overhead, containers are lightweight: they deliver **faster testing/provisioning/migration**, **better resource efficiency and performance**, and deploy effortlessly on either bare-metal servers or VMs."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em contrapartida, quais são as duas principais **desvantagens dos Containers face a Máquinas Virtuais**?",
+        "en": "Conversely, what are the two main **disadvantages of Containers compared to Virtual Machines**?"
+      },
+      "options": {
+        "pt": [
+          "Isolamento e segurança mais fracos (por partilharem o mesmo SO/Kernel do host) e menor flexibilidade para executar diferentes sistemas operativos/kernels heterogéneos (Linux, Windows, BSD).",
+          "Incapacidade de limitar uso de RAM ou CPU entre processos e impossibilidade de persistir dados fora do ciclo de vida do processo.",
+          "Tempo de arranque na ordem de vários minutos por instância e consumo obrigatório de vários gigabytes por imagem base.",
+          "Impossibilidade de executar containers dentro de máquinas virtuais na nuvem e ausência de suporte a automação por ferramentas como Ansible."
+        ],
+        "en": [
+          "Weaker isolation and security (because the host OS/Kernel is shared) and less flexibility to run heterogeneous operating systems/kernels (Linux, Windows, BSD).",
+          "Inability to limit RAM or CPU usage across processes and impossibility of persisting data beyond process termination.",
+          "Boot times taking several minutes per instance and mandatory multi-gigabyte memory footprints per base image.",
+          "Inability to run containers inside cloud virtual machines and lack of support for automation tools such as Ansible."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Como todos os containers no mesmo host partilham o mesmo **OS/Kernel**, uma vulnerabilidade ou falha no kernel afeta todo o host (isolamento/segurança mais fracos do que VMs com hypervisor e kernels separados) e limita os containers à família de kernel do host (menor flexibilidade multi-SO do que VMs).",
+        "en": "Because containers on a host share the same **OS/Kernel**, kernel vulnerabilities or crashes affect the entire host (weaker isolation/security than hypervisor-isolated VMs) and restrict containers to the host's kernel family (less cross-OS flexibility than VMs)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa cloud pública multi-inquilino, um fornecedor entrega VMs IaaS isoladas por hypervisor a cada cliente, e cada cliente executa dezenas de containers Docker dentro das suas VMs. Por que razão esta combinação (Containers dentro de VMs) é tão comum na prática em vez de *nested virtualization* (VM dentro de VM)?",
+        "en": "In a multi-tenant public cloud, a provider delivers hypervisor-isolated IaaS VMs to each tenant, and each tenant runs dozens of Docker containers inside their VMs. Why is this combination (Containers inside VMs) so widely adopted in practice rather than *nested virtualization* (VM inside VM)?"
+      },
+      "options": {
+        "pt": [
+          "Porque os containers dentro de VMs removem o kernel do Guest OS da VM, transformando a VM numa interface Bridge direta sem hypervisor.",
+          "Porque as VMs dão isolamento forte multi-inquilino e escolha de SO no fornecedor, enquanto os containers dão portabilidade e densidade sem *nested virtualization*.",
+          "Porque a *nested virtualization* é tecnicamente incompatível com redes virtuais TCP/IP e com volumes persistentes em discos SSD partilhados.",
+          "Porque o Docker Daemon exige um hypervisor Type 2 no interior de cada container sempre que executa múltiplos processos isolados no host."
+        ],
+        "en": [
+          "Because running containers inside VMs strips out the VM's Guest OS kernel, turning the VM into a direct Bridge interface without a hypervisor.",
+          "Because VMs enforce strong multi-tenant isolation and OS choice at the provider layer, while containers deliver portability and density without *nested virtualization*.",
+          "Because *nested virtualization* is technically incompatible with virtual TCP/IP networking and persistent volumes on shared SSD disks.",
+          "Because the Docker Daemon requires a Type 2 hypervisor inside every container whenever it runs multiple isolated processes on the host."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Containers e VMs têm objetivos diferentes e complementam-se: as **VMs** dão ao fornecedor isolamento forte por hypervisor entre inquilinos e escolha de SO; dentro da VM do cliente, os **Containers** acrescentam leveza, densidade, isolamento aplicacional e portabilidade sem pagar o custo pesado de *nested virtualization* (VM dentro de VM).",
+        "en": "Containers and VMs target different goals and complement each other: **VMs** give the cloud provider strong hypervisor isolation across tenants and OS choice; inside a tenant's VM, **Containers** add fast startup, high density, dependency packaging, and portability without paying the heavy penalty of *nested virtualization*."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere a afirmação: *«Tecnologias como Ansible, Máquinas Virtuais e Containers simplificam a gestão de aplicações, mas têm propósitos distintos.»* Qual mapeamento descreve corretamente os papéis complementares das três tecnologias num projeto Cloud distribuído?",
+        "en": "Consider the statement: *'Technologies such as Ansible, Virtual Machines, and Containers simplify application management, yet serve distinct purposes.'* Which mapping accurately describes the complementary roles of all three technologies in a distributed cloud deployment?"
+      },
+      "options": {
+        "pt": [
+          "VMs substituem o Ansible no controlo de versões em Git; Containers substituem o hypervisor; Ansible emula placas de rede Bridge.",
+          "Ansible executa aplicações isoladas em cgroups; VMs criam playbooks YAML; Containers gerem aprovisionamento SSH multi-host.",
+          "VMs abstraem hardware físico e correm sistemas operativos completos isolados; Containers empacotam aplicações e dependências partilhando o kernel; Ansible automatiza configuração/instalação (ex.: instalar Docker e lançar containers nos nós).",
+          "As três tecnologias são alternativas mutuamente exclusivas que desempenham exatamente a mesma função em camadas idênticas."
+        ],
+        "en": [
+          "VMs replace Ansible for Git version control; Containers replace the hypervisor; Ansible emulates Bridge network interfaces.",
+          "Ansible executes isolated processes via cgroups; VMs execute YAML playbooks; Containers manage multi-host SSH provisioning.",
+          "VMs abstract physical hardware and run isolated full OSs; Containers package applications and dependencies on a shared kernel; Ansible automates configuration and deployment (e.g., installing Docker and launching containers across hosts).",
+          "All three technologies are mutually exclusive alternatives performing the exact same function at identical stack layers."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Os três papéis são distintos e complementares: **VMs** fornecem servidores virtualizados com isolamento forte de SO/hardware (IaaS); **Containers** empacotam serviços e suas bibliotecas de forma leve e portátil; **Ansible** automatiza de modo idempotente a configuração desses servidores (ex.: instalar o Docker nas VMs) e a implantação dos containers em múltiplos nós.",
+        "en": "Their roles are distinct and complementary: **VMs** provide strongly isolated virtual servers with full OSs (infrastructure layer); **Containers** package apps and dependencies portably and lightly; **Ansible** idempotently automates server setup (e.g., installing Docker on VMs) and container deployment across many hosts."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um administrador executa `docker rmi myapp:1.0` para apagar uma imagem antiga, mas o Docker recusa a operação com erro a indicar que a imagem está a ser referenciada por um container parado. Que sequência de comandos de diagnóstico e limpeza resolve corretamente o problema?",
+        "en": "An administrator runs `docker rmi myapp:1.0` to delete an old image, but Docker refuses with an error stating the image is referenced by a stopped container. Which sequence of diagnostic and cleanup commands correctly resolves the issue?"
+      },
+      "options": {
+        "pt": [
+          "Executar `docker images` para inspecionar logs do daemon, seguido de `docker build -t myapp:1.0 .` para substituir o container parado.",
+          "Executar `docker logs myapp:1.0` para libertar o volume associado e depois `docker run --name temp myapp:1.0`.",
+          "Reiniciar o servidor anfitrião para limpar os *namespaces* e executar `docker rmi` em modo `--network host`.",
+          "Listar todos os containers incluindo os parados com `docker ps -a`, remover o container que referencia a imagem com `docker rm <container>` e só então correr `docker rmi myapp:1.0`."
+        ],
+        "en": [
+          "Run `docker images` to inspect daemon logs, followed by `docker build -t myapp:1.0 .` to overwrite the stopped container.",
+          "Run `docker logs myapp:1.0` to detach its volume and then `docker run --name temp myapp:1.0`.",
+          "Reboot the host server to flush *namespaces* and rerun `docker rmi` with `--network host`.",
+          "List all containers including stopped ones via `docker ps -a`, remove the referencing container with `docker rm <container>`, and then run `docker rmi myapp:1.0`."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O comando `docker ps` mostra apenas containers em execução; `docker ps -a` revela também containers parados cujas camadas graváveis continuam dependentes da imagem base. É necessário remover primeiro o container (`docker rm <container>`) antes de remover a imagem (`docker rmi` / `docker image rm`).",
+        "en": "`docker ps` lists only running containers; `docker ps -a` also shows stopped containers whose writable layers still reference the underlying image. The stopped container must be removed first (`docker rm <container>`) before deleting the image (`docker rmi` / `docker image rm`)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique rigorosamente a diferença entre uma **Docker Image** e um **Docker Container** (incluindo o papel do **Docker Daemon**), descreva como funcionam as camadas *read-only* e a camada gravável efémera (*UnionFS*), e justifique quando deve usar **Bind Mounts** versus **Docker Volumes** para persistência.",
+        "en": "Accurately explain the difference between a **Docker Image** and a **Docker Container** (including the role of the **Docker Daemon**), describe how *read-only* image layers and the ephemeral writable layer (*UnionFS*) interact, and justify when to use **Bind Mounts** versus **Docker Volumes** for persistence."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n1. **Docker Daemon, Image e Container**:\n   - O **Docker Daemon** recebe pedidos do *Docker Client* via API Docker e gere imagens, containers, volumes e redes.\n   - **Docker Image**: Ficheiro/artefacto **imutável** (*read-only*) construído a partir de um *Dockerfile* (`docker build`), contendo código-fonte, runtime, bibliotecas e dependências.\n   - **Docker Container**: **Instância executável** e isolada criada a partir de uma imagem (`docker run`).\n\n2. **Camadas (UnionFS) e Efemeridade**:\n   - Uma imagem é composta por várias camadas **read-only**. Ao iniciar um container, o Docker acrescenta no topo uma **camada gravável (writable layer)** exclusiva desse container.\n   - Os dados nessa camada sobrevivem a `docker stop`/`start`, mas são **perdidos definitivamente** ao remover o container (`docker rm`), sem nunca alterar a imagem base.\n\n3. **Persistência: Bind Mount vs. Docker Volume**:\n   - **Bind Mount (`-v /host/path:/container/path`)**: Mapeia um caminho explícito do host; qualquer processo do host ou container pode ler/escrever nele. Útil em desenvolvimento (ex.: edição de código no host) ou ficheiros de configuração específicos do host, mas acoplado ao layout de pastas do servidor.\n   - **Docker Volume (`-v vol:/container/path`)**: Armazenamento gerido pelo Docker, independente da árvore de diretórios do host e pensado para acesso via containers. Preferível em produção (ex.: bases de dados) por portabilidade e separação do host.\n\n### Critérios de Avaliação\n- Distinguir claramente imagem imutável vs. instância executável + papel do Docker Daemon.\n- Explicar camadas read-only + camada gravável efémera e efeito de `docker rm`.\n- Contrastar Bind Mount (caminho host, partilhado com processos host) e Docker Volume (gerido pelo Docker, desacoplado do layout do host).",
+        "en": "### Model Answer\n\n1. **Docker Daemon, Image, and Container**:\n   - The **Docker Daemon** receives API requests from the *Docker Client* and manages images, containers, volumes, and networks.\n   - **Docker Image**: An **immutable** (*read-only*) artefact built from a *Dockerfile* (`docker build`), bundling source code, libraries, and runtime dependencies.\n   - **Docker Container**: A **runnable instance** instantiated from an image (`docker run`).\n\n2. **Layers (UnionFS) and Ephemerality**:\n   - Images consist of **read-only** layers. Creating a container adds a dedicated **writable layer** on top.\n   - Writes in that layer survive `docker stop`/`start`, but are **permanently deleted** when the container is removed (`docker rm`), while the underlying image remains unchanged.\n\n3. **Persistence: Bind Mount vs. Docker Volume**:\n   - **Bind Mount (`-v /host/path:/container/path`)**: Maps a specific host path; accessible by both containers and host processes. Useful for local dev code sharing or host configs, though tied to host directory layout.\n   - **Docker Volume (`-v vol:/container/path`)**: Managed by Docker, decoupled from the host's directory structure and meant to be accessed by containers. Preferred for production stateful workloads like databases.\n\n### Assessment Rubric\n- Clearly distinguish immutable image vs. runnable container and Docker Daemon role.\n- Explain read-only vs. ephemeral writable layer and impact of `docker rm`.\n- Contrast Bind Mount vs. Docker Volume with appropriate use cases."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare **Linux Containers** e **Máquinas Virtuais (VMs)** quanto à partilha de kernel, mecanismos de isolamento e controlo no Linux (*Namespaces*, `cgroups`, *SELinux*), suporte a sistemas operativos heterogéneos, desempenho/densidade e segurança. Explique ainda por que razão é comum executar containers dentro de VMs na cloud.",
+        "en": "Compare **Linux Containers** and **Virtual Machines (VMs)** regarding kernel sharing, Linux isolation and control mechanisms (*Namespaces*, `cgroups`, *SELinux*), heterogeneous OS support, performance/density, and security. Also explain why running containers inside VMs is common practice in the cloud."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n1. **Arquitetura e Kernel**:\n   - **VMs**: Cada VM inclui um *Guest OS* completo e corre sobre um *Hypervisor* que virtualiza hardware (CPU, RAM, disco, rede).\n   - **Containers**: Partilham o **OS/Kernel** do host através do *Container Engine*, isolando processos via **Namespaces** (visibilidade de PIDs, rede, FS), limitando recursos via **Control Groups (`cgroups`)** (CPU, RAM, disco, rede) e reforçando a contenção com **SELinux** (controlo de acesso obrigatório).\n\n2. **Trade-offs Principais**:\n   - **Desempenho e Densidade**: Containers são muito mais leves, arrancam em segundos/milissegundos, migram rapidamente e permitem maior consolidação sem overhead de *Guest OS*.\n   - **Isolamento e Segurança**: VMs oferecem fronteira mais forte (kernels independentes mediados pelo hypervisor); containers têm superfície de ataque partilhada no kernel do host.\n   - **Heterogeneidade de SO**: VMs permitem correr SOs/kernels diversos (Linux, Windows, BSD) no mesmo servidor; containers dependem do kernel do host.\n\n3. **Containers dentro de VMs**:\n   - Em ambientes Cloud multi-inquilino, VMs isolam clientes distintos ao nível de hardware/hypervisor e dão escolha de SO, enquanto containers dentro dessas VMs fornecem empacotamento portátil de aplicações e alta densidade sem o custo de *nested virtualization*.\n\n### Critérios de Avaliação\n- Explicar rigorosamente os papéis de *Namespaces*, `cgroups` e *SELinux*.\n- Comparar desempenho/densidade, isolamento/segurança e suporte multi-SO.\n- Justificar a complementaridade ao correr containers dentro de VMs na cloud.",
+        "en": "### Model Answer\n\n1. **Architecture and Kernel**:\n   - **VMs**: Each VM runs a full *Guest OS* atop a *Hypervisor* virtualising CPU, RAM, disk, and network.\n   - **Containers**: Share the host **OS/Kernel** via a *Container Engine*, relying on **Namespaces** (process/network/FS isolation), **Control Groups (`cgroups`)** (CPU/RAM/disk/network allocation and limits), and **SELinux** (mandatory access control policies).\n\n2. **Key Trade-offs**:\n   - **Performance & Density**: Containers are lighter, boot/provision/migrate faster, and achieve better resource efficiency without per-instance Guest OS overhead.\n   - **Isolation & Security**: VMs provide stronger hypervisor/kernel isolation across tenants; containers share a single host kernel (weaker isolation).\n   - **OS Heterogeneity**: VMs can run diverse OSs/kernels (Linux, Windows, BSD) on one host; containers are bound to the host kernel family.\n\n3. **Containers inside VMs**:\n   - Cloud providers use VMs for strong multi-tenant isolation and OS selection, while tenants run containers inside those VMs for lightweight packaging, portability, and density without *nested virtualization* overhead.\n\n### Assessment Rubric\n- Accurately define *Namespaces*, `cgroups`, and *SELinux*.\n- Contrast performance/density, security/isolation, and OS flexibility.\n- Explain why VMs + Containers combine effectively in cloud deployments."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Avalie a afirmação: *«Ansible, Máquinas Virtuais e Containers simplificam a gestão de aplicações, mas respondem a propósitos distintos.»* Concorda? Justifique dando um cenário concreto de utilização para cada uma das três tecnologias e explicando como se integram num fluxo de implantação automatizado.",
+        "en": "Evaluate the statement: *'Ansible, Virtual Machines, and Containers simplify application management, yet serve distinct purposes.'* Do you agree? Justify your answer by giving a concrete use-case scenario for each of the three technologies and explaining how they integrate in an automated deployment pipeline."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n**Posição:** Sim, concordo plenamente — são ferramentas de camadas e propósitos complementares, não substitutas diretas.\n\n1. **Máquinas Virtuais (Virtualização de Infraestrutura / SO)**:\n   - *Propósito*: Criar servidores virtuais isolados com sistemas operativos independentes sobre hardware físico partilhado.\n   - *Cenário*: Um fornecedor cloud ou equipa de infraestruturas aprovisiona 3 VMs Ubuntu isoladas (ou corre uma aplicação legada Windows num host Linux) garantindo isolamento forte de recursos e falhas.\n\n2. **Containers / Docker (Empacotamento e Isolamento Aplicacional)**:\n   - *Propósito*: Empacotar uma aplicação com todas as suas bibliotecas e dependências numa imagem imutável e executá-la de forma leve e portátil.\n   - *Cenário*: Executar uma API Web Python e uma base de dados MySQL em containers isolados no mesmo servidor (ou correr duas versões distintas da mesma biblioteca sem conflitos), garantindo que o comportamento é idêntico em desenvolvimento e produção.\n\n3. **Ansible (Gestão de Configuração e Automação Idempotente)**:\n   - *Propósito*: Automatizar, via SSH e código declarativo (playbooks/roles), a instalação e configuração repetível de múltiplos servidores.\n   - *Cenário*: A partir de um nó de gestão, executar um playbook Ansible para instalar o Docker Engine em dezenas de VMs de diferentes instituições, distribuir ficheiros de configuração e lançar/atualizar automaticamente os containers da aplicação em todas elas sem drift manual.\n\n### Critérios de Avaliação\n- Concordar fundamentadamente, distinguindo os três níveis de responsabilidade.\n- Apresentar um cenário concreto e correto para VMs, outro para Containers e outro para Ansible.\n- Mostrar como trabalham em conjunto (ex.: Ansible aprovisiona/configura Docker dentro de VMs e implanta os containers).",
+        "en": "### Model Answer\n\n**Stance:** Yes, fully agree — they operate at distinct layers with complementary purposes rather than being interchangeable substitutes.\n\n1. **Virtual Machines (Infrastructure & Full-OS Virtualisation)**:\n   - *Purpose*: Provide isolated virtual servers with independent Guest OSs atop shared physical hardware.\n   - *Scenario*: Provisioning isolated multi-tenant Ubuntu VMs in a cloud infrastructure or running a legacy Windows service on a Linux host with strong hypervisor isolation.\n\n2. **Containers / Docker (Application Packaging & Process Isolation)**:\n   - *Purpose*: Bundle an application with its exact libraries and runtime into an immutable, portable image running lightly on a shared kernel.\n   - *Scenario*: Packaging a web backend and a MySQL database (or two conflicting versions of a library) in isolated containers so they run identically from laptop to production servers.\n\n3. **Ansible (Configuration Management & Idempotent Automation)**:\n   - *Purpose*: Automate repeatable provisioning, configuration, and deployment across fleets of hosts over SSH using declarative playbooks/roles.\n   - *Scenario*: Running an Ansible playbook from a management node to install Docker across dozens of newly created VMs, configure networks/volumes, and deploy or upgrade application containers consistently without manual configuration drift.\n\n### Assessment Rubric\n- Clearly distinguish the three layers of abstraction/responsibility.\n- Provide concrete, accurate scenarios for VMs, Containers, and Ansible.\n- Explain how all three integrate together in a real workflow."
+      }
+    }
+  ]
+}

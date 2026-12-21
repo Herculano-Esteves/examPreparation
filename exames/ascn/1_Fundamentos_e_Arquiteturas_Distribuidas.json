@@ -1,0 +1,958 @@
+{
+  "title": {
+    "pt": "Exame 1 — Fundamentos de Aplicações Complexas e Arquiteturas Distribuídas",
+    "en": "Exam 1 — Foundations of Complex Applications and Distributed Architectures"
+  },
+  "description": {
+    "pt": "Exame progressivo sobre desafios de aplicações e infraestruturas heterogéneas, sistemas monolíticos versus distribuídos, Scale-up, Scale-out e Redundancy, padrões de distribuição (Replication, Sharding e SOA/Microservices), arquiteturas distribuídas (Client-Server, Proxy-Server, Manager-Worker, Server Group, Bus e Multi-tier), distinção rigorosa entre Stub e Proxy, gestão de estado entre camadas e composição de arquiteturas.",
+    "en": "Progressive exam covering complex applications and heterogeneous infrastructure challenges, monolithic versus distributed systems, Scale-up, Scale-out and Redundancy, distribution patterns (Replication, Sharding and SOA/Microservices), distributed architectures (Client-Server, Proxy-Server, Manager-Worker, Server Group, Bus and Multi-tier), the strict distinction between Stub and Proxy, state management across tiers, and architectural composition."
+  },
+  "createdAt": "2026-12-17",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere plataformas modernas como pipelines de ingestão de telemetria em tempo real, motores de consulta SQL distribuídos sobre múltiplos *backends* ou bases de dados colunares distribuídas. Qual é a consequência direta desta complexidade aplicacional na engenharia de sistemas?",
+        "en": "Consider modern platforms such as real-time telemetry ingestion pipelines, distributed SQL query engines over multiple backends, or distributed wide-column datastores. What is the direct consequence of this application complexity on systems engineering?"
+      },
+      "options": {
+        "pt": [
+          "As componentes aplicacionais passam a partilhar todas a mesma imagem binária e a mesma configuração ótima estática ao longo do ciclo de vida.",
+          "Cada componente possui requisitos distintos de hardware e bibliotecas, exigindo coordenação entre ambientes heterogéneos de computação e armazenamento.",
+          "A execução distribui-se automaticamente sem necessidade de monitorização externa, uma vez que falhas locais deixam de afetar o serviço global.",
+          "O código aplicacional torna-se independente da topologia de rede subjacente, eliminando problemas de *deployment* entre nós distintos."
+        ],
+        "en": [
+          "Application components come to share a single binary image and the same static optimal configuration throughout their entire lifecycle.",
+          "Each component has distinct hardware and library requirements, demanding coordination across heterogeneous compute and storage environments.",
+          "Execution distributes automatically without needing external monitoring, since local faults no longer affect the overall service.",
+          "Application code becomes independent of the underlying network topology, eliminating deployment issues across distinct nodes."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Aplicações complexas (como *Keystone*, *Presto* ou *HBase*) integram múltiplos serviços especializados com dependências distintas de CPU, memória, disco e bibliotecas, frequentemente executados sobre infraestruturas heterogéneas (*cloud* pública, *cluster* privado ou HPC). Isso cria desafios contínuos de **Deployment**, **Management & Configuration** e **Monitoring & Benchmarking**.",
+        "en": "Complex applications (such as *Keystone*, *Presto*, or *HBase*) integrate multiple specialised services with distinct CPU, memory, disk, and library dependencies, often running on heterogeneous infrastructures (public cloud, private clusters, or HPC). This creates ongoing challenges in **Deployment**, **Management & Configuration**, and **Monitoring & Benchmarking**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao operar aplicações distribuídas em produção sobre infraestruturas heterogéneas, quais são os três grandes domínios de desafios operacionais que emergem após a escrita do código?",
+        "en": "When operating distributed applications in production over heterogeneous infrastructures, which three major domains of operational challenges emerge beyond writing application code?"
+      },
+      "options": {
+        "pt": [
+          "Compilação estática de binários, eliminação de chamadas remotas e uniformização obrigatória do hardware físico.",
+          "Substituição do sistema operativo por *firmware* dedicado, compactação manual de logs e redução do número de clientes.",
+          "Deployment de componentes heterogéneos, gestão evolutiva da configuração e monitorização contínua com *benchmarking*.",
+          "Cifragem exclusiva da interface gráfica, remoção de dependências de rede e congelamento permanente de versões."
+        ],
+        "en": [
+          "Static binary compilation, elimination of remote calls, and mandatory homogenisation of physical hardware.",
+          "Replacing the operating system with dedicated firmware, manual log compaction, and reducing the number of active clients.",
+          "Deployment of heterogeneous components, evolving configuration management, and continuous monitoring with benchmarking.",
+          "Encrypting only the graphical interface, removing network dependencies, and permanently freezing software versions."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Os três eixos fundamentais enfrentados na operação de aplicações e infraestruturas complexas são: **(1) Deployment** (múltiplos componentes e ambientes heterogéneos), **(2) Management & Configuration** (parametrização específica de cada peça, sabendo que a configuração ótima muda com a carga ao longo do tempo) e **(3) Monitoring & Benchmarking** (deteção de anomalias de desempenho e falhas).",
+        "en": "The three core operational axes for complex applications and infrastructures are: **(1) Deployment** (multiple components across heterogeneous environments), **(2) Management & Configuration** (component-specific tuning, as optimal settings shift over time with workload), and **(3) Monitoring & Benchmarking** (detecting performance anomalies and failures)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A configuração ótima de cada componente de uma aplicação distribuída permanece constante desde a instalação inicial até ao fim da vida útil do serviço, bastando ajustá-la uma única vez durante o *deployment*.",
+        "en": "The optimal configuration of each component in a distributed application remains constant from initial installation until the service's end of life, requiring tuning only once during deployment."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** O volume de dados, os padrões de tráfego, as versões de bibliotecas e até o hardware subjacente evoluem ao longo do tempo. Parâmetros como *pools* de ligações, tamanhos de *cache* e limites de concorrência têm de ser reajustados sistematicamente.",
+        "en": "**False.** Data volumes, traffic patterns, library versions, and even underlying hardware evolve over time. Parameters such as connection pools, cache sizes, and concurrency limits must be systematically re-tuned."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num sistema monolítico que aloja armazenamento, base de dados e servidor aplicacional na mesma máquina para servir vários conjuntos de dados (*Datasets A, B e C*), qual é a principal motivação estrutural para evoluir para um sistema distribuído?",
+        "en": "In a monolithic system hosting storage, database, and application server on a single machine to serve multiple datasets (Datasets A, B, and C), what is the primary structural motivation to evolve into a distributed system?"
+      },
+      "options": {
+        "pt": [
+          "Alcançar modularidade entre componentes, escalar o desempenho sob carga crescente e garantir disponibilidade perante falhas.",
+          "Eliminar a necessidade de protocolos de rede entre clientes e servidores, concentrando toda a memória num único barramento.",
+          "Assegurar que uma falha num módulo de armazenamento interrompa imediatamente todas as camadas aplicacionais por segurança.",
+          "Substituir a gestão concorrente de pedidos por processamento estritamente sequencial num único núcleo de processamento."
+        ],
+        "en": [
+          "Achieving modularity across concerns, scaling performance under growing load, and ensuring availability despite hardware or software faults.",
+          "Eliminating the need for network protocols between clients and servers by concentrating all memory on a single bus.",
+          "Ensuring that a fault in a storage module immediately halts all application layers as a built-in safety mechanism.",
+          "Replacing concurrent request handling with strictly sequential processing on a single processing core."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Distribuir um sistema responde a três preocupações centrais: **(1) Modularidade** (desacoplar armazenamento, base de dados, aplicação e camada web), **(2) Desempenho/Escalabilidade** (vários servidores a cooperar processam mais trabalho) e **(3) Disponibilidade/Dependabilidade** (hardware e software falham com frequência, exigindo tolerância a faltas).",
+        "en": "Distributing a system addresses three core goals: **(1) Modularity** (decoupling storage, database, application, and web concerns), **(2) Performance/Scalability** (more servers doing work yields higher capacity), and **(3) Availability/Dependability** (hardware and software frequently fail, requiring fault tolerance)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um servidor único de uma plataforma web começa a rejeitar pedidos em horas de pico por esgotamento de CPU e memória, e a equipa receia também paragens totais caso a fonte de alimentação falhe. Como se distinguem as estratégias *Scale-up*, *Scale-out* e *Redundancy* face a estes dois problemas?",
+        "en": "A single web platform server begins rejecting requests during peak hours due to CPU and memory exhaustion, and the team also fears total outages if its power supply fails. How do Scale-up, Scale-out, and Redundancy address these two issues?"
+      },
+      "options": {
+        "pt": [
+          "Scale-up adiciona mais servidores idênticos, Scale-out aumenta a RAM de um servidor e Redundancy comprime os dados locais.",
+          "Scale-up e Scale-out resolvem falhas físicas de hardware sem replicar dados, enquanto Redundancy apenas acelera consultas.",
+          "Scale-up reduz o número de servidores ativos, Scale-out consolida serviços num único nó e Redundancy desativa réplicas ociosas.",
+          "Scale-up reforça os recursos de um servidor, Scale-out aumenta o número de servidores e Redundancy mantém réplicas contra falhas."
+        ],
+        "en": [
+          "Scale-up adds more identical servers, Scale-out increases a single server's RAM, and Redundancy compresses local data.",
+          "Scale-up and Scale-out resolve physical hardware faults without replicating data, whereas Redundancy only speeds up queries.",
+          "Scale-up reduces the number of active servers, Scale-out consolidates services onto one node, and Redundancy disables idle replicas.",
+          "Scale-up increases one server's resources, Scale-out increases the number of servers, and Redundancy maintains backup servers for fault tolerance."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Perante carga excessiva existem duas vias: **Scale-up** (escalamento vertical: mais CPU, RAM ou disco na mesma máquina, limitado por tetos físicos e mantendo o ponto único de falha) e **Scale-out** (escalamento horizontal: distribuir a carga por mais servidores). Perante falhas, recorre-se a **Redundancy** (servidores redundantes para assumir o serviço quando um nó falha).",
+        "en": "To handle excess load, there are two options: **Scale-up** (vertical scaling: adding CPU, RAM, or disk to one server, constrained by hardware ceilings and still leaving a single point of failure) and **Scale-out** (horizontal scaling: adding more servers). To survive server failures, **Redundancy** provides backup servers that take over when a node fails."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Dos três padrões fundamentais de distribuição — **Replication**, **Partitioning (Sharding)** e **Service-Oriented Architecture (SOA)** — qual é o único que, por si só, endereça simultaneamente *scale-out* e *redundancy*?",
+        "en": "Among the three fundamental distribution patterns — Replication, Partitioning (Sharding), and Service-Oriented Architecture (SOA) — which one inherently addresses both scale-out and redundancy on its own?"
+      },
+      "options": {
+        "pt": [
+          "Partitioning combinado exclusivamente com particionamento vertical, pois cada servidor guarda apenas uma fração única do estado.",
+          "Partitioning (Sharding), pois divide horizontalmente cada conjunto de dados por servidores distintos sem duplicar informação.",
+          "Service-Oriented Architecture (SOA), pois separa verticalmente o armazenamento, a base de dados e a lógica aplicacional.",
+          "Replication, pois mantém múltiplas cópias dos mesmos dados ou funcionalidades capazes de servir leituras e substituir um nó falhado."
+        ],
+        "en": [
+          "Partitioning combined strictly with vertical splitting, because each server holds only one unique fraction of the state.",
+          "Partitioning (Sharding), because it splits each dataset horizontally across distinct servers without duplicating information.",
+          "Service-Oriented Architecture (SOA), because it splits storage, database, and application logic vertically across separate nodes.",
+          "Replication, because it maintains multiple copies of the same data or functionality able to serve reads and replace a failed node."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Todos os três padrões permitem *scale-out* (mais servidores a trabalhar em paralelo). Contudo, no **Sharding** puro, se o Servidor 1 (dono exclusivo do *Dataset A*) cair, o *Dataset A* fica indisponível; na **SOA** pura, se o servidor de base de dados cair, todo o serviço para. Apenas a **Replication** cria cópias equivalentes que garantem redundância (dependabilidade) além de escalarem leituras.",
+        "en": "All three patterns enable *scale-out* (more servers processing work in parallel). However, in pure **Sharding**, if Server 1 (sole owner of Dataset A) crashes, Dataset A becomes unavailable; in pure **SOA**, if the database server fails, the service halts. Only **Replication** creates equivalent copies that provide redundancy (dependability) alongside read scale-out."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um sistema monolítico original que gere três conjuntos de dados (`Dataset A`, `Dataset B`, `Dataset C`) e três funcionalidades (`Storage`, `Database`, `Application Server`). A equipa avalia duas reorganizações:\n\n- **Modelo X:** O Servidor 1 aloja todas as funcionalidades apenas para o `Dataset A`; o Servidor 2 apenas para o `Dataset B`; o Servidor 3 apenas para o `Dataset C`.\n- **Modelo Y:** O Servidor 1 aloja apenas `Storage` para A, B e C; o Servidor 2 aloja apenas `Database` para A, B e C; o Servidor 3 aloja apenas `Application Server` para A, B e C.",
+        "en": "Consider an original monolithic system managing three datasets (`Dataset A`, `Dataset B`, `Dataset C`) and three functionalities (`Storage`, `Database`, `Application Server`). The team evaluates two reorganisations:\n\n- **Model X:** Server 1 hosts all functionalities exclusively for `Dataset A`; Server 2 exclusively for `Dataset B`; Server 3 exclusively for `Dataset C`.\n- **Model Y:** Server 1 hosts only `Storage` for A, B, and C; Server 2 hosts only `Database` for A, B, and C; Server 3 hosts only `Application Server` for A, B, and C."
+      },
+      "question": {
+        "pt": "Como se classificam corretamente os padrões de distribuição representados pelo **Modelo X** e pelo **Modelo Y**, respetivamente?",
+        "en": "How are the distribution patterns represented by **Model X** and **Model Y** respectively classified?"
+      },
+      "options": {
+        "pt": [
+          "Modelo X corresponde a Replication síncrona; Modelo Y corresponde a Partitioning (Sharding) por chave de cliente.",
+          "Modelo X corresponde a Service-Oriented Architecture (divisão vertical); Modelo Y corresponde a Replication (cópia integral).",
+          "Modelo X corresponde a Partitioning/Sharding (divisão horizontal); Modelo Y corresponde a Service-Oriented Architecture (divisão vertical).",
+          "Modelo X corresponde a Server Group com consenso distribuído; Modelo Y corresponde a Message Bus assíncrono."
+        ],
+        "en": [
+          "Model X corresponds to synchronous Replication; Model Y corresponds to Partitioning (Sharding) by client key.",
+          "Model X corresponds to Service-Oriented Architecture (vertical split); Model Y corresponds to Replication (full copy).",
+          "Model X corresponds to Partitioning/Sharding (horizontal split); Model Y corresponds to Service-Oriented Architecture (vertical split).",
+          "Model X corresponds to a Server Group with distributed consensus; Model Y corresponds to an asynchronous Message Bus."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "No **Modelo X**, o sistema é fatiado **horizontalmente** por subconjuntos de dados/clientes (**Partitioning / Sharding**), mantendo a pilha completa em cada partição. No **Modelo Y**, o sistema é fatiado **verticalmente** por camada funcional (**Service-Oriented Architecture / Microservices**), permitindo especializar e escalar cada serviço em separado.",
+        "en": "In **Model X**, the system is sliced **horizontally** by dataset/client subset (**Partitioning / Sharding**), keeping the full stack in each partition. In **Model Y**, the system is sliced **vertically** by functional capability (**Service-Oriented Architecture / Microservices**), enabling independent specialisation and scaling per service."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um sistema monolítico original que gere três conjuntos de dados (`Dataset A`, `Dataset B`, `Dataset C`) e três funcionalidades (`Storage`, `Database`, `Application Server`). A equipa avalia duas reorganizações:\n\n- **Modelo X:** O Servidor 1 aloja todas as funcionalidades apenas para o `Dataset A`; o Servidor 2 apenas para o `Dataset B`; o Servidor 3 apenas para o `Dataset C`.\n- **Modelo Y:** O Servidor 1 aloja apenas `Storage` para A, B e C; o Servidor 2 aloja apenas `Database` para A, B e C; o Servidor 3 aloja apenas `Application Server` para A, B e C.",
+        "en": "Consider an original monolithic system managing three datasets (`Dataset A`, `Dataset B`, `Dataset C`) and three functionalities (`Storage`, `Database`, `Application Server`). The team evaluates two reorganisations:\n\n- **Model X:** Server 1 hosts all functionalities exclusively for `Dataset A`; Server 2 exclusively for `Dataset B`; Server 3 exclusively for `Dataset C`.\n- **Model Y:** Server 1 hosts only `Storage` for A, B, and C; Server 2 hosts only `Database` for A, B, and C; Server 3 hosts only `Application Server` for A, B, and C."
+      },
+      "question": {
+        "pt": "Se o Servidor 2 falhar permanentemente sem cópias de reserva, qual será o impacto operacional no **Modelo X** face ao **Modelo Y**?",
+        "en": "If Server 2 fails permanently without backup copies, what is the operational impact in **Model X** compared to **Model Y**?"
+      },
+      "options": {
+        "pt": [
+          "No Modelo X, os conjuntos A e C continuam operacionais enquanto B fica indisponível; no Modelo Y, todo o sistema perde a camada Database.",
+          "No Modelo X, todo o sistema para imediatamente porque B bloqueia A e C; no Modelo Y, o Application Server assume as funções da Database.",
+          "Em ambos os modelos nenhum cliente sofre impacto, porque tanto o Sharding como a SOA garantem tolerância automática a falhas.",
+          "No Modelo X apenas o Application Server do Dataset B para; no Modelo Y apenas o Dataset B perde acesso à camada de Storage."
+        ],
+        "en": [
+          "In Model X, datasets A and C keep operating while B becomes unavailable; in Model Y, the entire system loses the Database layer.",
+          "In Model X, the entire system halts immediately because B blocks A and C; in Model Y, the Application Server takes over Database duties.",
+          "In both models no client suffers impact, because both Sharding and SOA inherently guarantee automatic fault tolerance.",
+          "In Model X only the Application Server for Dataset B stops; in Model Y only Dataset B loses access to the Storage layer."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Sem replicação associada, o **Sharding** isola o raio de impacto de uma falha à respetiva partição (*Dataset B*), preservando A e C. Já numa decomposição puramente vertical (**SOA**), a falha da única instância de *Database* afeta todos os conjuntos de dados porque todas as requisições passam por essa camada. É precisamente por isso que os padrões não são mutuamente exclusivos e se combinam com **Replication**.",
+        "en": "Without accompanying replication, **Sharding** confines the blast radius of a node failure to its own partition (Dataset B), leaving A and C operational. In a purely vertical split (**SOA**), losing the sole Database server disrupts all datasets because every dataset relies on that layer. That is why distribution patterns are combined with **Replication**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma equipa decide decompor um monólito complexo em dezenas de microsserviços independentes. Que trio de dificuldades clássicas de engenharia surge tipicamente com esta transição?",
+        "en": "A team decides to decompose a complex monolith into dozens of independent microservices. Which trio of classic engineering difficulties typically arises from this transition?"
+      },
+      "options": {
+        "pt": [
+          "Impossibilidade de usar linguagens distintas entre serviços, perda total de modularidade interna e redução da velocidade de desenvolvimento isolado.",
+          "Decidir a granularidade ideal da decomposição, assegurar consistência de dados entre serviços e gerir *deployment* e testes mais complexos.",
+          "Incapacidade de escalar um serviço sem escalar os restantes, ausência de fronteiras de API e obrigatoriedade de hardware homogéneo.",
+          "Eliminação da necessidade de controlo de versões, substituição forçada de protocolos HTTP por TCP puro e bloqueio de escalamento horizontal."
+        ],
+        "en": [
+          "Inability to use different languages across services, total loss of internal modularity, and slower isolated feature development.",
+          "Deciding the right decomposition granularity, ensuring data consistency across services, and managing more complex deployment and testing.",
+          "Inability to scale one service without scaling all others, absence of API boundaries, and mandatory homogeneous hardware.",
+          "Eliminating the need for version control, forced replacement of HTTP with raw TCP, and blocking horizontal scaling."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Embora os microsserviços permitam escalar funcionalidades de forma independente, introduzem três desafios claros: **(1) Granularidade** (*how micro is micro?*, decompor demasiado gera sobrecarga de rede e coordenação), **(2) Consistência de dados** distribuída entre bases de dados separadas e **(3) Complexidade operacional de deployment e testes** de integração ponta-a-ponta.",
+        "en": "Although microservices allow independent scaling per functionality, they introduce three key challenges: **(1) Granularity** (*how micro is micro?*, over-splitting adds network and coordination overhead), **(2) Data consistency** across decoupled services/stores, and **(3) Complex deployment and end-to-end testing**."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa arquitetura distribuída real, replicação e particionamento (*sharding*) são mutuamente exclusivos: ou um sistema replica os dados integralmente por todos os nós, ou particiona os dados sem qualquer cópia redundante.",
+        "en": "In a real distributed architecture, replication and partitioning (sharding) are mutually exclusive: a system either replicates data in full across all nodes or partitions data without any redundant copies."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Os padrões combinam-se rotineiramente: os dados podem ser **particionados (*sharded*)** por vários servidores para garantir escalabilidade de escrita/armazenamento, enquanto **cada *shard* é replicado** em múltiplas cópias para assegurar disponibilidade e tolerância a faltas.",
+        "en": "**False.** Distribution patterns are routinely combined: data can be **sharded** across servers to achieve write and storage scalability, while **each shard is replicated** across multiple copies to guarantee availability and fault tolerance."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na arquitetura **Client-Server** clássica, qual é o papel preciso do **Stub** executado no lado do cliente?",
+        "en": "In the classic **Client-Server** architecture, what is the precise role of the **Stub** running on the client side?"
+      },
+      "options": {
+        "pt": [
+          "Gerir o balanceamento de carga transparente entre múltiplos servidores de base de dados no lado remoto.",
+          "Armazenar cópias persistentes locais de todos os ficheiros remotos para permitir trabalho desconectado.",
+          "Coordenar um protocolo de consenso síncrono entre o cliente e todos os restantes clientes ativos na rede.",
+          "Fornecer uma API ao código cliente e abstrair os detalhes do protocolo de comunicação com o servidor."
+        ],
+        "en": [
+          "Manage transparent load balancing across multiple backend database servers on the remote side.",
+          "Store persistent local copies of all remote files to enable disconnected offline operation.",
+          "Coordinate a synchronous consensus protocol between the client and all other active clients on the network.",
+          "Provide an API to client code and abstract away the details of the communication protocol with the server."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O **Stub** faz parte do pacote de software fornecido pelo servidor e corre embutido no cliente: expõe uma API de programação limpa e esconde a serialização e o protocolo de rede (por exemplo, um *driver* SQL ou cliente HTTP). Se existir apenas um servidor atrás do *stub*, a arquitetura continua sem escalabilidade nem tolerância a faltas.",
+        "en": "The **Stub** is part of the server's software package running embedded in the client: it exposes a clean programming API and hides network serialisation and protocol details (e.g., an SQL driver or HTTP client library). With only a single server behind the stub, scalability and dependability remain unresolved."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analise o diagrama arquitetural abaixo:\n\n```mermaid\nflowchart TB\n    C[\"Client\"] --> S[\"Stub (embutido no cliente)\"]\n    S -->|\"Protocolo\"| P[\"Proxy\"]\n    P -->|\"Protocolo\"| S1[\"Server 1\"]\n    P -->|\"Protocolo\"| S2[\"Server n\"]\n```",
+        "en": "Analyse the architectural diagram below:\n\n```mermaid\nflowchart TB\n    C[\"Client\"] --> S[\"Stub (embedded in client)\"]\n    S -->|\"Protocol\"| P[\"Proxy\"]\n    P -->|\"Protocol\"| S1[\"Server 1\"]\n    P -->|\"Protocol\"| S2[\"Server n\"]\n```"
+      },
+      "question": {
+        "pt": "Qual é a diferença rigorosa entre o **Stub** e o **Proxy** nesta arquitetura?",
+        "en": "What is the rigorous distinction between the **Stub** and the **Proxy** in this architecture?"
+      },
+      "options": {
+        "pt": [
+          "O Stub substitui o protocolo de rede por memória partilhada local, enquanto o Proxy elimina a necessidade de qualquer protocolo.",
+          "O Stub executa obrigatoriamente numa máquina dedicada da rede, enquanto o Proxy corre sempre dentro do processo do cliente.",
+          "O Stub encaminha pedidos apenas para réplicas de leitura, enquanto o Proxy converte pedidos HTTP em instruções SQL.",
+          "O Stub abstrai o protocolo de comunicação ao código cliente, enquanto o Proxy abstrai a existência de múltiplos servidores subjacentes."
+        ],
+        "en": [
+          "The Stub replaces the network protocol with local shared memory, whereas the Proxy eliminates the need for any protocol.",
+          "The Stub always runs on a dedicated network machine, whereas the Proxy always runs inside the client process.",
+          "The Stub routes requests only to read replicas, whereas the Proxy translates HTTP requests into SQL statements.",
+          "The Stub abstracts the communication protocol from client code, whereas the Proxy abstracts the underlying multiple servers."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O **Stub** torna o **protocolo** transparente ao código cliente (expondo uma API local). O **Proxy** (por exemplo, o encaminhador `mongos` no MongoDB) situa-se *abaixo* do protocolo com o cliente e torna os **múltiplos servidores** (*sharded* ou replicados) transparentes ao cliente, encaminhando cada operação para o servidor correto. Ambos podem coexistir na mesma arquitetura!",
+        "en": "The **Stub** makes the **protocol** transparent to client code (exposing a local API). The **Proxy** (for instance, a router in MongoDB) sits *below* the client-facing protocol and makes the **multiple underlying servers** (sharded or replicated) transparent to clients, routing each request to the right backend. Both can be combined!"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Analise o diagrama arquitetural abaixo:\n\n```mermaid\nflowchart TB\n    C[\"Client\"] --> S[\"Stub (embutido no cliente)\"]\n    S -->|\"Protocolo\"| P[\"Proxy\"]\n    P -->|\"Protocolo\"| S1[\"Server 1\"]\n    P -->|\"Protocolo\"| S2[\"Server n\"]\n```",
+        "en": "Analyse the architectural diagram below:\n\n```mermaid\nflowchart TB\n    C[\"Client\"] --> S[\"Stub (embedded in client)\"]\n    S -->|\"Protocol\"| P[\"Proxy\"]\n    P -->|\"Protocol\"| S1[\"Server 1\"]\n    P -->|\"Protocol\"| S2[\"Server n\"]\n```"
+      },
+      "question": {
+        "pt": "Mesmo quando `Server 1` a `Server n` implementam replicação e particionamento atrás do `Proxy`, qual é a vulnerabilidade estrutural introduzida se o `Proxy` for uma instância única?",
+        "en": "Even when `Server 1` through `Server n` implement replication and partitioning behind the `Proxy`, what structural vulnerability is introduced if the `Proxy` is a single instance?"
+      },
+      "options": {
+        "pt": [
+          "Os clientes passam a ter de conhecer manualmente os endereços IP de todos os `Server 1 .. Server n` antes de cada pedido.",
+          "O `Proxy` torna-se um ponto único de contenção (gargalo de escalabilidade) e um ponto único de falha (SPOF) para todo o sistema.",
+          "O `Stub` deixa de conseguir serializar mensagens para o protocolo utilizado pelos servidores traseiros.",
+          "A replicação entre `Server 1` e `Server n` fica impedida porque o `Proxy` bloqueia protocolos de sincronização internos."
+        ],
+        "en": [
+          "Clients must manually learn the IP addresses of every `Server 1 .. Server n` prior to issuing each request.",
+          "The `Proxy` becomes a single point of contention (scalability bottleneck) and a single point of failure (SPOF) for the whole system.",
+          "The `Stub` can no longer serialise messages into the protocol expected by the backend servers.",
+          "Replication between `Server 1` and `Server n` is prevented because the `Proxy` blocks internal synchronisation protocols."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na arquitetura **Proxy-Server**, todo o tráfego de entrada e resposta atravessa o componente `Proxy`. Se houver apenas uma instância de *proxy*, este limita a largura de banda/latência global (**ponto de contenção**) e, se cair, interrompe o acesso a todos os servidores atrás dele (**SPOF**).",
+        "en": "In a **Proxy-Server** architecture, all client traffic traverses the `Proxy`. If only a single proxy instance exists, it caps overall throughput/latency (**point of contention**) and, if it crashes, renders all backend servers unreachable (**SPOF**)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um sistema distribuído de ficheiros que adota o padrão **Manager-Worker** (como HDFS ou Lustre), ilustrado abaixo:\n\n```mermaid\nflowchart TB\n    C[\"Client + Stub\"] -->|\"1. Metadata (localização)\"| M[\"Manager Server\"]\n    C -->|\"2. Data (leitura/escrita direta)\"| W1[\"Worker Server 1\"]\n    C -->|\"2. Data (leitura/escrita direta)\"| Wn[\"Worker Server n\"]\n```",
+        "en": "Consider a distributed file system adopting the **Manager-Worker** pattern (such as HDFS or Lustre), illustrated below:\n\n```mermaid\nflowchart TB\n    C[\"Client + Stub\"] -->|\"1. Metadata (location)\"| M[\"Manager Server\"]\n    C -->|\"2. Data (direct read/write)\"| W1[\"Worker Server 1\"]\n    C -->|\"2. Data (direct read/write)\"| Wn[\"Worker Server n\"]\n```"
+      },
+      "question": {
+        "pt": "Porque é que o padrão **Manager-Worker** consegue escalar muito melhor a transferência de grandes volumes de ficheiros do que uma arquitetura **Proxy-Server** pura?",
+        "en": "Why does the **Manager-Worker** pattern scale large-volume file transfers much better than a pure **Proxy-Server** architecture?"
+      },
+      "options": {
+        "pt": [
+          "Porque o Manager replica o conteúdo integral de todos os ficheiros nos clientes antes de estes iniciarem qualquer leitura.",
+          "Porque o Manager elimina a necessidade de metadados, permitindo que os clientes adivinhem por *hash* qual o Worker dono do ficheiro.",
+          "Porque após consultar apenas metadados leves no Manager, o cliente transfere os dados em paralelo diretamente com os Workers.",
+          "Porque os Workers executam um protocolo de consenso global entre si a cada bloco lido, dispensando contacto com o Manager."
+        ],
+        "en": [
+          "Because the Manager replicates the full content of every file onto clients before they begin any read operation.",
+          "Because the Manager eliminates metadata altogether, letting clients hash-guess which Worker owns each file.",
+          "Because after querying lightweight metadata from the Manager, the client transfers bulk data directly with the Workers in parallel.",
+          "Because Workers run a global consensus protocol among themselves on every block read, bypassing the Manager completely."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Ao separar **metadados** (localização, permissões, árvore de diretórios no *Manager*) de **dados** (conteúdo dos blocos nos *Workers*), o caminho crítico de alto débito (transferência de gigabytes/terabytes) flui **diretamente** entre o cliente e múltiplos *Workers*, sem saturar um nó intermediário único com o tráfego de dados.",
+        "en": "By separating **metadata** (locations, permissions, directory tree on the Manager) from **data** (block contents on Workers), the high-throughput bulk data path flows **directly** between the client and multiple Workers, avoiding funneling gigabytes or terabytes through a single intermediary node."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere um sistema distribuído de ficheiros que adota o padrão **Manager-Worker** (como HDFS ou Lustre), ilustrado abaixo:\n\n```mermaid\nflowchart TB\n    C[\"Client + Stub\"] -->|\"1. Metadata (localização)\"| M[\"Manager Server\"]\n    C -->|\"2. Data (leitura/escrita direta)\"| W1[\"Worker Server 1\"]\n    C -->|\"2. Data (leitura/escrita direta)\"| Wn[\"Worker Server n\"]\n```",
+        "en": "Consider a distributed file system adopting the **Manager-Worker** pattern (such as HDFS or Lustre), illustrated below:\n\n```mermaid\nflowchart TB\n    C[\"Client + Stub\"] -->|\"1. Metadata (location)\"| M[\"Manager Server\"]\n    C -->|\"2. Data (direct read/write)\"| W1[\"Worker Server 1\"]\n    C -->|\"2. Data (direct read/write)\"| Wn[\"Worker Server n\"]\n```"
+      },
+      "question": {
+        "pt": "Qual continua a ser a principal fragilidade arquitetural de um sistema **Manager-Worker** quando o componente `Manager` não possui redundância?",
+        "en": "What remains the primary architectural weakness of a **Manager-Worker** system when the `Manager` component lacks redundancy?"
+      },
+      "options": {
+        "pt": [
+          "Os dados armazenados nos Workers são apagados automaticamente se o Manager não responder a um pedido em menos de um segundo.",
+          "Os Workers ficam impedidos de aplicar replicação ou particionamento aos blocos de dados que armazenam localmente.",
+          "O cliente perde a capacidade de usar um Stub, tendo de implementar manualmente chamadas de rede em baixo nível.",
+          "O Manager permanece um ponto único de falha (SPOF) e potencial ponto de contenção para operações intensivas em metadados."
+        ],
+        "en": [
+          "Data stored on Workers is automatically wiped if the Manager fails to respond to a request within one second.",
+          "Workers are prevented from applying replication or sharding to the data blocks they store locally.",
+          "The client loses the ability to use a Stub and must manually implement low-level network socket calls.",
+          "The Manager remains a single point of failure (SPOF) and a potential contention bottleneck for metadata-intensive workloads."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Mesmo que os *Workers* estejam replicados e particionados, se o único **Manager** falhar ou ficar sobrecarregado com milhões de aberturas/criações de ficheiros pequenos (operações de metadados), nenhum cliente descobre onde estão os dados. Por isso sistemas modernos replicam o *Manager* (por exemplo, em configuração ativo-passivo ou *Server Group*).",
+        "en": "Even when Workers are replicated and sharded, if a single **Manager** crashes or saturates under millions of small-file metadata operations, clients cannot locate data blocks. Consequently, production systems make the Manager redundant (e.g., active-standby or a Server Group)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na arquitetura **Server Group** (exemplificada por serviços de coordenação como o *Apache ZooKeeper*), todos os servidores do grupo podem atender clientes e trocam um protocolo de sincronização entre si. Qual é o compromisso fundamental desta arquitetura?",
+        "en": "In a **Server Group** architecture (exemplified by coordination services like *Apache ZooKeeper*), all servers in the group can serve clients and run a synchronisation protocol among themselves. What is the fundamental trade-off of this architecture?"
+      },
+      "options": {
+        "pt": [
+          "Elimina o ponto único de falha (sem SPOF), mas a coordenação entre servidores limita a facilidade de *scale-out*.",
+          "Escala linearmente até milhares de servidores em escrita, mas qualquer falha num nó compromete imediatamente todos os dados.",
+          "Dispensa protocolos de rede entre os servidores do grupo, mas exige um Proxy central para encaminhar leituras.",
+          "Impede que dois clientes falem com servidores diferentes, mas simplifica o particionamento horizontal de grandes ficheiros."
+        ],
+        "en": [
+          "It eliminates any single point of failure (no SPOF), but cross-server coordination makes scale-out harder.",
+          "It scales writes linearly to thousands of servers, but any single node failure immediately compromises all stored data.",
+          "It avoids any network protocol between servers in the group, but requires a central Proxy to route read requests.",
+          "It prevents two clients from talking to different servers, but simplifies horizontal partitioning of large files."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Num **Server Group**, como todos os servidores mantêm o estado sincronizado e qualquer um pode servir pedidos, a queda de um nó **não compromete a disponibilidade** (zero SPOF). Em contrapartida, garantir consistência/sincronização entre todos os membros impõe custos de coordenação que dificultam adicionar dezenas de servidores (*scale-out* limitado).",
+        "en": "In a **Server Group**, because all servers keep synchronised state and any node can serve client requests, losing one server **does not compromise availability** (no SPOF). Conversely, maintaining consistency across all peers incurs coordination overhead, making large-scale horizontal *scale-out* harder."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa arquitetura **Server Group**, a falha de um dos servidores do grupo torna indisponível a fração exclusiva de dados atribuída a esse servidor até que ele recupere.",
+        "en": "In a **Server Group** architecture, the failure of one server in the group renders the exclusive data slice assigned to that server unavailable until it recovers."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Essa descrição aplica-se a *Sharding* sem replicação. Num **Server Group**, os servidores sincronizam o estado entre si para que todos detenham a funcionalidade/dados necessários; a falha de um servidor não compromete dados nem funcionalidades do serviço.",
+        "en": "**False.** That describes *Sharding* without replication. In a **Server Group**, servers synchronise state across peers so that any surviving node can serve requests; a single node failure compromises neither data nor service availability."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o fluxo de mensagens numa arquitetura **Bus** (como o *Apache Kafka*):\n\n```mermaid\nflowchart LR\n    C[\"Client\"] -->|\"Publica / Consome\"| B[\"Message Bus\"]\n    SA[\"Server A\"] <-->|\"Protocolo\"| B\n    B <-->|\"Protocolo\"| SB[\"Server B\"]\n```",
+        "en": "Observe the message flow in a **Bus** architecture (such as *Apache Kafka*):\n\n```mermaid\nflowchart LR\n    C[\"Client\"] -->|\"Publish / Consume\"| B[\"Message Bus\"]\n    SA[\"Server A\"] <-->|\"Protocol\"| B\n    B <-->|\"Protocol\"| SB[\"Server B\"]\n```"
+      },
+      "question": {
+        "pt": "Qual é a principal vantagem arquitetural introduzida pelo **Bus** numa rede com múltiplos microsserviços?",
+        "en": "What is the primary architectural advantage introduced by a **Bus** in a network with multiple microservices?"
+      },
+      "options": {
+        "pt": [
+          "Garante resposta síncrona imediata abaixo do microssegundo entre qualquer produtor e consumidor, sem armazenamento intermédio.",
+          "Desacopla produtores e consumidores de mensagens, aumentando a flexibilidade para adicionar novos participantes sem ligações ponto-a-ponto.",
+          "Força cada microsserviço a conhecer o endereço IP e a porta exata de todos os restantes serviços antes de emitir eventos.",
+          "Substitui todas as bases de dados relacionais da arquitetura, executando consultas SQL distribuídas sobre os tópicos."
+        ],
+        "en": [
+          "It guarantees immediate sub-microsecond synchronous replies between any producer and consumer without intermediate buffering.",
+          "It decouples message producers from consumers, increasing flexibility to attach new participants without point-to-point wiring.",
+          "It forces each microservice to know the exact IP address and port of every other service before emitting events.",
+          "It replaces all relational databases in the architecture by executing distributed SQL queries directly over message topics."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O **Bus** encaminha mensagens através de um protocolo *publish/subscribe*: produtores publicam sem precisar de saber quem (ou quantos serviços) consome, e um mesmo participante pode simultaneamente consumir certos fluxos e produzir outros. Adicionar um novo microsserviço consumidor (ex.: auditoria ou notificações) exige apenas subscrever o tópico no barramento.",
+        "en": "A **Bus** routes messages via a publish/subscribe protocol: producers emit messages without needing to know which (or how many) services consume them, and a participant can both consume and produce streams. Adding a new microservice (e.g., auditing or notifications) simply requires subscribing to the bus."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o fluxo de mensagens numa arquitetura **Bus** (como o *Apache Kafka*):\n\n```mermaid\nflowchart LR\n    C[\"Client\"] -->|\"Publica / Consome\"| B[\"Message Bus\"]\n    SA[\"Server A\"] <-->|\"Protocolo\"| B\n    B <-->|\"Protocolo\"| SB[\"Server B\"]\n```",
+        "en": "Observe the message flow in a **Bus** architecture (such as *Apache Kafka*):\n\n```mermaid\nflowchart LR\n    C[\"Client\"] -->|\"Publish / Consume\"| B[\"Message Bus\"]\n    SA[\"Server A\"] <-->|\"Protocol\"| B\n    B <-->|\"Protocol\"| SB[\"Server B\"]\n```"
+      },
+      "question": {
+        "pt": "Em qual dos seguintes cenários de microsserviços **NÃO faz sentido** adotar uma arquitetura **Bus** como mecanismo principal de comunicação?",
+        "en": "In which of the following microservice scenarios does it **NOT make sense** to adopt a **Bus** architecture as the primary communication mechanism?"
+      },
+      "options": {
+        "pt": [
+          "Difusão de eventos de encomenda criada para serviços independentes de faturação, inventário e envio de email.",
+          "Absorção de picos súbitos de telemetria onde os produtores não devem bloquear enquanto os consumidores processam em diferido.",
+          "Chamada síncrona direta de validação de sessão ou autorização em tempo real onde o cliente bloqueia pela resposta imediata de um único serviço.",
+          "Integração extensível onde futuros serviços analíticos precisarão de consumir o histórico de eventos sem alterar os produtores atuais."
+        ],
+        "en": [
+          "Broadcasting order-created events to independent billing, inventory, and email-notification services.",
+          "Buffering sudden telemetry bursts where producers should not block while consumers process messages asynchronously.",
+          "Direct synchronous session-validation or real-time authorisation where the caller blocks waiting for an immediate reply from one service.",
+          "Extensible integration where future analytics services will consume the event stream without modifying existing producers."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O padrão **Bus** é assíncrono e orientado a eventos/mensagens. Quando um microsserviço precisa de uma resposta **síncrona imediata e fortemente acoplada** de outro serviço específico (ex.: validar credenciais de *login* antes de devolver um HTTP 200 ao utilizador, ou uma transação síncrona estrita 1-para-1), passar por um *bus* adiciona latência desnecessária, complexidade de correlação de respostas e um intermediário sem benefício de desacoplamento.",
+        "en": "The **Bus** pattern is asynchronous and event/message-oriented. When a microservice requires an **immediate, tightly coupled synchronous reply** from one specific peer (e.g., verifying login credentials before returning HTTP 200, or strict 1-to-1 RPC), routing through a message bus adds needless latency, reply-correlation complexity, and an extra hop with no decoupling benefit."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa arquitetura **Multi-tier** (como uma aplicação web que comunica com uma base de dados relacional), o que representa rigorosamente o padrão de comunicação entre camadas?",
+        "en": "In a **Multi-tier** architecture (such as a web application communicating with a relational database), what accurately describes the communication pattern across layers?"
+      },
+      "options": {
+        "pt": [
+          "Um modelo *peer-to-peer* plano onde todas as camadas comunicam diretamente com o browser do cliente final.",
+          "Um barramento único onde a base de dados envia instruções SQL não solicitadas para o cliente web.",
+          "Um grupo síncrono onde o servidor web e a base de dados replicam exatamente o mesmo código e estado em todos os nós.",
+          "Um padrão cliente-servidor encadeado, onde cada servidor de uma camada atua como cliente da camada seguinte através de um Stub."
+        ],
+        "en": [
+          "A flat peer-to-peer model where every layer communicates directly with the end-user's browser.",
+          "A single message bus where the database pushes unsolicited SQL statements directly to the web browser.",
+          "A synchronous group where the web server and the database replicate identical code and state on every node.",
+          "A nested client-server pattern, where each server tier acts as a client of the next tier via an embedded Stub."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A arquitetura **Multi-tier** encadeia o padrão *Client-Server*: o cliente final usa `Stub A` (browser/HTTP) para falar com `Server A` (servidor web/aplicacional), e o `Server A` incorpora `Stub B` (ex.: o *Database Driver* SQL) para falar com `Server B` (servidor de base de dados). Isto permite implementar e escalar cada camada de forma independente.",
+        "en": "A **Multi-tier** architecture nests the *Client-Server* pattern: the end client uses `Stub A` (browser/HTTP) to reach `Server A` (web/application server), and `Server A` embeds `Stub B` (e.g., an SQL Database Driver) to talk to `Server B` (database server). Each tier can thus be deployed and scaled independently."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere uma aplicação web distribuída com a seguinte topologia **Multi-tier**:\n\n```mermaid\nflowchart TB\n    U[\"Clientes (HTTP)\"] --> LB[\"Reverse Proxy / Load Balancer (Nginx)\"]\n    LB --> W1[\"Web App Server 1\"]\n    LB --> W2[\"Web App Server 2\"]\n    LB --> W3[\"Web App Server 3\"]\n    W1 & W2 & W3 --> R[\"Cache / Sessões (Redis)\"]\n    W1 & W2 & W3 --> DB[\"Base de Dados (MySQL)\"]\n    W1 & W2 & W3 --> M[\"Serviço de Email\"]\n```",
+        "en": "Consider a distributed web application with the following **Multi-tier** topology:\n\n```mermaid\nflowchart TB\n    U[\"Clients (HTTP)\"] --> LB[\"Reverse Proxy / Load Balancer (Nginx)\"]\n    LB --> W1[\"Web App Server 1\"]\n    LB --> W2[\"Web App Server 2\"]\n    LB --> W3[\"Web App Server 3\"]\n    W1 & W2 & W3 --> R[\"Cache / Sessions (Redis)\"]\n    W1 & W2 & W3 --> DB[\"Database (MySQL)\"]\n    W1 & W2 & W3 --> M[\"Mail Service\"]\n```"
+      },
+      "question": {
+        "pt": "Se as três instâncias `Web App Server` forem mantidas *stateless*, que papel desempenham tipicamente o **Nginx** e o **Redis** nesta arquitetura?",
+        "en": "If the three `Web App Server` instances are kept stateless, what roles do **Nginx** and **Redis** typically play in this architecture?"
+      },
+      "options": {
+        "pt": [
+          "Nginx encaminha e distribui pedidos HTTP pelas múltiplas réplicas aplicacionais; Redis armazena estado transitório ou sessões partilhadas fora dos servidores web.",
+          "Nginx armazena os registos permanentes da base de dados em disco; Redis compila dinamicamente as páginas HTML entregues aos clientes.",
+          "Nginx garante consistência transacional ACID entre MySQL e Email; Redis substitui o disco persistente da base de dados relacional.",
+          "Nginx autentica ligações SSH dos administradores; Redis executa o protocolo de sincronização física do sistema de ficheiros do Nginx."
+        ],
+        "en": [
+          "Nginx routes and balances HTTP requests across the multiple app replicas; Redis holds transient or shared session state outside the web servers.",
+          "Nginx stores permanent database records on disk; Redis dynamically compiles the HTML pages served to end clients.",
+          "Nginx guarantees ACID transactional consistency between MySQL and Mail; Redis replaces the relational database's persistent disk.",
+          "Nginx authenticates administrators' SSH connections; Redis runs the physical file-system synchronisation protocol for Nginx."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Numa implantação web avançada, o **Nginx** atua como *proxy* reverso / balanceador de carga à frente de um conjunto elástico de servidores aplicacionais (arquitetura *Proxy-Server*). Para que qualquer instância `Web App Server` possa atender qualquer pedido sem afinidade rígida, o estado de sessão/cache (estado transitório) é externalizado para um serviço dedicado como o **Redis**, enquanto o estado persistente reside na base de dados (**MySQL**).",
+        "en": "In an advanced web deployment, **Nginx** acts as a reverse proxy / load balancer in front of an elastic pool of application servers (a *Proxy-Server* pattern). So that any `Web App Server` instance can serve any request without sticky state, transient session/cache data is externalised to a dedicated store such as **Redis**, while durable state lives in the relational database (**MySQL**)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere uma aplicação web distribuída com a seguinte topologia **Multi-tier**:\n\n```mermaid\nflowchart TB\n    U[\"Clientes (HTTP)\"] --> LB[\"Reverse Proxy / Load Balancer (Nginx)\"]\n    LB --> W1[\"Web App Server 1\"]\n    LB --> W2[\"Web App Server 2\"]\n    LB --> W3[\"Web App Server 3\"]\n    W1 & W2 & W3 --> R[\"Cache / Sessões (Redis)\"]\n    W1 & W2 & W3 --> DB[\"Base de Dados (MySQL)\"]\n    W1 & W2 & W3 --> M[\"Serviço de Email\"]\n```",
+        "en": "Consider a distributed web application with the following **Multi-tier** topology:\n\n```mermaid\nflowchart TB\n    U[\"Clients (HTTP)\"] --> LB[\"Reverse Proxy / Load Balancer (Nginx)\"]\n    LB --> W1[\"Web App Server 1\"]\n    LB --> W2[\"Web App Server 2\"]\n    LB --> W3[\"Web App Server 3\"]\n    W1 & W2 & W3 --> R[\"Cache / Sessões (Redis)\"]\n    W1 & W2 & W3 --> DB[\"Database (MySQL)\"]\n    W1 & W2 & W3 --> M[\"Mail Service\"]\n```"
+      },
+      "question": {
+        "pt": "Porque é que a camada de computação `Web App Server` (*stateless*) é substancialmente mais fácil de replicar e escalar horizontalmente do que a camada inferior de estado persistente (`MySQL`)?",
+        "en": "Why is the stateless `Web App Server` computation tier substantially easier to replicate and scale horizontally than the lower persistent-state tier (`MySQL`)?"
+      },
+      "options": {
+        "pt": [
+          "Porque servidores *stateless* nunca comunicam pela rede com nenhuma outra camada, evitando latência de rede entre réplicas.",
+          "Porque réplicas *stateless* são descartáveis e independentes entre si, enquanto réplicas com estado persistente exigem sincronização de escritas e coerência.",
+          "Porque uma base de dados relacional não suporta mais de uma ligação TCP simultânea, ao contrário de um servidor web.",
+          "Porque os servidores web executam apenas ficheiros estáticos em memória volátil, enquanto as bases de dados não podem usar *cache*."
+        ],
+        "en": [
+          "Because stateless servers never communicate over the network with any other tier, avoiding inter-replica network latency.",
+          "Because stateless replicas are disposable and independent, whereas persistent-state replicas require write synchronisation and data coherence.",
+          "Because a relational database cannot accept more than one concurrent TCP connection, unlike a web server.",
+          "Because web servers serve only static files from volatile memory, whereas databases are prohibited from using caches."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Quando uma camada não guarda estado persistente localmente (*stateless*), todas as réplicas executam exatamente o mesmo código de forma independente: basta arrancar ou destruir instâncias atrás do balanceador sem coordenar escritas. Já na **base de dados** (estado persistente), cada escrita modifica dados duráveis; replicar ou particionar exige protocolos de sincronização, controlo de conflitos/consistência, gestão de réplicas primárias/secundárias e planeamento cuidadoso de *failover*.",
+        "en": "When a tier holds no local persistent state (*stateless*), all replicas run the same logic independently: new instances can be added or killed behind the load balancer without write coordination. In a **database** (persistent state), every write mutates durable data; replicating or sharding it requires synchronisation protocols, consistency/conflict handling, primary-replica coordination, and careful failover."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa arquitetura **Multi-tier** típica, o *Database Driver* usado pelo servidor aplicacional para comunicar com a base de dados em SQL corresponde ao conceito de **Stub** do padrão cliente-servidor.",
+        "en": "In a typical **Multi-tier** architecture, the Database Driver used by the application server to talk SQL to the database corresponds to the **Stub** concept of the client-server pattern."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Como o padrão *Multi-tier* é um encadeamento *Client-Server*, o servidor aplicacional atua como **cliente** da base de dados e utiliza o *Database Driver* (`Stub B`) para abstrair o protocolo de rede SQL subjacente.",
+        "en": "**True.** Because the *Multi-tier* pattern nests *Client-Server* interactions, the application server acts as a **client** of the database and uses the Database Driver (`Stub B`) to abstract the underlying SQL wire protocol."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa arquitetura **Multi-tier** sujeita a picos intensos de leituras e escritas, o que acontece à disponibilidade global do serviço se a equipa escalar horizontalmente apenas os servidores web (`Web App Server`), mantendo uma única instância de base de dados (`MySQL`) sem réplica?",
+        "en": "In a **Multi-tier** architecture experiencing heavy read and write traffic, what happens to overall service availability if the team scales only the web servers (`Web App Server`) horizontally while keeping a single unreplicated database instance (`MySQL`)?"
+      },
+      "options": {
+        "pt": [
+          "A disponibilidade total passa para 100%, pois os servidores web passam a responder a todas as leituras a partir do Nginx.",
+          "O servidor Redis converte-se automaticamente em base de dados relacional primária sempre que a instância MySQL ficar lenta.",
+          "A base de dados permanece um ponto único de falha (SPOF) e gargalo de desempenho que compromete toda a aplicação se falhar ou saturar.",
+          "O balanceador de carga passa a distribuir as escritas SQL diretamente pelas instâncias Web App Server sem envolver a base de dados."
+        ],
+        "en": [
+          "Total availability reaches 100%, because the web servers answer all read queries directly from Nginx.",
+          "The Redis server automatically promotes itself into the primary relational database whenever the MySQL instance slows down.",
+          "The database remains a single point of failure (SPOF) and performance bottleneck that brings down the entire application if it fails or saturates.",
+          "The load balancer begins distributing SQL writes across the Web App Server instances without involving the database."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Para garantir alta disponibilidade numa aplicação **Multi-tier**, é obrigatório analisar **todas as camadas**. Escalar apenas a camada *stateless* deixa a camada de persistência (base de dados) como ponto único de falha e gargalo de I/O.",
+        "en": "To ensure availability in a **Multi-tier** application, **every tier** must be accounted for. Scaling only the stateless computation tier leaves the persistent database tier as both a single point of failure and an I/O bottleneck."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como pode uma equipa eliminar o ponto único de falha (SPOF) do componente `Proxy` na arquitetura **Proxy-Server** ou do componente `Manager` na arquitetura **Manager-Worker**?",
+        "en": "How can an engineering team eliminate the single point of failure (SPOF) of the `Proxy` component in a **Proxy-Server** architecture or the `Manager` component in a **Manager-Worker** architecture?"
+      },
+      "options": {
+        "pt": [
+          "Substituindo o Proxy ou o Manager por um Stub compilado estaticamente dentro do código de cada cliente.",
+          "Desativando o protocolo de rede entre os Workers e passando toda a transferência de dados para o Manager.",
+          "Aumentando a memória RAM da máquina única do Proxy (*scale-up*) para impedir falhas físicas de disco ou energia.",
+          "Implementando o próprio Proxy ou Manager segundo uma arquitetura de *Server Group* com múltiplos nós sincronizados."
+        ],
+        "en": [
+          "Replacing the Proxy or Manager with a Stub statically compiled inside each client's application binary.",
+          "Disabling the network protocol among Workers and funneling all bulk data transfers back through the Manager.",
+          "Increasing the RAM of the single Proxy machine (scale-up) to prevent physical disk or power-supply failures.",
+          "Implementing the Proxy or Manager itself as a *Server Group* architecture with multiple synchronised nodes."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "As arquiteturas distribuídas combinam-se em composição hierárquica: um componente centralizador lógico (como o *Proxy* ou o *Manager*) pode ser internamente implementado como um **Server Group** (vários nós coordenados sem SPOF), enquanto os *Workers* ou servidores de dados aplicam *Sharding* + *Replication*.",
+        "en": "Distributed architectures compose cleanly: a logically centralising component (such as a Proxy or Manager) can itself be implemented as a **Server Group** (multiple coordinated peers with no SPOF), while backend Workers or data servers combine *Sharding* and *Replication*."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere um motor de armazenamento distribuído que combina as três estratégias seguintes: (1) divide os dados por 4 *shards*, (2) mantém 3 cópias de cada *shard* e (3) coloca um *Server Group* de gestores de metadados a coordenar a localização dos *shards*. Que propriedade é garantida por **cada** camada desta composição?",
+        "en": "Consider a distributed storage engine combining three strategies: (1) splitting data across 4 shards, (2) keeping 3 copies of each shard, and (3) running a Server Group of metadata managers tracking shard locations. What property does **each** layer of this composition ensure?"
+      },
+      "options": {
+        "pt": [
+          "Os 4 shards escalam capacidade/débito de dados; as 3 cópias dão redundância aos dados; o Server Group remove o SPOF dos metadados.",
+          "Os 4 shards eliminam a necessidade de sincronização; as 3 cópias substituem o protocolo de rede; o Server Group comprime os blocos.",
+          "Os 4 shards isolam o SO por VM; as 3 cópias reduzem a latência de rede a zero; o Server Group executa consultas SQL de clientes.",
+          "Os 4 shards concentram todas as escritas num único disco; as 3 cópias bloqueiam leituras concorrentes; o Server Group dispensa discos."
+        ],
+        "en": [
+          "The 4 shards scale data capacity and throughput; the 3 copies provide data redundancy; the Server Group removes the metadata SPOF.",
+          "The 4 shards eliminate synchronisation needs; the 3 copies replace network protocols; the Server Group compresses data blocks.",
+          "The 4 shards isolate the OS per VM; the 3 copies reduce network latency to zero; the Server Group executes client SQL queries.",
+          "The 4 shards concentrate all writes onto one disk; the 3 copies block concurrent reads; the Server Group eliminates local disks."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Esta composição clássica ilustra a complementaridade dos padrões: o **Sharding** escala armazenamento e processamento horizontalmente; a **Replication** (3 cópias) assegura tolerância a faltas dos dados e escala leituras; e o **Server Group** na camada de metadados assegura que o próprio gestor de localização não é um SPOF.",
+        "en": "This classic composition illustrates how patterns complement one another: **Sharding** scales storage and throughput horizontally; **Replication** (3 copies) ensures data fault tolerance and read scaling; and a **Server Group** at the metadata tier ensures the location manager itself is not an SPOF."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma plataforma de comércio eletrónico apresenta tempos de resposta aceitáveis para pesquisas de catálogo, mas sofre saturação severa na finalização de encomendas (*checkout*). Ao aplicar **Service-Oriented Architecture (SOA)** e decompor a aplicação, qual passa a ser a vantagem imediata face ao monólito anterior?",
+        "en": "An e-commerce platform shows acceptable response times for catalogue browsing, yet suffers severe saturation during checkout. When applying **Service-Oriented Architecture (SOA)** to decompose the application, what becomes the immediate advantage over the previous monolith?"
+      },
+      "options": {
+        "pt": [
+          "Passa a ser obrigatório replicar também o serviço de pesquisa de catálogo sempre que o serviço de checkout precisar de mais CPU.",
+          "Torna-se possível escalar apenas o serviço de checkout de forma independente, sem duplicar os recursos do catálogo.",
+          "Elimina-se completamente a comunicação em rede entre o catálogo e o checkout através de memória partilhada local.",
+          "Impede-se qualquer evolução autónoma da base de dados do catálogo enquanto o módulo de checkout estiver em execução."
+        ],
+        "en": [
+          "It becomes mandatory to also replicate the catalogue search service whenever the checkout service needs additional CPU.",
+          "It becomes possible to scale only the checkout service independently, without duplicating resources for the catalogue.",
+          "Network communication between catalogue and checkout is completely eliminated through local shared memory.",
+          "Any autonomous evolution of the catalogue database is prevented while the checkout module is running."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A divisão vertical (**SOA / Microservices**) separa funcionalidades em serviços autónomos. Assim, o *scale-out* pode ser direcionado cirurgicamente ao gargalo real (*checkout*), poupando recursos nos serviços menos solicitados (catálogo) e permitindo ciclos de *deployment* independentes.",
+        "en": "Vertical splitting (**SOA / Microservices**) separates capabilities into autonomous services. Consequently, *scale-out* can target the actual bottleneck (checkout) without over-provisioning lighter services (catalogue), while also enabling independent deployment lifecycles."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num sistema que adota o padrão **Bus**, um participante que atua como consumidor de mensagens num tópico específico está impedido pela arquitetura de produzir novas mensagens para outro tópico no mesmo barramento.",
+        "en": "In a system adopting the **Bus** pattern, a participant acting as a message consumer on a given topic is architecturally prevented from producing new messages to another topic on the same bus."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Uma das propriedades centrais de flexibilidade do padrão **Bus** é precisamente a possibilidade de os participantes (serviços ou clientes) **consumirem** um conjunto de mensagens e **produzirem** outro conjunto no barramento (por exemplo, um serviço consome eventos de encomenda, processa o pagamento e publica um evento de fatura emitida).",
+        "en": "**False.** A key flexibility property of the **Bus** pattern is precisely that participants (servers or clients) can both **consume** one set of messages and **produce** another set onto the bus (e.g., a service consumes order events, processes payment, and publishes invoice-issued events)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num sistema distribuído com **Proxy-Server** que suporta *sharding* de utilizadores por região geográfica (Europa no Servidor 1, América no Servidor 2), que componente detém a responsabilidade de encaminhar um pedido do utilizador `EU-492` para o Servidor 1 sem que o código de negócio do cliente saiba onde os dados residem?",
+        "en": "In a **Proxy-Server** distributed system sharding users by geographic region (Europe on Server 1, Americas on Server 2), which component is responsible for routing a request for user `EU-492` to Server 1 without client business code knowing where the data resides?"
+      },
+      "options": {
+        "pt": [
+          "O Stub do cliente, porque o Stub é compilado com o mapa dinâmico em tempo real de todas as partições físicas do servidor.",
+          "O Servidor 2, que recebe obrigatoriamente todos os pedidos globais e os reencaminha em cadeia para o Servidor 1.",
+          "O Proxy, que atua abaixo do protocolo cliente-servidor e abstrai a localização das partições nos servidores subjacentes.",
+          "O sistema de DNS do sistema operativo cliente, que traduz cada identificador de utilizador diretamente num endereço IP distinto."
+        ],
+        "en": [
+          "The client Stub, because the Stub is compiled with a real-time map of all physical backend server partitions.",
+          "Server 2, which must always receive every global request first and chain-forward European ones to Server 1.",
+          "The Proxy, which operates beneath the client-facing protocol and abstracts partition placement across the backend servers.",
+          "The client OS DNS resolver, which translates each user identifier directly into a distinct backend IP address."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O código cliente invoca apenas a API local do **Stub**, que fala o protocolo padrão com o **Proxy**. É o **Proxy** que interpreta a chave de *sharding* (`EU-492`) e encaminha transparentemente o pedido para o `Server 1`, ocultando a topologia de *sharding* e/ou replicação aos clientes.",
+        "en": "Client code simply invokes the local **Stub** API, which speaks the standard protocol to the **Proxy**. It is the **Proxy** that inspects the sharding key (`EU-492`) and transparently routes the request to `Server 1`, hiding the sharding and/or replication topology from clients."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao comparar **Client-Server** simples, **Proxy-Server**, **Manager-Worker** e **Server Group**, qual das seguintes afirmações descreve com maior rigor o comportamento do tráfego de dados num serviço de armazenamento de ficheiros de grande dimensão?",
+        "en": "When comparing plain **Client-Server**, **Proxy-Server**, **Manager-Worker**, and **Server Group**, which statement most accurately describes bulk data traffic in a large-file storage service?"
+      },
+      "options": {
+        "pt": [
+          "Num Proxy-Server, todos os bytes dos ficheiros atravessam o Proxy; num Manager-Worker, os bytes fluem diretamente entre cliente e Workers.",
+          "Num Manager-Worker, todos os bytes dos ficheiros passam pelo Manager para verificação; num Server Group, apenas um servidor aceita ligações.",
+          "Num Client-Server simples, o Stub distribui os blocos por vários discos remotos; num Proxy-Server, o cliente lê sem falar com o Proxy.",
+          "Num Server Group, os clientes escrevem diretamente no armazenamento sem sincronização; num Manager-Worker, não existem metadados."
+        ],
+        "en": [
+          "In Proxy-Server, all file bytes traverse the Proxy; in Manager-Worker, bulk bytes flow directly between client and Workers.",
+          "In Manager-Worker, all file bytes traverse the Manager for inspection; in Server Group, only one server accepts client connections.",
+          "In plain Client-Server, the Stub stripes blocks across remote servers; in Proxy-Server, clients read without contacting the Proxy.",
+          "In Server Group, clients write directly to storage without synchronisation; in Manager-Worker, no metadata exists."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "No **Proxy-Server**, o *Proxy* está no caminho dos dados (bom para pedidos pequenos/médios, mas potencial gargalo para fluxos massivos). Já no **Manager-Worker** (ex.: HDFS, Lustre), o cliente apenas pergunta a localização ao *Manager* e depois transfere os dados diretamente com os *Workers*, evitando estrangular o *Manager* com tráfego de dados.",
+        "en": "In **Proxy-Server**, the Proxy sits on the data path (suitable for small/medium requests, yet a potential bottleneck for massive streams). In **Manager-Worker** (e.g., HDFS, Lustre), the client queries only metadata locations from the Manager and then transfers data directly with the Workers, keeping bulk data traffic off the Manager."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma equipa pretende implementar replicação numa base de dados mantendo forte consistência entre cópias através de um protocolo de coordenação síncrono onde qualquer nó pode aceitar pedidos. A arquitetura cresce de 3 para 30 servidores no mesmo grupo. Que fenómeno é expectável observar?",
+        "en": "A team implements database replication with strong consistency across copies using a synchronous coordination protocol where any node can accept requests. The group grows from 3 to 30 servers. What phenomenon is expected?"
+      },
+      "options": {
+        "pt": [
+          "O débito de escritas multiplica-se por dez automaticamente, pois o protocolo de sincronização não depende do número de nós.",
+          "A sobrecarga de coordenação do protocolo de sincronização aumenta, dificultando o *scale-out* à medida que o grupo cresce.",
+          "O grupo converte-se automaticamente numa arquitetura Manager-Worker sem alterar o protocolo de rede.",
+          "A disponibilidade do serviço diminui para níveis inferiores aos de um servidor único por excesso de cópias idênticas."
+        ],
+        "en": [
+          "Write throughput multiplies tenfold automatically, because the synchronisation protocol is independent of cluster size.",
+          "Coordination overhead from the synchronisation protocol grows, making scale-out harder as the group expands.",
+          "The group automatically converts into a Manager-Worker architecture without changing the network protocol.",
+          "Service availability drops below that of a single server due to having too many identical copies."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Esta é a limitação clássica do padrão **Server Group**: embora elimine o SPOF, a necessidade de coordenar o estado entre todos os servidores por um protocolo de sincronização penaliza a latência e o débito quando o número de réplicas cresce muito (razão pela qual sistemas como o *ZooKeeper* operam tipicamente com pequenos conjuntos ímpares, como 3 ou 5 nós).",
+        "en": "This is the classic trade-off of the **Server Group** pattern: while it eliminates SPOFs, the synchronisation protocol required to coordinate state across all peers degrades latency and write throughput as replica count grows (which is why coordination systems like *ZooKeeper* typically run small odd-sized ensembles such as 3 or 5 nodes)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Uma aplicação **Multi-tier** pode combinar arquiteturas distintas em cada camada: por exemplo, utilizar *Proxy-Server* à frente da camada web *stateless* e um *Server Group* ou replicação gerida na camada de persistência.",
+        "en": "A **Multi-tier** application can combine distinct architectures at each layer: for example, using Proxy-Server in front of the stateless web tier and a Server Group or managed replication at the persistence tier."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Cada camada de uma arquitetura *Multi-tier* tem requisitos próprios de escalabilidade, latência e consistência, pelo que pode adotar a arquitetura interna e os mecanismos de distribuição mais adequados.",
+        "en": "**True.** Each tier in a *Multi-tier* architecture has distinct scalability, latency, and consistency requirements, so each layer can adopt the internal architecture and distribution patterns that suit it best."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao desenhar uma arquitetura baseada em microsserviços, um arquiteto divide o domínio em 40 serviços minúsculos, onde cada pedido externo do utilizador dispara 18 chamadas em cadeia entre serviços e altera dados em 5 bases de dados separadas. Que problemas estruturais da decomposição excessiva se estão a manifestar?",
+        "en": "When designing a microservices architecture, an architect splits the domain into 40 tiny services where every external user request triggers 18 chained inter-service calls and mutates data across 5 separate databases. Which structural pitfalls of over-decomposition are manifesting?"
+      },
+      "options": {
+        "pt": [
+          "Granularidade excessivamente fina (*how micro is micro?*), elevada dificuldade de consistência distribuída e complexidade de *deployment* e testes.",
+          "Impossibilidade de usar protocolos HTTP entre serviços e perda da separação entre armazenamento e computação.",
+          "Incapacidade de aplicar *scale-out* aos serviços de borda e redução do número de repositórios de código para um único.",
+          "Substituição forçada de todos os serviços síncronos por uma arquitetura monolítica única sem fronteiras de rede."
+        ],
+        "en": [
+          "Overly fine granularity (*how micro is micro?*), severe difficulty maintaining distributed data consistency, and high deployment/testing complexity.",
+          "Inability to use HTTP protocols between services and loss of separation between storage and computation layers.",
+          "Inability to apply scale-out to edge services and forced collapse of codebases into a single shared repository.",
+          "Forced replacement of all synchronous services with a single monolithic process without network boundaries."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Este cenário ilustra os três perigos da má decomposição em microsserviços: granularidade exagerada (aumenta latência e acoplamento temporal em cadeia), dificuldade de manter consistência entre bases de dados separadas e enorme sobrecarga para testar e implantar 40 componentes interdependentes.",
+        "en": "This scenario illustrates the three perils of poor microservice decomposition: overly fine granularity (inflating latency and chained failure coupling), difficulty preserving data consistency across separate datastores, and heavy operational burden to test and deploy 40 interdependent components."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere três aplicações web em produção: (I) servidor estático sem sessões, (II) carrinho de compras em *cache* volátil partilhada (*Redis*) e (III) registo financeiro em base de dados transacional (*MySQL*). Ordenando da camada com estado mais fácil de escalar horizontalmente para a mais difícil, qual é a ordem correta?",
+        "en": "Consider three production components: (I) a sessionless static web server, (II) a shopping cart in a shared volatile cache (*Redis*), and (III) financial ledgers in a transactional database (*MySQL*). Ordering from the tier whose state is easiest to scale horizontally to the hardest, what is the correct sequence?"
+      },
+      "options": {
+        "pt": [
+          "(III) MySQL → (II) Redis → (I) Web server sem sessões.",
+          "(II) Redis → (III) MySQL → (I) Web server sem sessões.",
+          "(I) Web server sem sessões → (II) Redis → (III) MySQL.",
+          "(I) Web server sem sessões → (III) MySQL → (II) Redis."
+        ],
+        "en": [
+          "(III) MySQL → (II) Redis → (I) Sessionless web server.",
+          "(II) Redis → (III) MySQL → (I) Sessionless web server.",
+          "(I) Sessionless web server → (II) Redis → (III) MySQL.",
+          "(I) Sessionless web server → (III) MySQL → (II) Redis."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Em arquiteturas *Multi-tier*, camadas superiores **stateless** (*I*) não guardam estado e replicam-se instantaneamente; camadas intermédias com **estado transitório/em cache** (*II*) toleram perda eventual ou *TTL* curto com menor rigor transacional; e camadas inferiores com **estado persistente** (*III*) exigem durabilidade, integridade e coordenação estrita de escritas entre réplicas.",
+        "en": "In *Multi-tier* architectures, upper **stateless** tiers (*I*) hold no local state and scale trivially; middle tiers holding **transient/cached state** (*II*) tolerate bounded lifetimes or weaker durability; and lower tiers holding **persistent state** (*III*) demand durability, integrity, and strict write coordination across replicas."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Considere uma aplicação web monolítica composta por um servidor web/aplicacional e uma base de dados relacional numa única máquina, com necessidade de evoluir para suportar elevada carga de utilizadores e tolerância a faltas.\n\n**(a)** Descreva como reorganizaria este sistema numa arquitetura **Multi-tier** combinando balanceamento de carga (*Nginx*), múltiplas réplicas aplicacionais, uma camada de estado transitório (*Redis*) e persistência (*MySQL*).\n**(b)** Explique rigorosamente por que razão as réplicas da camada web/aplicacional são muito mais fáceis de replicar e escalar do que a camada da base de dados.",
+        "en": "Consider a monolithic web application composed of a web/application server and a relational database on a single machine that must evolve to handle high user load and tolerate faults.\n\n**(a)** Describe how you would reorganise this system into a **Multi-tier** architecture combining a load balancer (*Nginx*), multiple application replicas, a transient state tier (*Redis*), and persistence (*MySQL*).\n**(b)** Rigorously explain why the web/application tier replicas are much easier to replicate and scale than the database tier."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n#### (a) Reorganização Multi-tier com separação de estado\n1. **Camada de Entrada (*Proxy-Server*):** Colocar um balanceador de carga / *reverse proxy* (**Nginx**) à frente das instâncias aplicacionais para distribuir pedidos HTTP de forma transparente (e redundar o próprio Nginx para evitar SPOF na entrada).\n2. **Camada Aplicacional (*Stateless Scale-out*):** Executar múltiplas réplicas do servidor web/aplicacional sem estado local persistente, permitindo adicionar ou remover réplicas consoante a carga.\n3. **Camada de Estado Transitório (*Cache / Sessões*):** Externalizar sessões de utilizador e dados temporários para uma camada intermédia partilhada (ex.: **Redis**), garantindo que qualquer instância web atende qualquer utilizador.\n4. **Camada de Persistência (*MySQL* + serviços auxiliares):** Isolar a base de dados relacional numa camada dedicada com **replicação** (para disponibilidade e distribuição de leituras) e, se necessário pelo volume, **sharding**, separando também serviços assíncronos como envio de email.\n\n```mermaid\nflowchart TB\n    C[\"Clientes\"] --> N[\"Nginx (Proxy / Load Balancer)\"]\n    N --> W1[\"App Server 1 (Stateless)\"]\n    N --> W2[\"App Server 2 (Stateless)\"]\n    W1 & W2 --> R[\"Redis (Estado Transitório)\"]\n    W1 & W2 --> DB[\"MySQL (Estado Persistente Replicado)\"]\n```\n\n#### (b) Porque computação *stateless* escala mais facilmente que estado persistente\n- **Independência das réplicas:** Servidores *stateless* executam apenas computação sobre os dados recebidos no pedido (ou obtidos das camadas inferiores). Como não mantêm estado durável próprio, não precisam de sincronizar escritas entre si: cada réplica é descartável e substituível.\n- **Complexidade do estado persistente:** Numa base de dados, escritas alteram o estado durável partilhado. Replicar exige protocolos de sincronização, gestão de consistência (síncrona vs. assíncrona), prevenção de conflitos e mecanismos seguros de *failover*; particionar (*sharding*) exige chaves de distribuição e complica consultas cruzadas.\n\n### Critérios de Avaliação\n- Identifica corretamente o papel de entrada do balanceador/proxy (Nginx), múltiplas réplicas web, Redis para estado transitório/sessão e MySQL para estado persistente (50%).\n- Explica a diferença fundamental entre computação *stateless* (sem necessidade de sincronização de estado durável entre réplicas) e estado persistente (coerência, sincronização de escritas e *failover*) (50%).",
+        "en": "### Model Answer\n\n#### (a) Multi-tier reorganisation with state separation\n1. **Ingress Tier (*Proxy-Server*):** Place a reverse proxy / load balancer (**Nginx**) in front of the application instances to distribute HTTP requests transparently (making Nginx itself redundant to avoid an ingress SPOF).\n2. **Application Tier (*Stateless Scale-out*):** Run multiple replicas of the web/application server with no local persistent state so replicas can be added or removed dynamically.\n3. **Transient State Tier (*Cache / Sessions*):** Externalise user sessions and temporary cached data into a shared middle tier (e.g., **Redis**) so any web replica can serve any client.\n4. **Persistence Tier (*MySQL* + auxiliary services):** Isolate the relational database in a dedicated tier using **replication** (for availability and read scaling) and, if data volume demands it, **sharding**, while decoupling auxiliary services such as email delivery.\n\n```mermaid\nflowchart TB\n    C[\"Clients\"] --> N[\"Nginx (Proxy / Load Balancer)\"]\n    N --> W1[\"App Server 1 (Stateless)\"]\n    N --> W2[\"App Server 2 (Stateless)\"]\n    W1 & W2 --> R[\"Redis (Transient State)\"]\n    W1 & W2 --> DB[\"MySQL (Replicated Persistent State)\"]\n```\n\n#### (b) Why stateless computation scales more easily than persistent state\n- **Replica independence:** Stateless servers perform pure computation over incoming request payloads and data fetched from lower tiers. Holding no durable local state means replicas need no cross-replica write synchronisation and are disposable.\n- **Complexity of persistent state:** In a database, writes mutate shared durable data. Replicating requires synchronisation protocols, consistency management (synchronous vs. asynchronous), conflict avoidance, and safe failover orchestration; sharding requires partitioning keys and complicates cross-shard queries.\n\n### Grading Criteria\n- Accurately explains the role of the reverse proxy/load balancer (Nginx), multiple stateless app replicas, Redis for transient/session state, and MySQL for persistent state (50%).\n- Clearly contrasts stateless computation (no inter-replica durable state sync) against persistent state (write synchronisation, consistency, and failover) (50%)."
+      },
+      "explanation": {
+        "pt": "A separação entre camadas sem estado, estado transitório e estado persistente é um dos pilares da escalabilidade em sistemas distribuídos.",
+        "en": "Separating stateless tiers, transient state, and persistent state is a foundational principle of scalable distributed systems."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Imagine que está a projetar um sistema composto por vários microsserviços que precisam de comunicar entre si.\n\n**(a)** De que forma uma arquitetura do tipo **Bus** (por exemplo, *Apache Kafka*) pode ser útil neste ambiente de microsserviços?\n**(b)** Indique um cenário concreto com microsserviços em que **não faz sentido** utilizar a arquitetura **Bus** e justifique.",
+        "en": "Suppose you are designing a system composed of multiple microservices that must communicate with one another.\n\n**(a)** How can a **Bus** architecture (e.g., *Apache Kafka*) be useful in this microservices environment?\n**(b)** Describe a concrete microservices scenario in which using a **Bus** architecture **does not make sense**, and justify your answer."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n#### (a) Utilidade da arquitetura Bus em microsserviços\n- **Desacoplamento produtor-consumidor:** Os serviços publicam eventos/mensagens num tópico sem precisarem de conhecer a identidade, o endereço ou a quantidade de consumidores.\n- **Extensibilidade e flexibilidade:** Um serviço pode consumir certos eventos e produzir outros; adicionar novos microsserviços (ex.: auditoria, faturação, analítica, notificações) não obriga a modificar os serviços produtores.\n- **Absorção de picos e tolerância a indisponibilidades temporárias:** O barramento armazena temporariamente as mensagens (*buffering*), permitindo que consumidores mais lentos ou temporariamente em baixo processem os eventos quando recuperarem.\n\n#### (b) Cenário em que NÃO faz sentido usar Bus\n- **Comunicação síncrona ponto-a-ponto de baixa latência (Request-Response):** Por exemplo, quando o *API Gateway* ou o serviço de *checkout* precisa de validar sincronamente as credenciais de sessão num serviço de Autenticação ou verificar saldo em tempo real antes de responder imediatamente ao pedido HTTP do utilizador.\n- **Justificação:** Não existe necessidade de *fan-out* para múltiplos consumidores, e o emissor tem de bloquear até obter resposta. Introduzir um *Bus* assíncrono adiciona latência extra, complexidade de tópicos de resposta/correlação e um intermediário desnecessário face a uma chamada RPC/HTTP direta.\n\n### Critérios de Avaliação\n- Explica desacoplamento *publish/subscribe*, flexibilidade na adição de novos serviços/consumidores e processamento assíncrono/buffering (50%).\n- Apresenta um cenário síncrono estrito (baixa latência, pedido-resposta 1-para-1 imediato, sem múltiplos interessados) e justifica o overhead/inadequação do Bus nesse caso (50%).",
+        "en": "### Model Answer\n\n#### (a) Why a Bus architecture is useful in microservices\n- **Producer-consumer decoupling:** Services publish events/messages to topics without knowing the identity, address, or number of consumers.\n- **Extensibility and flexibility:** A service can both consume one stream and produce another; onboarding new microservices (e.g., auditing, billing, analytics, notifications) requires no changes to existing producers.\n- **Load buffering and resilience:** The bus buffers messages so slower or temporarily unavailable consumers can catch up once recovered.\n\n#### (b) Scenario where a Bus does NOT make sense\n- **Strict low-latency synchronous point-to-point communication (Request-Response):** For instance, an API Gateway or checkout service synchronously validating a user's session token with an Authentication service or checking an immediate real-time balance before returning an HTTP response to the user.\n- **Justification:** There is no fan-out to multiple subscribers and the caller must block for an immediate answer. Routing through an asynchronous bus introduces avoidable latency, reply-correlation complexity, and an unnecessary broker compared to direct HTTP/RPC.\n\n### Grading Criteria\n- Explains publish/subscribe decoupling, extensibility when adding consumers, and asynchronous buffering (50%).\n- Gives a concrete synchronous 1-to-1 request-response scenario and justifies why the bus adds unnecessary overhead and complexity (50%)."
+      },
+      "explanation": {
+        "pt": "Escolher a arquitetura de comunicação certa exige distinguir fluxos orientados a eventos assíncronos de chamadas síncronas acopladas temporalmente.",
+        "en": "Choosing the right communication architecture requires distinguishing asynchronous event-driven flows from temporally coupled synchronous calls."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Compare as arquiteturas **Proxy-Server**, **Manager-Worker** e **Server Group** quanto a:\n\n1. Papel desempenhado pelos nós e fluxo de dados do cliente.\n2. Risco de ponto único de falha (SPOF) e gargalos de escalabilidade.\n3. Como estas arquiteturas podem ser **combinadas** para mitigar esses pontos fracos num sistema distribuído de grande escala.",
+        "en": "Compare the **Proxy-Server**, **Manager-Worker**, and **Server Group** architectures in terms of:\n\n1. Role of the nodes and client data-flow path.\n2. Risk of single point of failure (SPOF) and scalability bottlenecks.\n3. How these architectures can be **combined** to mitigate those weaknesses in a large-scale distributed system."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n1. **Papel dos nós e fluxo de dados:**\n   - **Proxy-Server:** O *Proxy* fica entre o cliente e os servidores subjacentes (sharded/replicados), recebendo todos os pedidos e respostas e ocultando a topologia de servidores (diferente do *Stub*, que apenas abstrai o protocolo no cliente).\n   - **Manager-Worker:** O *Manager* gere apenas metadados (ex.: localização dos blocos/ficheiros), enquanto os *Workers* armazenam e servem os dados. O cliente consulta o *Manager* e transfere os dados diretamente com os *Workers*.\n   - **Server Group:** Todos os servidores podem atender clientes diretamente e executam um protocolo de sincronização entre si para manter o estado consistente.\n\n2. **SPOF e gargalos de escalabilidade:**\n   - **Proxy-Server:** Uma instância única do *Proxy* é simultaneamente **SPOF** e **ponto de contenção** de tráfego (todo o tráfego passa por ela).\n   - **Manager-Worker:** Os dados escalam com os *Workers*, mas um *Manager* único é **SPOF** e pode saturar sob cargas intensivas em metadados.\n   - **Server Group:** **Não tem SPOF** (a falha de um nó não interrompe o serviço), mas a coordenação síncrona entre pares torna o **scale-out difícil** para grupos grandes.\n\n3. **Combinação arquitetural:**\n   - Implementar o componente **Manager** ou **Proxy** internamente como um **Server Group** pequeno (ex.: 3–5 nós coordenados) para eliminar o SPOF sem sofrer a penalidade de escalar um *Server Group* gigante, enquanto os dados em si escalam horizontalmente via **Workers / Shards replicados**.\n\n### Critérios de Avaliação\n- Distingue claramente fluxo pelo Proxy vs. bypass de dados direto aos Workers vs. grupo simétrico sincronizado (40%).\n- Identifica corretamente SPOF/contenção no Proxy e Manager vs. ausência de SPOF e custo de coordenação no Server Group (35%).\n- Propõe a composição do Manager/Proxy como Server Group mantendo Workers/servidores particionados e replicados (25%).",
+        "en": "### Model Answer\n\n1. **Node roles and client data flow:**\n   - **Proxy-Server:** The Proxy sits between clients and backend servers (sharded/replicated), forwarding requests and replies while hiding the backend server topology (unlike a Stub, which only abstracts the protocol inside the client).\n   - **Manager-Worker:** The Manager handles metadata only (e.g., file/block locations), while Workers store and serve data. Clients query the Manager and transfer bulk data directly with Workers.\n   - **Server Group:** Every server can serve client requests directly and runs a synchronisation protocol with peers to preserve consistent state.\n\n2. **SPOF and scalability bottlenecks:**\n   - **Proxy-Server:** A single Proxy instance is both a **SPOF** and a **traffic contention bottleneck**.\n   - **Manager-Worker:** Bulk data scales across Workers, yet a single Manager remains a **SPOF** and a bottleneck under metadata-heavy workloads.\n   - **Server Group:** **Eliminates SPOF** (node failures do not halt the service), but cross-peer coordination makes **large scale-out hard**.\n\n3. **Architectural combination:**\n   - Implement the **Manager** or **Proxy** tier internally as a small **Server Group** (e.g., 3–5 coordinated nodes) to eliminate the SPOF without suffering massive-cluster coordination overhead, while bulk data scales out across **replicated, sharded Workers/servers**.\n\n### Grading Criteria\n- Clearly distinguishes Proxy-mediated flow vs. direct Worker data transfer vs. symmetric synchronised group (40%).\n- Accurately identifies SPOF/contention in Proxy and Manager vs. no SPOF and coordination cost in Server Group (35%).\n- Proposes composing the Manager/Proxy as a Server Group while keeping data partitioned and replicated across Workers (25%)."
+      },
+      "explanation": {
+        "pt": "Arquiteturas distribuídas robustas raramente usam um único padrão isolado; combinam-se pontos fortes de cada padrão para compensar as limitações dos restantes.",
+        "en": "Robust distributed architectures rarely rely on a single isolated pattern; they compose complementary patterns so one tier's strengths offset another's weaknesses."
+      }
+    }
+  ]
+}

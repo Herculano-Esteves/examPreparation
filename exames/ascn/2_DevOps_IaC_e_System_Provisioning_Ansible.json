@@ -1,0 +1,1014 @@
+{
+  "title": {
+    "pt": "Exame 2 — DevOps, Infrastructure as Code (IaC) e Provisioning com Ansible",
+    "en": "Exam 2 — DevOps, Infrastructure as Code (IaC), and Provisioning with Ansible"
+  },
+  "description": {
+    "pt": "Exame progressivo sobre Desenvolvimento Ágil, operações manuais, Configuration Drift e Snowflake Servers, Infrastructure as Code (IaC), DevOps, Provisioning versus Deployment, Configuration Management e comparação de ferramentas (Ansible, Chef, Puppet, SaltStack), arquitetura e vocabulário do Ansible (Management Node, Inventory, SSH assimétrico, Modules, Tasks, Roles, Playbooks, Jinja2 Templates, Tags, ansible.cfg, become), Idempotência, Handlers, Conditionals, Loops, Host Facts, Ansible Vault, Dynamic Inventory, separação Cloud Provider vs App Developer e comparação Ansible vs VMs vs Containers.",
+    "en": "Progressive exam covering Agile Development, manual operations, Configuration Drift and Snowflake Servers, Infrastructure as Code (IaC), DevOps, Provisioning versus Deployment, Configuration Management and tool comparison (Ansible, Chef, Puppet, SaltStack), Ansible architecture and vocabulary (Management Node, Inventory, asymmetric SSH, Modules, Tasks, Roles, Playbooks, Jinja2 Templates, Tags, ansible.cfg, become), Idempotency, Handlers, Conditionals, Loops, Host Facts, Ansible Vault, Dynamic Inventory, Cloud Provider vs App Developer separation, and comparing Ansible vs VMs vs Containers."
+  },
+  "createdAt": "2026-12-17",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No contexto do **Desenvolvimento Ágil**, porque é indispensável manter repositórios formais e versionados para código-fonte, binários e documentação em conjunto com compilação e testes automatizados?",
+        "en": "In **Agile Development**, why is it essential to maintain formal, versioned repositories for source code, binaries, and documentation alongside automated build and test pipelines?"
+      },
+      "options": {
+        "pt": [
+          "Para eliminar a necessidade de múltiplas iterações, garantindo que os requisitos finais ficam congelados antes do primeiro lançamento.",
+          "Para garantir um estado atual inequívoco, capacidade de recuar para versões anteriores (*backtracking*) e *feedback* rápido perante alterações frequentes.",
+          "Para impedir que equipas de operações efetuem alterações diretas nos servidores de qualificação depois da entrega inicial.",
+          "Para substituir todos os ambientes de teste por monitorização subjetiva diretamente nos servidores de produção."
+        ],
+        "en": [
+          "To eliminate multiple iterations by ensuring that final requirements remain frozen prior to the initial release.",
+          "To guarantee an unambiguous current state, backtracking capability to earlier versions, and fast feedback for frequent small changes.",
+          "To prevent operations teams from making direct changes on qualification servers after the initial handover.",
+          "To replace all testing stages with subjective monitoring performed directly on production servers."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O modelo Ágil baseia-se em iterações rápidas e reação célere a pequenas alterações frequentes. Repositórios versionados oferecem um estado único inequívoco e capacidade de *backtracking* quando algo corre mal, enquanto *build* e testes automatizados fornecem *feedback* imediato.",
+        "en": "Agile development relies on fast iterations and quick reactions to frequent small changes. Versioned repositories establish an unambiguous current state and backtracking when regressions occur, while automated builds and tests deliver rapid feedback."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa organização onde o desenvolvimento é Ágil mas as equipas de **Operations** configuram servidores manualmente através de assistentes gráficos e comunicação informal entre qualificação e produção, emerge o fenómeno dos **Snowflake Servers**. O que origina e caracteriza um *Snowflake Server*?",
+        "en": "In an organisation with Agile development where **Operations** teams configure servers manually via control panels and informal communication between qualification and production, **Snowflake Servers** emerge. What causes and characterises a Snowflake Server?"
+      },
+      "options": {
+        "pt": [
+          "Servidores descartáveis criados automaticamente a partir de receitas versionadas sempre que um novo binário é compilado.",
+          "Servidores idênticos entre si que rejeitam ligações SSH por excesso de automação na camada de qualificação.",
+          "Acumulação de desvios manuais não documentados (*configuration drift*) que tornam cada servidor único, frágil e impossível de reproduzir.",
+          "Máquinas virtuais efémeras cujo armazenamento é apagado automaticamente após cada ciclo de testes automatizados."
+        ],
+        "en": [
+          "Disposable servers automatically created from versioned recipes whenever a new binary artefact is compiled.",
+          "Identical servers that reject SSH connections due to excessive automation in the qualification environment.",
+          "Accumulation of undocumented manual tweaks (*configuration drift*) making each server unique, fragile, and impossible to reproduce.",
+          "Ephemeral virtual machines whose storage is automatically wiped after every automated test cycle."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Alterações manuais *ad-hoc* e falta de registos formais entre ambientes causam **Configuration Drift** (divergência progressiva da configuração real face ao esperado). O resultado é um **Snowflake Server**: uma máquina única cujo funcionamento ninguém compreende totalmente e na qual ninguém se atreve a tocar por medo de a partir sem conseguir reconstruí-la.",
+        "en": "Ad-hoc manual fixes and informal handoffs between environments cause **Configuration Drift** (progressive divergence of actual state from intended state). The outcome is a **Snowflake Server**: a one-of-a-kind machine that nobody dares touch because nobody can reliably rebuild it."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como é que o conceito de **DevOps** resolve a rutura clássica entre equipas de desenvolvimento ágil e operações manuais?",
+        "en": "How does **DevOps** resolve the classic divide between agile software development and manual operations?"
+      },
+      "options": {
+        "pt": [
+          "Combinando Desenvolvimento Ágil com *Infrastructure as Code* (IaC), versionando *scripts* de aprovisionamento e configuração junto do código-fonte.",
+          "Separando fisicamente os repositórios de infraestrutura dos repositórios aplicacionais e proibindo alterações frequentes em produção.",
+          "Substituindo todos os *scripts* declarativos por painéis gráficos centralizados operados manualmente antes de cada lançamento.",
+          "Exigindo que cada servidor de produção permaneça ativo durante anos sem reconstrução para preservar ajustes manuais."
+        ],
+        "en": [
+          "By combining Agile Development with Infrastructure as Code (IaC), versioning provisioning and configuration scripts alongside source code.",
+          "By physically separating infrastructure files from source repositories and prohibiting frequent production changes.",
+          "By replacing all declarative scripts with centralised web control panels operated manually before each release.",
+          "By requiring every production server to remain running for years without rebuilds so manual tweaks are preserved."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "**DevOps = Agile Development + Infrastructure as Code (IaC)**. Os *scripts* de hardware, software e configuração são versionados juntamente com o código, produzindo binários e imagens. Isto torna o desenvolvimento e o *deployment* **auto-documentados, reprodutíveis e repetíveis**, e transforma os servidores em recursos **consistentes e descartáveis**.",
+        "en": "**DevOps = Agile Development + Infrastructure as Code (IaC)**. Hardware, software, and configuration scripts are versioned alongside application source code to produce binaries and images. This makes development and deployment **self-documenting, reproducible, and repeatable**, turning servers into **consistent, disposable** resources."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Em ambientes que aplicam *Infrastructure as Code* (IaC) e práticas de *DevOps*, os servidores passam a ser tratados como descartáveis e consistentes, em contraste com a manutenção artesanal de servidores únicos de longa duração.",
+        "en": "In environments adopting Infrastructure as Code (IaC) and DevOps practices, servers are treated as disposable and consistent rather than handcrafted long-lived machines."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Como toda a infraestrutura e configuração estão descritas em código versionado e repetível, é possível destruir e recriar qualquer servidor de raiz de forma idêntica, eliminando *Snowflake Servers*.",
+        "en": "**True.** Because all infrastructure and configuration are captured in versioned, repeatable code, any server can be destroyed and recreated identically from scratch, eliminating Snowflake Servers."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a distinção rigorosa entre **Provisioning** e **Deployment** na gestão de sistemas distribuídos?",
+        "en": "What is the rigorous distinction between **Provisioning** and **Deployment** in distributed systems management?"
+      },
+      "options": {
+        "pt": [
+          "Provisioning aplica-se exclusivamente a bases de dados em produção, enquanto Deployment diz respeito apenas à criação de redes virtuais.",
+          "Provisioning consiste em compilar o código-fonte da aplicação, enquanto Deployment consiste em adquirir hardware físico no centro de dados.",
+          "Provisioning refere-se apenas à criação de contas de utilizador SSH, enquanto Deployment engloba a configuração de discos, redes e máquinas virtuais.",
+          "Provisioning consiste em fornecer os recursos base (servidores, armazenamento, rede, VMs, utilizadores), enquanto Deployment instala ou atualiza a aplicação num servidor."
+        ],
+        "en": [
+          "Provisioning applies exclusively to production databases, whereas Deployment refers solely to creating virtual networks.",
+          "Provisioning consists of compiling application source code, whereas Deployment consists of procuring physical hardware in a datacentre.",
+          "Provisioning covers only creating SSH user accounts, whereas Deployment encompasses setting up disks, networks, and virtual machines.",
+          "Provisioning consists of supplying underlying resources (servers, storage, networks, VMs, users), whereas Deployment installs or upgrades an application onto a server."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "**Provisioning** é o ato de disponibilizar infraestrutura ou recursos (servidor, armazenamento, rede, VM, utilizador). **Deployment** tem como âmbito o **serviço ou aplicação** (instalar ou atualizar uma aplicação web ou serviço de rede sobre servidores já aprovisionados).",
+        "en": "**Provisioning** is the act of supplying resources for use (server, storage, network, VM, user). **Deployment** has the **service or application** as its scope (installing or upgrading a web application or network service onto provisioned servers)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é o objetivo central de uma estratégia de **Configuration Management** apoiada em *recipes* e num sistema de controlo de versões como o *Git*?",
+        "en": "What is the core objective of a **Configuration Management** strategy backed by recipes and a version control system such as Git?"
+      },
+      "options": {
+        "pt": [
+          "Evitar que alterações de configuração sejam registadas em histórico, mantendo apenas o último estado aplicado localmente em cada nó.",
+          "Substituir a monitorização de desempenho em produção por inspeção visual dos ficheiros de receita após o arranque inicial.",
+          "Garantir que cada administrador utiliza uma linguagem de programação própria diferente para configurar cada grupo de servidores.",
+          "Gerir alterações sistemáticas aos sistemas mantendo a integridade ao longo do ciclo de vida, com histórico completo e documentação automática."
+        ],
+        "en": [
+          "Preventing configuration edits from being recorded in history, keeping only the latest state stored locally on each node.",
+          "Replacing production performance monitoring with visual inspection of recipe files after initial boot.",
+          "Ensuring that every administrator uses a distinct custom programming language to configure each group of servers.",
+          "Handling systematic system changes while maintaining integrity across the lifecycle, with full change history and self-documentation."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "*Configuration Management* expressa as unidades de trabalho num dialeto comum (*recipes*), gerando documentação da infraestrutura como efeito secundário positivo; ao combiná-lo com Git, a configuração evolui com a infraestrutura preservando todo o histórico de alterações.",
+        "en": "*Configuration Management* expresses work units in a common dialect (*recipes*), yielding infrastructure documentation as a beneficial side effect; combined with Git, configuration evolves alongside the infrastructure with a complete audit history."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao comparar as ferramentas clássicas de aprovisionamento e gestão de configuração — **Ansible**, **Chef**, **Puppet** e **SaltStack** — qual é a caraterística arquitetural distintiva do **Ansible**?",
+        "en": "When comparing classic provisioning and configuration management tools — **Ansible**, **Chef**, **Puppet**, and **SaltStack** — what is the distinctive architectural characteristic of **Ansible**?"
+      },
+      "options": {
+        "pt": [
+          "Utiliza receitas escritas em Ruby e exige a instalação prévia de um agente residente em todos os servidores geridos.",
+          "Utiliza YAML e opera de forma estritamente *agentless* sobre SSH, não necessitando de instalar nenhum agente nos nós alvo.",
+          "Utiliza uma linguagem declarativa proprietária (DSL) e comunica exclusivamente através de agentes persistentes sem suporte a SSH.",
+          "Utiliza YAML mas requer obrigatoriamente um *daemon* agente nos hosts remotos porque não suporta execução por SSH."
+        ],
+        "en": [
+          "It uses Ruby-based recipes and requires pre-installing a resident agent daemon on every managed server.",
+          "It uses YAML and operates strictly agentlessly over SSH, requiring no agent software installed on target nodes.",
+          "It uses a proprietary declarative DSL and communicates exclusively via persistent agents without SSH support.",
+          "It uses YAML yet strictly requires an agent daemon on remote hosts because it lacks SSH execution support."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Enquanto **Chef** (Ruby), **Puppet** (DSL própria) e **SaltStack** (YAML) recorrem tipicamente a **agentes** instalados nos nós geridos (embora suportem modos sem agente), o **Ansible** destaca-se por usar **YAML** e ser nativamente **agentless** (sem agente, comunicando diretamente via **SSH**).",
+        "en": "Whereas **Chef** (Ruby), **Puppet** (custom declarative DSL), and **SaltStack** (YAML) primarily rely on **agents** installed on managed nodes (while supporting agentless modes), **Ansible** stands out by using **YAML** and being natively **agentless** (communicating directly over **SSH**)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere o fluxo de comunicação típico do **Ansible** ilustrado abaixo:\n\n```mermaid\nflowchart LR\n    subgraph MN[\"Management Node\"]\n        PB[\"Playbook (YAML)\"]\n        INV[\"Inventory (hosts.inv)\"]\n        PK[\"Chave Privada (~/.ssh/id_ed25519)\"]\n    end\n    MN -->|\"SSH (Cifrado)\"| H1[\"Host 1 - Group A<br/>(~/.ssh/authorized_keys + sshd)\"]\n    MN -->|\"SSH (Cifrado)\"| H2[\"Host 2 - Group B<br/>(~/.ssh/authorized_keys + sshd)\"]\n    MN -->|\"SSH (Cifrado)\"| HN[\"Host N - Group B<br/>(~/.ssh/authorized_keys + sshd)\"]\n```",
+        "en": "Consider the typical **Ansible** communication flow illustrated below:\n\n```mermaid\nflowchart LR\n    subgraph MN[\"Management Node\"]\n        PB[\"Playbook (YAML)\"]\n        INV[\"Inventory (hosts.inv)\"]\n        PK[\"Private Key (~/.ssh/id_ed25519)\"]\n    end\n    MN -->|\"SSH (Encrypted)\"| H1[\"Host 1 - Group A<br/>(~/.ssh/authorized_keys + sshd)\"]\n    MN -->|\"SSH (Encrypted)\"| H2[\"Host 2 - Group B<br/>(~/.ssh/authorized_keys + sshd)\"]\n    MN -->|\"SSH (Encrypted)\"| HN[\"Host N - Group B<br/>(~/.ssh/authorized_keys + sshd)\"]\n```"
+      },
+      "question": {
+        "pt": "Na autenticação por chaves assimétricas usada entre o *Management Node* e os *Hosts* remotos via SSH, onde deve residir cada componente criptográfico?",
+        "en": "In the asymmetric key authentication used between the Management Node and remote Hosts over SSH, where must each cryptographic component reside?"
+      },
+      "options": {
+        "pt": [
+          "A chave privada deve ser copiada para `~/.ssh/authorized_keys` nos servidores remotos, enquanto a chave pública fica secreta no Management Node.",
+          "Ambas as chaves (pública e privada) devem ser colocadas em `~/.ssh/authorized_keys` nos hosts remotos para validação mútua do `sshd`.",
+          "A chave privada permanece secreta no Management Node (cliente SSH), enquanto a chave pública é adicionada a `~/.ssh/authorized_keys` nos servidores remotos.",
+          "O ficheiro `~/.ssh/authorized_keys` reside exclusivamente no Management Node, e o daemon `sshd` corre apenas na máquina do administrador."
+        ],
+        "en": [
+          "The private key must be copied to `~/.ssh/authorized_keys` on remote servers, while the public key stays secret on the Management Node.",
+          "Both the public and private keys must be placed in `~/.ssh/authorized_keys` on remote hosts for mutual `sshd` validation.",
+          "The private key stays secret on the Management Node (SSH client), while the public key is added to `~/.ssh/authorized_keys` on remote servers.",
+          "The `~/.ssh/authorized_keys` file resides solely on the Management Node, and the `sshd` daemon runs only on the administrator's laptop."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "No modelo cliente-servidor do **SSH**, os servidores remotos executam o *daemon* **`sshd`** e listam as **chaves públicas** autorizadas em `~/.ssh/authorized_keys` (com permissões restritas `600`, e `700` em `~/.ssh`). A **chave privada** (`id_rsa` / `id_ed25519`) nunca sai do *Management Node* (cliente SSH).",
+        "en": "In the **SSH** client-server model, remote servers run the **`sshd`** daemon and store authorised **public keys** in `~/.ssh/authorized_keys` (strictly `600` permissions, and `700` on `~/.ssh`). The **private key** (`id_rsa` / `id_ed25519`) must never leave the Management Node (SSH client)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere o fluxo de comunicação típico do **Ansible** ilustrado abaixo:\n\n```mermaid\nflowchart LR\n    subgraph MN[\"Management Node\"]\n        PB[\"Playbook (YAML)\"]\n        INV[\"Inventory (hosts.inv)\"]\n        PK[\"Chave Privada (~/.ssh/id_ed25519)\"]\n    end\n    MN -->|\"SSH (Cifrado)\"| H1[\"Host 1 - Group A<br/>(~/.ssh/authorized_keys + sshd)\"]\n    MN -->|\"SSH (Cifrado)\"| H2[\"Host 2 - Group B<br/>(~/.ssh/authorized_keys + sshd)\"]\n    MN -->|\"SSH (Cifrado)\"| HN[\"Host N - Group B<br/>(~/.ssh/authorized_keys + sshd)\"]\n```\n\nNo ficheiro de inventário `hosts.inv`, encontra-se a seguinte definição:\n```ini\n[webservers]\nweb-[01:20].example.com\n\n[database]\ndb-01.example.com\n```",
+        "en": "Consider the typical **Ansible** communication flow illustrated below:\n\n```mermaid\nflowchart LR\n    subgraph MN[\"Management Node\"]\n        PB[\"Playbook (YAML)\"]\n        INV[\"Inventory (hosts.inv)\"]\n        PK[\"Private Key (~/.ssh/id_ed25519)\"]\n    end\n    MN -->|\"SSH (Encrypted)\"| H1[\"Host 1 - Group A<br/>(~/.ssh/authorized_keys + sshd)\"]\n    MN -->|\"SSH (Encrypted)\"| H2[\"Host 2 - Group B<br/>(~/.ssh/authorized_keys + sshd)\"]\n    MN -->|\"SSH (Encrypted)\"| HN[\"Host N - Group B<br/>(~/.ssh/authorized_keys + sshd)\"]\n```\n\nIn the inventory file `hosts.inv`, the following definition appears:\n```ini\n[webservers]\nweb-[01:20].example.com\n\n[database]\ndb-01.example.com\n```"
+      },
+      "question": {
+        "pt": "Que funcionalidade do inventário do Ansible está a ser demonstrada nesta sintaxe?",
+        "en": "Which Ansible inventory capability is demonstrated by this syntax?"
+      },
+      "options": {
+        "pt": [
+          "Agrupamento lógico de alvos (*host groups*) e declaração concisa de intervalos numéricos de máquinas sem enumerar vinte linhas.",
+          "Ativação automática de um *Load Balancer* interno entre os vinte servidores web e o nó `db-01.example.com`.",
+          "Cifragem automática do ficheiro `hosts.inv` utilizando o algoritmo simétrico do *Ansible Vault*.",
+          "Execução sequencial obrigatória onde o grupo `[database]` bloqueia sempre até que todos os vinte nós web terminem."
+        ],
+        "en": [
+          "Logical grouping of deployment targets (*host groups*) and concise numeric range notation without listing twenty separate lines.",
+          "Automatic provisioning of an internal Load Balancer bridging the twenty web servers and `db-01.example.com`.",
+          "Automatic encryption of the `hosts.inv` file using the symmetric cipher of *Ansible Vault*.",
+          "Mandatory sequential execution where `[database]` always blocks until all twenty web nodes finish."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O ficheiro **Inventory** define e agrupa os hosts alvo (`[webservers]`, `[database]`) para que um *Playbook* possa visar grupos inteiros. A notação `[01:20]` representa um intervalo compacto que expande automaticamente para `web-01.example.com` até `web-20.example.com`.",
+        "en": "The **Inventory** file defines and groups deployment targets (`[webservers]`, `[database]`) so Playbooks can target entire groups. The `[01:20]` range syntax expands concisely to `web-01.example.com` through `web-20.example.com`."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No vocabulário oficial do **Ansible**, como se relacionam os conceitos de **Module**, **Task**, **Role** e **Playbook**?",
+        "en": "In official **Ansible** terminology, how do **Module**, **Task**, **Role**, and **Playbook** relate to one another?"
+      },
+      "options": {
+        "pt": [
+          "Playbook é uma função Python atómica; Task agrupa vários Playbooks; Role lista IPs; Module representa o ficheiro `ansible.cfg`.",
+          "Module é um ficheiro Jinja2 estático; Role é um comando SSH único; Task guarda segredos; Playbook é um dicionário de variáveis.",
+          "Module é uma unidade de trabalho; Task junta Module e argumentos; Role agrupa tarefas, variáveis e handlers; Playbook aplica-os a hosts.",
+          "Task é um servidor físico remoto; Module é um grupo do inventário; Role configura apenas SSH; Playbook cria pares de chaves locais."
+        ],
+        "en": [
+          "Playbook is an atomic Python function; Task groups Playbooks; Role lists inventory IPs; Module corresponds to `ansible.cfg`.",
+          "Module is a static Jinja2 file; Role is a single SSH command; Task stores encrypted secrets; Playbook is a variable dictionary.",
+          "Module is a work unit; Task pairs a Module with arguments; Role bundles tasks, vars, and handlers; Playbook applies them to hosts.",
+          "Task represents a remote physical server; Module is an inventory group; Role sets SSH keys; Playbook generates local key pairs."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A hierarquia de composição do Ansible organiza-se do nível mais granular para a orquestração global: **Module** (unidade reutilizável ex. `apt`, `user`, `copy`) → **Task** (`Module` + argumentos) → **Role** (componente reutilizável com `tasks/`, `vars/`, `files/`, `templates/` Jinja2, `handlers/`) → **Playbook** (política que associa grupos do *Inventory* a *Roles* e *Tasks*).",
+        "en": "Ansible's composition hierarchy builds from atomic units to global orchestration: **Module** (reusable unit e.g. `apt`, `user`, `copy`) → **Task** (`Module` + arguments) → **Role** (reusable bundle with `tasks/`, `vars/`, `files/`, Jinja2 `templates/`, `handlers/`) → **Playbook** (policy mapping *Inventory* groups to *Roles* and *Tasks*)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa árvore padrão de uma *Role* Ansible (`roles/nginx/`), qual é a diferença de finalidade entre as subpastas `files/` e `templates/`?",
+        "en": "Inside a standard Ansible Role directory (`roles/nginx/`), what is the difference in purpose between the `files/` and `templates/` subdirectories?"
+      },
+      "options": {
+        "pt": [
+          "`files/` é usado apenas para inventários dinâmicos na cloud; `templates/` serve para cifrar segredos com o Ansible Vault.",
+          "`files/` contém apenas scripts Bash executados localmente no Management Node; `templates/` guarda chaves privadas SSH dos utilizadores.",
+          "`files/` guarda variáveis específicas da Role (`main.yml`); `templates/` armazena exclusivamente *handlers* de reinício de serviços.",
+          "`files/` armazena ficheiros estáticos copiados tal como estão; `templates/` armazena ficheiros Jinja2 renderizados dinamicamente com variáveis e *Host Facts*."
+        ],
+        "en": [
+          "`files/` is used solely for dynamic cloud inventories; `templates/` is used to encrypt secrets with Ansible Vault.",
+          "`files/` contains only Bash scripts executed locally on the Management Node; `templates/` stores users' private SSH keys.",
+          "`files/` holds role-scoped variables (`main.yml`); `templates/` exclusively stores service restart handlers.",
+          "`files/` holds static files copied verbatim; `templates/` holds Jinja2 files dynamically rendered using variables and Host Facts."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na estrutura de diretórios de uma *Role*, `files/` contém artefactos estáticos (usados tipicamente pelo módulo `copy`), enquanto `templates/` contém modelos **Jinja2** (`.j2`, usados pelo módulo `template`) que interpolam variáveis, expressões condicionais e ciclos (por exemplo, listar dinamicamente os IPs dos servidores web num ficheiro `nginx.conf`).",
+        "en": "In a Role's directory layout, `files/` stores static artefacts (typically consumed by the `copy` module), whereas `templates/` stores **Jinja2** templates (`.j2`, consumed by the `template` module) that interpolate variables, conditionals, and loops (e.g., dynamically listing web backend IPs in `nginx.conf`)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Em Ansible, configurar o ficheiro `ansible.cfg` com `hostfile`, `remote_user` e `private_key_file` na secção `[defaults]` permite omitir as respetivas flags (`-i`, `-u`, `--private-key`) na linha de comandos `ansible-playbook`.",
+        "en": "In Ansible, configuring `hostfile`, `remote_user`, and `private_key_file` under `[defaults]` in `ansible.cfg` allows omitting the corresponding CLI flags (`-i`, `-u`, `--private-key`) when running `ansible-playbook`."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** O ficheiro `ansible.cfg` centraliza definições predefinidas de execução, simplificando comandos como `ansible-playbook playbook.yml -b -K` (onde `-b` ativa *become*/`sudo` e `-K` solicita a palavra-passe de `sudo`).",
+        "en": "**True.** The `ansible.cfg` file centralises default execution settings, simplifying invocations such as `ansible-playbook playbook.yml -b -K` (where `-b` enables *become*/`sudo` and `-K` prompts for the `sudo` password)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a função exata da diretiva `become: yes` (ou da flag `-b`) numa tarefa ou *playbook* Ansible?",
+        "en": "What is the exact purpose of the `become: yes` directive (or the `-b` CLI flag) in an Ansible task or playbook?"
+      },
+      "options": {
+        "pt": [
+          "Converter automaticamente um inventário estático num inventário dinâmico consultando a API do fornecedor Cloud.",
+          "Executar a tarefa no host remoto com elevação de privilégios (por exemplo, via `sudo`), permitindo instalar pacotes ou editar `/etc/`.",
+          "Saltar tarefas cujo estado no servidor remoto já coincida com o esperado sem verificar factos do sistema.",
+          "Desencriptar automaticamente ficheiros cifrados pelo Ansible Vault sem pedir palavra-passe ao operador."
+        ],
+        "en": [
+          "Automatically convert a static inventory into a dynamic inventory by querying the Cloud provider API.",
+          "Execute the task on the remote host with privilege escalation (e.g., via `sudo`), allowing package installation or edits under `/etc/`.",
+          "Skip tasks whose remote state already matches expectations without gathering host facts.",
+          "Automatically decrypt files protected by Ansible Vault without prompting the operator for a password."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Por segurança, o acesso SSH costuma ser feito com um utilizador não privilegiado; quando uma tarefa precisa de privilégios administrativos (como usar `apt` ou escrever em `/etc/nginx/`), `become: yes` (ou `-b`) instrui o Ansible a elevar privilégios via `sudo`.",
+        "en": "For security, SSH typically logs in as an unprivileged user; when a task needs administrative privileges (e.g., running `apt` or writing to `/etc/nginx/`), `become: yes` (or `-b`) instructs Ansible to escalate privileges via `sudo`."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Compare as duas abordagens abaixo para garantir o acesso SSH de um utilizador `deployer` num servidor remoto:\n\n**Abordagem 1 (Shell Script):**\n```sh\n#!/bin/sh\necho \"ssh-ed25519 AAAA...\" >> /home/deployer/.ssh/authorized_keys\n```\n\n**Abordagem 2 (Playbook Ansible):**\n```yaml\n- name: Set SSH authorized_key\n  authorized_key:\n    user: deployer\n    state: present\n    key: \"{{ lookup('file', '/home/admin/.ssh/id_ed25519.pub') }}\"\n```",
+        "en": "Compare the two approaches below for ensuring SSH access for a `deployer` user on a remote server:\n\n**Approach 1 (Shell Script):**\n```sh\n#!/bin/sh\necho \"ssh-ed25519 AAAA...\" >> /home/deployer/.ssh/authorized_keys\n```\n\n**Approach 2 (Ansible Playbook):**\n```yaml\n- name: Set SSH authorized_key\n  authorized_key:\n    user: deployer\n    state: present\n    key: \"{{ lookup('file', '/home/admin/.ssh/id_ed25519.pub') }}\"\n```"
+      },
+      "question": {
+        "pt": "Se ambas as abordagens forem executadas **três vezes consecutivas** sobre o mesmo servidor, que propriedade fundamental do Ansible distingue a Abordagem 2 da Abordagem 1?",
+        "en": "If both approaches are executed **three consecutive times** against the same server, which fundamental property of Ansible distinguishes Approach 2 from Approach 1?"
+      },
+      "options": {
+        "pt": [
+          "A Abordagem 1 é *agentless* mas não usa SSH, enquanto a Abordagem 2 instala um agente residente na primeira execução.",
+          "A Abordagem 1 falha na primeira execução por falta de variáveis, enquanto a Abordagem 2 reescreve todo o sistema operativo.",
+          "A Abordagem 1 duplica a chave pública três vezes em `authorized_keys`; a Abordagem 2 é idempotente e mantém exatamente uma entrada.",
+          "A Abordagem 1 cifra a chave pública automaticamente em repouso; a Abordagem 2 armazena a chave privada no servidor remoto."
+        ],
+        "en": [
+          "Approach 1 is agentless without using SSH, whereas Approach 2 installs a resident agent during the first execution.",
+          "Approach 1 fails on the first run due to missing variables, whereas Approach 2 reinstalls the entire operating system.",
+          "Approach 1 appends duplicate copies of the public key three times into `authorized_keys`; Approach 2 is idempotent and ensures exactly one entry.",
+          "Approach 1 automatically encrypts the public key at rest; Approach 2 stores the private key on the remote server."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "**Idempotência** significa que aplicar uma operação repetidamente produz o mesmo estado final desejado sem efeitos secundários indesejados. O operador `>>` no *shell script* é imperativo e anexa a linha em todas as execuções; o módulo `authorized_key` verifica primeiro se a chave já está presente e só altera o ficheiro quando necessário (reportando `ok` nas execuções seguintes).",
+        "en": "**Idempotency** means applying an operation repeatedly yields the exact same desired state without unwanted side effects. The shell `>>` redirect blindly appends a duplicate line on every run; the `authorized_key` module inspects the target state first and modifies the file only if the key is missing (reporting `ok` on subsequent runs)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual dos seguintes comandos permite validar rapidamente a conectividade SSH e a disponibilidade de Python nos hosts do grupo `webservers` sem executar nenhum *playbook* completo?",
+        "en": "Which command quickly verifies SSH connectivity and Python readiness across hosts in the `webservers` group without executing a full playbook?"
+      },
+      "options": {
+        "pt": [
+          "`ansible-playbook webservers --list-tags`",
+          "`ansible-playbook webservers --skip-tags all`",
+          "`ansible webservers -m template`",
+          "`ansible webservers -m ping`"
+        ],
+        "en": [
+          "`ansible-playbook webservers --list-tags`",
+          "`ansible-playbook webservers --skip-tags all`",
+          "`ansible webservers -m template`",
+          "`ansible webservers -m ping`"
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O comando *ad-hoc* `ansible <grupo> -m ping` invoca o módulo `ping` do Ansible sobre os hosts do grupo via SSH (testando autenticação, rede e interpretador Python remoto). As opções `--list-tags`, `--list-tasks` e `--skip-tags` operam sobre ficheiros de *playbook*.",
+        "en": "The ad-hoc command `ansible <group> -m ping` runs Ansible's `ping` module over SSH against the target group (testing authentication, connectivity, and remote Python). Options such as `--list-tags`, `--list-tasks`, and `--skip-tags` operate on playbook files."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o seguinte excerto de uma *Role* Ansible que gere o servidor web Nginx:\n\n```yaml\ntasks:\n  - name: Render nginx configuration\n    template:\n      src: nginx.conf.j2\n      dest: /etc/nginx/nginx.conf\n    notify:\n      - restart nginx\n\n  - name: Ensure nginx service is running\n    service:\n      name: nginx\n      state: started\n\nhandlers:\n  - name: restart nginx\n    service:\n      name: nginx\n      state: restarted\n```",
+        "en": "Inspect the following snippet from an Ansible Role managing the Nginx web server:\n\n```yaml\ntasks:\n  - name: Render nginx configuration\n    template:\n      src: nginx.conf.j2\n      dest: /etc/nginx/nginx.conf\n    notify:\n      - restart nginx\n\n  - name: Ensure nginx service is running\n    service:\n      name: nginx\n      state: started\n\nhandlers:\n  - name: restart nginx\n    service:\n      name: nginx\n      state: restarted\n```"
+      },
+      "question": {
+        "pt": "O *playbook* é executado uma segunda vez sem que nenhuma alteração tenha sido feita em `nginx.conf.j2` ou nas variáveis, estando o ficheiro remoto `/etc/nginx/nginx.conf` já atualizado e o serviço Nginx ativo. O que acontece ao *handler* `restart nginx`?",
+        "en": "The playbook runs a second time with no changes to `nginx.conf.j2` or variables, while `/etc/nginx/nginx.conf` is already up to date and Nginx is running. What happens to the `restart nginx` handler?"
+      },
+      "options": {
+        "pt": [
+          "Não é executado, porque a tarefa `Render nginx configuration` reportou estado `ok` (sem alterações) e apenas tarefas em estado `changed` disparam notificações.",
+          "É executado imediatamente após a tarefa `Render nginx configuration`, reiniciando o Nginx preventivamente para validar a sintaxe.",
+          "É executado no final do *play* por ter sido declarado na secção `handlers:`, independentemente de `notify` ter sido acionado.",
+          "Provoca um erro de execução no Ansible porque `service` não pode aparecer simultaneamente em `tasks:` e em `handlers:`."
+        ],
+        "en": [
+          "It does not run, because `Render nginx configuration` reported `ok` (unchanged), and handlers only trigger when a notifying task reports `changed`.",
+          "It runs immediately after `Render nginx configuration`, restarting Nginx preventatively to validate configuration syntax.",
+          "It runs at the end of the play simply because it is declared under `handlers:`, regardless of whether `notify` fired.",
+          "It causes an Ansible runtime error because the `service` module cannot appear under both `tasks:` and `handlers:`."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Os **Handlers** são tarefas especiais que respondem a eventos `notify`. Por desenho idempotente, um *handler* só é agendado se a tarefa que o notifica efetivamente **alterar** o sistema (`changed`), sendo depois executado **apenas uma vez** no fim do *play* (evitando reinícios desnecessários e interrupções de serviço quando a configuração não mudou).",
+        "en": "**Handlers** are special tasks triggered by `notify` events. By idempotent design, a handler is queued only when the notifying task actually **changes** target state (`changed`), and runs **once** at the end of the play (avoiding needless service restarts and downtime when config files have not changed)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o seguinte excerto de uma *Role* Ansible que gere o servidor web Nginx:\n\n```yaml\ntasks:\n  - name: Render nginx configuration\n    template:\n      src: nginx.conf.j2\n      dest: /etc/nginx/nginx.conf\n    notify:\n      - restart nginx\n\n  - name: Ensure nginx service is running\n    service:\n      name: nginx\n      state: started\n\nhandlers:\n  - name: restart nginx\n    service:\n      name: nginx\n      state: restarted\n```",
+        "en": "Inspect the following snippet from an Ansible Role managing the Nginx web server:\n\n```yaml\ntasks:\n  - name: Render nginx configuration\n    template:\n      src: nginx.conf.j2\n      dest: /etc/nginx/nginx.conf\n    notify:\n      - restart nginx\n\n  - name: Ensure nginx service is running\n    service:\n      name: nginx\n      state: started\n\nhandlers:\n  - name: restart nginx\n    service:\n      name: nginx\n      state: restarted\n```"
+      },
+      "question": {
+        "pt": "Suponha agora que um segundo *template* de certificado TLS também inclui `notify: restart nginx` e **ambos** os ficheiros mudam na mesma execução do *play*. Quantas vezes e quando corre o *handler* `restart nginx`?",
+        "en": "Suppose a second TLS certificate template task also includes `notify: restart nginx` and **both** files change during the same play run. How many times and when does `restart nginx` execute?"
+      },
+      "options": {
+        "pt": [
+          "Corre duas vezes: uma imediatamente após cada tarefa que modificou o ficheiro correspondente.",
+          "Corre uma única vez no final do *play* (após todas as tarefas normais concluírem), mesmo tendo sido notificado por duas tarefas.",
+          "Corre duas vezes no final do *play*, garantindo um reinício separado por cada ficheiro alterado.",
+          "É cancelado automaticamente pelo Ansible para evitar conflito entre duas notificações concorrentes com o mesmo nome."
+        ],
+        "en": [
+          "It runs twice: immediately after each task that modified its respective file.",
+          "It runs once at the end of the play (after all regular tasks finish), even though two tasks notified it.",
+          "It runs twice at the end of the play, performing one separate restart per changed file.",
+          "It is automatically cancelled by Ansible to avoid a conflict between two notifications sharing the same name."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Mesmo que várias tarefas notifiquem o mesmo *handler* durante um *play*, o Ansible agrupa as notificações e executa o *handler* **uma única vez no final do play** (salvo indicação explícita de `meta: flush_handlers`). Isto reduz janelas de reinício e garante que todas as alterações pendentes já estão aplicadas quando o serviço reinicia.",
+        "en": "Even if multiple tasks notify the same handler during a play, Ansible deduplicates notifications and executes the handler **once at the end of the play** (unless `meta: flush_handlers` is invoked). This minimises service restarts and ensures all pending configuration updates are in place before restarting."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "De onde provém o valor de `ansible_os_family` avaliado pela diretiva `when`?",
+        "en": "Where does the value of `ansible_os_family` evaluated by the `when` conditional originate?"
+      },
+      "options": {
+        "pt": [
+          "De uma consulta externa enviada automaticamente ao repositório oficial do *Ansible Vault*.",
+          "De uma etiqueta obrigatória que tem de ser escrita manualmente ao lado de cada IP em `hosts.inv`.",
+          "Do sistema operativo instalado no *Management Node* onde o comando `ansible-playbook` foi lançado.",
+          "Dos *Host Facts* recolhidos automaticamente pelo Ansible junto de cada nó remoto no início do *play*."
+        ],
+        "en": [
+          "From an external lookup automatically sent to the official Ansible Vault repository.",
+          "From a mandatory tag that must be typed manually next to every IP address inside `hosts.inv`.",
+          "From the operating system installed on the Management Node where `ansible-playbook` was invoked.",
+          "From Host Facts automatically gathered by Ansible from each remote target node at the start of the play."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Por omissão, antes de executar as tarefas de um *play*, o Ansible recolhe **Host Facts** de cada máquina remota (sistema operativo, distribuição, número de vCPUs, interfaces de rede e IPs), expondo variáveis como `ansible_os_family`, `ansible_distribution` e `ansible_processor_vcpus`.",
+        "en": "By default, before running tasks in a play, Ansible gathers **Host Facts** from each remote host (OS family, distribution, vCPU count, network interfaces, and IPs), exposing variables such as `ansible_os_family`, `ansible_distribution`, and `ansible_processor_vcpus`."
+      },
+      "header": {
+        "pt": "Num *playbook* destinado a gerir simultaneamente máquinas Ubuntu/Debian e Rocky/RedHat, um administrador escreve:\n```yaml\n- name: Common Debian setup\n  include_tasks: debian.yml\n  when: ansible_os_family == \"Debian\"\n\n- name: Common RedHat setup\n  include_tasks: rh.yml\n  when: ansible_os_family == \"RedHat\"\n```",
+        "en": "In a playbook targeting both Ubuntu/Debian and Rocky/RedHat machines, an administrator writes:\n```yaml\n- name: Common Debian setup\n  include_tasks: debian.yml\n  when: ansible_os_family == \"Debian\"\n\n- name: Common RedHat setup\n  include_tasks: rh.yml\n  when: ansible_os_family == \"RedHat\"\n```"
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Quando a diretiva `when` recebe uma lista YAML de múltiplas condições (por exemplo, dois itens abaixo de `when:`), o Ansible avalia essas condições em disjunção lógica (**OR**), executando a tarefa bastando que uma delas seja verdadeira.",
+        "en": "When the `when` directive receives a YAML list of multiple conditions (e.g., two list items under `when:`), Ansible combines them with logical **OR**, running the task whenever any single condition is true."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Em Ansible, listar múltiplas expressões sob `when:` equivale a uma conjunção lógica **AND** (`condição_1 and condição_2`), exigindo que todas sejam verdadeiras. Para disjunção lógica escreve-se explicitamente `condição_1 or condição_2`.",
+        "en": "**False.** In Ansible, listing multiple expressions under `when:` acts as a logical **AND** (`condition_1 and condition_2`), requiring every condition to hold. Logical disjunction must be written explicitly using `or`."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque é que esta construção é preferível a duplicar blocos `copy:` separados para cada ficheiro?",
+        "en": "Why is this construct preferable to duplicating separate `copy:` task blocks for each file?"
+      },
+      "options": {
+        "pt": [
+          "Porque `loop` elimina a necessidade de acesso SSH, transferindo todos os ficheiros numa única ligação UDP sem autenticação.",
+          "Porque `loop` força a execução de todos os itens em simultâneo numa única chamada atómica mesmo quando o módulo é `apt`.",
+          "Porque parametriza uma única definição de tarefa através da variável `item`, reduzindo repetição e facilitando manutenção de listas ou dicionários.",
+          "Porque o módulo `copy` não aceita argumentos `src` e `dest` literais fora de um bloco `loop`."
+        ],
+        "en": [
+          "Because `loop` bypasses SSH access, transferring all files over a single unauthenticated UDP stream.",
+          "Because `loop` forces all items to run concurrently inside one atomic call even when using package modules like `apt`.",
+          "Because it parameterises a single task definition via the `item` variable, reducing boilerplate and simplifying list or dictionary maintenance.",
+          "Because the `copy` module does not accept literal `src` and `dest` arguments outside a `loop` block."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Os ciclos `loop` iteram sobre listas simples (de pacotes a instalar, onde se usa `{{ item }}`) ou listas de dicionários (pares origem/destino acedidos via `{{ item.source }}` e `{{ item.destination }}`), mantendo as receitas concisas, legíveis e fáceis de estender.",
+        "en": "`loop` constructs iterate over simple lists (such as packages via `{{ item }}`) or lists of dictionaries (source/destination pairs via `{{ item.source }}` and `{{ item.destination }}`), keeping recipes concise, readable, and easy to extend."
+      },
+      "header": {
+        "pt": "Considere a seguinte tarefa Ansible com `loop`:\n```yaml\n- name: Copy configuration files\n  copy:\n    src: \"{{ item.source }}\"\n    dest: \"{{ item.destination }}\"\n  loop:\n    - { source: 'motd', destination: '/etc/motd' }\n    - { source: 'sshd', destination: '/etc/ssh/sshd_config' }\n```",
+        "en": "Consider the following Ansible task using `loop`:\n```yaml\n- name: Copy configuration files\n  copy:\n    src: \"{{ item.source }}\"\n    dest: \"{{ item.destination }}\"\n  loop:\n    - { source: 'motd', destination: '/etc/motd' }\n    - { source: 'sshd', destination: '/etc/ssh/sshd_config' }\n```"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Que problema operacional concreto este padrão resolve?",
+        "en": "What concrete operational problem does this pattern solve?"
+      },
+      "options": {
+        "pt": [
+          "Permite preencher dinamicamente os endereços IP dos servidores web descobertos via *Host Facts*, evitando *hardcoding* manual na configuração do proxy.",
+          "Permite encriptar automaticamente o tráfego HTTP entre o Nginx e os servidores web utilizando o algoritmo do *Ansible Vault*.",
+          "Permite criar dinamicamente máquinas virtuais adicionais no grupo `webservers` sempre que o ficheiro Nginx é lido pelos clientes.",
+          "Permite instalar o pacote Nginx simultaneamente em sistemas Debian e RedHat sem precisar de condicionais `when`."
+        ],
+        "en": [
+          "It dynamically populates the IP addresses of web servers discovered via Host Facts, avoiding manual hardcoding in the proxy config.",
+          "It automatically encrypts HTTP traffic between Nginx and the web servers using the Ansible Vault cipher.",
+          "It dynamically provisions extra virtual machines inside the `webservers` group whenever clients read the Nginx file.",
+          "It installs the Nginx package simultaneously on both Debian and RedHat hosts without requiring `when` conditionals."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O dicionário `hostvars` contém os *Host Facts* e variáveis de todos os hosts do inventário. Iterando sobre `groups['webservers']`, o *template* Jinja2 injeta automaticamente os endereços IPv4 reais de todos os *backends* na configuração do Nginx — tornando o *playbook* adaptável a mudanças de inventário ou novos nós.",
+        "en": "The `hostvars` dictionary holds Host Facts and variables for every host in the inventory. Iterating over `groups['webservers']`, the Jinja2 template automatically injects the actual IPv4 addresses of all backends into Nginx's configuration — adapting cleanly whenever inventory hosts or IPs change."
+      },
+      "header": {
+        "pt": "Num *template* Jinja2 utilizado para gerar a configuração de um *reverse proxy* Nginx, surge o seguinte bloco:\n```jinja2\n{% for host in groups['webservers'] %}\n  server {{ hostvars[host]['ansible_all_ipv4_addresses'] | join }}:8080;\n{% endfor %}\n```",
+        "en": "In a Jinja2 template generating an Nginx reverse-proxy configuration, the following block appears:\n```jinja2\n{% for host in groups['webservers'] %}\n  server {{ hostvars[host]['ansible_all_ipv4_addresses'] | join }}:8080;\n{% endfor %}\n```"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma equipa guarda todas as suas *roles* e *playbooks* num repositório Git partilhado e precisa de configurar palavras-passe de base de dados e chaves de API utilizadas durante o *deployment*. Porque é inadequado colocá-las em texto limpo em `vars/main.yml`, e que mecanismo do Ansible resolve o problema?",
+        "en": "A team stores all its roles and playbooks in a shared Git repository and needs to supply database passwords and API keys during deployment. Why is storing them in plaintext inside `vars/main.yml` inappropriate, and which Ansible mechanism solves this?"
+      },
+      "options": {
+        "pt": [
+          "Texto limpo expõe segredos a quem aceder ao repositório; resolve-se com **Tags**, que ocultam o conteúdo das variáveis durante a execução.",
+          "Texto limpo impede o funcionamento do módulo `template`; resolve-se com **Dynamic Inventory**, que gera palavras-passe aleatórias em cada execução.",
+          "Texto limpo expõe credenciais no histórico do Git; resolve-se com **Ansible Vault**, que cifra ficheiros ou variáveis sensíveis antes de os versionar.",
+          "Texto limpo viola o protocolo SSH; resolve-se com **become**, que encripta automaticamente todo o repositório Git no disco do servidor."
+        ],
+        "en": [
+          "Plaintext exposes secrets to anyone reading the repo; this is solved with **Tags**, which hide variable contents at runtime.",
+          "Plaintext breaks the `template` module; this is solved with **Dynamic Inventory**, which generates random passwords on every run.",
+          "Plaintext leaks credentials into Git history; this is solved with **Ansible Vault**, which encrypts sensitive files or variables before committing.",
+          "Plaintext violates the SSH protocol; this is solved with **become**, which automatically encrypts the entire Git repository on the server disk."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Fazer *commit* de credenciais em texto limpo num repositório Git expõe-nas permanentemente no histórico de versões. O **Ansible Vault** permite cifrar ficheiros inteiros (como `secrets.yml`) ou variáveis individuais, que só são desencriptados em memória no momento da execução mediante a chave/palavra-passe do *Vault*.",
+        "en": "Committing plaintext credentials to Git exposes them permanently across version history. **Ansible Vault** encrypts sensitive files (e.g., `secrets.yml`) or individual variables at rest, decrypting them only in memory at runtime when the Vault password or key is provided."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Para que servem as **Tags** num *Playbook* Ansible e que flags de linha de comandos permitem controlá-las?",
+        "en": "What is the purpose of **Tags** in an Ansible Playbook, and which CLI flags control them?"
+      },
+      "options": {
+        "pt": [
+          "Servem para cifrar variáveis sensíveis por ambiente; controlam-se com `--vault-id` e `--ask-vault-pass`.",
+          "Servem para executar seletivamente (ou excluir) subconjuntos específicos de *plays* ou tarefas; controlam-se com `-t`, `--skip-tags` e `--list-tags`.",
+          "Servem para agrupar endereços IP em intervalos numéricos no inventário; controlam-se com `-i` e `-b`.",
+          "Servem para forçar o reinício de serviços mesmo quando um *template* não mudou; controlam-se com `--flush-handlers`."
+        ],
+        "en": [
+          "They encrypt sensitive variables per environment; controlled with `--vault-id` and `--ask-vault-pass`.",
+          "They selectively run (or skip) specific subsets of plays or tasks; controlled with `-t`, `--skip-tags`, and `--list-tags`.",
+          "They group IP addresses into numeric ranges inside the inventory; controlled with `-i` and `-b`.",
+          "They force service restarts even when a template file has not changed; controlled with `--flush-handlers`."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "As **Tags** permitem correr apenas uma parte de um *playbook* extenso (ex.: atualizar apenas a configuração da aplicação sem reinstalar dependências do sistema) usando `-t <tag>`, saltar certas partes com `--skip-tags <tags>`, e inspecionar as etiquetas disponíveis com `--list-tags` (ou `--list-tasks` para listar tarefas).",
+        "en": "**Tags** allow running only a slice of a large playbook (e.g., redeploying application config without reinstalling base OS packages) via `-t <tag>`, omitting parts via `--skip-tags <tags>`, and inspecting available tags via `--list-tags` (or `--list-tasks` for tasks)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "O Ansible restringe-se à configuração interna de sistemas operativos já existentes via SSH, não possuindo módulos para aprovisionar recursos de infraestrutura na *Cloud* como redes virtuais, *firewalls*, discos ou instâncias na Google Cloud Platform (GCP).",
+        "en": "Ansible is restricted to configuring existing operating systems over SSH and has no modules to provision Cloud infrastructure resources such as virtual networks, firewalls, disks, or VM instances on Google Cloud Platform (GCP)."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** O Ansible inclui módulos específicos para aprovisionamento de recursos na *Cloud* (como `gcp_compute_network`, `gcp_compute_address`, `gcp_compute_firewall`, `gcp_compute_disk`, `gcp_compute_instance` e `gcp_container_cluster` na GCP), permitindo automatizar tanto o *provisioning* de infraestrutura como o *deployment*.",
+        "en": "**False.** Ansible includes dedicated modules for Cloud infrastructure provisioning (such as `gcp_compute_network`, `gcp_compute_address`, `gcp_compute_firewall`, `gcp_compute_disk`, `gcp_compute_instance`, and `gcp_container_cluster` on GCP), automating both infrastructure provisioning and application deployment."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quando uma equipa aprovisiona máquinas virtuais dinamicamente num fornecedor *Cloud* usando Ansible, os endereços IP públicos e privados atribuídos às novas instâncias são desconhecidos antes da execução. Qual é a diferença entre as duas soluções possíveis para gerir este inventário?",
+        "en": "When a team dynamically provisions virtual machines on a Cloud provider using Ansible, the public and private IP addresses assigned to new instances are unknown beforehand. What is the difference between the two possible solutions to manage this inventory?"
+      },
+      "options": {
+        "pt": [
+          "Solução manual: reiniciar o `sshd` nos nós; solução automática: correr o módulo `ping` em modo *broadcast* sem inventário.",
+          "Solução manual: configurar o *Ansible Vault*; solução automática: substituir todos os *playbooks* por um ficheiro `ansible.cfg` vazio.",
+          "Solução manual: ativar *become* com `-K`; solução automática: usar *tags* com `--skip-tags` para saltar ligações SSH.",
+          "Solução manual: copiar os IPs da consola Cloud para um ficheiro estático; solução automática: usar um **Dynamic Inventory** que consulta a API da Cloud em tempo de execução."
+        ],
+        "en": [
+          "Manual solution: restart `sshd` on all nodes; automatic solution: run the `ping` module in broadcast mode without any inventory.",
+          "Manual solution: configure Ansible Vault; automatic solution: replace all playbooks with an empty `ansible.cfg` file.",
+          "Manual solution: enable `become` with `-K`; automatic solution: use tags with `--skip-tags` to bypass SSH connections.",
+          "Manual solution: copy IPs from the Cloud console into a static file; automatic solution: use a **Dynamic Inventory** querying the Cloud API at runtime."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Com recursos elásticos e efémeros na *Cloud*, manter um `hosts.inv` estático obriga a consultar manualmente os IPs na consola sempre que instâncias nascem ou morrem. Um **Dynamic Inventory** (plugin ou script) consulta automaticamente a API do fornecedor *Cloud* e gera a lista atualizada de hosts e grupos em tempo real.",
+        "en": "With elastic, ephemeral Cloud resources, maintaining a static `hosts.inv` forces operators to look up IPs manually in the Cloud console whenever instances are created or replaced. A **Dynamic Inventory** (plugin or script) queries the Cloud API automatically to build the live host and group list."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num fluxo *DevOps* estruturado para uma infraestrutura *Cloud* onde existem dois projetos Ansible distintos — um operado pelo **Cloud Provider** e outro pelo **App Developer** — como devem ser repartidas as responsabilidades entre ambos?",
+        "en": "In a structured DevOps workflow on Cloud infrastructure with two separate Ansible projects — one operated by the **Cloud Provider** and one by the **App Developer** — how should responsibilities be divided between them?"
+      },
+      "options": {
+        "pt": [
+          "O Cloud Provider escreve o código de negócio e as consultas SQL da aplicação; o App Developer aprovisiona redes físicas e hipervisores.",
+          "Ambos os papéis editam obrigatoriamente o mesmo ficheiro `main.yml` único para evitar a criação de múltiplas *roles*.",
+          "O App Developer configura a instalação do motor Docker e do cluster nas VMs nuas; o Cloud Provider gere apenas as variáveis de sessão da app.",
+          "O Cloud Provider aprovisiona as VMs/infraestrutura e instala plataformas base (ex.: motor Docker); o App Developer implanta e configura os serviços aplicacionais sobre esse ambiente."
+        ],
+        "en": [
+          "The Cloud Provider writes application business logic and SQL queries; the App Developer provisions physical networks and hypervisors.",
+          "Both roles must edit the exact same single `main.yml` file to avoid creating multiple roles.",
+          "The App Developer installs the Docker engine and cluster runtime on bare VMs; the Cloud Provider manages only app session variables.",
+          "The Cloud Provider provisions VMs/infrastructure and base runtimes (e.g., Docker engine); the App Developer deploys and configures application services on top."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Esta separação reflete a divisão natural de responsabilidades em plataformas *Cloud*: o **Cloud Provider** disponibiliza as máquinas/redes/plataformas (ex.: criação de VMs e instalação/configuração do serviço Docker ou orquestrador), enquanto o **App Developer** utiliza esse ambiente pronto para fazer *deployment* dos contentores e configurações específicas da aplicação.",
+        "en": "This separation mirrors the natural Cloud responsibility boundary: the **Cloud Provider** provisions VMs, networks, and base runtimes (e.g., installing and configuring Docker or an orchestrator), while the **App Developer** uses that environment to deploy and configure application containers and services."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num ambiente local de desenvolvimento virtualizado, um conjunto de máquinas virtuais possui duas interfaces de rede: uma em modo **NAT** e outra em modo **Host-only** (`192.168.58.101`, sendo o computador anfitrião `192.168.58.1`). Qual é o propósito distinto de cada interface?",
+        "en": "In a local virtualised lab topology, virtual machines have two network interfaces: one in **NAT** mode and another in **Host-only** mode (`192.168.58.101`, with the host computer at `192.168.58.1`). What is the distinct purpose of each interface?"
+      },
+      "options": {
+        "pt": [
+          "A rede NAT dá acesso à Internet às VMs mascaradas pelo IP do anfitrião; a rede Host-only cria uma rede privada isolada para comunicação entre o anfitrião e as VMs.",
+          "A rede NAT impede qualquer saída para a Internet por segurança; a rede Host-only expõe diretamente todas as portas das VMs à Internet pública.",
+          "A rede NAT liga apenas duas VMs entre si sem passar pelo anfitrião; a rede Host-only substitui o servidor DHCP da rede física externa.",
+          "Ambas as redes têm exatamente o mesmo comportamento de encaminhamento, servindo apenas como redundância física para placas Ethernet."
+        ],
+        "en": [
+          "The NAT network gives VMs outbound Internet access masked behind the host's IP; the Host-only network creates an isolated private network between the host and VMs.",
+          "The NAT network blocks all outbound Internet access for security; the Host-only network exposes all VM ports directly to the public Internet.",
+          "The NAT network connects only two VMs directly without the host; the Host-only network replaces the external physical LAN DHCP server.",
+          "Both networks behave identically for routing, serving merely as physical link redundancy for Ethernet adapters."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Combinar **NAT** e **Host-only** é um padrão muito comum em ambientes de desenvolvimento local: **NAT** permite às VMs descarregar pacotes e imagens da Internet (mascaradas atrás do IP do *host*), enquanto **Host-only** fornece IPs privados estáveis e acessíveis pelo *host* (para ligações SSH e execução de *playbooks* Ansible a partir do *Management Node*).",
+        "en": "Pairing **NAT** and **Host-only** is a common local lab pattern: **NAT** allows VMs to reach the Internet to download packages and images (masqueraded behind the host IP), while **Host-only** gives VMs predictable private IPs reachable from the host (for SSH access and running Ansible playbooks from the Management Node)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere um servidor Linux onde um administrador executa manualmente os comandos `ssh-keygen`, `ssh-copy-id user@192.168.58.101` e depois `ansible all -m ping`. Qual é o efeito exato de `ssh-copy-id` nesta sequência?",
+        "en": "Consider a Linux workstation where an administrator runs `ssh-keygen`, `ssh-copy-id user@192.168.58.101`, and then `ansible all -m ping`. What is the exact effect of `ssh-copy-id` in this sequence?"
+      },
+      "options": {
+        "pt": [
+          "Gera um novo par de chaves assimétricas diretamente dentro do servidor remoto `192.168.58.101`.",
+          "Copia a chave privada local para o servidor remoto para que este possa iniciar ligações SSH para o Management Node.",
+          "Instala a chave pública local no ficheiro `~/.ssh/authorized_keys` do servidor remoto com permissões seguras, habilitando autenticação sem palavra-passe.",
+          "Transfere o ficheiro `hosts.inv` e o `playbook.yml` do Management Node para o diretório `/etc/ansible/` do alvo."
+        ],
+        "en": [
+          "It generates a new asymmetric key pair directly on the remote server `192.168.58.101`.",
+          "It copies the local private key onto the remote server so the server can initiate SSH sessions back to the Management Node.",
+          "It installs the local public key into `~/.ssh/authorized_keys` on the remote server with proper permissions, enabling passwordless key authentication.",
+          "It transfers `hosts.inv` and `playbook.yml` from the Management Node to `/etc/ansible/` on the target host."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Após `ssh-keygen` gerar o par (`id_rsa`/`id_ed25519` e `.pub`), `ssh-copy-id` anexa a **chave pública** ao ficheiro `~/.ssh/authorized_keys` do utilizador remoto e garante as permissões corretas, permitindo ao Ansible ligar-se sem pedir palavra-passe SSH interativamente.",
+        "en": "After `ssh-keygen` creates the key pair (`id_rsa`/`id_ed25519` and `.pub`), `ssh-copy-id` appends the **public key** to the remote user's `~/.ssh/authorized_keys` with safe permissions, allowing Ansible to connect non-interactively without an SSH password prompt."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Que erro técnico comum ocorre se um colega substituir `\"{{ app_user }}\"` por `'{{ app_user }}'` **apenas em YAML**? Na verdade, qual é o papel real das aspas em YAML ao usar expressões Jinja2 `{{ ... }}` no início de um valor?",
+        "en": "What is the actual role of quotes in YAML when a Jinja2 expression `{{ ... }}` starts a scalar value?"
+      },
+      "options": {
+        "pt": [
+          "As aspas instruem o Ansible Vault a cifrar automaticamente o valor da variável antes de a enviar por SSH.",
+          "As aspas impedem o parser YAML de interpretar `{` inicial como um mapeamento/dicionário YAML em vez de uma string Jinja2.",
+          "Sem aspas, o módulo `user` executa a tarefa como um *handler* no final do *play* em vez de a correr imediatamente.",
+          "As aspas desativam a interpolação Jinja2, fazendo com que o utilizador criado no Linux se chame literalmente `{{ app_user }}`."
+        ],
+        "en": [
+          "Quotes instruct Ansible Vault to automatically encrypt the variable value before sending it over SSH.",
+          "Quotes prevent the YAML parser from interpreting the leading `{` as an inline YAML mapping/dictionary rather than a Jinja2 string.",
+          "Without quotes, the `user` module defers execution as a handler at the end of the play instead of running inline.",
+          "Quotes disable Jinja2 interpolation, causing the Linux user created on the host to be literally named `{{ app_user }}`."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na sintaxe YAML, uma chaveta `{` no início de um valor indica um dicionário (*mapping*) em linha. Colocar aspas (`\"{{ var }}\"` ou `'{{ var }}'`) garante que o *parser* YAML lê uma string literal que o motor Jinja2 do Ansible depois interpola.",
+        "en": "In YAML syntax, a leading `{` opens an inline mapping/dictionary. Wrapping `\"{{ var }}\"` (or `'{{ var }}'`) in quotes ensures the YAML parser treats it as a string so Ansible's Jinja2 engine can interpolate it."
+      },
+      "header": {
+        "pt": "Considere o seguinte excerto de *playbook* Ansible:\n```yaml\n- hosts: app_servers\n  vars:\n    app_user: svc_api\n  tasks:\n    - name: Create service user\n      user:\n        name: \"{{ app_user }}\"\n        shell: /bin/bash\n```",
+        "en": "Consider the following Ansible playbook snippet:\n```yaml\n- hosts: app_servers\n  vars:\n    app_user: svc_api\n  tasks:\n    - name: Create service user\n      user:\n        name: \"{{ app_user }}\"\n        shell: /bin/bash\n```"
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Numa *Role* Ansible, os ficheiros colocados em `vars/main.yml` aplicam-se apenas como documentação estática e nunca podem ser referenciados por expressões Jinja2 dentro de `tasks/main.yml` ou de *templates*.",
+        "en": "Inside an Ansible Role, files placed under `vars/main.yml` act purely as static documentation and can never be referenced by Jinja2 expressions inside `tasks/main.yml` or templates."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** As variáveis em `vars/main.yml` pertencem ao âmbito da *Role* e são diretamente interpoladas por Jinja2 em `tasks/main.yml` e em `templates/`, evitando duplicar parâmetros fixos (como listas de pacotes ou portas) dentro das tarefas.",
+        "en": "**False.** Variables defined in `vars/main.yml` are scoped to the Role and directly interpolated via Jinja2 inside `tasks/main.yml` and `templates/`, avoiding hardcoded parameters (such as package lists or ports) in tasks."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma equipa debate se deve substituir o **Ansible** por **Docker** ou por **Máquinas Virtuais (VMs)**, argumentando que \"todos resolvem o mesmo problema\". Qual das seguintes afirmações reflete rigorosamente a relação entre estas três tecnologias?",
+        "en": "A team debates replacing **Ansible** with either **Docker** or **Virtual Machines (VMs)**, arguing that 'they all solve the same problem'. Which statement accurately captures the relationship among these three technologies?"
+      },
+      "options": {
+        "pt": [
+          "São mutuamente exclusivas: usar Docker torna impossível e inútil utilizar Ansible ou Máquinas Virtuais na mesma infraestrutura.",
+          "Têm propósitos distintos e complementares: VMs virtualizam hardware/SO, containers empacotam processos/dependências e Ansible automatiza o aprovisionamento e *deployment* de ambos.",
+          "Ansible é um hipervisor Tipo 1 que substitui VMs, enquanto Docker é uma ferramenta de *Configuration Management* baseada em SSH.",
+          "VMs servem apenas para desenvolvimento local, Ansible serve apenas para bases de dados e Docker substitui completamente redes virtuais e discos."
+        ],
+        "en": [
+          "They are mutually exclusive: adopting Docker makes it impossible and pointless to use Ansible or Virtual Machines in the same infrastructure.",
+          "They serve distinct, complementary purposes: VMs virtualise hardware/OS, containers package processes/dependencies, and Ansible automates provisioning and deployment across both.",
+          "Ansible is a Type 1 hypervisor replacing VMs, whereas Docker is an SSH-based Configuration Management tool.",
+          "VMs exist solely for local development, Ansible applies only to databases, and Docker completely replaces virtual networks and storage."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Embora todas simplifiquem a gestão de aplicações e serviços, atuam em camadas diferentes e complementam-se: **VMs** fornecem isolamento completo ao nível de hardware virtual e Guest OS; **Containers** empacotam aplicações e dependências partilhando o kernel; e o **Ansible** orquestra automaticamente a criação das VMs, a instalação do motor de containers e o *deployment* dos próprios containers e serviços.",
+        "en": "Although all three simplify application and service management, they operate at different layers and complement each other: **VMs** provide full virtualised-hardware and Guest OS isolation; **Containers** package apps and dependencies over a shared kernel; and **Ansible** automates provisioning the VMs, installing the container engine, and deploying containers and services."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Que mecanismo está a ser usado e por que razão?",
+        "en": "What mechanism is being used and why?"
+      },
+      "options": {
+        "pt": [
+          "Garante idempotência manual indicando ao Ansible para saltar o comando se o ficheiro sentinela `/var/lib/db/.initialized` já existir.",
+          "Ativa o *Ansible Vault* automaticamente sempre que `/opt/db/init.sh` contém palavras-passe de administração.",
+          "Força o comando a correr apenas em nós RedHat ignorando sistemas Debian mesmo sem usar `when:`.",
+          "Agenda o script `/opt/db/init.sh` como um *handler* que corre apenas após o reinício da máquina virtual."
+        ],
+        "en": [
+          "It enforces manual idempotency by telling Ansible to skip the command if the marker file `/var/lib/db/.initialized` already exists.",
+          "It automatically triggers Ansible Vault whenever `/opt/db/init.sh` references administrator passwords.",
+          "It forces the command to execute only on RedHat nodes while skipping Debian systems without needing `when:`.",
+          "It schedules `/opt/db/init.sh` as a handler that executes only after a full virtual machine reboot."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Módulos declarativos nativos (como `apt`, `user`, `template`) já implementam idempotência internamente. Quando é inevitável recorrer a `command` ou `shell`, parâmetros de guarda como `creates:` (ou `when:` apoiado em `stat`) restauram a **idempotência**, evitando reexecutar scripts destrutivos ou não repetíveis.",
+        "en": "Native declarative modules (like `apt`, `user`, `template`) enforce idempotency internally. When falling back to `command` or `shell`, guard arguments like `creates:` (or `when:` with `stat`) restore **idempotency**, preventing destructive or non-repeatable scripts from re-running."
+      },
+      "header": {
+        "pt": "Um *playbook* inclui uma tarefa crítica de criação de uma imagem de base de dados que não tem equivalente idempotente direto via módulo nativo e usa `command:` com uma condição de guarda:\n```yaml\n- name: Initialise DB schema once\n  command: /opt/db/init.sh\n  args:\n    creates: /var/lib/db/.initialized\n```",
+        "en": "A playbook includes a database initialisation step lacking a native idempotent module and uses `command:` with a guard argument:\n```yaml\n- name: Initialise DB schema once\n  command: /opt/db/init.sh\n  args:\n    creates: /var/lib/db/.initialized\n```"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num *playbook* Ansible, qual é o comportamento da condição `when: somevar is failed` (ou `when: somevar | failed`) face a uma tarefa anterior que registou `register: somevar`?",
+        "en": "In an Ansible playbook, what is the behaviour of `when: somevar is failed` (or `when: somevar | failed`) referencing a prior task with `register: somevar`?"
+      },
+      "options": {
+        "pt": [
+          "Executa a tarefa atual se a tarefa registada em `somevar` tiver terminado com estado de sucesso (`ok`).",
+          "Executa a tarefa atual se a variável `somevar` estiver ausente do inventário e dos *Host Facts*.",
+          "Executa a tarefa atual se a tarefa anterior registada em `somevar` tiver falhado (com `ignore_errors: yes`).",
+          "Reinicia automaticamente todos os serviços listados na secção `handlers:` antes de continuar o *play*."
+        ],
+        "en": [
+          "Runs the current task when the prior task captured in `somevar` finished with an `ok` status.",
+          "Runs the current task when `somevar` is absent from both the inventory and gathered Host Facts.",
+          "Runs the current task when the prior task captured in `somevar` failed (with `ignore_errors: yes`).",
+          "Restarts every service declared under `handlers:` automatically before continuing the play."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Os testes condicionais do Ansible em expressões `when:` (`is defined`, `is failed`, `==`, `and`, `or`) permitem implementar fluxos de recuperação ou caminhos alternativos com base no resultado de tarefas anteriores ou propriedades do host.",
+        "en": "Ansible's conditional tests in `when:` expressions (`is defined`, `is failed`, `==`, `and`, `or`) allow building fallback or recovery steps driven by previous task outcomes or host properties."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A principal desvantagem de depender de *Operations* manuais entre qualificação e produção é que mesmo pequenas diferenças acumuladas em cada ambiente comprometem a reprodutibilidade e tornam a monitorização e o diagnóstico subjetivos.",
+        "en": "The primary drawback of relying on manual Operations between qualification and production is that even small accumulated differences across environments undermine reproducibility and make monitoring and troubleshooting subjective."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Operações manuais e comunicação informal geram desvios de configuração (*configuration drift*), ambientes não repetíveis (*Snowflake Servers*) e monitorização subjetiva onde é difícil distinguir falhas de código de discrepâncias ambientais.",
+        "en": "**True.** Manual operations and informal communication produce configuration drift, non-repeatable environments (Snowflake Servers), and subjective monitoring where code bugs are hard to separate from environmental discrepancies."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma empresa pretende automatizar a criação de uma *Virtual Private Cloud* (rede, endereços IP reservados, regras de *firewall* e instâncias) na Google Cloud Platform e, logo a seguir, configurar o software dentro dessas instâncias. Que sequência de ferramentas/conceitos do Ansible torna todo este fluxo 100% automático sem copiar IPs à mão?",
+        "en": "A company wants to automate creating a Virtual Private Cloud (network, reserved IPs, firewall rules, and VM instances) on Google Cloud Platform and immediately configure software inside those VMs. Which sequence of Ansible features makes this entire flow 100% automated without manually copying IPs?"
+      },
+      "options": {
+        "pt": [
+          "Módulos `gcp_compute_*` para aprovisionar a infraestrutura, seguidos de **Dynamic Inventory** para descobrir os IPs criados e correr *roles* via SSH.",
+          "Substituição do inventário por `ansible.cfg` estático com intervalos `[01:99]`, seguido de `ansible-playbook --list-tasks`.",
+          "Criação manual de *Snowflake Servers* na consola web seguida da execução do módulo `ping` sem chaves SSH.",
+          "Utilização exclusiva de `copy:` com ficheiros estáticos em `files/` e remoção completa de *templates* Jinja2 e *Host Facts*."
+        ],
+        "en": [
+          "`gcp_compute_*` modules to provision infrastructure, followed by **Dynamic Inventory** to discover assigned IPs and execute roles over SSH.",
+          "Replacing the inventory with a static `ansible.cfg` using `[01:99]` ranges, followed by `ansible-playbook --list-tasks`.",
+          "Manually creating Snowflake Servers in the web console followed by running the `ping` module without SSH keys.",
+          "Using only `copy:` with static files under `files/` while removing all Jinja2 templates and Host Facts."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Primeiro, os módulos de *provisioning* na *Cloud* (`gcp_compute_network`, `gcp_compute_address`, `gcp_compute_firewall`, `gcp_compute_instance`, etc.) criam os recursos via API do fornecedor. Depois, o **Dynamic Inventory** consulta essa mesma API para obter os IPs atribuídos dinamicamente, permitindo ao Ansible ligar-se por SSH e executar as *roles* de configuração e *deployment* sem intervenção humana.",
+        "en": "First, Cloud provisioning modules (`gcp_compute_network`, `gcp_compute_address`, `gcp_compute_firewall`, `gcp_compute_instance`, etc.) create resources via the provider API. Next, **Dynamic Inventory** queries that API to retrieve dynamically assigned IPs, enabling Ansible to connect over SSH and apply configuration/deployment roles with zero manual intervention."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere dois módulos Ansible num mesmo *playbook*: o módulo `apt` (com `state: latest`) e o módulo `service` (com `state: restarted`). Qual é a consequência prática sobre a **idempotência** de colocar `state: restarted` diretamente numa tarefa regular em vez de a colocar num *handler*?",
+        "en": "Consider two Ansible tasks in a playbook: an `apt` task (`state: latest`) and a `service` task (`state: restarted`). What is the practical consequence for **idempotency** of placing `state: restarted` directly in a regular task instead of inside a handler?"
+      },
+      "options": {
+        "pt": [
+          "O serviço só é reiniciado se o ficheiro de configuração tiver mudado na execução atual.",
+          "O serviço passa a ser reiniciado incondicionalmente em **todas** as execuções do *playbook*, provocando interrupções mesmo quando nada mudou.",
+          "O módulo `service` falha com erro de sintaxe porque `state: restarted` só é aceite dentro do ficheiro `ansible.cfg`.",
+          "O Ansible converte automaticamente a tarefa regular num *handler* invisível para preservar a disponibilidade."
+        ],
+        "en": [
+          "The service restarts only if the configuration file changed during the current run.",
+          "The service is unconditionally restarted on **every** playbook execution, causing unnecessary downtime even when nothing changed.",
+          "The `service` module fails with a syntax error because `state: restarted` is valid only inside `ansible.cfg`.",
+          "Ansible automatically converts the regular task into an implicit handler to preserve service availability."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "`state: started` é idempotente (só inicia se estiver parado), mas `state: restarted` é uma ação de transição que reinicia o processo sempre que corre. Por isso, reinícios devem ficar em **handlers** acionados por `notify` (só correm quando a configuração ou pacote realmente mudaram), usando `state: started` na tarefa regular.",
+        "en": "`state: started` is idempotent (starts only if stopped), whereas `state: restarted` always restarts the daemon whenever executed. Therefore, restarts belong in **handlers** triggered via `notify` (running only when config or packages changed), while regular tasks use `state: started`."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Tecnologias como **Ansible**, **Máquinas Virtuais (VMs)** e **Containers** simplificam a gestão de aplicações e serviços, mas a sua utilização está normalmente associada a propósitos distintos.\n\nConcorda com esta afirmação? Justifique a sua resposta apresentando o papel de cada tecnologia, explicando em que medida são complementares e dando um exemplo concreto de utilização para cada uma.",
+        "en": "Technologies such as **Ansible**, **Virtual Machines (VMs)**, and **Containers** all simplify managing applications and services, yet their usage is normally associated with distinct purposes.\n\nDo you agree with this statement? Justify your answer by explaining each technology's role, how they complement one another, and giving a concrete usage example for each."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n**Sim, concordo integralmente.** Embora todas contribuam para automatizar e tornar reproduzível a entrega de aplicações, operam em camadas diferentes e complementam-se:\n\n1. **Máquinas Virtuais (VMs):**\n   - **Propósito:** Virtualização ao nível do hardware para executar sistemas operativos completos isolados (*Guest OS*) sobre um hipervisor.\n   - **Exemplo concreto:** Criar VMs separadas num servidor físico ou na *Cloud* para isolar um nó de monitorização, um nó de controlo e nós *worker* com requisitos distintos de sistema operativo, kernel ou rede virtual (ex.: NAT + rede privada).\n\n2. **Containers (ex.: Docker):**\n   - **Propósito:** Empacotamento portátil de uma aplicação e das suas dependências num ambiente isolado de processos que partilha o kernel do SO anfitrião (muito mais leve que uma VM).\n   - **Exemplo concreto:** Correr isoladamente na mesma máquina um contentor da aplicação web em Python 3.12 e um contentor de base de dados MySQL 8.0 sem conflitos de bibliotecas no sistema anfitrião.\n\n3. **Ansible (Provisioning & Configuration Management):**\n   - **Propósito:** Ferramenta *agentless* (via SSH e receitas declarativas YAML) para automatizar o aprovisionamento de infraestrutura, a configuração de sistemas operativos e o *deployment* de aplicações sem intervenção manual.\n   - **Exemplo concreto:** A partir de um *Management Node*, executar um *playbook* que aprovisiona VMs na *Cloud*, instala e configura o motor Docker nessas VMs, renderiza configurações Jinja2 com segredos do *Ansible Vault* e implanta os contentores da aplicação de forma idempotente.\n\n### Critérios de Avaliação\n- Concorda e justifica a complementaridade (não são substitutas diretas) (20%).\n- Explica o propósito e dá um exemplo concreto adequado para VMs (isolamento de SO/hardware) (25%).\n- Explica o propósito e dá um exemplo concreto adequado para Containers (empacotamento leve de processos/dependências sobre kernel partilhado) (25%).\n- Explica o propósito e dá um exemplo concreto adequado para Ansible (automação/IaC/idempotência de provisioning e deployment sobre VMs/containers) (30%).",
+        "en": "### Model Answer\n\n**Yes, I fully agree.** Although all three simplify and automate delivering applications, they operate at distinct layers and complement one another:\n\n1. **Virtual Machines (VMs):**\n   - **Purpose:** Hardware-level virtualisation to run isolated full operating systems (*Guest OS*) on top of a hypervisor.\n   - **Concrete example:** Provisioning separate VMs on a physical host or in the Cloud to isolate a monitoring node, a control-plane node, and worker nodes with distinct OS, kernel, or virtual network requirements.\n\n2. **Containers (e.g., Docker):**\n   - **Purpose:** Lightweight packaging of an application and all its dependencies in an isolated process environment sharing the host OS kernel.\n   - **Concrete example:** Running an application web server container (Python 3.12) and a MySQL 8.0 database container side-by-side on the same host without host library conflicts.\n\n3. **Ansible (Provisioning & Configuration Management):**\n   - **Purpose:** An agentless automation tool (over SSH using declarative YAML recipes) to automate infrastructure provisioning, OS configuration, and application deployment idempotently.\n   - **Concrete example:** Running a playbook from a Management Node that provisions Cloud VMs, installs and configures Docker on them, renders Jinja2 config templates with Ansible Vault secrets, and deploys the application containers reproducibly.\n\n### Grading Criteria\n- Agrees and explains complementarity rather than mutual exclusion (20%).\n- Accurately defines purpose + concrete example for VMs (25%).\n- Accurately defines purpose + concrete example for Containers (25%).\n- Accurately defines purpose + concrete example for Ansible (30%)."
+      },
+      "explanation": {
+        "pt": "Numa arquitetura real, VMs criam os limites de infraestrutura/SO, Containers empacotam os serviços aplicacionais e o Ansible orquestra o aprovisionamento e a configuração de ambos como código.",
+        "en": "In production stacks, VMs establish infrastructure/OS boundaries, Containers package application services, and Ansible automates provisioning and configuring both as code."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Descreva os papéis dos mecanismos **Inventory**, **Module**, **Handler** e **Ansible Vault** na criação de receitas de aprovisionamento com Ansible, explicando também como o conceito de **Idempotência** evita problemas de *Configuration Drift* quando os *playbooks* são reexecutados.",
+        "en": "Describe the roles of **Inventory**, **Module**, **Handler**, and **Ansible Vault** when building provisioning recipes with Ansible, and explain how **Idempotency** prevents Configuration Drift when playbooks are re-executed."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n- **Inventory (`hosts.inv` ou Dynamic Inventory):** Lista e agrupa os sistemas alvo (ex.: `[webservers]`, `[database]`) aos quais o Ansible se liga via SSH, permitindo aplicar políticas distintas a cada grupo ou descobrir IPs dinamicamente na *Cloud*.\n- **Module:** Unidade de trabalho reutilizável e tipicamente idempotente distribuída com o Ansible (ex.: `apt`, `user`, `copy`, `template`, `service`) que executa ações específicas nos nós remotos quando combinada com argumentos numa *Task*.\n- **Handler:** Tarefa especial que apenas é executada no final do *play* quando uma ou mais tarefas que a notificam (`notify`) efetivamente alteram o estado remoto (`changed`), evitando reinícios de serviços desnecessários.\n- **Ansible Vault:** Mecanismo criptográfico que cifra ficheiros ou variáveis sensíveis (palavras-passe, chaves privadas, tokens) em repouso, permitindo versionar com segurança os *playbooks* e *roles* em repositórios Git sem expor segredos em texto limpo.\n- **Idempotência contra Configuration Drift:** Um *playbook* idempotente verifica o estado atual de cada recurso e aplica apenas as diferenças necessárias para convergir para o estado declarado. Se um servidor sofrer alterações manuais imprevistas (*configuration drift*), reexecutar o *playbook* restaura o estado canónico esperado sem duplicar entradas (ao contrário de *scripts* imperativos) e sem efeitos colaterais nas máquinas já conformes.\n\n### Critérios de Avaliação\n- Define corretamente Inventory (alvos/grupos + dinâmico) (20%).\n- Define corretamente Module (unidade reutilizável combinada em Tasks) (20%).\n- Define corretamente Handler (execução condicional após `notify` apenas em `changed`, no fim do play) (20%).\n- Define corretamente Ansible Vault (cifragem de segredos em repositórios versionados) (20%).\n- Explica rigorosamente a idempotência e a convergência para combater *Configuration Drift* (20%).",
+        "en": "### Model Answer\n\n- **Inventory (`hosts.inv` or Dynamic Inventory):** Lists and groups target hosts (e.g., `[webservers]`, `[database]`) managed over SSH, enabling targeted policies per group or automatic IP discovery via Cloud APIs.\n- **Module:** A reusable, typically idempotent unit of work shipped with or written for Ansible (e.g., `apt`, `user`, `copy`, `template`, `service`) combined with arguments to form a *Task*.\n- **Handler:** A special task executed once at the end of a play only when at least one notifying task (`notify`) reports `changed`, avoiding needless service restarts.\n- **Ansible Vault:** A cryptographic mechanism encrypting sensitive files or variables (passwords, private keys, API tokens) at rest so playbooks and roles can be safely committed to Git without plaintext secrets.\n- **Idempotency vs. Configuration Drift:** An idempotent playbook inspects current target state and performs only the deltas required to converge on the declared state. If a server suffers ad-hoc manual changes (*configuration drift*), re-running the playbook restores the canonical state without duplicating lines (unlike imperative scripts) and leaves already-compliant hosts untouched.\n\n### Grading Criteria\n- Accurately defines Inventory (targets/groups + dynamic) (20%).\n- Accurately defines Module (reusable unit used in Tasks) (20%).\n- Accurately defines Handler (conditional execution via `notify` on `changed`, end of play) (20%).\n- Accurately defines Ansible Vault (encrypting secrets in versioned repositories) (20%).\n- Rigorously explains idempotency and state convergence against Configuration Drift (20%)."
+      },
+      "explanation": {
+        "pt": "Dominar estes quatro mecanismos juntamente com a idempotência transforma a gestão de infraestruturas num processo reproduzível, seguro e auditável.",
+        "en": "Mastering these four building blocks alongside idempotency turns infrastructure management into a reproducible, secure, and auditable engineering process."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Uma equipa pretende automatizar o *deployment* de um serviço web com *reverse proxy* Nginx e vários servidores aplicacionais em máquinas virtuais recentemente aprovisionadas na *Cloud*.\n\nExplique como estruturaria o projeto Ansible combinando:\n1. **Dynamic Inventory** vs. inventário estático.\n2. **Roles**, **Host Facts** e **Templates Jinja2** para configurar o Nginx automaticamente.\n3. **Conditionals (`when`)** e **Loops (`loop`)** para suportar tanto máquinas Debian como RedHat na mesma base de código.",
+        "en": "A team wants to automate deploying a web service fronted by an Nginx reverse proxy and multiple application servers on freshly provisioned Cloud virtual machines.\n\nExplain how you would structure the Ansible project combining:\n1. **Dynamic Inventory** vs. static inventory.\n2. **Roles**, **Host Facts**, and **Jinja2 Templates** to configure Nginx automatically.\n3. **Conditionals (`when`)** and **Loops (`loop`)** to support both Debian and RedHat hosts from the same codebase."
+      },
+      "solution": {
+        "pt": "### Resposta-Modelo\n\n1. **Dynamic Inventory:**\n   - Como as VMs na *Cloud* recebem endereços IP dinâmicos no momento da criação, um inventário estático exigiria copiar IPs manualmente da consola. Um *Dynamic Inventory* consulta diretamente a API do fornecedor *Cloud* e classifica as instâncias automaticamente em grupos (ex.: `nginx_proxy` e `webservers`).\n\n2. **Roles, Host Facts e Templates Jinja2:**\n   - Separar as responsabilidades em *Roles* reutilizáveis (ex.: `common`, `webapp`, `nginx`), cada uma com `tasks/`, `vars/`, `templates/` e `handlers/`.\n   - Na *role* `nginx`, usar um *template* `nginx.conf.j2` que percorre `groups['webservers']` em Jinja2 e lê os **Host Facts** (`hostvars[host]['ansible_all_ipv4_addresses']`) para gerar dinamicamente os blocos `upstream` com os IPs reais das réplicas, notificando o *handler* `restart nginx` se o ficheiro mudar.\n\n3. **Conditionals (`when`) e Loops (`loop`):**\n   - Usar o *fact* `ansible_os_family` com `when: ansible_os_family == \"Debian\"` ou `\"RedHat\"` (por exemplo via `include_tasks`) para escolher `apt` vs. `dnf/yum` ou caminhos específicos de sistema.\n   - Usar `loop:` sobre listas de pacotes base ou dicionários de ficheiros de configuração para instalar dependências e copiar artefactos de forma concisa e fácil de manter.\n\n### Critérios de Avaliação\n- Justifica Dynamic Inventory perante IPs desconhecidos na Cloud (30%).\n- Explica a integração Roles + Host Facts (`hostvars`/IPs) + Jinja2 Templates + handler no Nginx (40%).\n- Demonstra uso correto de `when` (com `ansible_os_family`) e `loop` (30%).",
+        "en": "### Model Answer\n\n1. **Dynamic Inventory:**\n   - Because Cloud VMs receive dynamic IP addresses at creation time, a static inventory would require manual console lookups. A *Dynamic Inventory* queries the Cloud provider API directly and automatically groups instances (e.g., `nginx_proxy` and `webservers`).\n\n2. **Roles, Host Facts, and Jinja2 Templates:**\n   - Organise logic into reusable *Roles* (e.g., `common`, `webapp`, `nginx`), each encapsulating `tasks/`, `vars/`, `templates/`, and `handlers/`.\n   - Inside the `nginx` role, use an `nginx.conf.j2` template looping over `groups['webservers']` and reading **Host Facts** (`hostvars[host]['ansible_all_ipv4_addresses']`) to populate `upstream` server IPs dynamically, notifying a `restart nginx` handler only when the rendered config changes.\n\n3. **Conditionals (`when`) and Loops (`loop`):**\n   - Use the `ansible_os_family` fact with `when: ansible_os_family == \"Debian\"` vs. `\"RedHat\"` (e.g., via `include_tasks`) to select package managers or OS-specific paths.\n   - Use `loop:` over package lists or source/destination dictionaries to install base dependencies and copy configs cleanly.\n\n### Grading Criteria\n- Justifies Dynamic Inventory for unknown Cloud IPs (30%).\n- Explains Roles + Host Facts (`hostvars`/IPs) + Jinja2 Templates + handler integration (40%).\n- Demonstrates proper use of `when` (`ansible_os_family`) and `loop` (30%)."
+      },
+      "explanation": {
+        "pt": "A combinação de *Dynamic Inventory*, *Roles*, *Host Facts*, *Templates Jinja2*, *Handlers*, *when* e *loop* permite gerir frotas heterogéneas e elásticas na *Cloud* a partir de um único código versionado.",
+        "en": "Combining *Dynamic Inventory*, *Roles*, *Host Facts*, *Jinja2 Templates*, *Handlers*, `when`, and `loop` enables managing heterogeneous, elastic Cloud fleets from a single versioned codebase."
+      }
+    }
+  ]
+}

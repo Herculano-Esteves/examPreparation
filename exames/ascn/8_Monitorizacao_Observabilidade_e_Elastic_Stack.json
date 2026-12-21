@@ -1,0 +1,839 @@
+{
+  "title": {
+    "pt": "Exame 8 — Monitorização, Observabilidade e Elastic Stack",
+    "en": "Exam 8 — Monitoring, Observability, and Elastic Stack"
+  },
+  "description": {
+    "pt": "Exame teórico progressivo sobre monitorização e observabilidade em sistemas distribuídos: conceitos fundamentais (State, Events, Traces, Domain, Detail e Monitor Overhead), taxonomia de monitores (Event-driven vs Sampling, On-line vs Batch, Hardware vs Software, Design vs Escopo distribuído), arquitetura em 4 camadas (Observation, Collection, Analysis, Presentation), modelos Push vs Pull, impacto de más configurações no SUT, pipeline Elastic Stack (Beats, Logstash, Elasticsearch, Kibana) com isolamento da VM de monitorização e ordem de arranque, e ciclo fechado Monitoring and Actuation (Policy, Orchestrator, Actuator).",
+    "en": "Progressive theoretical exam on monitoring and observability in distributed systems: foundational concepts (State, Events, Traces, Domain, Detail, and Monitor Overhead), monitor taxonomy (Event-driven vs Sampling, On-line vs Batch, Hardware vs Software, Design vs Distributed Scope), the 4-layer monitor architecture (Observation, Collection, Analysis, Presentation), Push vs Pull models, SUT performance degradation from misconfiguration, the Elastic Stack pipeline (Beats, Logstash, Elasticsearch, Kibana) including monitor VM isolation and startup ordering, and closed-loop Monitoring and Actuation (Policy, Orchestrator, Actuator)."
+  },
+  "createdAt": "2026-12-17",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num sistema computacional, o que distingue rigorosamente **State**, **Events** e **Traces** no contexto de monitorização?",
+        "en": "In a computing system, what accurately distinguishes **State**, **Events**, and **Traces** in the context of monitoring?"
+      },
+      "options": {
+        "pt": [
+          "State representa apenas registos históricos em disco; Events são regras de alarme visualizadas em painéis; Traces são métricas agregadas por minuto sem estampa temporal.",
+          "State corresponde aos recursos do sistema num instante (CPU, RAM, disco, processos); Events são mudanças de estado; Traces são registos cronológicos com *timestamp* e detalhes.",
+          "State designa exclusivamente ligações de rede TCP ativas; Events ocorrem apenas quando há falhas críticas de hardware; Traces são ficheiros binários de configuração do kernel.",
+          "State e Events referem-se apenas à camada de visualização gráfica, enquanto Traces correspondem à memória física reservada para o funcionamento da máquina virtual."
+        ],
+        "en": [
+          "State represents solely historical logs on disk; Events are alerting rules shown on dashboards; Traces are per-minute aggregates stripped of timestamps.",
+          "State reflects system resources at a given moment (CPU, RAM, disk, processes); Events are state changes; Traces are timestamped chronological logs with event details.",
+          "State denotes exclusively active TCP network sockets; Events occur only during fatal hardware crashes; Traces are binary kernel configuration files.",
+          "State and Events apply solely to the graphical presentation tier, whereas Traces denote physical memory allocated to the virtual machine."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Um sistema contém recursos físicos e lógicos (CPU, RAM, disco, memória virtual, processos, *threads*) que possuem um **State**. O estado altera-se através de **Events** (instruções de CPU/memória, operações de I/O, pedidos de aplicações). Um **Trace** é um registo ordenado desses eventos, onde cada entrada inclui tipicamente um *timestamp* e detalhes como tipo, duração ou argumentos.",
+        "en": "A system holds physical and logical resources (CPU, RAM, disk, virtual memory, processes, threads) that carry **State**. State evolves via **Events** (CPU/memory instructions, I/O operations, application requests). A **Trace** is a log of events whose entries typically record a timestamp alongside details such as event type, duration, and arguments."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere uma entrada capturada por um monitor: `10:01:04.250 | syscall=write | fd=7 | bytes=4096 | duration=120µs`. A que elementos conceptuais correspondem a mudança de estado associada à escrita e o registo completo com estampa temporal?",
+        "en": "Consider a record captured by a monitor: `10:01:04.250 | syscall=write | fd=7 | bytes=4096 | duration=120µs`. What conceptual elements do the state transition of the write and the timestamped log entry correspond to?"
+      },
+      "options": {
+        "pt": [
+          "A escrita define o *Domain* global do monitor e a linha completa representa uma regra automática de *Actuation*.",
+          "A escrita é uma agregação *Batch* e o registo completo representa o *State* estático de toda a memória RAM.",
+          "A mudança de estado pela operação de I/O é um **Event**, e a linha com *timestamp* e detalhes é uma entrada de **Trace**.",
+          "O campo `bytes=4096` atua como *Orchestrator* e o *timestamp* corresponde a um contador de *Sampling* em hardware."
+        ],
+        "en": [
+          "The write operation defines the monitor's global Domain and the full line represents an automated Actuation rule.",
+          "The write operation is a Batch aggregation and the full entry represents the static State of overall RAM.",
+          "The state transition from the I/O operation is an **Event**, and the timestamped detailed line is a **Trace** entry.",
+          "The `bytes=4096` field acts as an Orchestrator and the timestamp corresponds to a hardware Sampling counter."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A operação `write` altera o estado do sistema de ficheiros/buffers, constituindo um **Event**. A linha registada com estampa temporal (`10:01:04.250`), tipo (`write`), argumentos (`fd=7, bytes=4096`) e duração (`120µs`) é uma entrada típica de um **Trace**.",
+        "en": "The `write` operation alters file-system/buffer state, making it an **Event**. The recorded line containing timestamp (`10:01:04.250`), event type (`write`), arguments (`fd=7, bytes=4096`), and duration (`120µs`) is a classic **Trace** entry."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao especificar os requisitos de observação de um monitor, o que definem exatamente os conceitos de **Domain** e **Detail**?",
+        "en": "When specifying a monitor's observation requirements, what do the concepts of **Domain** and **Detail** precisely define?"
+      },
+      "options": {
+        "pt": [
+          "Domain é o protocolo de transporte entre agentes e servidor; Detail é o esquema de cores usado nos gráficos finais.",
+          "Domain é o conjunto de atividades observadas (CPU, RAM, I/O, queries); Detail depende da taxa de entrada e resolução (`ms`, `µs`, `ns`).",
+          "Domain designa o endereço DNS do nó monitorizado; Detail refere-se exclusivamente ao número de réplicas do serviço de base de dados.",
+          "Domain corresponde à capacidade máxima de armazenamento da base de dados de análise; Detail define a política de migração de VMs."
+        ],
+        "en": [
+          "Domain is the transport protocol between agents and backend; Detail is the colour palette chosen for presentation charts.",
+          "Domain is the set of observed activities (CPU, RAM, I/O, queries); Detail depends on input rate and resolution (`ms`, `µs`, `ns`).",
+          "Domain designates the DNS hostname of the monitored node; Detail refers strictly to the replica count of the database service.",
+          "Domain denotes the storage capacity of the analytics database; Detail specifies the virtual-machine migration policy."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O **Domain** define *o quê* está a ser observado (consumo de recursos, operações de I/O, pedidos à BD). O **Detail** determina *com que profundidade* se captura esse domínio, dependendo de duas grandezas: a **taxa de entrada** (quantos eventos por unidade de tempo o monitor consegue observar) e a **resolução** (granularidade temporal em `ms`, `µs` ou `ns`).",
+        "en": "The **Domain** defines *which* activities/events are observed (resource usage, I/O operations, DB requests). **Detail** captures *how finely* they are recorded, governed by **input rate** (events observed per unit of time) and **resolution** (time granularity such as `ms`, `µs`, or `ns`)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um engenheiro ativa recolha de eventos em tempo real com resolução ao nanossegundo sobre um servidor de produção já próximo do limite de CPU. O débito da aplicação cai 18% imediatamente após ligar o monitor. Que fenómeno explica este efeito?",
+        "en": "An engineer enables real-time event collection at nanosecond resolution on a production server already close to CPU saturation. Application throughput drops by 18% immediately upon enabling the monitor. Which phenomenon explains this drop?"
+      },
+      "options": {
+        "pt": [
+          "Falta de normalização de fusos horários entre agentes locais e o motor de pesquisa na camada de apresentação.",
+          "Conversão automática do protocolo de transporte de TCP para UDP sem controlo de perdas entre nós.",
+          "Sincronização excessiva de relógios NTP executada continuamente entre o navegador web e o painel gráfico.",
+          "Monitor Overhead: observar consome recursos (CPU, RAM, I/O), interferindo no comportamento e nas medições."
+        ],
+        "en": [
+          "Missing timezone normalisation between local collection agents and the presentation dashboard search engine.",
+          "Automatic fallback of the inter-node transport protocol from TCP to stateless lossy UDP connections.",
+          "Excessive continuous NTP clock synchronisation running between the user's web browser and the chart engine.",
+          "Monitor Overhead: observing consumes CPU, RAM, and I/O, interfering with system behaviour and metrics."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Um monitor não é invisível para o sistema que observa: a recolha, filtragem, armazenamento temporário e envio de eventos consomem **CPU, RAM, disco e rede**, introduzindo **Monitor Overhead** que degrada a aplicação e pode enviesar as próprias métricas observadas.",
+        "en": "A monitor is not free: capturing, filtering, buffering, and shipping events consumes **CPU, RAM, disk, and network**, imposing **Monitor Overhead** that degrades the observed system and perturbs the measured behaviour."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Qualquer monitor implementado em *software* consome recursos computacionais (como CPU, RAM ou I/O), introduzindo algum nível de *overhead* capaz de alterar o comportamento do sistema observado.",
+        "en": "Any software-based monitor consumes computational resources (such as CPU, RAM, or I/O), introducing some degree of overhead capable of altering the observed system's behaviour."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Mesmo monitores leves (*lightweight shippers*) introduzem algum consumo de CPU, memória, I/O ou rede; o objetivo da boa engenharia de monitorização é minimizar e isolar esse *overhead* para que permaneça negligenciável.",
+        "en": "**True.** Even lightweight shippers consume some CPU, memory, I/O, or network bandwidth; sound monitoring design aims to minimise and isolate that overhead so its distortion remains negligible."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as quatro dimensões ortogonais de classificação de monitores:\n1. **Gatilho (*Trigger*):** *Event-driven* vs. *Sampling*\n2. **Disponibilidade (*Availability*):** *On-line* vs. *Batch*\n3. **Implementação (*Implementation*):** *Hardware* vs. *Software*\n4. **Distribuição:** *Design* do serviço de monitorização vs. *Escopo* de observação",
+        "en": "Consider the four orthogonal classification dimensions of monitors:\n1. **Trigger:** *Event-driven* vs. *Sampling*\n2. **Availability:** *On-line* vs. *Batch*\n3. **Implementation:** *Hardware* vs. *Software*\n4. **Distribution:** Monitor service *Design* vs. Observation *Scope*"
+      },
+      "question": {
+        "pt": "Na dimensão **Gatilho (*Trigger*)**, qual compromisso fundamental distingue um monitor **Event-driven** de um monitor por **Sampling**?",
+        "en": "Along the **Trigger** dimension, what fundamental trade-off distinguishes an **Event-driven** monitor from a **Sampling** monitor?"
+      },
+      "options": {
+        "pt": [
+          "Event-driven guarda apenas um subconjunto estatístico para poupar CPU; Sampling regista obrigatoriamente todas as ocorrências individuais.",
+          "Event-driven agrupa dados durante horas antes de os enviar; Sampling transmite cada pacote imediatamente em modo síncrono ao disco.",
+          "Event-driven observa cada ocorrência (trocando desempenho por precisão); Sampling observa apenas um subconjunto (menor *overhead*).",
+          "Event-driven só existe em hardware dedicado externo; Sampling só pode ser usado para monitorizar processos locais em Windows."
+        ],
+        "en": [
+          "Event-driven records only a statistical subset to spare CPU; Sampling mandates capturing every single occurrence.",
+          "Event-driven buffers metrics for hours before transmission; Sampling flushes every packet synchronously to disk.",
+          "Event-driven observes every occurrence (trading performance for accuracy); Sampling observes only a subset (lower overhead).",
+          "Event-driven exists solely in external hardware probes; Sampling applies only to local Windows process monitoring."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "- **Event-driven:** dispara a observação *sempre que ocorre* um evento de interesse, maximizando a **precisão** à custa de maior **overhead**.\n- **Sampling:** observa apenas um subconjunto de eventos (ex.: a cada $100$ eventos ou a cada $10\\text{ ms}$), reduzindo o *overhead* e melhorando o **desempenho**, à custa de alguma perda de precisão ou eventos breves não capturados.",
+        "en": "- **Event-driven:** triggers observation on *every occurrence* of an event of interest, maximising **accuracy** at higher **overhead**.\n- **Sampling:** triggers only for a subset of events (e.g., every $100$ events or every $10\\text{ ms}$), reducing overhead for better **performance** at the cost of lower accuracy."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as quatro dimensões ortogonais de classificação de monitores:\n1. **Gatilho (*Trigger*):** *Event-driven* vs. *Sampling*\n2. **Disponibilidade (*Availability*):** *On-line* vs. *Batch*\n3. **Implementação (*Implementation*):** *Hardware* vs. *Software*\n4. **Distribuição:** *Design* do serviço de monitorização vs. *Escopo* de observação",
+        "en": "Consider the four orthogonal classification dimensions of monitors:\n1. **Trigger:** *Event-driven* vs. *Sampling*\n2. **Availability:** *On-line* vs. *Batch*\n3. **Implementation:** *Hardware* vs. *Software*\n4. **Distribution:** Monitor service *Design* vs. Observation *Scope*"
+      },
+      "question": {
+        "pt": "Um sistema de deteção de anomalias precisa de reagir em segundos a picos de latência, enquanto um sistema de auditoria diária privilegia mínimo impacto de rede e I/O durante a captura. Como se escolhe entre **On-line** e **Batch** na dimensão de Disponibilidade?",
+        "en": "An anomaly detector must react within seconds to latency spikes, whereas a daily audit pipeline prioritises minimal network and I/O impact during capture. How should **On-line** and **Batch** be chosen on the Availability dimension?"
+      },
+      "options": {
+        "pt": [
+          "On-line para o detetor de anomalias (envio imediato para tempo real); Batch para a auditoria (agrupamento para menor *overhead*).",
+          "Batch para o detetor de anomalias porque esperar pelo fim do dia acelera a reação; On-line para auditoria porque evita buffers.",
+          "On-line e Batch referem-se apenas à execução em VM local versus nuvem pública, não afetando a latência de entrega dos eventos.",
+          "Batch exige obrigatoriamente contadores de hardware dedicados; On-line exige desligar a placa de rede durante toda a recolha."
+        ],
+        "en": [
+          "On-line for the anomaly detector (immediate shipping for real-time visibility); Batch for auditing (grouping for lower overhead).",
+          "Batch for the anomaly detector because waiting until end-of-day speeds up reaction; On-line for auditing to avoid buffers.",
+          "On-line and Batch refer solely to local VM versus public cloud deployment, with zero impact on event delivery latency.",
+          "Batch strictly requires dedicated hardware CPU counters; On-line requires disabling the network card throughout capture."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Na dimensão de disponibilidade: **On-line** envia imediatamente cada evento recolhido ao utilizador/base de dados (trocando desempenho por observação em **tempo real**), enquanto **Batch** agrupa vários eventos antes de os transmitir/gravar (trocando tempo real por melhor **desempenho** e menor sobrecarga de chamadas/rede).",
+        "en": "Along the availability axis: **On-line** forwards collected events immediately to the user or database (trading performance for **real-time** visibility), whereas **Batch** groups events before shipping (trading immediacy for higher **throughput** and lower per-event overhead)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as quatro dimensões ortogonais de classificação de monitores:\n1. **Gatilho (*Trigger*):** *Event-driven* vs. *Sampling*\n2. **Disponibilidade (*Availability*):** *On-line* vs. *Batch*\n3. **Implementação (*Implementation*):** *Hardware* vs. *Software*\n4. **Distribuição:** *Design* do serviço de monitorização vs. *Escopo* de observação",
+        "en": "Consider the four orthogonal classification dimensions of monitors:\n1. **Trigger:** *Event-driven* vs. *Sampling*\n2. **Availability:** *On-line* vs. *Batch*\n3. **Implementation:** *Hardware* vs. *Software*\n4. **Distribution:** Monitor service *Design* vs. Observation *Scope*"
+      },
+      "question": {
+        "pt": "Como se comparam monitores implementados em **Hardware** face a monitores implementados em **Software**?",
+        "en": "How do **Hardware** monitors compare against **Software** monitors?"
+      },
+      "options": {
+        "pt": [
+          "Monitores em Software têm resolução superior ao nanossegundo e zero *overhead*; monitores em Hardware são sempre mais flexíveis para HTTP.",
+          "Ambos apresentam exatamente o mesmo custo, flexibilidade e precisão, diferindo apenas na sintaxe YAML de configuração.",
+          "Monitores em Hardware oferecem flexibilidade ilimitada de métricas aplicacionais, enquanto monitores em Software exigem alterar a CPU.",
+          "Monitores em Hardware são mais precisos e têm maior resolução; monitores em Software são mais baratos, flexíveis e extensíveis."
+        ],
+        "en": [
+          "Software monitors achieve sub-nanosecond resolution with zero overhead; Hardware monitors are always more flexible for HTTP.",
+          "Both exhibit identical cost, flexibility, and precision, differing solely in their YAML configuration syntax.",
+          "Hardware monitors provide unlimited application flexibility, whereas Software monitors require physical CPU modifications.",
+          "Hardware monitors offer higher accuracy and resolution; Software monitors are cheaper, more flexible, and more extensible."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Monitores em **Hardware** (ex.: contadores de desempenho físicos) alcançam **maior precisão e resolução temporal** com impacto mínimo, mas são caros e pouco flexíveis. Monitores em **Software** são **mais económicos, flexíveis e extensíveis** para observar métricas variadas de SO e aplicações.",
+        "en": "**Hardware** monitors (such as physical performance counters) deliver **superior accuracy and resolution**, though at higher cost and rigidity. **Software** monitors are **less expensive, far more flexible, and easily extensible** across diverse OS and application events."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere as quatro dimensões ortogonais de classificação de monitores:\n1. **Gatilho (*Trigger*):** *Event-driven* vs. *Sampling*\n2. **Disponibilidade (*Availability*):** *On-line* vs. *Batch*\n3. **Implementação (*Implementation*):** *Hardware* vs. *Software*\n4. **Distribuição:** *Design* do serviço de monitorização vs. *Escopo* de observação",
+        "en": "Consider the four orthogonal classification dimensions of monitors:\n1. **Trigger:** *Event-driven* vs. *Sampling*\n2. **Availability:** *On-line* vs. *Batch*\n3. **Implementation:** *Hardware* vs. *Software*\n4. **Distribution:** Monitor service *Design* vs. Observation *Scope*"
+      },
+      "question": {
+        "pt": "Num cluster Kubernetes de 20 nós, o serviço central de armazenamento/análise de monitorização (ex.: uma única instância Elasticsearch + Kibana) corre numa VM dedicada isolada, recolhendo métricas de todos os 20 nós do cluster. Como se classifica esta configuração quanto ao **Design** do monitor e ao **Escopo** de observação?",
+        "en": "In a 20-node Kubernetes cluster, a single dedicated monitoring VM runs the backend analytics service (e.g., a single Elasticsearch + Kibana instance) collecting metrics from all 20 cluster nodes. How is this setup classified regarding monitor **Design** and observation **Scope**?"
+      },
+      "options": {
+        "pt": [
+          "Design distribuído e Escopo de nó único (*Single-node*), porque os nós do cluster estão separados.",
+          "Design centralizado (serviço num único nó) e Escopo distribuído (eventos recolhidos de um cluster de nós).",
+          "Design obrigatoriamente distribuído, visto que um monitor centralizado nunca consegue observar mais do que um nó físico.",
+          "Design de nó único e Escopo de nó único, porque a VM de monitorização apenas se observa a si própria."
+        ],
+        "en": [
+          "Distributed design and Single-node scope, because the cluster nodes are physically separate.",
+          "Centralised design (monitor service on a single node) and Distributed scope (events gathered across a cluster of nodes).",
+          "Necessarily Distributed design, since a centralised monitor can never collect metrics from more than one physical node.",
+          "Single-node design and Single-node scope, because the monitoring VM observes only itself."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Não se deve confundir **design de distribuição do monitor** com **escopo de monitorização** — são dimensões ortogonais! Um serviço de monitorização **centralizado** (implantado num único nó servidor) pode perfeitamente ter um **escopo distribuído** ao agregar métricas de dezenas de nós de um cluster.",
+        "en": "Do not confuse **monitor service design** with **monitoring scope**—they are orthogonal! A **centralised** monitor service (deployed on a single server node) can readily have a **distributed scope** by aggregating telemetry from an entire multi-node cluster."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "O design de distribuição de um serviço de monitorização (centralizado vs. distribuído) e o seu escopo de observação (nó único vs. cluster distribuído) são propriedades ortogonais: um monitor centralizado num único servidor pode observar um cluster distribuído.",
+        "en": "The distribution design of a monitor service (centralised vs. distributed) and its observation scope (single-node vs. distributed cluster) are orthogonal properties: a monitor deployed centrally on a single server can observe a distributed cluster."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** O *design* refere-se a onde e em quantos nós o serviço de monitorização é implantado (1 nó vs. vários nós replicados), enquanto o *escopo* indica se os eventos recolhidos provêm de uma única máquina ou de um conjunto distribuído de nós.",
+        "en": "**True.** *Design* concerns how the monitor service itself is deployed (single server vs. distributed/replicated nodes), whereas *scope* describes whether collected events originate from one node or a distributed cluster."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a arquitetura modular em 4 camadas de um sistema de monitorização:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Captura de eventos brutos)\"] --> COL[\"2. Collection Layer (Recolha, normalização, sincronização temporal, buffer)\"]\n    COL --> ANA[\"3. Analysis Layer (Armazenamento/indexação fiável e consulta/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, relatórios e alarmes)\"]\n```",
+        "en": "Examine the modular 4-layer architecture of a monitoring system:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Raw event capture)\"] --> COL[\"2. Collection Layer (Gathering, normalisation, clock sync, buffering)\"]\n    COL --> ANA[\"3. Analysis Layer (Reliable storage/indexing & querying/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, reports, and alarms)\"]\n```"
+      },
+      "question": {
+        "pt": "Na **Camada 1 (Observation Layer)**, qual é a distinção correta entre *Passive observation (spying)*, *Instrumentation* e *Probing*?",
+        "en": "In **Layer 1 (Observation Layer)**, what accurately distinguishes *Passive observation (spying)*, *Instrumentation*, and *Probing*?"
+      },
+      "options": {
+        "pt": [
+          "Passive observation modifica o código-fonte da aplicação; Instrumentation usa apenas comandos externos como `ping`; Probing escuta tráfego sem enviar pacotes.",
+          "Instrumentation aplica-se exclusivamente à camada de Presentation; Passive observation e Probing ocorrem exclusivamente dentro da base de dados de Analysis.",
+          "Passive observation observa sem alterar o alvo; Instrumentation modifica hardware/SO/código para expor dados; Probing interage ativamente para medir.",
+          "Todas as três técnicas exigem recompilar a aplicação cliente e desmontar o sistema de ficheiros local durante todo o processo de captura."
+        ],
+        "en": [
+          "Passive observation modifies application source code; Instrumentation uses only external commands like `ping`; Probing sniffs network frames without sending packets.",
+          "Instrumentation belongs exclusively to the Presentation layer; Passive observation and Probing run solely inside the Analysis database.",
+          "Passive observation observes without altering targets; Instrumentation modifies hardware/OS/code to expose telemetry; Probing actively probes to measure.",
+          "All three techniques require recompiling the client application and unmounting the local file system throughout the capture window."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na **Observation Layer** existem três técnicas principais:\n- **Passive observation (spying):** observa sem instrumentar o alvo (ex.: *network sniffer*).\n- **Instrumentation:** instrumenta hardware, kernel ou aplicação (ex.: contadores de hardware, `strace`, `eBPF`).\n- **Probing:** envia estímulos/pedidos ao sistema observado para medir estado/latência/disponibilidade (ex.: `ping`, *health-checks*).",
+        "en": "The **Observation Layer** employs three primary techniques:\n- **Passive observation (spying):** observes externally without modifying targets (e.g., network sniffer).\n- **Instrumentation:** instruments hardware, OS, or application code (e.g., hardware counters, `strace`, `eBPF`).\n- **Probing:** actively queries/stimulates the target system to gather metrics (e.g., `ping`, health probes)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a arquitetura modular em 4 camadas de um sistema de monitorização:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Captura de eventos brutos)\"] --> COL[\"2. Collection Layer (Recolha, normalização, sincronização temporal, buffer)\"]\n    COL --> ANA[\"3. Analysis Layer (Armazenamento/indexação fiável e consulta/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, relatórios e alarmes)\"]\n```",
+        "en": "Examine the modular 4-layer architecture of a monitoring system:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Raw event capture)\"] --> COL[\"2. Collection Layer (Gathering, normalisation, clock sync, buffering)\"]\n    COL --> ANA[\"3. Analysis Layer (Reliable storage/indexing & querying/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, reports, and alarms)\"]\n```"
+      },
+      "question": {
+        "pt": "Qual associação faz corresponder corretamente ferramentas concretas às três técnicas da **Observation Layer**?",
+        "en": "Which mapping correctly matches concrete tools to the three **Observation Layer** techniques?"
+      },
+      "options": {
+        "pt": [
+          "`eBPF` / `strace` / contadores de hardware $\\rightarrow$ **Instrumentation**; *network sniffer* $\\rightarrow$ **Passive observation**; `ping` $\\rightarrow$ **Probing**.",
+          "`ping` $\\rightarrow$ **Instrumentation**; `eBPF` / `strace` $\\rightarrow$ **Passive observation**; *network sniffer* $\\rightarrow$ **Probing**.",
+          "*Network sniffer* $\\rightarrow$ **Instrumentation**; `ping` $\\rightarrow$ **Passive observation**; contadores de hardware / `eBPF` $\\rightarrow$ **Probing**.",
+          "`eBPF` / `strace` $\\rightarrow$ **Probing**; *network sniffer* $\\rightarrow$ **Probing**; `ping` / contadores de hardware $\\rightarrow$ **Instrumentation**."
+        ],
+        "en": [
+          "`eBPF` / `strace` / hardware counters $\\rightarrow$ **Instrumentation**; network sniffer $\\rightarrow$ **Passive observation**; `ping` $\\rightarrow$ **Probing**.",
+          "`ping` $\\rightarrow$ **Instrumentation**; `eBPF` / `strace` $\\rightarrow$ **Passive observation**; network sniffer $\\rightarrow$ **Probing**.",
+          "Network sniffer $\\rightarrow$ **Instrumentation**; `ping` $\\rightarrow$ **Passive observation**; hardware counters / `eBPF` $\\rightarrow$ **Probing**.",
+          "`eBPF` / `strace` $\\rightarrow$ **Probing**; network sniffer $\\rightarrow$ **Probing**; `ping` / hardware counters $\\rightarrow$ **Instrumentation**."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "- **Instrumentation:** contadores de hardware, `strace`, `eBPF` (ligam-se internamente ao kernel, hardware ou processo).\n- **Passive observation:** *network sniffer* (escuta passivamente os pacotes em trânsito sem injetar tráfego nem alterar o alvo).\n- **Probing:** `ping` (injeta pacotes ICMP para sondar conectividade e RTT).",
+        "en": "- **Instrumentation:** hardware counters, `strace`, `eBPF` (hook directly into hardware, OS, or process execution).\n- **Passive observation:** network sniffer (captures frames passively without modifying the host or injecting traffic).\n- **Probing:** `ping` (actively sends ICMP probes to measure reachability and round-trip latency)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a arquitetura modular em 4 camadas de um sistema de monitorização:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Captura de eventos brutos)\"] --> COL[\"2. Collection Layer (Recolha, normalização, sincronização temporal, buffer)\"]\n    COL --> ANA[\"3. Analysis Layer (Armazenamento/indexação fiável e consulta/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, relatórios e alarmes)\"]\n```",
+        "en": "Examine the modular 4-layer architecture of a monitoring system:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Raw event capture)\"] --> COL[\"2. Collection Layer (Gathering, normalisation, clock sync, buffering)\"]\n    COL --> ANA[\"3. Analysis Layer (Reliable storage/indexing & querying/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, reports, and alarms)\"]\n```"
+      },
+      "question": {
+        "pt": "Qual configuração na **Observation Layer** tem maior probabilidade de degradar severamente o desempenho do sistema observado (*SUT*)?",
+        "en": "Which configuration in the **Observation Layer** is most likely to severely degrade the performance of the monitored system (*SUT*)?"
+      },
+      "options": {
+        "pt": [
+          "Utilizar *Sampling* periódico a cada 10 segundos para métricas globais de utilização de CPU e memória.",
+          "Aplicar agrupamento *Batch* em memória antes de enviar logs não críticos para uma máquina externa.",
+          "Usar um *network sniffer* passivo numa porta espelhada (*mirror port*) de um *switch* externo ao servidor.",
+          "Ativar rastreio *Event-driven* de alta resolução em chamadas frequentes (`strace`/I/O) com escrita local síncrona."
+        ],
+        "en": [
+          "Using periodic Sampling every 10 seconds for coarse system-wide CPU and memory metrics.",
+          "Applying in-memory Batch grouping before shipping non-critical logs to an external node.",
+          "Running a passive network sniffer attached to an external switch's mirror port outside the host.",
+          "Enabling fine-grained Event-driven tracing on frequent syscalls (`strace`/I/O) with synchronous local writes."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Uma má configuração típica na **Observation Layer** é combinar **modo Event-driven** (captura 100% dos eventos) em eventos de altíssima taxa (ex.: `strace` a cada syscall ou cada bloco de I/O) com **resolução excessiva**, **instrumentação pesada** ou **envio *On-line* síncrono/escrita local em disco**. Isso bloqueia as *threads* da aplicação e compete diretamente por CPU e disco com o sistema observado.",
+        "en": "A classic **Observation Layer** misconfiguration pairs **Event-driven** capture on ultra-high-frequency events (e.g., `strace` on every syscall or I/O call) with excessive resolution, heavy instrumentation, or synchronous *On-line* shipping / local disk logging—stalling application threads and stealing CPU and disk I/O from the SUT."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a arquitetura modular em 4 camadas de um sistema de monitorização:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Captura de eventos brutos)\"] --> COL[\"2. Collection Layer (Recolha, normalização, sincronização temporal, buffer)\"]\n    COL --> ANA[\"3. Analysis Layer (Armazenamento/indexação fiável e consulta/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, relatórios e alarmes)\"]\n```",
+        "en": "Examine the modular 4-layer architecture of a monitoring system:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Raw event capture)\"] --> COL[\"2. Collection Layer (Gathering, normalisation, clock sync, buffering)\"]\n    COL --> ANA[\"3. Analysis Layer (Reliable storage/indexing & querying/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, reports, and alarms)\"]\n```"
+      },
+      "question": {
+        "pt": "Num sistema distribuído com 10 servidores, por que razão a **Camada 2 (Collection Layer)** precisa de realizar **normalização** e **sincronização temporal**, além de poder oferecer persistência temporária?",
+        "en": "In a 10-server distributed system, why must **Layer 2 (Collection Layer)** perform **normalisation** and **time synchronisation**, in addition to optionally providing temporary storage?"
+      },
+      "options": {
+        "pt": [
+          "Para garantir que cada servidor local apague rapidamente os dados da memória RAM antes de a aplicação conseguir gravar no disco.",
+          "Para uniformizar unidades/intervalos, alinhar relógios entre nós na correlação de eventos e amortecer picos via *buffering*.",
+          "Para substituir integralmente a base de dados de indexação da Camada 3, evitando qualquer pesquisa posterior nos registos históricos.",
+          "Para traduzir diretamente chamadas POSIX de leitura em pedidos SQL enviados diretamente aos gráficos da camada de apresentação."
+        ],
+        "en": [
+          "To ensure each local server quickly flushes its RAM caches before the application can commit data to disk.",
+          "To standardise units/intervals, align clocks across nodes for event correlation, and absorb bursts via buffering.",
+          "To completely replace Layer 3's indexing database so historical log queries are never needed later on.",
+          "To translate POSIX read syscalls directly into SQL queries sent straight to the presentation tier charts."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A **Collection Layer** recolhe eventos da camada de observação por modelo **Push-based** (enviados pelo observador) ou **Pull-based** (recolhidos pelo coletor). Para permitir análise coerente num cluster, ela **normaliza** dados (unidades, agregações, intervalos), **sincroniza o tempo** entre nós diferentes (sem o qual é impossível correlacionar causas e efeitos entre máquinas) e fornece **armazenamento temporário** (*buffer*) caso o destino abrande.",
+        "en": "The **Collection Layer** gathers raw events via **Push-based** (sent by observers) or **Pull-based** (scraped by collectors) mechanisms. Across a distributed cluster, it **normalises** metrics (units, time windows, aggregations), **synchronises clocks/time** across nodes for accurate event correlation, and offers **temporary storage** (buffering) against downstream backpressure."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a arquitetura modular em 4 camadas de um sistema de monitorização:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Captura de eventos brutos)\"] --> COL[\"2. Collection Layer (Recolha, normalização, sincronização temporal, buffer)\"]\n    COL --> ANA[\"3. Analysis Layer (Armazenamento/indexação fiável e consulta/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, relatórios e alarmes)\"]\n```",
+        "en": "Examine the modular 4-layer architecture of a monitoring system:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Raw event capture)\"] --> COL[\"2. Collection Layer (Gathering, normalisation, clock sync, buffering)\"]\n    COL --> ANA[\"3. Analysis Layer (Reliable storage/indexing & querying/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, reports, and alarms)\"]\n```"
+      },
+      "question": {
+        "pt": "Na **Camada 2 (Collection Layer)**, o que diferencia a recolha **Push-based** da recolha **Pull-based**?",
+        "en": "In **Layer 2 (Collection Layer)**, what distinguishes **Push-based** collection from **Pull-based** collection?"
+      },
+      "options": {
+        "pt": [
+          "Em *Push-based* os eventos são enviados pela camada de observação para a de recolha; em *Pull-based* o coletor pede/extrai os eventos à camada de observação.",
+          "Em *Push-based* os dados são gravados apenas em fita magnética; em *Pull-based* os dados permanecem eternamente na RAM sem envio em rede.",
+          "Em *Push-based* apenas se usam contadores de hardware dedicados; em *Pull-based* apenas se pode monitorizar um único nó isolado.",
+          "Ambos os modelos funcionam exatamente da mesma forma na rede, diferindo apenas no formato JSON ou XML dos painéis."
+        ],
+        "en": [
+          "In *Push-based*, events are actively sent by the observation layer to collection; in *Pull-based*, collection fetches/scrapes events from observation.",
+          "In *Push-based*, metrics are written solely to magnetic tape; in *Pull-based*, metrics remain permanently in RAM without network transfer.",
+          "In *Push-based*, only hardware counters are allowed; in *Pull-based*, monitoring is restricted to a single isolated node.",
+          "Both models behave identically on the network, differing solely in whether dashboards use JSON or XML."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A recolha de eventos entre a camada de *Observation* e a de *Collection* segue dois padrões opostos de iniciativa de comunicação: no **Push-based** (ex.: *Beats* enviando para *Logstash/Elasticsearch*), o produtor empurra os eventos assim que os captura/agrupa; no **Pull-based** (ex.: *scraping* HTTP periódico), é o coletor que contacta periodicamente os alvos para recolher as métricas expostas.",
+        "en": "Data movement between *Observation* and *Collection* follows two communication patterns: in **Push-based** (e.g., *Beats* shipping to *Logstash/Elasticsearch*), the observer initiates transmission; in **Pull-based** (e.g., periodic HTTP scraping), the collector initiates requests to pull metrics from exposed endpoints."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a arquitetura modular em 4 camadas de um sistema de monitorização:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Captura de eventos brutos)\"] --> COL[\"2. Collection Layer (Recolha, normalização, sincronização temporal, buffer)\"]\n    COL --> ANA[\"3. Analysis Layer (Armazenamento/indexação fiável e consulta/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, relatórios e alarmes)\"]\n```",
+        "en": "Examine the modular 4-layer architecture of a monitoring system:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Raw event capture)\"] --> COL[\"2. Collection Layer (Gathering, normalisation, clock sync, buffering)\"]\n    COL --> ANA[\"3. Analysis Layer (Reliable storage/indexing & querying/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, reports, and alarms)\"]\n```"
+      },
+      "question": {
+        "pt": "Quais são os dois objetivos principais da **Camada 3 (Analysis Layer)** e que critério determina a escolha da sua tecnologia de base (ex.: *time-series database* vs. *document-oriented database*)?",
+        "en": "What are the two core goals of **Layer 3 (Analysis Layer)**, and what criterion governs its underlying database technology choice (e.g., time-series database vs. document-oriented database)?"
+      },
+      "options": {
+        "pt": [
+          "Gerar gráficos HTML estáticos e configurar interfaces virtuais; escolhe-se a tecnologia apenas pelo fabricante do disco SSD.",
+          "Substituir a sincronização temporal e injetar sondas `ping` nos clientes; escolhe-se a tecnologia conforme a versão do navegador.",
+          "Garantir armazenamento/indexação fiável de alto volume e consulta/processamento eficiente; escolhe-se pelo tipo de dados e análise.",
+          "Executar *sampling* no kernel e migrar VMs entre servidores; escolhe-se apenas com base no custo de licenciamento proprietário."
+        ],
+        "en": [
+          "Rendering static HTML charts and configuring virtual NICs; the technology choice depends solely on SSD vendor.",
+          "Replacing clock synchronisation and issuing `ping` probes to clients; technology choice depends on browser engine.",
+          "Ensuring reliable high-volume storage/indexing and efficient querying/streaming; choice depends on data type and query needs.",
+          "Sampling kernel events and migrating VMs across hosts; technology choice rests solely on proprietary licensing fees."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A **Analysis Layer** tem dois grandes objetivos: (1) **armazenamento e indexação eficientes e fiáveis** de volumes potencialmente massivos de eventos, e (2) **processamento eficiente**, permitindo consultas rápidas e análise em *stream* (ex.: séries temporais). A escolha tecnológica (base de dados de séries temporais vs. orientada a documentos JSON) depende do tipo de telemetria e das consultas necessárias.",
+        "en": "The **Analysis Layer** serves two main goals: (1) **efficient, reliable data storage and indexing** for large event volumes, and (2) **efficient data processing**, supporting fast queries and streaming analytics. Whether to use a time-series DB or document-oriented engine depends on the telemetry structure and analytical workload."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe a arquitetura modular em 4 camadas de um sistema de monitorização:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Captura de eventos brutos)\"] --> COL[\"2. Collection Layer (Recolha, normalização, sincronização temporal, buffer)\"]\n    COL --> ANA[\"3. Analysis Layer (Armazenamento/indexação fiável e consulta/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, relatórios e alarmes)\"]\n```",
+        "en": "Examine the modular 4-layer architecture of a monitoring system:\n\n```mermaid\nflowchart LR\n    OBS[\"1. Observation Layer (Raw event capture)\"] --> COL[\"2. Collection Layer (Gathering, normalisation, clock sync, buffering)\"]\n    COL --> ANA[\"3. Analysis Layer (Reliable storage/indexing & querying/streaming)\"]\n    ANA --> PRE[\"4. Presentation Layer (Dashboards, reports, and alarms)\"]\n```"
+      },
+      "question": {
+        "pt": "Que três categorias de informação operacional permite visualizar a **Camada 4 (Presentation Layer)** através de *dashboards*, relatórios e alarmes?",
+        "en": "Which three categories of operational insight does **Layer 4 (Presentation Layer)** visualise through dashboards, reports, and alarms?"
+      },
+      "options": {
+        "pt": [
+          "Métricas de desempenho (débito, latência, CPU, RAM), configuração de recursos/aplicações e erros nos recursos ou aplicações.",
+          "Código-fonte compilado em binário, chaves privadas TLS dos utilizadores e topologia elétrica completa do bastidor físico.",
+          "Exclusivamente gráficos de temperatura da GPU, faturas mensais da operadora e registos históricos guardados em fita magnética.",
+          "Apenas o número de linhas de código dos *playbooks* de aprovisionamento e as permissões POSIX dos ficheiros locais."
+        ],
+        "en": [
+          "Performance metrics (throughput, latency, CPU, RAM), configuration of cluster resources/apps, and resource or app errors.",
+          "Compiled binary machine code, users' private TLS keys, and physical rack power-distribution wiring diagrams.",
+          "Solely GPU thermal curves, monthly telecom invoices, and offline magnetic tape archive catalogues.",
+          "Only line counts of provisioning playbooks and local POSIX file permission bits across worker nodes."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A **Presentation Layer** traduz os dados analisados em **dashboards, relatórios e alarmes** que cobrem três aspetos essenciais: (1) **desempenho** (débito, latência, CPU, RAM, disco, rede), (2) **configuração** dos recursos do cluster e aplicações implantadas, e (3) **erros** detetados na infraestrutura ou nos serviços.",
+        "en": "The **Presentation Layer** renders analysed telemetry as **dashboards, reports, and alarms** covering three key areas: (1) **performance metrics** (throughput, latency, CPU, RAM), (2) **configuration** of cluster resources and deployed applications, and (3) **errors** occurring in cluster nodes or services."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "«Uma configuração inadequada da **camada de observação** de um serviço de monitorização pode degradar significativamente o desempenho do sistema observado.»\n\nConcorda com esta afirmação? Justifique a sua resposta apresentando **três exemplos concretos de má configuração** na camada de observação (relacionando conceitos como *Event-driven* vs. *Sampling*, *Detail/Resolução*, *On-line* vs. *Batch*, e técnicas como *Instrumentation* vs. *Probing*) e indique como mitigar esse impacto.",
+        "en": "'Misconfiguring the **observation layer** of a monitoring service can significantly degrade the performance of the monitored system.'\n\nDo you agree with this statement? Justify your answer with **three concrete misconfiguration examples** in the observation layer (referencing concepts such as *Event-driven* vs. *Sampling*, *Detail/Resolution*, *On-line* vs. *Batch*, and *Instrumentation* vs. *Probing*), and explain how to mitigate the overhead."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n**Sim, concordo integralmente.** Qualquer monitor introduz **Monitor Overhead** porque consome CPU, memória, I/O ou largura de banda no próprio sistema vigiado.\n\n**Três exemplos concretos de má configuração na Camada de Observação:**\n1. **Modo *Event-driven* em eventos de altíssima frequência (ex.: `strace` ou instrumentação de cada *syscall*/I/O):** Capturar e registar todos os eventos sem filtragem em caminhos quentes faz o monitor competir intensamente por ciclos de CPU e bloqueia a execução da aplicação. *Mitigação:* mudar para **Sampling** (ex.: observar 1 em cada $N$ eventos ou amostrar a intervalos de $T$ ms) ou filtrar o *Domain* apenas para os eventos essenciais.\n2. **Resolução/Detalhe excessivo aliado a envio *On-line* síncrono ou escrita local em disco:** Registar métricas à escala de nanossegundos/microssegundos e enviá-las imediatamente pela rede (ou gravá-las em disco no mesmo nó) satura a pilha de rede e o disco do SUT. *Mitigação:* ajustar a resolução ao necessário (ex.: segundos ou dezenas/centenas de ms) e usar transmissão em **Batch** com *buffering* leve.\n3. ***Probing* demasiado agressivo ou instrumentação pesada no código:** Disparar sondagens contínuas de alta taxa (ex.: pedidos HTTP pesados ou *queries* de saúde complexas a cada milissegundo) cria carga artificial sobre o serviço observado, misturando tráfego de monitorização com tráfego real. *Mitigação:* espaçar intervalos de *probing* ou preferir técnicas passivas/leves (ex.: `eBPF` filtrado no kernel ou contadores de hardware).",
+        "en": "**Model answer and marking criteria:**\n**Yes, fully agree.** Monitoring is not free: it introduces **Monitor Overhead** by consuming CPU, memory, I/O, or network resources on the observed system.\n\n**Three concrete Observation Layer misconfigurations:**\n1. **Using *Event-driven* capture on ultra-high-frequency events (e.g., `strace` on every syscall or disk operation):** Intercepting 100% of events on hot paths steals substantial CPU and stalls application threads. *Mitigation:* switch to **Sampling** (every $N$ events or $T$ ms) or narrow the **Domain** to critical events.\n2. **Excessive temporal resolution combined with synchronous *On-line* shipping or local disk writes:** Collecting `µs`/`ns` granularity and flushing immediately over the network or to local disk saturates the SUT's I/O and network queues. *Mitigation:* reduce resolution to operational needs and group telemetry in **Batch** mode.\n3. **Overly aggressive *Probing* or intrusive instrumentation:** Issuing high-frequency health probes (e.g., expensive HTTP/DB queries every millisecond) injects synthetic load into the SUT. *Mitigation:* tune probe intervals conservatively or rely on low-overhead kernel hooks (filtered `eBPF`) or passive observation."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o pipeline **Elastic Stack** implantado para monitorizar um cluster Kubernetes de 3 nós (Control Plane, Nó 1 com Base de Dados, Nó 2 com App Web):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Cluster Kubernetes Vigiado\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Nó 1: Base de Dados + Metricbeat\"]\n        N2[\"Nó 2: App Web + Metricbeat\"]\n    end\n    subgraph MON[\"VM Monitor Isolada (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Opcional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (Motor JSON Pesquisa & Análise)\"]\n        ES --> KI[\"Kibana (Visualização & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```",
+        "en": "Examine the **Elastic Stack** pipeline deployed to monitor a 3-node Kubernetes cluster (Control Plane, Node 1 hosting Database, Node 2 hosting Web App):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Monitored Kubernetes Cluster\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Node 1: Database + Metricbeat\"]\n        N2[\"Node 2: Web App + Metricbeat\"]\n    end\n    subgraph MON[\"Isolated Monitor VM (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Optional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (JSON Search & Analytics Engine)\"]\n        ES --> KI[\"Kibana (Visualisation & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```"
+      },
+      "question": {
+        "pt": "A que camadas da arquitetura genérica de 4 camadas correspondem os **Beats** (como o `Metricbeat`) e qual é o seu papel principal?",
+        "en": "Which layers of the generic 4-layer architecture do **Beats** (such as `Metricbeat`) map to, and what is their primary purpose?"
+      },
+      "options": {
+        "pt": [
+          "Camada de Presentation; geram relatórios gráficos interativos em navegador web diretamente nos nós trabalhadores.",
+          "Camada de Analysis; armazenam e indexam permanentemente todos os documentos JSON distribuídos no cluster.",
+          "Camada de Actuation; decidem e executam automaticamente a migração de contentores quando a RAM excede 80%.",
+          "Camadas de Observation e Collection; agentes leves que observam, recolhem e enviam dados ao Logstash ou Elasticsearch."
+        ],
+        "en": [
+          "Presentation Layer; they render interactive browser charts directly on worker nodes.",
+          "Analysis Layer; they permanently store and index all distributed JSON documents across the cluster.",
+          "Actuation Layer; they decide and automatically trigger container migrations whenever RAM exceeds 80%.",
+          "Observation and Collection Layers; lightweight shippers that observe, collect, and send data to Logstash or Elasticsearch."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Os **Beats** são agentes leves (*lightweight data shippers*) instalados nos nós observados, operando na fronteira entre **Observation** e **Collection**: observam métricas/eventos locais e enviam-nos eficientemente para o *Logstash* ou diretamente para o *Elasticsearch*.",
+        "en": "**Beats** are lightweight data shippers deployed on monitored nodes, spanning **Observation** and **Collection**: they observe local metrics/events and ship them to *Logstash* or directly to *Elasticsearch* for processing and indexing."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o pipeline **Elastic Stack** implantado para monitorizar um cluster Kubernetes de 3 nós (Control Plane, Nó 1 com Base de Dados, Nó 2 com App Web):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Cluster Kubernetes Vigiado\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Nó 1: Base de Dados + Metricbeat\"]\n        N2[\"Nó 2: App Web + Metricbeat\"]\n    end\n    subgraph MON[\"VM Monitor Isolada (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Opcional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (Motor JSON Pesquisa & Análise)\"]\n        ES --> KI[\"Kibana (Visualização & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```",
+        "en": "Examine the **Elastic Stack** pipeline deployed to monitor a 3-node Kubernetes cluster (Control Plane, Node 1 hosting Database, Node 2 hosting Web App):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Monitored Kubernetes Cluster\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Node 1: Database + Metricbeat\"]\n        N2[\"Node 2: Web App + Metricbeat\"]\n    end\n    subgraph MON[\"Isolated Monitor VM (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Optional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (JSON Search & Analytics Engine)\"]\n        ES --> KI[\"Kibana (Visualisation & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```"
+      },
+      "question": {
+        "pt": "Qual conjunto associa corretamente os quatro agentes **Beats** às respetivas fontes de observação?",
+        "en": "Which option accurately matches the four **Beats** shippers to their respective observation sources?"
+      },
+      "options": {
+        "pt": [
+          "`Metricbeat`: logs de texto de aplicações; `Filebeat`: sondas de disponibilidade HTTP/ICMP; `Heartbeat`: CPU/RAM do sistema; `Auditbeat`: ficheiros estáticos de configuração.",
+          "`Metricbeat`: métricas de sistema e serviços (CPU, RAM, processos); `Filebeat`: ficheiros de *log*; `Auditbeat`: dados de auditoria e segurança; `Heartbeat`: sondagem de *uptime*.",
+          "`Auditbeat`: visualização de painéis em tempo real; `Heartbeat`: transformação de esquemas JSON; `Metricbeat`: indexação distribuída em disco; `Filebeat`: balanceamento de carga.",
+          "Todos os quatro agentes desempenham exatamente a mesma captura de pacotes brutos de rede em modo promíscuo, diferindo apenas no sistema operativo suportado."
+        ],
+        "en": [
+          "`Metricbeat`: application text logs; `Filebeat`: HTTP/ICMP availability probes; `Heartbeat`: OS CPU/RAM metrics; `Auditbeat`: static configuration files.",
+          "`Metricbeat`: OS and service metrics (CPU, RAM, processes); `Filebeat`: log files; `Auditbeat`: security/audit events; `Heartbeat`: availability/uptime probing.",
+          "`Auditbeat`: real-time dashboard rendering; `Heartbeat`: JSON schema transformation; `Metricbeat`: distributed disk indexing; `Filebeat`: HTTP load balancing.",
+          "All four shippers perform identical promiscuous raw packet capture, differing solely in supported operating systems."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "- **Metricbeat:** recolhe métricas do sistema operativo e serviços (CPU, memória, disco, processos).\n- **Filebeat:** encaminha e monitoriza ficheiros de *logs*.\n- **Auditbeat:** recolhe eventos de auditoria e integridade/segurança.\n- **Heartbeat:** realiza *probing* ativo (ICMP, TCP, HTTP) para monitorizar disponibilidade dos serviços.",
+        "en": "- **Metricbeat:** collects OS and service metrics (CPU, memory, disk, per-process stats).\n- **Filebeat:** ships log files.\n- **Auditbeat:** gathers security and audit events.\n- **Heartbeat:** performs active *probing* (ICMP/TCP/HTTP) to verify service availability."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o pipeline **Elastic Stack** implantado para monitorizar um cluster Kubernetes de 3 nós (Control Plane, Nó 1 com Base de Dados, Nó 2 com App Web):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Cluster Kubernetes Vigiado\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Nó 1: Base de Dados + Metricbeat\"]\n        N2[\"Nó 2: App Web + Metricbeat\"]\n    end\n    subgraph MON[\"VM Monitor Isolada (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Opcional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (Motor JSON Pesquisa & Análise)\"]\n        ES --> KI[\"Kibana (Visualização & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```",
+        "en": "Examine the **Elastic Stack** pipeline deployed to monitor a 3-node Kubernetes cluster (Control Plane, Node 1 hosting Database, Node 2 hosting Web App):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Monitored Kubernetes Cluster\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Node 1: Database + Metricbeat\"]\n        N2[\"Node 2: Web App + Metricbeat\"]\n    end\n    subgraph MON[\"Isolated Monitor VM (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Optional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (JSON Search & Analytics Engine)\"]\n        ES --> KI[\"Kibana (Visualisation & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```"
+      },
+      "question": {
+        "pt": "Em que situações é necessário incluir o **Logstash** entre os *Beats* e o *Elasticsearch*, em vez de enviar métricas diretamente do `Metricbeat` para o `Elasticsearch`?",
+        "en": "In which scenarios is it appropriate to place **Logstash** between *Beats* and *Elasticsearch*, rather than shipping metrics directly from `Metricbeat` to `Elasticsearch`?"
+      },
+      "options": {
+        "pt": [
+          "Sempre que o `Kibana` precise de consultar dados, porque o `Elasticsearch` não aceita ligações diretas dos agentes *Beats*.",
+          "Apenas quando o sistema utiliza hardware de rede SDN, visto que o `Logstash` traduz fluxos TCP em tramas Ethernet brutas.",
+          "Quando fontes heterogéneas requerem *parsing*, filtragem ou transformação na camada de **Collection** antes da indexação.",
+          "Quando se pretende transferir a interface gráfica de *dashboards* web do `Kibana` para os nós de trabalho onde correm os *Beats*."
+        ],
+        "en": [
+          "Whenever `Kibana` needs to query telemetry, because `Elasticsearch` cannot accept direct connections from Beats agents.",
+          "Only when running over SDN networking hardware, since Logstash translates TCP streams into raw Ethernet frames.",
+          "When heterogeneous sources need parsing, filtering, or transformation in the **Collection** layer prior to indexing.",
+          "When offloading the web dashboard UI from `Kibana` onto the monitored worker nodes running Beats agents."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O **Logstash** é uma ferramenta de ingestão da camada de **Collection** desenhada para recolher de fontes variadas, fazer **parsing, filtragem e transformação** (ex.: extrair campos de *logs* não estruturados ou normalizar formatos) e encaminhar para o Elasticsearch. Quando os *Beats* já produzem eventos estruturados simples (como o esquema ECS do `Metricbeat`), podem enviar diretamente para o Elasticsearch sem Logstash.",
+        "en": "**Logstash** is a **Collection** ingestion pipeline specialised in gathering from diverse sources and performing **parsing, filtering, and transformation** before forwarding to Elasticsearch. When Beats already emit structured ECS-compliant metrics (as in `Metricbeat`), they may ship directly to Elasticsearch, bypassing Logstash."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o pipeline **Elastic Stack** implantado para monitorizar um cluster Kubernetes de 3 nós (Control Plane, Nó 1 com Base de Dados, Nó 2 com App Web):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Cluster Kubernetes Vigiado\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Nó 1: Base de Dados + Metricbeat\"]\n        N2[\"Nó 2: App Web + Metricbeat\"]\n    end\n    subgraph MON[\"VM Monitor Isolada (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Opcional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (Motor JSON Pesquisa & Análise)\"]\n        ES --> KI[\"Kibana (Visualização & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```",
+        "en": "Examine the **Elastic Stack** pipeline deployed to monitor a 3-node Kubernetes cluster (Control Plane, Node 1 hosting Database, Node 2 hosting Web App):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Monitored Kubernetes Cluster\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Node 1: Database + Metricbeat\"]\n        N2[\"Node 2: Web App + Metricbeat\"]\n    end\n    subgraph MON[\"Isolated Monitor VM (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Optional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (JSON Search & Analytics Engine)\"]\n        ES --> KI[\"Kibana (Visualisation & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```"
+      },
+      "question": {
+        "pt": "Quais funções desempenham o **Elasticsearch** e o **Kibana** nas duas camadas superiores do pipeline?",
+        "en": "What roles do **Elasticsearch** and **Kibana** perform in the top two layers of the pipeline?"
+      },
+      "options": {
+        "pt": [
+          "Elasticsearch atua em **Analysis** (motor JSON distribuído de pesquisa/indexação); Kibana atua em **Presentation** (visualização).",
+          "Elasticsearch atua na camada de **Observation** (recolha de contadores de hardware); Kibana atua em **Collection** (sincronização NTP).",
+          "Elasticsearch apenas comprime ficheiros de texto em fita magnética; Kibana executa contentores Docker nos nós trabalhadores.",
+          "Kibana indexa e armazena os documentos JSON em disco; Elasticsearch limita-se a renderizar páginas HTML no navegador."
+        ],
+        "en": [
+          "Elasticsearch acts in **Analysis** (distributed JSON search/indexing engine); Kibana acts in **Presentation** (visualisation).",
+          "Elasticsearch acts in **Observation** (collecting hardware counters); Kibana acts in **Collection** (NTP synchronisation).",
+          "Elasticsearch merely compresses text files onto magnetic tape; Kibana executes Docker containers across worker nodes.",
+          "Kibana indexes and persists JSON documents to disk; Elasticsearch merely renders HTML pages in the web browser."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "No pipeline Elastic Stack: **Elasticsearch** implementa a camada de **Analysis** como motor distribuído baseado em **JSON** para indexação, pesquisa e análise; **Kibana** implementa a camada de **Presentation**, permitindo explorar os índices do Elasticsearch através de *dashboards*, gráficos personalizados e alertas.",
+        "en": "Within the Elastic Stack: **Elasticsearch** serves as the **Analysis** layer—a distributed **JSON-based** search and analytics engine—while **Kibana** serves as the **Presentation** layer for visualising, exploring, and managing data stored in Elasticsearch."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o pipeline **Elastic Stack** implantado para monitorizar um cluster Kubernetes de 3 nós (Control Plane, Nó 1 com Base de Dados, Nó 2 com App Web):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Cluster Kubernetes Vigiado\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Nó 1: Base de Dados + Metricbeat\"]\n        N2[\"Nó 2: App Web + Metricbeat\"]\n    end\n    subgraph MON[\"VM Monitor Isolada (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Opcional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (Motor JSON Pesquisa & Análise)\"]\n        ES --> KI[\"Kibana (Visualização & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```",
+        "en": "Examine the **Elastic Stack** pipeline deployed to monitor a 3-node Kubernetes cluster (Control Plane, Node 1 hosting Database, Node 2 hosting Web App):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Monitored Kubernetes Cluster\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Node 1: Database + Metricbeat\"]\n        N2[\"Node 2: Web App + Metricbeat\"]\n    end\n    subgraph MON[\"Isolated Monitor VM (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Optional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (JSON Search & Analytics Engine)\"]\n        ES --> KI[\"Kibana (Visualisation & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```"
+      },
+      "question": {
+        "pt": "Por que razão arquitetural crítica se instalam o **Elasticsearch** e o **Kibana** numa máquina virtual dedicada (`monitor`), **separada** dos nós do cluster Kubernetes onde correm a aplicação web e a base de dados?",
+        "en": "For what critical architectural reason are **Elasticsearch** and **Kibana** installed on a dedicated virtual machine (`monitor`), **separated** from the Kubernetes cluster nodes running the web application and database?"
+      },
+      "options": {
+        "pt": [
+          "Porque o Elasticsearch recusa indexar métricas provenientes da rede local se partilhar a mesma sub-rede dos agentes *Beats*.",
+          "Porque o Kibana exige acesso físico direto a uma placa gráfica dedicada que não funciona dentro de clusters Kubernetes.",
+          "Porque os agentes *Beats* apenas funcionam quando enviam pacotes através da Internet pública em vez de uma rede privada virtual.",
+          "Porque indexar e consultar consome muita RAM/CPU/disco; isolar evita competir com o SUT, evita enviesar medições e sobrevive a falhas do cluster."
+        ],
+        "en": [
+          "Because Elasticsearch refuses to index telemetry if it shares the same private subnet as Beats agents.",
+          "Because Kibana requires direct physical access to a dedicated GPU that cannot operate inside Kubernetes clusters.",
+          "Because Beats agents only work when shipping packets across the public Internet rather than a virtual private network.",
+          "Because indexing/querying uses heavy RAM/CPU/disk; isolating prevents SUT contention, metric bias, and loss of logs on cluster crashes."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Apenas os agentes leves (**Beats**) residem nos nós vigiados. Colocar o motor pesado de análise/persistência (**Elasticsearch**) e visualização (**Kibana**) numa VM dedicada externa garante **isolamento de recursos** (o trabalho de indexar não rouba CPU/RAM/I/O à base de dados ou à app web, reduzindo o *Monitor Overhead* no SUT) e **disponibilidade de diagnóstico** caso um nó do cluster colapse.",
+        "en": "Only lightweight shippers (**Beats**) belong on monitored nodes. Isolating the heavy indexing engine (**Elasticsearch**) and UI (**Kibana**) on a dedicated external VM preserves **resource isolation** (preventing indexing/queries from stealing CPU/RAM/I/O and distorting SUT metrics) and guarantees **observability survival** if a monitored node crashes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o pipeline **Elastic Stack** implantado para monitorizar um cluster Kubernetes de 3 nós (Control Plane, Nó 1 com Base de Dados, Nó 2 com App Web):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Cluster Kubernetes Vigiado\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Nó 1: Base de Dados + Metricbeat\"]\n        N2[\"Nó 2: App Web + Metricbeat\"]\n    end\n    subgraph MON[\"VM Monitor Isolada (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Opcional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (Motor JSON Pesquisa & Análise)\"]\n        ES --> KI[\"Kibana (Visualização & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```",
+        "en": "Examine the **Elastic Stack** pipeline deployed to monitor a 3-node Kubernetes cluster (Control Plane, Node 1 hosting Database, Node 2 hosting Web App):\n\n```mermaid\nflowchart LR\n    subgraph K8S[\"Monitored Kubernetes Cluster\"]\n        N0[\"Control Plane + Metricbeat\"]\n        N1[\"Node 1: Database + Metricbeat\"]\n        N2[\"Node 2: Web App + Metricbeat\"]\n    end\n    subgraph MON[\"Isolated Monitor VM (192.168.58.200)\"]\n        direction LR\n        LS[\"Logstash (Optional: Parse, Filter, Transform)\"] --> ES[\"Elasticsearch (JSON Search & Analytics Engine)\"]\n        ES --> KI[\"Kibana (Visualisation & Dashboards)\"]\n    end\n    N0 -->|\"Ship\"| LS\n    N1 -->|\"Ship\"| ES\n    N2 -->|\"Ship\"| ES\n```"
+      },
+      "question": {
+        "pt": "Ao reiniciar este ambiente distribuído de raiz e aprovisionar o *stack* de monitorização, qual ordem de arranque é recomendada e porquê?",
+        "en": "When booting this distributed environment from scratch and provisioning the monitoring stack, which startup order is recommended and why?"
+      },
+      "options": {
+        "pt": [
+          "Arrancar os nós de trabalho com `Metricbeat` muito antes da VM `monitor`, porque o `Metricbeat` aloja o servidor `Elasticsearch`.",
+          "Arrancar primeiro a VM `monitor` para que `Elasticsearch` e `Kibana` estejam prontos quando os agentes `Metricbeat` se ligarem.",
+          "Arrancar todos os serviços sem ordem definida e manter o `Elasticsearch` parado até alguém abrir os gráficos no navegador.",
+          "Reiniciar repetidamente o nó da base de dados após cada escrita do `Metricbeat` para limpar a `Page Cache` antes de indexar."
+        ],
+        "en": [
+          "Boot worker nodes running `Metricbeat` well before the `monitor` VM, because `Metricbeat` hosts the `Elasticsearch` database.",
+          "Boot the `monitor` VM first so `Elasticsearch` and `Kibana` are ready before `Metricbeat` agents attempt to connect and ship data.",
+          "Boot services in arbitrary order and keep `Elasticsearch` stopped until someone opens the dashboard page in a browser.",
+          "Repeatedly reboot the database node after every `Metricbeat` flush to clear the `Page Cache` prior to JSON indexing."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Os agentes **Metricbeat** dependem da disponibilidade do *backend* (`Elasticsearch` e, no aprovisionamento inicial de *dashboards* predefinidos, também do `Kibana`). Arrancar primeiro a VM `monitor` garante que o ponto de destino está pronto a aceitar conexões, registar esquemas/índices e receber telemetria sem erros iniciais de ligação.",
+        "en": "**Metricbeat** agents depend on the monitoring backend (`Elasticsearch`, and during initial setup of default dashboards, `Kibana`). Booting the `monitor` VM first ensures the destination endpoints are ready to accept connections, register index templates, and ingest telemetry cleanly from startup."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num painel de monitorização sobre dados do `Metricbeat`, cruzar séries temporais (`@timestamp`) de `system.process.cpu.total.pct` e `system.process.memory.rss.bytes` discriminadas por `process.name` permite identificar que processo específico e que nó do cluster concentram o gargalo de recursos.",
+        "en": "In a monitoring dashboard built on `Metricbeat` data, plotting time-series (`@timestamp`) of `system.process.cpu.total.pct` and `system.process.memory.rss.bytes` broken down by `process.name` helps identify which specific process and cluster node concentrate a resource bottleneck."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Analisar apenas métricas agregadas por máquina esconde qual o componente responsável pelo consumo; segmentar CPU e memória residente (RSS) por `process.name` ao longo do tempo revela imediatamente se o gargalo reside na base de dados, na aplicação web, no *runtime* ou num agente auxiliar.",
+        "en": "**True.** Host-level averages obscure which component causes contention; breaking down CPU and resident memory (RSS) by `process.name` over `@timestamp` pinpoints whether the bottleneck lies in the database, web server, container runtime, or a background daemon."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o ciclo fechado de **Monitorização e Atuação (*Monitoring and Actuation*)** representado abaixo:\n\n```mermaid\nflowchart LR\n    SYS[\"System\"] --> OBS[\"Observation\"] --> COL[\"Collection\"] --> ANA[\"Analysis\"]\n    ANA --> PRE[\"Presentation\"]\n    ANA --> POL[\"Policy (Regras / Limiares)\"]\n    POL --> ORC[\"Orchestrator (Decide Estratégia)\"]\n    ORC --> ACT[\"Actuator (Aplica Ação)\"]\n    ACT --> SYS\n```",
+        "en": "Examine the closed-loop **Monitoring and Actuation** architecture shown below:\n\n```mermaid\nflowchart LR\n    SYS[\"System\"] --> OBS[\"Observation\"] --> COL[\"Collection\"] --> ANA[\"Analysis\"]\n    ANA --> PRE[\"Presentation\"]\n    ANA --> POL[\"Policy (Rules / Thresholds)\"]\n    POL --> ORC[\"Orchestrator (Decides Strategy)\"]\n    ORC --> ACT[\"Actuator (Applies Action)\"]\n    ACT --> SYS\n```"
+      },
+      "question": {
+        "pt": "Qual capacidade fundamental acrescenta o ramo `Policy -> Orchestrator -> Actuator` face a um sistema de monitorização que termine apenas na camada de `Presentation`?",
+        "en": "What fundamental capability does the `Policy -> Orchestrator -> Actuator` loop add compared with a monitoring pipeline ending solely at the `Presentation` layer?"
+      },
+      "options": {
+        "pt": [
+          "Substitui totalmente a camada de Observation eliminando qualquer necessidade de recolher métricas dos servidores.",
+          "Impede os operadores humanos de visualizarem gráficos ou alarmes no painel da camada de Presentation.",
+          "Permite aplicar ações adaptativas automaticamente (ciclo fechado) sem exigir intervenção manual perante cada evento.",
+          "Garante que os eventos recolhidos nunca precisem de normalização nem indexação prévia na camada de Analysis."
+        ],
+        "en": [
+          "It completely replaces the Observation layer, removing any need to capture telemetry metrics from servers.",
+          "It blocks human operators from viewing charts or alarms in the Presentation layer dashboard.",
+          "It enables automatic corrective actions on the system (closed loop) without manual intervention for every event.",
+          "It ensures collected events never require normalisation or indexing inside the Analysis layer."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Enquanto a camada de **Presentation** informa operadores humanos (ciclo aberto), combinar monitorização com **Atuação** fecha o ciclo de controlo: os resultados da **Analysis** alimentam políticas que acionam automaticamente reconfigurações no sistema (ex.: *autoscaling* ou migração de VMs).",
+        "en": "Whereas the **Presentation** layer informs human operators (open loop), combining monitoring with **Actuation** closes the control loop: **Analysis** triggers policies that automatically reconfigure the live system (e.g., autoscaling or VM migration)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o ciclo fechado de **Monitorização e Atuação (*Monitoring and Actuation*)** representado abaixo:\n\n```mermaid\nflowchart LR\n    SYS[\"System\"] --> OBS[\"Observation\"] --> COL[\"Collection\"] --> ANA[\"Analysis\"]\n    ANA --> PRE[\"Presentation\"]\n    ANA --> POL[\"Policy (Regras / Limiares)\"]\n    POL --> ORC[\"Orchestrator (Decide Estratégia)\"]\n    ORC --> ACT[\"Actuator (Aplica Ação)\"]\n    ACT --> SYS\n```",
+        "en": "Examine the closed-loop **Monitoring and Actuation** architecture shown below:\n\n```mermaid\nflowchart LR\n    SYS[\"System\"] --> OBS[\"Observation\"] --> COL[\"Collection\"] --> ANA[\"Analysis\"]\n    ANA --> PRE[\"Presentation\"]\n    ANA --> POL[\"Policy (Rules / Thresholds)\"]\n    POL --> ORC[\"Orchestrator (Decides Strategy)\"]\n    ORC --> ACT[\"Actuator (Applies Action)\"]\n    ACT --> SYS\n```"
+      },
+      "question": {
+        "pt": "Considere a regra: *«Quando a CPU de um servidor ultrapassar 85% durante 2 minutos, migrar algumas VMs para outro servidor»*. Como se dividem exatamente as responsabilidades entre **Policy**, **Orchestrator** e **Actuator**?",
+        "en": "Consider the rule: *'When a server's CPU exceeds 85% for 2 minutes, migrate some VMs to another server'*. How are responsibilities strictly divided across **Policy**, **Orchestrator**, and **Actuator**?"
+      },
+      "options": {
+        "pt": [
+          "Policy escolhe o servidor de destino ótimo; Orchestrator executa comandos do hypervisor; Actuator define o limiar de 85%.",
+          "Orchestrator apenas armazena registos JSON; Policy executa a cópia da RAM da VM; Actuator calcula a média de CPU.",
+          "Actuator decide quais VMs migrar e para onde; Policy executa a migração em rede; Orchestrator apresenta o alerta visual.",
+          "Policy define regra/limiar (CPU > 85%); Orchestrator decide estratégia (quais VMs e destino); Actuator executa a migração."
+        ],
+        "en": [
+          "Policy picks the optimal destination host; Orchestrator issues hypervisor commands; Actuator defines the 85% threshold.",
+          "Orchestrator only stores JSON logs; Policy executes VM RAM copying; Actuator computes the moving CPU average.",
+          "Actuator chooses which VMs to move and where; Policy runs the network transfer; Orchestrator renders the alert chart.",
+          "Policy defines the rule (CPU > 85%); Orchestrator chooses strategy (which VMs and target); Actuator executes the migration."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "- **Policy:** especifica as ações a aplicar sob determinadas condições (ex.: se CPU > limiar, migrar VMs).\n- **Orchestrator:** define a **melhor estratégia** para concretizar a política (escolhe exatamente *qual/quais* VMs mover e para *que* servidores de destino com capacidade disponível).\n- **Actuator:** aplica mecanicamente a estratégia definida pelo orquestrador sobre a infraestrutura (efetua a migração das VMs).",
+        "en": "- **Policy:** specifies the rules/thresholds triggering action (when CPU > threshold, migrate VMs).\n- **Orchestrator:** computes the **best strategy** to fulfil the policy (deciding *which* VMs to move and to *which* destination servers).\n- **Actuator:** carries out the concrete action dictated by the orchestrator (executes the VM migration)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o ciclo fechado de **Monitorização e Atuação (*Monitoring and Actuation*)** representado abaixo:\n\n```mermaid\nflowchart LR\n    SYS[\"System\"] --> OBS[\"Observation\"] --> COL[\"Collection\"] --> ANA[\"Analysis\"]\n    ANA --> PRE[\"Presentation\"]\n    ANA --> POL[\"Policy (Regras / Limiares)\"]\n    POL --> ORC[\"Orchestrator (Decide Estratégia)\"]\n    ORC --> ACT[\"Actuator (Aplica Ação)\"]\n    ACT --> SYS\n```",
+        "en": "Examine the closed-loop **Monitoring and Actuation** architecture shown below:\n\n```mermaid\nflowchart LR\n    SYS[\"System\"] --> OBS[\"Observation\"] --> COL[\"Collection\"] --> ANA[\"Analysis\"]\n    ANA --> PRE[\"Presentation\"]\n    ANA --> POL[\"Policy (Rules / Thresholds)\"]\n    POL --> ORC[\"Orchestrator (Decides Strategy)\"]\n    ORC --> ACT[\"Actuator (Applies Action)\"]\n    ACT --> SYS\n```"
+      },
+      "question": {
+        "pt": "Numa plataforma Cloud OpenStack com módulo de *Telemetry*, onde o controlador decide criar mais duas réplicas de uma VM Web e envia pedidos à API do *Nova* para as lançar nos nós físicos 3 e 4, quem desempenha respetivamente os papéis de **Orchestrator** e de **Actuator**?",
+        "en": "In an OpenStack Cloud platform with Telemetry, where a controller decides to spawn two extra Web VM replicas and invokes the *Nova* API to boot them on physical hosts 3 and 4, which components perform the **Orchestrator** and **Actuator** roles respectively?"
+      },
+      "options": {
+        "pt": [
+          "O controlador que escolhe 2 réplicas nos nós 3 e 4 é o **Orchestrator**; o *Nova* / hypervisor que arranca as VMs é o **Actuator**.",
+          "O serviço *Telemetry* de recolha de métricas é o **Orchestrator**; a regra de *autoscaling* em YAML é o **Actuator**.",
+          "O servidor físico 3 que aloja uma das instâncias é o **Orchestrator**; o agente `Metricbeat` na VM é o **Actuator**.",
+          "O navegador web do operador que consulta métricas é o **Orchestrator**; a base de dados de logs é o **Actuator**."
+        ],
+        "en": [
+          "The controller selecting 2 replicas on hosts 3 and 4 is the **Orchestrator**; the *Nova*/hypervisor booting VMs is the **Actuator**.",
+          "The *Telemetry* metric collector service is the **Orchestrator**; the YAML autoscaling threshold rule is the **Actuator**.",
+          "Physical host 3 hosting one instance is the **Orchestrator**; the `Metricbeat` agent inside the VM is the **Actuator**.",
+          "The operator's web browser viewing metrics is the **Orchestrator**; the historical log database is the **Actuator**."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Quem analisa a política e decide a estratégia («quantas réplicas criar e em que nós físicos») desempenha o papel de **Orchestrator**; quem executa os comandos operacionais na infraestrutura para alterar o estado real do sistema («provisionar e arrancar as VMs») atua como **Actuator**.",
+        "en": "The component translating the policy into an execution plan ('spawn 2 replicas on hosts 3 and 4') serves as the **Orchestrator**, whereas the infrastructure layer executing the state-changing operations ('provisioning and booting the VMs') serves as the **Actuator**."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No modelo **Monitoring and Actuation**, o **Actuator** é o componente responsável por avaliar os dados históricos na camada de *Analysis* e decidir estrategicamente quais recursos devem ser migrados e para que servidores.",
+        "en": "In the **Monitoring and Actuation** model, the **Actuator** is responsible for evaluating historical data in the *Analysis* layer and strategically deciding which resources to migrate and to which destination servers."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Essa decisão estratégica pertence ao **Orchestrator** (com base na **Policy** definida). O **Actuator** limita-se a aplicar/executar no sistema a estratégia decidida pelo orquestrador.",
+        "en": "**False.** Strategic decision-making belongs to the **Orchestrator** (guided by **Policies**). The **Actuator** solely executes the strategy selected by the orchestrator onto the target system."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Projete uma solução completa de observabilidade e atuação automática para uma aplicação web distribuída com base de dados relacional a correr num cluster multi-nó.\n\nEstruture a sua resposta cobrindo:\n1. O mapeamento das **4 camadas** (Observation, Collection, Analysis, Presentation) para os componentes do **Elastic Stack**.\n2. O posicionamento físico/virtual dos componentes (VM de monitorização dedicada vs. nós do cluster) e a respetiva **ordem de arranque**.\n3. As escolhas de configuração (ex.: *Sampling* vs. *Event-driven*, *Batch* vs. *On-line*, sincronização temporal) para minimizar o *Monitor Overhead*.\n4. Como integraria um ciclo de **Monitoring and Actuation** (Policy, Orchestrator, Actuator) para lidar automaticamente com sobrecarga da camada Web.",
+        "en": "Design a complete observability and automated actuation solution for a distributed web application and relational database running on a multi-node cluster.\n\nStructure your answer around:\n1. Mapping the **4 layers** (Observation, Collection, Analysis, Presentation) onto **Elastic Stack** components.\n2. Physical/virtual placement (dedicated monitoring VM vs. cluster nodes) and required **startup ordering**.\n3. Configuration choices (e.g., *Sampling* vs. *Event-driven*, *Batch* vs. *On-line*, clock synchronisation) to minimise *Monitor Overhead*.\n4. How you would integrate a **Monitoring and Actuation** loop (Policy, Orchestrator, Actuator) to handle web-tier overload automatically."
+      },
+      "solution": {
+        "pt": "**Resposta-modelo e critérios de avaliação:**\n1. **Mapeamento 4 Camadas $\\rightarrow$ Elastic Stack:**\n   - *Observation + Collection leve:* **Beats** (`Metricbeat` para CPU/RAM/processos nos nós, `Filebeat` para logs da app/BD, `Heartbeat` para *probing* de disponibilidade).\n   - *Collection (opcional para parsing/transformação):* **Logstash** para normalizar formatos heterogéneos e amortecer tráfego.\n   - *Analysis:* **Elasticsearch** (armazenamento, indexação JSON distribuída e pesquisa/análise em séries temporais).\n   - *Presentation:* **Kibana** (dashboards de CPU/memória por processo, erros e alarmes).\n2. **Isolamento e Ordem de Arranque:**\n   - Os agentes leves (*Beats*) correm nos nós do cluster vigiado, mas **Elasticsearch** e **Kibana** (e Logstash, se usado) são isolados numa **VM de monitorização dedicada** fora do cluster aplicacional, evitando competição por CPU/RAM/disco e preservando logs em caso de falha do cluster.\n   - **Ordem de arranque:** iniciar primeiro a VM de monitorização para garantir que Elasticsearch/Kibana estão prontos a receber ligações, criar índices e carregar *dashboards* antes dos agentes *Beats* nos nós iniciarem o envio.\n3. **Minimização de Overhead e Coerência:**\n   - Usar **Sampling** periódico (ex.: intervalos de alguns segundos em vez de *event-driven* por cada *syscall*) e envio em **Batch** para reduzir chamadas de rede/CPU nos nós.\n   - Garantir **sincronização temporal** (NTP) entre todos os nós do cluster e a VM de monitorização para correlacionar corretamente picos da app Web com saturação da BD.\n4. **Ciclo Monitoring and Actuation:**\n   - **Policy:** se a utilização média de CPU ou latência nos *Pods* Web exceder um limiar (ex.: 80% por 2 min), escalar horizontalmente.\n   - **Orchestrator:** decide quantas novas réplicas criar e em que nós do cluster existem recursos livres (ex.: *HorizontalPodAutoscaler* + *Scheduler* do Kubernetes).\n   - **Actuator:** aplica a alteração criando e iniciando os novos contentores nos nós selecionados (ex.: `kubelet` + *Container Runtime*).",
+        "en": "**Model answer and marking criteria:**\n1. **4-Layer Mapping $\\rightarrow$ Elastic Stack:**\n   - *Observation + lightweight Collection:* **Beats** (`Metricbeat` for host/process CPU & RAM, `Filebeat` for app/DB logs, `Heartbeat` for uptime probing).\n   - *Collection (if parsing/filtering needed):* **Logstash** to normalise heterogeneous logs and buffer bursts.\n   - *Analysis:* **Elasticsearch** (distributed JSON indexing, search, and time-series analytics).\n   - *Presentation:* **Kibana** (dashboards breaking down CPU/RSS per process, configuration status, and alarms).\n2. **Placement Isolation & Startup Order:**\n   - Keep lightweight **Beats** on cluster nodes while isolating **Elasticsearch** and **Kibana** (and Logstash) on a **dedicated Monitor VM** outside the application cluster, avoiding resource contention/SUT bias and surviving cluster node failures.\n   - **Startup order:** boot the Monitor VM first so Elasticsearch and Kibana are up before node Beats connect, register index templates, and ship telemetry.\n3. **Overhead & Consistency Controls:**\n   - Prefer periodic **Sampling** (seconds-level intervals rather than per-syscall *event-driven* tracing) and **Batch** shipping to limit CPU/network overhead.\n   - Enforce **clock synchronisation** (e.g., NTP) across all cluster nodes so web-tier spikes align accurately with database metrics.\n4. **Monitoring and Actuation Loop:**\n   - **Policy:** if web-tier CPU or latency stays above a threshold (e.g., >80% for 2 min), scale out.\n   - **Orchestrator:** selects the replica count and target cluster nodes with spare capacity (e.g., Kubernetes HPA + Scheduler).\n   - **Actuator:** provisions and starts the new replicas on the chosen nodes (e.g., `kubelet` + container runtime)."
+      }
+    }
+  ]
+}
