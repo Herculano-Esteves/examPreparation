@@ -1,0 +1,210 @@
+[
+  {
+    "id": "1_Introducao_Modelos_e_Faltas",
+    "title": {
+      "pt": "Exame 1 — Introdução, Modelos de Sistemas Distribuídos e Taxonomia de Faltas",
+      "en": "Exam 1 — Introduction, Distributed System Models and Fault Taxonomy"
+    },
+    "description": {
+      "pt": "Exame progressivo sobre complexidade e interdependências, Single Point of Failure (SPOF) e falhas correlacionadas, taxonomia Fault → Error → Failure, Availability versus Safety, adequação de sistemas distribuídos à replicação, modelos formais (tractable vs accurate, feasibility vs cost), impossibilidade de Two Generals, modelos síncrono, semi-síncrono e assíncrono, faltas omissivas versus assertivas e feasibility de Leader Election.",
+      "en": "Progressive exam covering complexity and interdependencies, Single Point of Failure (SPOF) and correlated failures, the Fault → Error → Failure taxonomy, Availability versus Safety, suitability of distributed systems for replication, formal models (tractable vs accurate, feasibility vs cost), Two Generals impossibility, synchronous, semi-synchronous and asynchronous timing models, omissive versus assertive faults, and Leader Election feasibility."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 34,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 27,
+      "boolean": 4,
+      "written": 3
+    },
+    "path": "exames/tf/1_Introducao_Modelos_e_Faltas.json",
+    "createdAt": "2026-12-22"
+  },
+  {
+    "id": "2_Replicacao_de_Dados_Consistencia_e_Quoruns",
+    "title": {
+      "pt": "TF — Exame 2: Replicação de Dados, Consistência e Quóruns",
+      "en": "FT — Exam 2: Data Replication, Consistency and Quorums"
+    },
+    "description": {
+      "pt": "Percurso progressivo sobre replicação ingénua, ROWA, critérios de corretude (Sequential-equivalence, One-copy-equivalence e Linearizability), matemática de quóruns e workload bias, algoritmo ABD (versionamento, leitura prévia e write-back) e limites de quóruns simples perante operações compare-and-set (cas).",
+      "en": "Progressive learning exam covering naive replication, ROWA, correctness criteria (Sequential-equivalence, One-copy-equivalence and Linearizability), quorum mathematics and workload bias, the ABD algorithm (versioning, pre-read and write-back), and the limits of basic quorums for compare-and-set (cas) operations."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 36,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 28,
+      "boolean": 5,
+      "written": 3
+    },
+    "path": "exames/tf/2_Replicacao_de_Dados_Consistencia_e_Quoruns.json",
+    "createdAt": "2026-12-22"
+  },
+  {
+    "id": "3_Consenso_Paxos_Raft_e_Atomic_Broadcast",
+    "title": {
+      "pt": "Exame 3 — Consenso, Paxos, Raft e Atomic Broadcast",
+      "en": "Exam 3 — Consensus, Paxos, Raft and Atomic Broadcast"
+    },
+    "description": {
+      "pt": "Exame progressivo de aprendizagem cobrindo Atomic Broadcast, o problema de Consensus, Single-Decree Paxos (invariantes P1–P2c, Fases 1 e 2, learners, liveness e CASPaxos), Raft (mapeamento com Paxos, termos, eleições, Log Matching, restrição de eleição, regra de commit s1–s5, leituras lineares e timeouts aleatórios) e os dois algoritmos de Consensus para Atomic Broadcast.",
+      "en": "Progressive learning exam covering Atomic Broadcast, the Consensus problem, Single-Decree Paxos (invariants P1–P2c, Phases 1 and 2, learners, liveness, and CASPaxos), Raft (Paxos mapping, terms, elections, Log Matching, election restriction, the s1–s5 commit rule, linearizable reads, and randomised timeouts), and the two Consensus-to-Atomic-Broadcast algorithms."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 42,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 34,
+      "boolean": 5,
+      "written": 3
+    },
+    "path": "exames/tf/3_Consenso_Paxos_Raft_e_Atomic_Broadcast.json",
+    "createdAt": "2026-12-22"
+  },
+  {
+    "id": "4_State_Machine_Replication_e_Replicacao_BD",
+    "title": {
+      "pt": "Exame 4 — State Machine Replication e Replicação de Bases de Dados",
+      "en": "Exam 4 — State Machine Replication and Database Replication"
+    },
+    "description": {
+      "pt": "Percurso progressivo sobre replicação de funções genéricas (SMR): Active vs Passive Replication (Primary-Backup), modelo funcional de 5 fases, integração online de réplicas, não-determinismo em DBMS, execução conservadora vs otimista (Postgres-R vs DBSM), conflitos Ta/Tb, desenho de testes de certificação (Snapshot Isolation vs Strict Serializability) e compromissos de desempenho.",
+      "en": "Progressive journey through generic function replication (SMR): Active vs Passive Replication (Primary-Backup), 5-phase functional model, online replica integration, DBMS non-determinism, conservative vs optimistic execution (Postgres-R vs DBSM), Ta/Tb write conflicts, certification test design (Snapshot Isolation vs Strict Serializability), and performance trade-offs."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 38,
+    "question_types": [
+      "boolean",
+      "multiple_choice",
+      "written"
+    ],
+    "types_count": {
+      "multiple_choice": 31,
+      "boolean": 4,
+      "written": 3
+    },
+    "path": "exames/tf/4_State_Machine_Replication_e_Replicacao_BD.json",
+    "createdAt": "2026-12-22"
+  },
+  {
+    "id": "5_Exame_Modelo_1_Estilo_Prova_Real",
+    "title": {
+      "pt": "Exame Modelo 1 — Estilo Prova Real (Modelos, Quóruns, Consenso e Replicação)",
+      "en": "Mock Exam 1 — Real Exam Style (Models, Quorums, Consensus and Replication)"
+    },
+    "description": {
+      "pt": "Simulação de prova escrita no estilo conciso e analítico de Tolerância a Faltas (8 questões de resposta escrita, 2,5 valores cada = 20 valores). Cobre a cadeia Fault → Error → Failure e falhas correlacionadas, coordenação sobre canais com perdas, consistência forte em replicação, quóruns não-intersetivos e compromissos de disponibilidade, cadeia de invariantes de consenso, critério de eleição por termos, transparência de falhas em SMR e anomalias em certificação otimista de bases de dados.",
+      "en": "Written exam simulation in the concise, analytical style of Fault Tolerance (8 written questions, 2.5 marks each = 20 marks). Covers the Fault → Error → Failure chain and correlated failures, coordination over lossy channels, strong consistency in replication, non-intersecting quorums and availability trade-offs, consensus invariants, term-based election criteria, failure transparency in SMR, and anomalies in optimistic database certification."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 8,
+    "question_types": [
+      "written"
+    ],
+    "types_count": {
+      "written": 8
+    },
+    "path": "exames/tf/5_Exame_Modelo_1_Estilo_Prova_Real.json",
+    "createdAt": "2026-12-22"
+  },
+  {
+    "id": "6_Exame_Modelo_2_Estilo_Prova_Real",
+    "title": {
+      "pt": "Exame Modelo 2 — Estilo Prova Real (Custos, Linearizabilidade, Paxos/Raft e SMR/BD)",
+      "en": "Mock Exam 2 — Real Exam Style (Costs, Linearisability, Paxos/Raft and SMR/DB)"
+    },
+    "description": {
+      "pt": "Simulação de prova escrita no estilo conciso e analítico de Tolerância a Faltas (8 questões de resposta escrita, 2,5 valores cada = 20 valores). Cobre custos síncronos versus assíncronos em eleição de líder, incerteza de falhas e Safety versus Availability, inversão new-then-old sem write-back, compare-and-set sobre quóruns e locks, falhas de safety em consenso por duas fases, leituras locais em líder particionado, modelo funcional de 5 fases e comparação entre replicação ativa e certificação em bases de dados.",
+      "en": "Written exam simulation in the concise, analytical style of Fault Tolerance (8 written questions, 2.5 marks each = 20 marks). Covers synchronous versus asynchronous costs in leader election, failure uncertainty and Safety versus Availability, new-then-old inversion without write-back, compare-and-set over quorums and locks, safety violations in two-phase consensus, local reads on partitioned leaders, the five-phase functional replication model, and active replication versus certification for databases."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 8,
+    "question_types": [
+      "written"
+    ],
+    "types_count": {
+      "written": 8
+    },
+    "path": "exames/tf/6_Exame_Modelo_2_Estilo_Prova_Real.json",
+    "createdAt": "2026-12-22"
+  },
+  {
+    "id": "7_Exame_Modelo_3_Estilo_Prova_Real",
+    "title": {
+      "pt": "Exame Modelo 3 — Estilo Prova Real (Desenvolvimento)",
+      "en": "Mock Exam 3 — Real Exam Style (Written)"
+    },
+    "description": {
+      "pt": "Exame modelo de desenvolvimento fiel ao estilo das provas reais de Tolerância a Faltas: modelos tratáveis vs. precisos e fatores de replicação, feasibility de Leader Election, abordagens ingénuas de replicação sem coordenação, convergência por versões (inteiro, pid) e leitura prévia a Qr, propriedades de Consensus e weak leader no Paxos, regra de commit de termos anteriores no Raft, integração online de réplicas em SMR e armadilhas de certificação em bases de dados.",
+      "en": "Written mock exam faithful to real Fault Tolerance exams: tractable vs. accurate models and replication design factors, Leader Election feasibility, uncoordinated naive replication approaches, (integer, pid) version convergence and pre-read from Qr, Consensus properties and weak leader in Paxos, previous-term commit rule in Raft, online replica integration in SMR, and database certification pitfalls."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 8,
+    "question_types": [
+      "written"
+    ],
+    "types_count": {
+      "written": 8
+    },
+    "path": "exames/tf/7_Exame_Modelo_3_Estilo_Prova_Real.json",
+    "createdAt": "2026-12-22"
+  },
+  {
+    "id": "8_Exame_Modelo_4_Estilo_Prova_Real",
+    "title": {
+      "pt": "Exame Modelo 4 — Estilo Prova Real (Desenvolvimento)",
+      "en": "Mock Exam 4 — Real Exam Style (Written)"
+    },
+    "description": {
+      "pt": "Exame modelo de desenvolvimento fiel ao estilo das provas reais de Tolerância a Faltas: faltas omissivas vs. assertivas na replicação ativa, modelo semi-síncrono (safety assíncrona vs. liveness síncrona), otimalidade matemática dos quóruns de maioria estrita e workload bias, Single-Decree Paxos vs. CASPaxos e descoberta por learners, timeouts fixos vs. aleatórios e dueling proposers vs. split votes, Log Matching Property e fluxo unidirecional no Raft, Primary-Backup síncrono/assíncrono e single/multi-master, e desempenho comparativo sob Coarse Grain CC vs. Fine Grain CC.",
+      "en": "Written mock exam faithful to real Fault Tolerance exams: omissive vs. assertive faults in active replication, semi-synchronous model (asynchronous safety vs. synchronous liveness), mathematical optimality of strict majority quorums and workload bias, Single-Decree Paxos vs. CASPaxos and learner recovery, fixed vs. randomised election timeouts and dueling proposers vs. split votes, Raft Log Matching Property and unidirectional flow, synchronous/asynchronous and single/multi-master Primary-Backup, and comparative performance under Coarse Grain CC vs. Fine Grain CC."
+    },
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "questions_count": 8,
+    "question_types": [
+      "written"
+    ],
+    "types_count": {
+      "written": 8
+    },
+    "path": "exames/tf/8_Exame_Modelo_4_Estilo_Prova_Real.json",
+    "createdAt": "2026-12-22"
+  }
+]

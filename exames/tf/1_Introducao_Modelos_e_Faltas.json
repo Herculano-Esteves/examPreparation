@@ -1,0 +1,870 @@
+{
+  "title": {
+    "pt": "Exame 1 — Introdução, Modelos de Sistemas Distribuídos e Taxonomia de Faltas",
+    "en": "Exam 1 — Introduction, Distributed System Models and Fault Taxonomy"
+  },
+  "description": {
+    "pt": "Exame progressivo sobre complexidade e interdependências, Single Point of Failure (SPOF) e falhas correlacionadas, taxonomia Fault → Error → Failure, Availability versus Safety, adequação de sistemas distribuídos à replicação, modelos formais (tractable vs accurate, feasibility vs cost), impossibilidade de Two Generals, modelos síncrono, semi-síncrono e assíncrono, faltas omissivas versus assertivas e feasibility de Leader Election.",
+    "en": "Progressive exam covering complexity and interdependencies, Single Point of Failure (SPOF) and correlated failures, the Fault → Error → Failure taxonomy, Availability versus Safety, suitability of distributed systems for replication, formal models (tractable vs accurate, feasibility vs cost), Two Generals impossibility, synchronous, semi-synchronous and asynchronous timing models, omissive versus assertive faults, and Leader Election feasibility."
+  },
+  "createdAt": "2026-12-22",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em arquiteturas de software distribuídas de grande escala (com centenas de serviços, balanceadores de carga e múltiplas zonas de disponibilidade), qual é a principal origem da complexidade que dificulta a garantia de tolerância a faltas?",
+        "en": "In large-scale distributed software architectures (with hundreds of services, load balancers, and multiple availability zones), what is the primary source of complexity that makes fault tolerance difficult to guarantee?"
+      },
+      "options": {
+        "pt": [
+          "O aumento isolado do número de linhas de código em cada processo individual, mesmo quando os módulos executam de forma totalmente independente.",
+          "A utilização exclusiva de hardware heterogéneo entre zonas de disponibilidade, que impede a replicação de estado entre servidores distintos.",
+          "As interdependências entre múltiplos módulos distribuídos cujo comportamento tem de permanecer alinhado para que uma operação conclua com sucesso.",
+          "A substituição integral de comunicação síncrona por canais ponto-a-ponto assíncronos, que elimina a necessidade de monitorização operacional."
+        ],
+        "en": [
+          "The isolated growth in the number of lines of code inside each individual process, even when modules execute completely independently.",
+          "The exclusive use of heterogeneous hardware across availability zones, which prevents state replication between distinct servers.",
+          "The interdependencies among multiple distributed modules whose behaviour must remain aligned for an operation to complete successfully.",
+          "The complete replacement of synchronous communication with asynchronous point-to-point channels, which eliminates the need for operational monitoring."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Embora a dimensão total do software contribua para o risco, a complexidade crítica em sistemas distribuídos nasce sobretudo das **interdependências** entre módulos (DNS, *load balancer*, serviço de identidade, configuração, serviços de negócio, bases de dados). Para que um único pedido do utilizador tenha sucesso, todos esses componentes dependentes têm de funcionar de forma alinhada. As restantes opções exageram aspetos isolados: módulos independentes escalam facilmente em fiabilidade; heterogeneidade é, pelo contrário, uma vantagem para evitar falhas correlacionadas; e canais assíncronos não eliminam a necessidade de observabilidade.",
+        "en": "Although overall software size adds risk, the critical complexity in distributed systems stems primarily from **interdependencies** among modules (DNS, load balancer, identity service, configuration service, business services, databases). For a single user request to succeed, every dependent component must behave in alignment. The other options misidentify the cause: independent modules are easier to isolate; heterogeneity actually helps reduce correlated failures; and asynchronous channels never remove the need for observability."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere a arquitetura de registo representada abaixo, onde `Registration service 1` e `Registration service 2` são réplicas ativas do serviço de registo:\n\n```mermaid\nflowchart LR\n    U[\"User\"] --> D[\"DNS\"]\n    D --> LB[\"Load Balancer\"]\n    LB --> R1[\"Registration service 1\"]\n    LB --> R2[\"Registration service 2\"]\n    R1 --> ID[\"Identity service\"]\n    R2 --> ID\n    R1 --> CFG[\"Configuration service\"]\n    R2 --> CFG\n    R1 --> DB[\"Registration DB\"]\n    R2 --> DB\n```",
+        "en": "Consider the registration architecture depicted below, where `Registration service 1` and `Registration service 2` are active replicas of the registration service:\n\n```mermaid\nflowchart LR\n    U[\"User\"] --> D[\"DNS\"]\n    D --> LB[\"Load Balancer\"]\n    LB --> R1[\"Registration service 1\"]\n    LB --> R2[\"Registration service 2\"]\n    R1 --> ID[\"Identity service\"]\n    R2 --> ID\n    R1 --> CFG[\"Configuration service\"]\n    R2 --> CFG\n    R1 --> DB[\"Registration DB\"]\n    R2 --> DB\n```"
+      },
+      "question": {
+        "pt": "Apesar de existirem duas réplicas de `Registration service`, que tipo de falha única continua a poder impedir que qualquer pedido de registo seja concluído com sucesso?",
+        "en": "Even though two replicas of `Registration service` exist, which class of single failure can still prevent every registration request from completing successfully?"
+      },
+      "options": {
+        "pt": [
+          "Uma falha num ponto único de dependência ou uma falha correlacionada, como DNS indisponível, certificado expirado, má configuração propagada ou bug comum nas réplicas.",
+          "A paragem súbita isolada apenas do processo `Registration service 1`, mesmo com o `Load Balancer`, o DNS e a base de dados operacionais.",
+          "Uma falha transiente de CPU apenas numa das réplicas do serviço de registo, enquanto a segunda réplica mantém capacidade e acesso normal ao estado.",
+          "A perda de uma única ligação física entre o `Load Balancer` e `Registration service 2`, mantendo-se íntegro o caminho para `Registration service 1`."
+        ],
+        "en": [
+          "A failure in a single shared dependency or a correlated failure, such as unavailable DNS, an expired certificate, a bad configuration push, or a common software bug across replicas.",
+          "The isolated sudden crash of only `Registration service 1`, even while the `Load Balancer`, DNS, and database remain operational.",
+          "A transient CPU stall on only one replica of the registration service, while the second replica retains full capacity and normal access to state.",
+          "The loss of a single physical link between the `Load Balancer` and `Registration service 2`, while the path to `Registration service 1` remains intact."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Replicar apenas `Registration service` não elimina os **Single Points of Failure (SPOF)** partilhados no diagrama (`DNS`, `Load Balancer`, `Identity service`, `Configuration service`, `Registration DB`), nem impede **falhas correlacionadas** que afetam todas as réplicas em simultâneo: certificado TLS expirado, *bad configuration push*, credenciais partilhadas revogadas, *clock skew*, exaustão de recursos pelo mesmo *workload* ou o mesmo defeito de software presente em todas as réplicas. Já as falhas isoladas apenas em `Registration service 1` ou `2` são precisamente aquelas que a duplicação desse serviço consegue mascarar.",
+        "en": "Replicating only `Registration service` neither eliminates the shared **Single Points of Failure (SPOF)** in the diagram (`DNS`, `Load Balancer`, `Identity service`, `Configuration service`, `Registration DB`) nor prevents **correlated failures** that strike all replicas simultaneously: an expired TLS certificate, a bad configuration push, revoked shared credentials, clock skew, resource exhaustion caused by the same workload, or the same software defect deployed on every replica. Isolated faults affecting only replica 1 or replica 2 are precisely what duplicating `Registration service` masks."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Se um serviço for replicado em três nós independentes usando exatamente o mesmo binário, as mesmas credenciais partilhadas e o mesmo pipeline de configuração automática, as falhas desses três nós podem ser consideradas estatisticamente independentes.",
+        "en": "If a service is replicated across three independent nodes running the exact same binary, the same shared credentials, and the same automated configuration pipeline, the failures of those three nodes can be treated as statistically independent."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Mesmo em máquinas físicas separadas, partilhar binário (mesmo *bug*), credenciais ou propagação automática de configuração cria **falhas correlacionadas**: um único evento (ex.: revogação de credencial, *bad config push*, *bug* determinístico ativado pelo mesmo pedido) derruba todas as réplicas em simultâneo. Redundância física sem independência lógica não garante independência de falhas.",
+        "en": "**False.** Even on separate physical machines, sharing the same binary (same software bug), credentials, or automated configuration push introduces **correlated failures**: a single event (e.g. credential revocation, bad config push, or a deterministic bug triggered by the same request) brings down all replicas at once. Physical redundancy without logical independence does not guarantee independent failures."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Segundo a taxonomia clássica de Avizienis et al., a manifestação de problemas num sistema depende da cadeia causal abaixo:\n\n```mermaid\nflowchart LR\n    F[\"Fault\"] --> E[\"Error\"]\n    E --> FL[\"Failure\"]\n    FL -->|\"num subsistema\"| F2[\"Fault (sistema envolvente)\"]\n```",
+        "en": "According to the classic taxonomy by Avizienis et al., problems manifest in a system through the causal chain below:\n\n```mermaid\nflowchart LR\n    F[\"Fault\"] --> E[\"Error\"]\n    E --> FL[\"Failure\"]\n    FL -->|\"inside a subsystem\"| F2[\"Fault (enclosing system)\"]\n```"
+      },
+      "question": {
+        "pt": "Qual das seguintes afirmações distingue com rigor os três conceitos **Fault**, **Error** e **Failure**?",
+        "en": "Which of the following statements accurately distinguishes the three concepts **Fault**, **Error**, and **Failure**?"
+      },
+      "options": {
+        "pt": [
+          "Um Fault é um desvio observável na interface externa; um Error é a causa subjacente desse desvio; uma Failure é um estado interno anómalo que pode permanecer latente.",
+          "Um Fault é a causa adjudicada ou hipotética de um erro; um Error é a parte do estado total do sistema que pode conduzir a uma falha; uma Failure é a transição do serviço para fora do comportamento especificado.",
+          "Um Fault é a transição do serviço para fora do especificado; um Error é a causa externa que origina o problema; uma Failure é qualquer estado interno que nunca se manifesta na interface.",
+          "Um Fault é um estado interno incorreto sempre visível aos clientes; um Error é uma queda de rede temporária; uma Failure é a causa raiz do defeito no código fonte."
+        ],
+        "en": [
+          "A Fault is an observable deviation at the external interface; an Error is the underlying cause of that deviation; a Failure is an anomalous internal state that may remain latent.",
+          "A Fault is the adjudged or hypothesised cause of an error; an Error is the part of the system's total state that may lead to a failure; a Failure is the transition of the service away from its specified behaviour.",
+          "A Fault is the transition of the service away from its specification; an Error is the external cause initiating the problem; a Failure is any internal state that never manifests at the interface.",
+          "A Fault is an incorrect internal state always visible to clients; an Error is a temporary network drop; a Failure is the root cause of the defect in the source code."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A cadeia causal tem direção fixa: **Fault → Error → Failure**.\n- **Fault** (falta/defeito): a causa adjudicada ou hipotética (ex.: um *bug* no código ou um *bit-flip* em memória). Pode permanecer *dormente/latente*.\n- **Error** (erro): a parte do estado interno que diverge do estado correto e que *pode* levar a uma falha (ex.: uma variável com valor corrompido).\n- **Failure** (falha): o evento observável na interface em que o serviço deixa de cumprir a sua especificação.\n\nAs restantes opções permutam os três papéis de forma incorreta.",
+        "en": "The causal chain has a fixed direction: **Fault → Error → Failure**.\n- **Fault**: the adjudged or hypothesised cause (e.g. a software bug or memory bit-flip). It may remain *dormant/latent*.\n- **Error**: the part of the internal system state that diverges from the correct state and *may* lead to a failure (e.g. a corrupted variable).\n- **Failure**: the externally observable event in which the service deviates from its specified behaviour.\n\nThe other options permute these three roles incorrectly."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um programador comete um erro de índice *off-by-one* na rotina de cálculo de saldo de uma aplicação bancária. Durante meses esse ramo de código nunca é executado. Num fecho de trimestre, o ramo é acionado, grava um saldo negativo incorreto em memória e o cliente recebe um extrato com valor errado. Como se classifica cada momento?",
+        "en": "A developer introduces an off-by-one bug in the balance calculation routine of a banking application. For months that branch is never executed. At quarter-end, the branch runs, writes an incorrect negative balance into memory, and the customer receives an erroneous statement. How is each moment classified?"
+      },
+      "options": {
+        "pt": [
+          "O ramo de código não executado é uma Failure latente; o saldo negativo em memória é um Fault; o extrato incorreto entregue ao cliente é um Error.",
+          "O ramo de código não executado é um Error; o saldo negativo em memória é uma Failure interna; o extrato incorreto entregue ao cliente é um Fault externo.",
+          "Os três momentos representam o mesmo tipo de evento (Failure), diferindo apenas na latência entre a escrita do código e a resposta ao cliente.",
+          "O defeito *off-by-one* no código é um Fault (dormente até ser acionado); o saldo negativo em memória é um Error; o extrato errado entregue ao cliente é uma Failure."
+        ],
+        "en": [
+          "The unexecuted code branch is a latent Failure; the negative balance in memory is a Fault; the erroneous statement delivered to the customer is an Error.",
+          "The unexecuted code branch is an Error; the negative balance in memory is an internal Failure; the erroneous statement delivered to the customer is an external Fault.",
+          "All three moments represent the same class of event (Failure), differing only in the latency between writing the code and responding to the customer.",
+          "The off-by-one defect in the code is a Fault (dormant until activated); the negative balance in memory is an Error; the erroneous statement delivered to the customer is a Failure."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Este exemplo ilustra perfeitamente a ativação da cadeia: o *bug* no código é um **Fault** (inicialmente dormente; só se torna ativo quando o fluxo de execução passa por ele). Quando executado, produz um estado interno incorreto em memória — um **Error**. Só quando esse erro atinge a interface de serviço (o extrato incorreto entregue ao cliente) ocorre uma **Failure**. Além disso, a *failure* de um componente interno pode atuar como *fault* para o sistema que o integra.",
+        "en": "This concrete example traces the full activation path: the code bug is a **Fault** (initially dormant until execution enters that branch). When activated, it corrupts the internal state in memory — an **Error**. Only when that error reaches the service interface (the wrong statement returned to the customer) does a **Failure** occur. Moreover, a subsystem's *failure* acts as a *fault* to the enclosing system."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quando uma falta se propaga até afetar um sistema de software, o impacto observado costuma ser enquadrado em três categorias principais. Qual opção apresenta exatamente essas três categorias?",
+        "en": "When a fault propagates and affects a software system, the observed impact is typically grouped into three primary categories. Which option lists exactly those three categories?"
+      },
+      "options": {
+        "pt": [
+          "Degradação de *performance*, indisponibilidade (*unavailability*) e comportamento incorreto (*misbehaviour*).",
+          "Latência de rede, perda de pacotes e corrupção criptográfica de chaves públicas.",
+          "Consumo excessivo de disco, falta de memória RAM e sobrecarga de escalonamento de CPU.",
+          "Inconsistência eventual, perda de *durability* e impossibilidade de eleger um líder."
+        ],
+        "en": [
+          "Degradation of *performance*, *unavailability*, and *misbehaviour*.",
+          "Network latency, packet loss, and cryptographic corruption of public keys.",
+          "Excessive disk usage, RAM exhaustion, and CPU scheduling overhead.",
+          "Eventual inconsistency, loss of *durability*, and inability to elect a leader."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Do ponto de vista do serviço prestado ao utilizador, o impacto de faltas manifesta-se em três formas essenciais:\n1. ***Performance***: o serviço continua correto e disponível, mas responde mais lentamente.\n2. ***Unavailability***: o serviço não responde ou recusa pedidos durante um período.\n3. ***Misbehaviour***: o serviço responde, mas produz resultados incorretos ou viola a especificação (tipicamente o mais grave por violar *Safety*).\n\nAs outras opções enumeram causas técnicas ou fenómenos específicos em vez das três classes gerais de impacto.",
+        "en": "From the service user's perspective, fault impact falls into three essential categories:\n1. ***Performance***: the service remains correct and available, but responds more slowly.\n2. ***Unavailability***: the service stops responding or rejects requests for a period.\n3. ***Misbehaviour***: the service responds, yet returns incorrect results or violates its specification (typically the most severe because it breaks *Safety*).\n\nThe other options list lower-level causes or narrow phenomena rather than the three general impact classes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Uma equipa operacional pretende aumentar a **Availability** anual de um serviço crítico de `99%` para `99.999%` (os chamados *five nines*). Considerando um ano de 365 dias, como varia aproximadamente o tempo máximo de indisponibilidade (*downtime*) permitido?",
+        "en": "An operations team plans to raise the annual **Availability** of a critical service from `99%` to `99.999%` (the so-called *five nines*). Assuming a 365-day year, how does the maximum allowed downtime change approximately?"
+      },
+      "options": {
+        "pt": [
+          "Reduz-se de cerca de 36,5 dias/ano para cerca de 52 minutos/ano.",
+          "Reduz-se de cerca de 8,76 horas/ano para cerca de 5,26 segundos/ano.",
+          "Reduz-se de cerca de 3,65 dias/ano para cerca de 5,26 minutos/ano.",
+          "Reduz-se de cerca de 3,65 horas/ano para cerca de 31,5 minutos/ano."
+        ],
+        "en": [
+          "It drops from about 36.5 days/year to about 52 minutes/year.",
+          "It drops from about 8.76 hours/year to about 5.26 seconds/year.",
+          "It drops from about 3.65 days/year to about 5.26 minutes/year.",
+          "It drops from about 3.65 hours/year to about 31.5 minutes/year."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Um ano de 365 dias tem $365 \\times 24 \\times 60 = 525\\,600$ minutos:\n\n| Availability | Downtime permitido/ano |\n|---|---|\n| `99%` (*two nines*) | $1\\% \\times 365 \\text{ dias} \\approx 3{,}65 \\text{ dias}$ |\n| `99.9%` (*three nines*) | $0{,}1\\% \\approx 8{,}76 \\text{ horas}$ |\n| `99.99%` (*four nines*) | $0{,}01\\% \\approx 52{,}6 \\text{ minutos}$ |\n| `99.999%` (*five nines*) | $0{,}001\\% \\approx 5{,}26 \\text{ minutos}$ |\n\nCada *nine* adicional reduz o orçamento anual de indisponibilidade em um fator de $10\\times$.",
+        "en": "A 365-day year has $365 \\times 24 \\times 60 = 525{,}600$ minutes:\n\n| Availability | Allowed downtime/year |\n|---|---|\n| `99%` (*two nines*) | $1\\% \\times 365 \\text{ days} \\approx 3.65 \\text{ days}$ |\n| `99.9%` (*three nines*) | $0.1\\% \\approx 8.76 \\text{ hours}$ |\n| `99.99%` (*four nines*) | $0.01\\% \\approx 52.6 \\text{ minutes}$ |\n| `99.999%` (*five nines*) | $0.001\\% \\approx 5.26 \\text{ minutes}$ |\n\nEach additional *nine* cuts the annual downtime budget by a factor of $10\\times$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Dado um serviço não tolerante a faltas `X` e a sua versão tolerante a faltas `FT-X`, qual das seguintes afirmações exprime rigorosamente o desafio de **Safety** na tolerância a faltas?",
+        "en": "Given a non-fault-tolerant service `X` and its fault-tolerant version `FT-X`, which of the following statements strictly expresses the **Safety** requirement of fault tolerance?"
+      },
+      "options": {
+        "pt": [
+          "Qualquer comportamento observável de `X` tem de ser também um comportamento possível de `FT-X`, mesmo que `FT-X` exiba estados adicionais.",
+          "Qualquer comportamento observável do serviço tolerante a faltas `FT-X` tem de ser um comportamento válido do serviço `X`.",
+          "O serviço `FT-X` tem de responder a todos os pedidos dos clientes em tempo finito, ainda que devolva temporariamente valores fora de `X`.",
+          "O serviço `FT-X` tem de apresentar *uptime* superior a `99.999%` ao longo de um ano, independentemente da ordem das respostas."
+        ],
+        "en": [
+          "Every observable behaviour of `X` must also be a possible behaviour of `FT-X`, even if `FT-X` exhibits additional behaviours.",
+          "Every observable behaviour of the fault-tolerant service `FT-X` must be a valid behaviour of the service `X`.",
+          "The service `FT-X` must respond to every client request within finite time, even if it temporarily returns values outside `X`.",
+          "The service `FT-X` must achieve uptime above `99.999%` over a year, regardless of the ordering of its responses."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A especificação de tolerância a faltas combina duas dimensões:\n- **Availability** (ligada a *Liveness*): tornar `FT-X` tão disponível quanto possível (`99%` → `99.999%`).\n- **Safety**: **todo o comportamento de `FT-X` tem de ser um comportamento válido de `X`** ($\\text{Beh}(FT\\text{-}X) \\subseteq \\text{Beh}(X)$). Ou seja, tornar o sistema tolerante a faltas nunca pode fazê-lo \"inventar\" comportamentos proibidos pelo serviço original.\n\nA primeira opção inverte a inclusão ($\\text{Beh}(X) \\subseteq \\text{Beh}(FT\\text{-}X)$), o que permitiria comportamentos incorretos em `FT-X`! A terceira e quarta confundem *Safety* com *Liveness*/*Availability*.",
+        "en": "The core fault-tolerance challenge pairs two dimensions:\n- **Availability** (related to *Liveness*): keep `FT-X` as available as possible (`99%` → `99.999%`).\n- **Safety**: **every behaviour of `FT-X` must be a valid behaviour of `X`** ($\\text{Beh}(FT\\text{-}X) \\subseteq \\text{Beh}(X)$). Making a service fault tolerant must never allow it to produce behaviours forbidden by the original service.\n\nThe first option reverses the inclusion ($\\text{Beh}(X) \\subseteq \\text{Beh}(FT\\text{-}X)$), which would allow bogus behaviours in `FT-X`. The third and fourth confuse *Safety* with *Liveness*/*Availability*."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um cliente envia `write(x, 5)` a um único servidor de chave-valor. O servidor sofre um *crash* num instante arbitrário e o cliente nunca recebe resposta. Do ponto de vista do cliente, qual das opções descreve corretamente o fenómeno de ***unknown outcome***?",
+        "en": "A client sends `write(x, 5)` to a single key-value server. The server crashes at an arbitrary moment and the client never receives a reply. From the client's perspective, which option correctly describes the ***unknown outcome*** phenomenon?"
+      },
+      "options": {
+        "pt": [
+          "O cliente consegue provar que a operação falhou definitivamente porque nenhuma confirmação chegou antes do fim da ligação TCP.",
+          "O cliente consegue provar que `x` já ficou gravado com o valor `5` sempre que o pedido tenha saído da interface de rede local.",
+          "O cliente recebe um erro definitivo da camada de aplicação garantindo que o estado interno do servidor permaneceu inalterado.",
+          "O cliente não consegue distinguir se o *crash* ocorreu antes de processar `write(x, 5)`, ou depois de atualizar o estado mas antes de enviar a resposta."
+        ],
+        "en": [
+          "The client can prove the operation definitively failed because no acknowledgement arrived before the TCP connection closed.",
+          "The client can prove `x` was stored with value `5` as soon as the request left the local network interface.",
+          "The client receives a definitive application-level error guaranteeing that the server's internal state remained unchanged.",
+          "The client cannot distinguish whether the crash happened before executing `write(x, 5)`, or after updating the state but before sending the reply."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Quando um cliente envia uma operação e deixa de ouvir o servidor (sem resposta definitiva de erro como *key does not exist* ou *mismatch*), está perante um ***unknown outcome*** (`info`), distinto de uma falha definitiva (`fail`). Existem pelo menos três cenários indistinguíveis externamente: (1) o pedido perdeu-se ou o servidor caiu **antes** de executar; (2) o servidor **executou** a escrita mas caiu **antes** de responder; (3) o servidor executou e respondeu, mas a **resposta** perdeu-se na rede. Repetir automaticamente operações não idempotentes perante um *unknown outcome* pode corromper o estado.",
+        "en": "When a client sends an operation and stops hearing from the server (with no definitive error reply such as *key does not exist* or a *cas mismatch*), it faces an ***unknown outcome*** (`info`), distinct from a definitive error (`fail`). At least three scenarios are externally indistinguishable: (1) the request was lost or the server crashed **before** executing; (2) the server **executed** the write but crashed **before** sending the reply; (3) the server executed and replied, but the **reply** was lost in transit. Blindly retrying non-idempotent operations on an unknown outcome can corrupt state."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque é que os sistemas distribuídos são naturalmente adequados à implementação de sistemas replicados tolerantes a faltas? Qual opção corresponde fielmente à propriedade de ***graceful degradation***?",
+        "en": "Why are distributed systems naturally well suited to implementing fault-tolerant replicated systems? Which option accurately describes ***graceful degradation***?"
+      },
+      "options": {
+        "pt": [
+          "Quando parte dos nós ou ligações falha, o sistema continua a operar com capacidade ou desempenho reduzidos em vez de colapsar totalmente.",
+          "A possibilidade de adicionar novas réplicas apenas aos componentes mais críticos sem ter de redesenhar ou substituir toda a infraestrutura existente.",
+          "A capacidade de isolar o estado interno e as falhas de cada módulo atrás de uma interface clara para impedir propagação direta de erros.",
+          "A liberdade de executar réplicas sobre hardware, sistemas operativos ou implementações diferentes para reduzir a probabilidade de falhas correlacionadas."
+        ],
+        "en": [
+          "When a subset of nodes or links fails, the system continues operating at reduced capacity or performance instead of collapsing completely.",
+          "The ability to add new replicas only to the most critical components without redesigning or replacing the entire existing infrastructure.",
+          "The capacity to isolate each module's internal state and faults behind a clear interface to prevent direct error propagation.",
+          "The freedom to run replicas on different hardware, operating systems, or implementations to reduce the probability of correlated failures."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "As cinco características que tornam os sistemas distribuídos adequados à replicação são:\n- **Modularity**: decomposição em componentes bem definidos.\n- **Incremental redundancy**: adicionar réplicas apenas onde é necessário (opção 1).\n- **Graceful degradation**: continuar a servir pedidos com desempenho/capacidade reduzida quando alguns nós falham (opção 0).\n- **Heterogeneity**: usar hardware/software diversificado para reduzir falhas correlacionadas (opção 3).\n- **Encapsulation**: isolar falhas atrás de interfaces claras (opção 2).",
+        "en": "The five properties making distributed systems well suited to replication are:\n- **Modularity**: decomposition into well-defined components.\n- **Incremental redundancy**: adding replicas selectively where needed (option 1).\n- **Graceful degradation**: continuing to serve requests at reduced capacity/performance when some nodes fail (option 0).\n- **Heterogeneity**: using diverse hardware/software to reduce correlated failures (option 3).\n- **Encapsulation**: isolating faults behind clean interfaces (option 2)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Na perspetiva de tolerância a faltas, a propriedade de *heterogeneity* em sistemas distribuídos exige que todas as réplicas de um serviço utilizem exatamente o mesmo hardware, sistema operativo e implementação para evitar inconsistências.",
+        "en": "From a fault-tolerance perspective, the *heterogeneity* property in distributed systems requires every replica of a service to run on the exact same hardware, operating system, and implementation to avoid inconsistencies."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** *Heterogeneity* significa exatamente o oposto: a capacidade de integrar nós distintos (hardware, zonas, sistemas operativos ou implementações diversas) para **reduzir o risco de falhas correlacionadas** (como um único *bug* de kernel ou defeito de CPU derrubar todas as réplicas ao mesmo tempo), mantendo interfaces comuns.",
+        "en": "**False.** *Heterogeneity* means the exact opposite: the ability to combine diverse nodes (different hardware, zones, operating systems, or implementations) to **reduce the risk of correlated failures** (such as a single kernel bug or CPU defect bringing down every replica simultaneously), while preserving common service interfaces."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "A escolha da estratégia adequada de replicação para um componente de software depende principalmente de quatro fatores. Qual conjunto identifica exatamente esses quatro fatores?",
+        "en": "Choosing the appropriate replication strategy for a software component depends primarily on four factors. Which set accurately identifies those four factors?"
+      },
+      "options": {
+        "pt": [
+          "Linguagem de programação, largura de banda física, número de tabelas SQL e tipo de protocolo de transporte (TCP vs UDP).",
+          "Mutabilidade do estado, número de clientes simultâneos, política de *caching* no browser e custo mensal da infraestrutura cloud.",
+          "Mutabilidade do estado, modelo de concorrência, tipo e número de faltas (*fault model*) e *workload bias* (ex.: leituras vs escritas).",
+          "Modelo de concorrência, topologia em anel estático, frequência de *backups* noturnos e número de zonas de disponibilidade disponíveis."
+        ],
+        "en": [
+          "Programming language, physical link bandwidth, number of SQL tables, and transport protocol choice (TCP vs UDP).",
+          "State mutability, number of concurrent clients, browser caching policy, and monthly cloud infrastructure cost.",
+          "State mutability, concurrency model, type and number of faults (*fault model*), and *workload bias* (e.g. reads vs writes).",
+          "Concurrency model, static ring topology, nightly backup frequency, and number of available availability zones."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Qualquer abordagem de replicação depende fundamentalmente de:\n1. **Mutabilidade do estado (*state mutability*)**: um componente *stateless* ou imutável replica-se trivialmente; estado mutável exige coordenação de atualizações.\n2. **Modelo de concorrência (*concurrency model*)**: pedidos sequenciais vs múltiplos clientes concorrentes sobre o mesmo estado.\n3. **Modelo de faltas (*fault model*)**: tipo (*crash*, *omission*, *Byzantine*) e número máximo $f$ de faltas a tolerar.\n4. ***Workload bias***: proporção entre operações (tipicamente *reads* vs *writes*), que orienta se se deve otimizar leituras ou escritas.",
+        "en": "Any replication approach fundamentally depends on:\n1. **State mutability**: a stateless or immutable component replicates trivially; mutable state requires coordinating updates.\n2. **Concurrency model**: sequential requests vs concurrent clients operating on the same state.\n3. **Fault model**: type (*crash*, *omission*, *Byzantine*) and maximum number $f$ of faults to tolerate.\n4. **Workload bias**: balance between operation types (typically reads vs writes), guiding whether to optimise reads or writes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere dois serviços replicados com o mesmo *fault model* (*crash-stop*): o Serviço A é *stateless* (ou só serve dados imutáveis) e o Serviço B mantém estado mutável sujeito a escritas concorrentes de múltiplos clientes, com um *workload bias* de `95%` leituras e `5%` escritas. Qual conclusão é mais rigorosa?",
+        "en": "Consider two replicated services under the same *fault model* (*crash-stop*): Service A is stateless (or serves only immutable data) and Service B maintains mutable state subject to concurrent writes from multiple clients, with a *workload bias* of `95%` reads and `5%` writes. Which conclusion is most accurate?"
+      },
+      "options": {
+        "pt": [
+          "Os serviços A e B exigem exatamente o mesmo protocolo de consenso, porque ambos estão sujeitos ao mesmo modelo de faltas *crash-stop*.",
+          "O Serviço A pode replicar-se sem coordenação entre réplicas, enquanto o Serviço B precisa de coordenação nas atualizações e beneficia de otimizar o custo das leituras.",
+          "O Serviço B pode responder a leituras e escritas localmente sem coordenação porque `95%` do tráfego consiste apenas em operações de leitura.",
+          "O Serviço A exige quóruns estritos de escrita para impedir divergência de estado, enquanto o Serviço B apenas precisa de duplicação passiva."
+        ],
+        "en": [
+          "Services A and B require the exact same consensus protocol because both operate under the same *crash-stop* fault model.",
+          "Service A can replicate without inter-replica coordination, whereas Service B requires update coordination and benefits from optimising read cost.",
+          "Service B can serve both reads and writes locally without coordination because `95%` of its traffic consists solely of read operations.",
+          "Service A requires strict write quorums to prevent state divergence, whereas Service B only needs passive duplication."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Com estado imutável (ou *stateless*), duas cópias nunca divergem entre si — a replicação é direta e sem coordenação. Já no Serviço B, a combinação de **mutabilidade + concorrência** obriga a coordenar escritas para manter consistência. Como o *workload bias* é fortemente orientado a leituras (`95%`), faz sentido escolher uma estratégia que torne as leituras rápidas/baratas (por exemplo, quóruns assimétricos com $|Q_r|$ pequeno e $|Q_w|$ maior), mesmo pagando mais caro nas `5%` de escritas.",
+        "en": "With immutable data (or stateless execution), replicas never diverge — replication requires no coordination. In Service B, **mutability + concurrency** forces update coordination to preserve consistency. Because the *workload bias* is heavily read-dominant (`95%`), it makes sense to choose a strategy that makes reads cheap and fast (e.g. asymmetric quorums with small $|Q_r|$ and larger $|Q_w|$), even at higher cost for the `5%` of writes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No estudo e conceção de sistemas distribuídos tolerantes a faltas, porque recorremos à **modelação e análise formal** em complemento à observação experimental?",
+        "en": "In the study and design of fault-tolerant distributed systems, why do we rely on **formal modelling and analysis** alongside experimental observation?"
+      },
+      "options": {
+        "pt": [
+          "Porque a observação experimental apenas funciona em sistemas centralizados e nunca permite testar software com múltiplos nós.",
+          "Porque os modelos formais substituem completamente a necessidade de executar testes de injeção de faltas em sistemas reais.",
+          "Porque um modelo formal elimina na prática os limites físicos da rede, permitindo provar tempos de resposta constantes.",
+          "Porque a observação experimental só informa sobre os cenários já testados, enquanto um modelo permite inferir garantias gerais e limites de impossibilidade sob regras explícitas."
+        ],
+        "en": [
+          "Because experimental observation works only for centralised systems and can never test multi-node software.",
+          "Because formal models completely replace the need to run fault-injection tests on real systems.",
+          "Because a formal model eliminates physical network limits in practice, allowing proofs of constant response times.",
+          "Because experimental observation only tells us about scenarios already tested, whereas a model lets us infer general guarantees and impossibility bounds under explicit rules."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "A observação experimental (*Practice*) é valiosa para construir e validar sistemas em cenários semelhantes aos que já observámos, mas um teste bem-sucedido **não prova ausência de *bugs*** em escalonamentos ou falhas não testadas. A modelação e análise (*Theory*) simplificam o objeto de estudo com regras explícitas para provar propriedades gerais — incluindo **impossibilidades** e **custos relativos** — que valem para qualquer execução compatível com o modelo. Na engenharia, teoria e prática complementam-se.",
+        "en": "Experimental observation (*Practice*) helps build and validate systems in settings similar to those previously observed, yet passing runs **cannot prove the absence of bugs** under untested schedules or failures. Modelling and analysis (*Theory*) simplify the system under explicit behavioural rules to derive general properties — including **impossibility results** and **relative costs** — holding across every valid execution. In engineering, theory and practice complement each other."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um modelo formal útil para analisar sistemas distribuídos tem de equilibrar duas propriedades fundamentais: ser ***tractable*** e ser ***accurate***. Qual afirmação define corretamente esse equilíbrio?",
+        "en": "A useful formal model for analysing distributed systems must balance two fundamental properties: being ***tractable*** and being ***accurate***. Which statement correctly defines that balance?"
+      },
+      "options": {
+        "pt": [
+          "Ser *tractable* significa omitir detalhes irrelevantes que inviabilizariam a análise; ser *accurate* significa capturar todos os atributos que afetam o fenómeno em estudo.",
+          "Ser *tractable* significa capturar cada instrução do kernel e hardware real; ser *accurate* significa ignorar temporizações e falhas de rede.",
+          "Ser *tractable* significa garantir que todo o problema no modelo tem solução; ser *accurate* significa garantir custo de mensagens ótimo.",
+          "Ser *tractable* significa usar exclusivamente modelos assíncronos; ser *accurate* significa usar exclusivamente modelos síncronos."
+        ],
+        "en": [
+          "Being *tractable* means omitting irrelevant details that would impair analysis; being *accurate* means capturing all attributes that affect the phenomenon of interest.",
+          "Being *tractable* means capturing every real kernel and hardware instruction; being *accurate* means ignoring timings and network failures.",
+          "Being *tractable* means guaranteeing that every problem in the model is solvable; being *accurate* means guaranteeing optimal message complexity.",
+          "Being *tractable* means using only asynchronous models; being *accurate* means using only synchronous models."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Um modelo excessivamente detalhado deixa de ser ***tractable*** (tratável): a explosão de estados impede qualquer raciocínio ou prova útil. Um modelo excessivamente simplificado deixa de ser ***accurate*** (fiel): descarta variáveis que governam o fenómeno real e leva a conclusões enganadoras (por exemplo, ignorar perdas de mensagens ao analisar um protocolo sobre UDP). A arte da modelação consiste em reter apenas o essencial.",
+        "en": "An overly detailed model stops being ***tractable***: state explosion prevents useful reasoning or proof. An overly simplified model stops being ***accurate***: it drops factors that actually drive the phenomenon and yields misleading conclusions (e.g. ignoring message loss when analysing a UDP protocol). Good modelling retains exactly what matters."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao analisar um problema distribuído através de um modelo mínimo composto por processos sequenciais autónomos, canais ponto-a-ponto, um adversário e regras comportamentais, quais são as **duas questões fundamentais** que procuramos responder?",
+        "en": "When analysing a distributed problem using a minimal model consisting of autonomous sequential processes, point-to-point channels, an adversary, and behavioural rules, what are the **two fundamental questions** we seek to answer?"
+      },
+      "options": {
+        "pt": [
+          "**Scalability** (qual a largura de banda máxima do sistema?) e **Observability** (quantas métricas são geradas por segundo?).",
+          "**Availability** (quantos *nines* o sistema atinge?) e **Heterogeneity** (quantos fornecedores de hardware distintos são suportados?).",
+          "**Feasibility** (que problemas podem ser resolvidos no modelo?) e **Cost** (qual o custo relativo das soluções possíveis?).",
+          "**Determinism** (o algoritmo evita aleatoriedade?) e **Encapsulation** (as falhas ficam confinadas a um único processo?)."
+        ],
+        "en": [
+          "**Scalability** (what is the system's maximum bandwidth?) and **Observability** (how many metrics are emitted per second?).",
+          "**Availability** (how many *nines* does the system achieve?) and **Heterogeneity** (how many distinct hardware vendors are supported?).",
+          "**Feasibility** (what kinds of problems can be solved in the model?) and **Cost** (what is the relative cost of solutions?).",
+          "**Determinism** (does the algorithm avoid randomness?) and **Encapsulation** (are failures confined to a single process?)."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Um modelo formal liga um **Problema** às **Soluções** para responder a duas questões centrais:\n1. ***Feasibility*** (exequibilidade): que problemas *podem* (ou *não podem*) ser resolvidos sob estas hipóteses? (Ex.: *Two Generals* é impossível com perda de mensagens.)\n2. ***Cost*** (custo): entre as soluções existentes, qual o seu custo relativo (rondas, mensagens, tempo, réplicas)?",
+        "en": "A formal model connects a **Problem** to **Solutions** in order to answer two central questions:\n1. ***Feasibility***: what kinds of problems *can* (or *cannot*) be solved under these assumptions? (e.g. *Two Generals* is impossible with message loss.)\n2. ***Cost***: among valid solutions, what is their relative cost (rounds, messages, latency, replicas)?"
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No modelo mínimo de sistema distribuído usado para estudar problemas de coordenação e consenso, assume-se a existência de uma memória partilhada global fiável acessível simultaneamente por todos os processos.",
+        "en": "In the minimal distributed system model used to study coordination and consensus problems, we assume the existence of a reliable global shared memory simultaneously accessible by all processes."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** O modelo mínimo de sistema distribuído contém exatamente quatro elementos: (1) um conjunto finito de processos sequenciais autónomos, (2) um conjunto finito de **canais de comunicação ponto-a-ponto** (*message passing*), (3) um adversário com poder limitado para perturbar processos ou canais e (4) regras que governam o comportamento desses elementos. Não existe memória partilhada global.",
+        "en": "**False.** The minimal distributed system model comprises four elements: (1) a finite set of autonomous sequential processes, (2) a finite set of **point-to-point communication channels** (*message passing*), (3) an adversary with limited power to impair processes or channels, and (4) rules governing their behaviour. There is no global shared memory."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "No problema **Two Generals (*Coordinated Attack*)**, dois processos fiáveis `A` e `B` querem concordar em executar a mesma ação (`α` atacar ou `β` não atacar) e nunca ambas. O canal entre eles pode perder um subconjunto arbitrário de mensagens:\n\n```mermaid\nsequenceDiagram\n    participant A as Process A\n    participant B as Process B\n    A->>B: m1 (propose attack)\n    B->>A: m2 (ACK)\n    A->>B: m3 (ACK of ACK)\n    Note over A,B: ... m_k (last message before deadline)\n    A--xB: m_k lost?\n```",
+        "en": "In the **Two Generals (*Coordinated Attack*)** problem, two reliable processes `A` and `B` must agree to take the same action (`α` attack or `β` do not attack) and never both. The channel between them may drop an arbitrary subset of messages:\n\n```mermaid\nsequenceDiagram\n    participant A as Process A\n    participant B as Process B\n    A->>B: m1 (propose attack)\n    B->>A: m2 (ACK)\n    A->>B: m3 (ACK of ACK)\n    Note over A,B: ... m_k (last message before deadline)\n    A--xB: m_k lost?\n```"
+      },
+      "question": {
+        "pt": "Suponha por contradição que existe um protocolo com o número mínimo $k \\ge 1$ de mensagens que resolve corretamente o problema. Porque é que o **argumento da última mensagem** derruba esta hipótese?",
+        "en": "Suppose for contradiction that a protocol with the minimum number $k \\ge 1$ of messages correctly solves the problem. Why does the **last message argument** refute this hypothesis?"
+      },
+      "options": {
+        "pt": [
+          "Porque a última mensagem $m_k$ consome sempre mais largura de banda do que as anteriores, excedendo a capacidade do canal antes do *deadline*.",
+          "Porque o remetente da última mensagem $m_k$ não pode saber se ela chegou, logo tem de decidir o mesmo quer $m_k$ chegue quer se perca — tornando $m_k$ dispensável e contradizendo a minimalidade de $k$.",
+          "Porque a perda da última mensagem $m_k$ provoca automaticamente o *crash* do recetor, violando a hipótese de que os processos não falham.",
+          "Porque a segunda mensagem $m_2$ invalida todas as confirmações seguintes se o canal for assíncrono em vez de ponto-a-ponto."
+        ],
+        "en": [
+          "Because the last message $m_k$ always consumes more bandwidth than earlier ones, exceeding channel capacity before the deadline.",
+          "Because the sender of the last message $m_k$ cannot know whether it arrived, so it must decide the same whether $m_k$ arrives or is lost — making $m_k$ unnecessary and contradicting the minimality of $k$.",
+          "Because losing the last message $m_k$ automatically triggers a crash at the receiver, violating the assumption that processes do not fail.",
+          "Because the second message $m_2$ invalidates all subsequent acknowledgements whenever the channel is asynchronous rather than point-to-point."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na execução mínima de $k$ mensagens, considere o cenário idêntico em que $m_k$ é perdida pelo canal. O remetente de $m_k$ tem de tomar exatamente a mesma decisão nos dois cenários (porque não recebe resposta após $m_k$). Para preservar o acordo, o recetor também tem de tomar a mesma decisão nos dois cenários — quer receba $m_k$ quer não! Logo $m_k$ é inútil e existe uma solução com $k-1$ mensagens, contradizendo a minimalidade de $k$. Por indução, reduz-se até $0$ mensagens — onde `A` e `B` não conseguem coordenar-se.",
+        "en": "In a minimal execution of $k$ messages, consider the execution where $m_k$ is dropped by the channel. The sender of $m_k$ must make the exact same decision in both executions (it receives nothing after $m_k$). To preserve agreement, the receiver must also decide the same whether or not it receives $m_k$. Therefore $m_k$ carries no necessary effect, yielding a $(k-1)$-message solution and contradicting minimality. Repeating this argument reduces $k$ to $0$, where `A` and `B` cannot coordinate."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No argumento de impossibilidade de *Two Generals*, se um colega propuser resolver o problema enviando *exatamente* duas mensagens (proposta + ACK) e acrescentando uma terceira se não houver certeza, qual é o erro fundamental dessa abordagem?",
+        "en": "In the *Two Generals* impossibility argument, if a colleague proposes solving the problem by sending *exactly* two messages (proposal + ACK) and adding a third whenever uncertainty remains, what is the fundamental flaw?"
+      },
+      "options": {
+        "pt": [
+          "O protocolo falha apenas se ambos os processos tiverem relógios desalinhados em mais de 1 segundo.",
+          "O protocolo funciona desde que o canal nunca perca a primeira mensagem, podendo perder todas as confirmações.",
+          "O problema fica resolvido com apenas 4 mensagens desde que cada mensagem transporte o identificador único do processo.",
+          "A nova mensagem passa apenas a ser a última, transferindo exatamente a mesma incerteza de entrega para o seu remetente e gerando uma cadeia infinita."
+        ],
+        "en": [
+          "The protocol fails only when both processes have clocks skewed by more than 1 second.",
+          "The protocol works as long as the channel never drops the first message, even if it drops every acknowledgement.",
+          "The problem is solved with only 4 messages provided every message carries the sender's unique process identifier.",
+          "The new message simply becomes the new last message, shifting the exact same delivery uncertainty to its sender and creating an infinite chain."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Cada tentativa de confirmar a mensagem anterior apenas **empurra a incerteza um passo à frente** — *conhecimento comum* (*common knowledge*) não pode ser alcançado num canal com perda arbitrária de mensagens através de um número finito de trocas. Nenhuma quantidade fixa de ACKs (3, 4 ou 1000) elimina a dúvida sobre a entrega do último ACK.",
+        "en": "Every attempt to acknowledge the previous message simply **pushes uncertainty one step forward** — *common knowledge* cannot be attained over a channel that may drop messages in a finite number of exchanges. No fixed count of ACKs (3, 4, or 1000) removes doubt about whether the final ACK arrived."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual definição caracteriza de forma rigorosa e completa um **modelo síncrono (*synchronous model*)** de sistemas distribuídos?",
+        "en": "Which definition strictly and completely characterises a **synchronous model** of distributed systems?"
+      },
+      "options": {
+        "pt": [
+          "Existem limites superiores **conhecidos** para os atrasos de transmissão de mensagens, os tempos de processamento e as diferenças entre relógios (*clock skew*).",
+          "Existem limites superiores **desconhecidos** para os atrasos de transmissão de mensagens, os tempos de processamento e as diferenças entre relógios (*clock skew*).",
+          "Existem limites superiores **conhecidos** para os atrasos de transmissão de mensagens e de processamento, mas apenas a partir de um instante futuro desconhecido.",
+          "Não existem limites superiores para os atrasos de mensagens nem de processamento, garantindo-se apenas entrega eventual."
+        ],
+        "en": [
+          "There exist **known** upper bounds on message transmission delays, processing delays, and clock differences (*clock skew*).",
+          "There exist **unknown** upper bounds on message transmission delays, processing delays, and clock differences (*clock skew*).",
+          "There exist **known** upper bounds on message transmission delays and processing delays, but holding only after an unknown future instant.",
+          "There are no upper bounds on message delays or processing delays, guaranteeing only eventual delivery."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Um modelo é **síncrono** quando há **limites superiores conhecidos** para os três atributos temporais críticos:\n1. **Atraso de mensagens** (*message delay* $\\le t_m$)\n2. **Tempo de processamento** (*processing step* $\\le t_p$)\n3. **Diferença entre relógios** (*clock skew* $\\le \\delta$)\n\nAs opções 1 e 2 descrevem variantes do modelo **semi-síncrono / parcialmente síncrono** (limites desconhecidos ou apenas eventuais). A opção 3 descreve um modelo **assíncrono**.",
+        "en": "A model is **synchronous** when there are **known upper bounds** on all three critical timing attributes:\n1. **Message delay** ($\\le t_m$)\n2. **Processing step delay** ($\\le t_p$)\n3. **Clock difference / skew** ($\\le \\delta$)\n\nOptions 1 and 2 describe variants of the **semi-synchronous / partially synchronous** model (unknown bounds or eventual bounds). Option 3 describes an **asynchronous** model."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O que distingue exatamente um **modelo semi-síncrono (*partially synchronous model*)** tanto do modelo síncrono como do modelo assíncrono?",
+        "en": "What precisely distinguishes a **semi-synchronous (*partially synchronous*) model** from both the synchronous and asynchronous models?"
+      },
+      "options": {
+        "pt": [
+          "Os canais de comunicação são sempre síncronos com atraso máximo conhecido, enquanto os processos podem parar permanentemente sem recuperação.",
+          "Não existem quaisquer limites temporais sobre mensagens nem processos, mas garante-se que o número de mensagens perdidas é finito.",
+          "Existem limites superiores de tempo, mas ou esses limites são **desconhecidos** à partida ou só passam a vigorar **eventualmente**.",
+          "Todos os relógios locais estão perfeitamente sincronizados por GPS, mas as mensagens são entregues em ordem aleatória."
+        ],
+        "en": [
+          "Communication channels are always synchronous with a known maximum delay, while processes may halt permanently without recovery.",
+          "There are no timing bounds on messages or processes, but the number of lost messages is guaranteed to be finite.",
+          "Upper timing bounds exist, but either those bounds are **unknown** a priori or they hold only **eventually**.",
+          "All local clocks are perfectly synchronised via GPS, but messages are delivered in random order."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Existem duas formulações clássicas do modelo **semi-síncrono / parcialmente síncrono**:\n1. **Limites fixos desconhecidos** (*unknown fixed bounds*): existe um limite superior $t$, mas os protocolos não conhecem o seu valor.\n2. **Limites apenas eventuais** (*eventual bounds*): o sistema pode atravessar períodos arbitrários de assincronia (ex.: congestionamento de rede), mas *eventualmente* estabiliza e respeita limites conhecidos.\n\nÉ o modelo que melhor aproxima sistemas reais na Internet (e que sustenta protocolos como Paxos e Raft para combinar *safety* sempre com *liveness* nos períodos estáveis).",
+        "en": "There are two classic formulations of the **semi-synchronous / partially synchronous** model:\n1. **Unknown fixed bounds**: an upper bound $t$ exists, but protocols do not know its value.\n2. **Eventual bounds**: the system may experience arbitrary periods of asynchrony (e.g. network congestion), but *eventually* stabilises and obeys known bounds.\n\nThis model best captures real networked systems (and underpins protocols such as Paxos and Raft, preserving *safety* always and achieving *liveness* during stable periods)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a característica definidora do **modelo assíncrono (*asynchronous model*)** e qual é a principal vantagem teórica de conceber um algoritmo que funcione corretamente nesse modelo?",
+        "en": "What is the defining feature of the **asynchronous model**, and what is the primary theoretical advantage of designing an algorithm that works correctly in it?"
+      },
+      "options": {
+        "pt": [
+          "Assume atrasos fixos iguais a zero entre nós locais, garantindo sempre a menor latência possível em qualquer rede.",
+          "Não faz quaisquer pressupostos (absolutos ou relativos) sobre o tempo de execução ou entrega, produzindo soluções universais em relação ao tempo.",
+          "Assume que o *clock skew* é nulo mas o atraso de mensagens é limitado por uma constante desconhecida, dispensando *timeouts*.",
+          "Permite detetar falhas *crash-stop* com precisão perfeita através de *heartbeats* periódicos, eliminando falsas suspeitas."
+        ],
+        "en": [
+          "It assumes fixed zero delays between local nodes, always guaranteeing the lowest possible latency on any network.",
+          "It makes no assumptions (absolute or relative) about execution or delivery time, producing solutions that are universal with respect to time.",
+          "It assumes zero clock skew while bounding message delay by an unknown constant, eliminating timeouts.",
+          "It enables exact detection of *crash-stop* failures through periodic heartbeats, eliminating false suspicions."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "No **modelo assíncrono**, não há quaisquer limites sobre atrasos de mensagens, velocidade dos processos ou relógios (*clock skew*). Por isso, qualquer algoritmo correto no modelo assíncrono é **universal em relação ao tempo**: mantém a sua corretude independentemente de a rede ser lenta, sofrer *spikes* de latência ou um processo ser pausado pelo escalonador durante segundos. Em contrapartida, não permite distinguir com certeza um processo **lento** de um processo que sofreu **crash**.",
+        "en": "In the **asynchronous model**, there are no bounds on message delays, process speeds, or clocks (*clock skew*). Consequently, any algorithm correct in the asynchronous model is **universal with respect to time**: it remains correct regardless of whether the network slows down, experiences latency spikes, or a process is stalled by the OS scheduler. The trade-off is that one cannot reliably distinguish a **slow** process from a **crashed** one."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere um problema de **Leader Election** entre processos $P_1, \\dots, P_n$ com identificadores únicos e sem falhas. Um algoritmo `S` concebido para o modelo síncrono (limites $t_p$ e $t_m$) faz cada processo anunciar o seu ID e, após esperar $T = t_p + t_m$, eleger o menor ID recebido. Porque é que `S` pode **deixar de ser uma solução válida** se o sistema tiver comportamento assíncrono?",
+        "en": "Consider a **Leader Election** problem among fault-free processes $P_1, \\dots, P_n$ with unique IDs. An algorithm `S` designed for the synchronous model (bounds $t_p$ and $t_m$) has each process broadcast its ID and, after waiting $T = t_p + t_m$, elect the lowest ID received. Why can `S` **fail to remain a valid solution** when the system behaves asynchronously?"
+      },
+      "options": {
+        "pt": [
+          "Porque no modelo assíncrono os identificadores únicos deixam de ser comparáveis numericamente entre processos distintos.",
+          "Porque no modelo assíncrono as mensagens enviadas são obrigatoriamente descartadas pelo canal ponto-a-ponto.",
+          "Porque no modelo assíncrono o tempo $T$ é insuficiente para esperar por todos os processos com falhas bizantinas.",
+          "Porque uma mensagem com um ID menor pode atrasar-se mais do que $T$, levando processos diferentes a expirar o *timeout* em momentos distintos e a eleger **líderes diferentes**."
+        ],
+        "en": [
+          "Because in the asynchronous model unique identifiers cease to be numerically comparable across distinct processes.",
+          "Because in the asynchronous model sent messages are mandatorily dropped by the point-to-point channel.",
+          "Because in the asynchronous model waiting time $T$ is insufficient to tolerate Byzantine processes.",
+          "Because a message carrying a smaller ID may be delayed longer than $T$, causing different processes to time out on different message sets and elect **different leaders**."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Uma solução no modelo síncrono apoia-se nos **pressupostos temporais** ($t_p$, $t_m$, *clock skew*) para extrair informação a partir do **silêncio** (expiração de *timeouts*). No modelo assíncrono, esses limites deixam de ser válidos: a ausência de uma mensagem até $T$ **não prova** que ela não foi enviada — pode apenas estar atrasada. Assim, `P1` (com ID=1) pode ter a sua mensagem atrasada em relação a `P2` mas não a `P3`, resultando em `P3` eleger `P1` e `P2` eleger a si próprio (`P2`), violando a unicidade do líder!",
+        "en": "A synchronous solution exploits **timing assumptions** ($t_p$, $t_m$, clock skew) to infer information from **silence** (timeout expiration). In an asynchronous model, those bounds no longer hold: receiving nothing by time $T$ **does not prove** no message was sent — it may simply be delayed. Thus `P1` (ID=1) could have its announcement delayed towards `P2` but delivered promptly to `P3`, causing `P3` to elect `P1` while `P2` elects itself (`P2`), violating leader uniqueness!"
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Se um protocolo resolver corretamente um problema distribuído $P$ no modelo **assíncrono** (sob um dado modelo de faltas), então esse mesmo protocolo também resolve corretamente $P$ no modelo **síncrono** (sob o mesmo modelo de faltas).",
+        "en": "If a protocol correctly solves a distributed problem $P$ in the **asynchronous** model (under a given fault model), then that same protocol also correctly solves $P$ in the **synchronous** model (under the same fault model)."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** O modelo síncrono é mais forte (impõe mais restrições ao adversário, garantindo limites $t_p, t_m, \\delta$). Toda a execução possível num sistema síncrono é também uma execução válida num sistema assíncrono. Portanto, uma solução válida no modelo assíncrono (que não faz pressupostos de tempo) continua válida no modelo síncrono — apenas poderá ter um custo superior ao de uma solução otimizada para limites conhecidos.",
+        "en": "**True.** The synchronous model is stronger (it constrains the adversary more tightly via bounds $t_p, t_m, \\delta$). Every execution allowed in a synchronous system is also a valid execution in an asynchronous system. Therefore, an asynchronous solution (making no timing assumptions) remains correct in a synchronous system — though it may incur higher cost than a protocol tuned to known bounds."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na caracterização do adversário, qual definição distingue com rigor as **faltas omissivas (*omission faults*)** das restantes categorias?",
+        "en": "When characterising the adversary, which definition accurately distinguishes **omission faults** from other fault categories?"
+      },
+      "options": {
+        "pt": [
+          "Um componente deixa de executar uma ou mais ações que a especificação exige (omite passos ou mensagens), mas nunca executa uma ação incorreta fora da especificação.",
+          "Um componente executa todas as ações especificadas, mas entrega sistematicamente mensagens fora do formato sintático previsto.",
+          "Um componente envia intencionalmente valores contraditórios a processos diferentes para induzir divergência no estado global.",
+          "Um componente responde sempre dentro da especificação lógica, mas apenas depois de exceder o limite temporal máximo definido."
+        ],
+        "en": [
+          "A component fails to perform one or more actions required by its specification (omits steps or messages), yet never performs an incorrect action outside the specification.",
+          "A component executes every specified action, yet systematically delivers messages outside the expected syntactic format.",
+          "A component intentionally sends contradictory values to different processes to induce global state divergence.",
+          "A component always responds logically within specification, yet only after exceeding the maximum defined timing bound."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Nas **faltas omissivas**, o adversário apenas **subtrai** ações/mensagens à execução normal (*fail-stop, crash-stop, crash-recovery, crash-link, receive omission, send omission, general omission*) — nada de falso ou malicioso é inventado. As opções 1 e 2 descrevem **faltas assertivas** (*syntactic* e *Byzantine*); a opção 3 descreve uma **falta temporal** (*timing fault*).",
+        "en": "Under **omission faults**, the adversary only **removes** actions or messages from normal execution (*fail-stop, crash-stop, crash-recovery, crash-link, receive omission, send omission, general omission*) — nothing false or malicious is fabricated. Options 1 and 2 describe **assertive faults** (*syntactic* and *Byzantine*); option 3 describes a **timing fault**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Entre as faltas omissivas de processos, qual par diferencia corretamente ***fail-stop*** de ***crash-stop***?",
+        "en": "Among process omission faults, which pair accurately differentiates ***fail-stop*** from ***crash-stop***?"
+      },
+      "options": {
+        "pt": [
+          "Em *fail-stop* o processo pode reiniciar mais tarde com estado volátil perdido; em *crash-stop* o processo nunca mais volta a executar.",
+          "Em *fail-stop* o processo perde apenas mensagens recebidas; em *crash-stop* o processo perde apenas mensagens enviadas.",
+          "Em *fail-stop* o processo para permanentemente e a sua paragem é **detetável de forma fiável** pelos outros processos; em *crash-stop* o processo para permanentemente sem deteção fiável inerente.",
+          "Em *fail-stop* o processo pode enviar mensagens corrompidas antes de parar; em *crash-stop* o processo apenas atrasa mensagens."
+        ],
+        "en": [
+          "In *fail-stop* the process may restart later having lost volatile state; in *crash-stop* the process never resumes execution.",
+          "In *fail-stop* the process drops only incoming messages; in *crash-stop* the process drops only outgoing messages.",
+          "In *fail-stop* the process halts permanently and its halt is **reliably detectable** by other processes; in *crash-stop* the process halts permanently without inherent reliable detection.",
+          "In *fail-stop* the process may emit corrupted messages before halting; in *crash-stop* the process only delays messages."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Espectro das principais faltas omissivas:\n- ***Fail-stop***: para permanentemente e todos os corretos **detetam** a falha fiavelmente.\n- ***Crash-stop***: para permanentemente, mas sem garantia intrínseca de deteção fiável.\n- ***Crash-recovery***: pode parar e **voltar a arrancar** mais tarde (perdendo memória volátil, mantendo armazenamento estável).\n- ***Crash-link***: falha permanente de um canal.\n- ***Send omission***: omite o envio de algumas mensagens.\n- ***Receive omission***: omite a receção de algumas mensagens.\n- ***General omission***: combina *send* e *receive omissions*.",
+        "en": "Spectrum of core omission faults:\n- ***Fail-stop***: halts permanently and all correct processes **reliably detect** the halt.\n- ***Crash-stop***: halts permanently with no inherent guarantee of reliable detection.\n- ***Crash-recovery***: may halt and **restart** later (losing volatile memory while keeping durable storage).\n- ***Crash-link***: permanent failure of a channel.\n- ***Send omission***: fails to send some outgoing messages.\n- ***Receive omission***: fails to receive some incoming messages.\n- ***General omission***: combines *send* and *receive omissions*."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Por oposição às faltas omissivas, o que caracteriza rigorosamente as **faltas assertivas (*assertive faults*)**?",
+        "en": "In contrast to omission faults, what strictly characterises **assertive faults**?"
+      },
+      "options": {
+        "pt": [
+          "O componente apenas deixa de responder temporariamente enquanto recupera o seu estado a partir de disco durável.",
+          "O componente produz ou executa ações **incorretas** que não pertencem ao comportamento especificado (incluindo erros sintáticos, semânticos ou arbitrários/bizantinos).",
+          "O componente descarta apenas pacotes de entrada por saturação do *buffer* de receção, preservando o estado interno intacto.",
+          "O componente executa todas as transições corretas na ordem certa, mas com *throughput* inferior ao esperado."
+        ],
+        "en": [
+          "The component merely stops responding temporarily while recovering its state from durable storage.",
+          "The component produces or performs **incorrect** actions outside its specified behaviour (including syntactic, semantic, or arbitrary/Byzantine errors).",
+          "The component drops only incoming packets due to receive-buffer saturation while keeping internal state intact.",
+          "The component executes every valid transition in the right order, but at lower throughput than expected."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Enquanto uma falta omissiva *omite* algo devido (silêncio, *crash*, pacote perdido), uma **falta assertiva** *afirma/emite* algo indevido fora da especificação. Inclui três níveis crescentes de severidade:\n1. **Sintática (*syntactic*)**: formato inválido / *bit-flip* em cabeçalho ou payload.\n2. **Semântica (*semantic*)**: formato válido, mas conteúdo/valor incorreto ou incoerente.\n3. **Arbitrária / Bizantina (*Byzantine*)**: qualquer comportamento arbitrário, incluindo malicioso ou envio de informação contraditória a nós diferentes.",
+        "en": "While an omission fault *leaves out* something required (silence, crash, dropped packet), an **assertive fault** *asserts/emits* something invalid outside the specification. It spans three levels of severity:\n1. **Syntactic**: malformed format / bit-flip in header or payload.\n2. **Semantic**: valid format, yet wrong or inconsistent value/content.\n3. **Arbitrary / Byzantine**: any arbitrary behaviour, including malicious acts or sending contradictory messages to different nodes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num serviço distribuído de cotações, um servidor envia uma mensagem JSON sintaticamente válida `{\"ticker\":\"ABC\",\"price\":999999}` quando o preço real é `42`, e noutra ocasião envia simultaneamente `price:42` ao nó `n1` e `price:10` ao nó `n2` (tentando enganar o quórum). Como se classificam, respetivamente, esses dois desvios?",
+        "en": "In a distributed quote service, a server sends a syntactically valid JSON message `{\"ticker\":\"ABC\",\"price\":999999}` when the real price is `42`, and on another occasion sends `price:42` to node `n1` and `price:10` to node `n2` simultaneously (attempting to mislead the quorum). How are these two deviations classified respectively?"
+      },
+      "options": {
+        "pt": [
+          "Falta de *send omission* e falta de *receive omission*.",
+          "Falta de *crash-recovery* e falta de *crash-link*.",
+          "Falta *syntactic* e falta temporal (*timing fault*).",
+          "Falta assertiva *semantic* e falta assertiva *Byzantine*."
+        ],
+        "en": [
+          "A *send omission* fault and a *receive omission* fault.",
+          "A *crash-recovery* fault and a *crash-link* fault.",
+          "A *syntactic* fault and a *timing fault*.",
+          "An assertive *semantic* fault and an assertive *Byzantine* fault."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "No primeiro caso, a mensagem cumpre a gramática (JSON válido) mas carrega um **valor logicamente falso** — trata-se de uma falta assertiva **semântica**. No segundo caso, o servidor comporta-se de forma **equivocadora/contraditória**, mentindo de modo diferente a pares distintos para quebrar a consistência — o caso clássico de falta assertiva **bizantina** (que subsume omissivas, temporais, sintáticas e semânticas).",
+        "en": "In the first case, the message obeys the grammar (valid JSON) yet carries a **logically wrong value** — an assertive **semantic** fault. In the second case, the server acts **equivocally/contradictorily**, lying differently to distinct peers to break consistency — the classic assertive **Byzantine** fault (which subsumes omission, timing, syntactic, and semantic faults)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na hierarquia de modelos de faltas situada entre as faltas omissivas e as assertivas arbitrárias, como se caracteriza uma **falta temporal (*timing fault*)**?",
+        "en": "In the fault model hierarchy positioned between omission faults and arbitrary assertive faults, how is a **timing fault** characterised?"
+      },
+      "options": {
+        "pt": [
+          "A resposta ou transição é logicamente correta, mas ocorre **demasiado tarde** (ou demasiado cedo) relativamente aos limites temporais do modelo síncrono.",
+          "A resposta chega sempre dentro do limite temporal previsto, mas o payload contém *checksums* inválidos.",
+          "O nó nunca envia nem recebe mais nenhuma mensagem após uma falha permanente de alimentação elétrica.",
+          "O nó omite aleatoriamente `100%` dos pedidos provenientes de um subconjunto fixo de clientes."
+        ],
+        "en": [
+          "The response or transition is logically correct, yet it occurs **too late** (or too early) relative to the timing bounds of the synchronous model.",
+          "The response always arrives within the expected timing bound, yet its payload carries invalid checksums.",
+          "The node never sends or receives another message after a permanent power failure.",
+          "The node randomly drops `100%` of requests arriving from a fixed subset of clients."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A hierarquia crescente de poder do adversário é: **Crash ⊂ Omission ⊂ Timing ⊂ Arbitrary (Byzantine)**. Uma **falta temporal** (também chamada *performance fault* quando é por atraso) acontece quando um componente cumpre a lógica da especificação mas viola as restrições de tempo (chega após $t_m$ ou executa fora do prazo $t_p$). Por isso, em modelos síncronos uma mensagem atrasada pode ser confundida com omissão/crash se não for bem tratada.",
+        "en": "The increasing hierarchy of adversary power is: **Crash ⊂ Omission ⊂ Timing ⊂ Arbitrary (Byzantine)**. A **timing fault** (also called a *performance fault* when delayed) occurs when a component obeys the logical specification yet violates timing constraints (arriving after $t_m$ or executing slower than $t_p$). Consequently, in synchronous models a late message can easily be mistaken for an omission/crash."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Ao especificar os eixos de **processamento** e **comunicação** de um modelo de sistema distribuído, qual afirmação descreve uma combinação estritamente mais forte (mais favorável aos algoritmos) para resolver coordenação?",
+        "en": "When specifying the **processing** and **communication** axes of a distributed system model, which statement describes a strictly stronger assumption (more favourable to algorithms) for solving coordination?"
+      },
+      "options": {
+        "pt": [
+          "Conjunto de processos de tamanho desconhecido, grafo dinâmico com partições permanentes e canais capazes de criar mensagens espúrias.",
+          "Conjunto de processos sem identificadores conhecidos, grafo conexo de diâmetro desconhecido e perda ilimitada de mensagens.",
+          "Conjunto estático de processos com IDs e tamanho conhecidos, topologia *clique* (totalmente conexa) e canais fiáveis que não perdem nem criam mensagens.",
+          "Conjunto de processos sujeito a faltas bizantinas, topologia desconexa e canais que duplicam e perdem mensagens arbitrariamente."
+        ],
+        "en": [
+          "A process set of unknown size, dynamic graph with permanent partitions, and channels able to fabricate spurious messages.",
+          "A process set without known IDs, connected graph of unknown diameter, and unbounded message loss.",
+          "A static set of processes with known IDs and size, *clique* (fully connected) topology, and reliable channels that neither drop nor fabricate messages.",
+          "A process set subject to Byzantine faults, disconnected topology, and channels that arbitrarily duplicate and lose messages."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Os modelos distinguem eixos fundamentais:\n- **Processamento**: participantes desconhecidos → tamanho conhecido → **IDs conhecidos** (estáticos).\n- **Comunicação (topologia)**: grafo desconexo / dinâmico com partições permanentes → grafo conexo (diâmetro desconhecido) → ***clique*** (todos ligados diretamente a todos).\n- **Comunicação (fiabilidade)**: pode perder todas → perda parcial/limitada → **fiável** (sem perda e sem criação espúria de mensagens).\n\nQuanto mais conhecimento e fiabilidade concedemos ao sistema (restringindo o adversário), mais simples e exequíveis se tornam os problemas.",
+        "en": "Models separate key axes:\n- **Processing**: unknown participants → known size → **known IDs** (static).\n- **Communication (topology)**: disconnected / dynamic graph with permanent partitions → connected graph (unknown diameter) → ***clique*** (every node directly linked to every other).\n- **Communication (reliability)**: may lose all → partial/bounded loss → **reliable** (no loss and no spurious message creation).\n\nThe more structure and reliability the model grants (constraining the adversary), the simpler and more feasible coordination problems become."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Mapa simplificado de *feasibility* para **Leader Election** conforme o modelo de sistema:\n\n```mermaid\nflowchart TD\n    T[\"Trivial: Participantes estáticos conhecidos\"]\n    P[\"Possible: Síncrono/Fiável, Clique ou Conexo, Assíncrono Fiável Clique\"]\n    PE[\"Possible (eventually): Síncrono Não-Fiável Clique\"]\n    I[\"Impossible: Desconexo ou Pode perder todas as mensagens\"]\n    T --> P --> PE --> I\n```",
+        "en": "Simplified *feasibility* map for **Leader Election** across system models:\n\n```mermaid\nflowchart TD\n    T[\"Trivial: Static known participants\"]\n    P[\"Possible: Sync/Reliable Clique or Connected, Async Reliable Clique\"]\n    PE[\"Possible (eventually): Sync Unreliable Clique\"]\n    I[\"Impossible: Disconnected or Can lose all messages\"]\n    T --> P --> PE --> I\n```"
+      },
+      "question": {
+        "pt": "Comparando dois modelos sobre uma topologia ***clique*** síncrona, porque é que **Leader Election** é classificável como *Possible* com canais fiáveis (ou perda *bounded*), mas torna-se apenas *Possible (eventually)* com canais *unreliable* e **Impossible** se o canal puder perder todas as mensagens ou o grafo estiver desconexo?",
+        "en": "Comparing two models over a synchronous ***clique*** topology, why is **Leader Election** classified as *Possible* under reliable (or *bounded* unreliable) channels, yet becomes only *Possible (eventually)* under *unreliable* channels and **Impossible** when all messages may be lost or the graph is disconnected?"
+      },
+      "options": {
+        "pt": [
+          "Porque no modelo *unreliable* a eleição nunca exige comunicação, mas os IDs mudam aleatoriamente após cada mensagem perdida.",
+          "Porque com perda arbitrária (mas não total) é preciso retransmitir até conseguir entregar informação suficiente, enquanto com perda total ou desconexão nenhum nó consegue observar o estado dos demais.",
+          "Porque um *clique* síncrono não permite *routing*, tornando a eleição impossível mesmo quando nenhuma mensagem se perde.",
+          "Porque num grafo desconexo o protocolo apenas precisa de aumentar o *timeout* em cada ronda para eleger um líder global único."
+        ],
+        "en": [
+          "Because under *unreliable* channels election never requires communication, yet IDs change randomly after each lost message.",
+          "Because under arbitrary (yet non-total) loss protocols must keep retransmitting until enough information gets through, whereas under total loss or disconnection no node can observe the others' state.",
+          "Because a synchronous *clique* forbids routing, making election impossible even when no messages are dropped.",
+          "Because in a disconnected graph the protocol only needs to increase its timeout each round to elect a unique global leader."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "No mapa de *feasibility* de **Leader Election**:\n- **Trivial**: quando o conjunto estático de participantes é conhecido à partida (basta escolher, por exemplo, o menor ID sem trocar mensagens!).\n- **Possible**: com canais fiáveis ou perda *bounded* (número limitado de perdas) em topologia conexa — é possível garantir terminação em tempo/rondas previsíveis.\n- **Possible (eventually)**: com canais síncronos *unreliable* (perda arbitrária, mas retransmissões podem eventualmente passar), o acordo acaba por acontecer.\n- **Impossible**: se o grafo estiver **desconexo** ou o canal **puder perder todas as mensagens**, não existe troca de informação possível entre componentes isolados para concordarem num único líder.",
+        "en": "On the **Leader Election** *feasibility* map:\n- **Trivial**: when the static set of participants is known a priori (e.g. simply pick the lowest ID without sending any messages!).\n- **Possible**: with reliable or *bounded* unreliable channels over a connected topology — termination can be bounded.\n- **Possible (eventually)**: with synchronous *unreliable* channels (arbitrary drops, yet retransmissions eventually succeed), agreement is achieved eventually.\n- **Impossible**: if the graph is **disconnected** or the channel **can lose all messages**, isolated nodes cannot exchange information to agree on a single global leader."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Responda de forma estruturada e rigorosa às duas alíneas seguintes:\n\n(a) Explique a necessidade de definir um modelo de computação e de faltas na resolução de um problema de sistemas distribuídos, referindo os critérios *tractable* vs *accurate* e as duas questões fundamentais (*feasibility* e *cost*). Ilustre com um exemplo concreto.\n\n(b) Por que razão a solução para um problema $P$ concebida para o modelo síncrono poderá não o ser se o sistema exibir comportamento assíncrono? Recorra a um exemplo concreto (como *Leader Election* com limites $t_p$ e $t_m$) para sustentar a sua argumentação.",
+        "en": "Answer both parts in a structured and rigorous manner:\n\n(a) Explain the necessity of defining a computation and fault model when solving a distributed systems problem, referring to the *tractable* vs *accurate* trade-off and the two fundamental questions (*feasibility* and *cost*). Illustrate with a concrete example.\n\n(b) Why may a solution to a problem $P$ designed for the synchronous model fail to be a valid solution if the system exhibits asynchronous behaviour? Support your argument with a concrete example (such as *Leader Election* with bounds $t_p$ and $t_m$)."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo\n\n**(a) Necessidade de modelos formais (10 pontos)**\nA observação experimental só nos dá garantias sobre cenários já testados; não prova a ausência de violações sob escalonamentos ou falhas ainda não observadas. Um modelo formal simplifica o sistema através de entidades e regras explícitas (no modelo mínimo: processos sequenciais autónomos finitos, canais ponto-a-ponto finitos, adversário de poder limitado e regras comportamentais).\n- ***Tractable* vs *Accurate***: o modelo tem de omitir detalhes irrelevantes para que a análise seja tratável (*tractable*), mantendo ao mesmo tempo todos os atributos que determinam o fenómeno em estudo (*accurate*).\n- **Duas questões fundamentais**: responder a ***feasibility*** (o problema tem ou não solução sob estas hipóteses?) e a ***cost*** (qual o custo relativo das soluções possíveis em mensagens, rondas ou tempo?).\n- **Exemplo**: no problema *Two Generals*, modelar explicitamente um canal sujeito a perda arbitrária de mensagens revela que não existe solução (*impossibility*), algo que testes isolados sem perda de mensagens nunca detetariam.\n\n**(b) Solução síncrona num sistema assíncrono (10 pontos)**\nUm protocolo síncrono baseia a sua corretude em limites superiores conhecidos ($t_p$ de processamento, $t_m$ de entrega de mensagens e *clock skew*). Por isso, pode extrair conclusões a partir do **silêncio**: se não chegou mensagem até ao instante $T$, conclui-se que o emissor não a enviou ou falhou.\nNum comportamento assíncrono esses limites deixam de valer — uma mensagem pode atrasar-se arbitrariamente sem se perder. Logo, a inferência a partir de *timeouts* torna-se inválida.\n- **Exemplo (*Leader Election*)**: suponha que cada processo envia o seu ID e, após $T = t_p + t_m$, elege o menor ID recebido. No modelo síncrono, todos recebem todos os IDs antes de $T$ e elegem o mesmo líder (o menor ID global). No modelo assíncrono, se a mensagem de `P1` (menor ID) se atrasar mais do que $T$ para `P2` mas chegar a tempo a `P3`, `P3` elege `P1` enquanto `P2` elege `P2`, violando a propriedade de unicidade do líder (*Safety*).\n\n---\n\n### Rubrica de Avaliação (20 pontos)\n- **(a) Contraste prática vs teoria e modelo mínimo** — 4 pts\n- **(a) *Tractable* vs *accurate* + *feasibility* vs *cost*** — 4 pts\n- **(a) Exemplo concreto pertinente** — 2 pts\n- **(b) Razão central (pressupostos temporais e inferência pelo silêncio/*timeout*)** — 5 pts\n- **(b) Exemplo concreto demonstrando violação da propriedade (ex.: *Leader Election*)** — 5 pts",
+        "en": "### Model Answer\n\n**(a) Need for formal models (10 points)**\nExperimental observation only provides evidence about scenarios already tested; it cannot prove the absence of violations under untested schedules or failures. A formal model abstracts the system into explicit entities and rules (in the minimal model: a finite set of autonomous sequential processes, finite point-to-point channels, a bounded adversary, and behavioural rules).\n- ***Tractable* vs *Accurate***: the model must omit irrelevant details so analysis stays tractable, while retaining every attribute that affects the phenomenon of interest (accurate).\n- **Two fundamental questions**: answering ***feasibility*** (can the problem be solved under these assumptions?) and ***cost*** (what is the relative cost of valid solutions in messages, rounds, or latency?).\n- **Example**: in the *Two Generals* problem, explicitly modelling arbitrary channel message loss proves impossibility — something isolated fault-free tests would never reveal.\n\n**(b) Synchronous solution in an asynchronous system (10 points)**\nA synchronous protocol relies on known upper bounds ($t_p$ for processing steps, $t_m$ for message delivery, and clock skew). This lets it infer facts from **silence**: if no message arrives by deadline $T$, the sender must not have sent it or must have crashed.\nUnder asynchronous behaviour those bounds fail — a message may be delayed arbitrarily without being lost. Timeout-based inference becomes unsound.\n- **Example (*Leader Election*)**: suppose every process broadcasts its ID and, after waiting $T = t_p + t_m$, elects the lowest ID received. In the synchronous model, all processes see all IDs before $T$ and agree on the global minimum. In an asynchronous execution, if `P1`'s (lowest ID) message is delayed past $T$ to `P2` yet arrives on time at `P3`, `P3` elects `P1` while `P2` elects `P2`, violating leader uniqueness (*Safety*).\n\n---\n\n### Grading Rubric (20 points)\n- **(a) Practice vs theory contrast and minimal model elements** — 4 pts\n- **(a) *Tractable* vs *accurate* + *feasibility* vs *cost*** — 4 pts\n- **(a) Relevant concrete example** — 2 pts\n- **(b) Core reason (timing bounds and silence/timeout inference)** — 5 pts\n- **(b) Concrete example showing property violation (e.g. *Leader Election*)** — 5 pts"
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Responda de forma concisa e rigorosa às três alíneas seguintes:\n\n(a) Defina o que entende por **faltas omissivas** (*omission faults*) e dê **3 exemplos** concretos e distintos.\n\n(b) Defina o que entende por **faltas assertivas** (*assertive faults*) e dê **3 exemplos** concretos e distintos.\n\n(c) Caracterize, evitando referir outras propriedades do modelo, o que define um modelo como **síncrono** e como **semi-síncrono**.",
+        "en": "Answer all three parts concisely and rigorously:\n\n(a) Define **omission faults** and give **3 concrete, distinct examples**.\n\n(b) Define **assertive faults** and give **3 concrete, distinct examples**.\n\n(c) Focusing strictly on timing (without mentioning unrelated model properties), characterise what defines a model as **synchronous** and as **semi-synchronous**."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo\n\n**(a) Faltas omissivas (7 pontos)**\nUma falta omissiva ocorre quando um componente (processo ou canal) **omite uma ou mais ações/mensagens previstas na sua especificação**, mas nunca executa uma ação incorreta nem inventa informação fora da especificação.\n**3 exemplos distintos:**\n1. ***Crash-stop* / *Fail-stop***: um processo para de executar permanentemente e deixa de enviar ou receber mensagens (em *fail-stop* a paragem é detetável de forma fiável).\n2. ***Crash-recovery***: um processo para subitamente, perde o estado volátil e mais tarde retoma execução.\n3. ***Send omission* / *Receive omission* / *Crash-link***: um processo omite o envio de uma mensagem devida (*send*), descarta uma mensagem recebida sem a processar (*receive*), ou um canal perde definitivamente mensagens (*crash-link*).\n\n**(b) Faltas assertivas (7 pontos)**\nUma falta assertiva ocorre quando um componente **executa ou emite ações fora da sua especificação** — ou seja, produz resultados incorretos ou arbitrários em vez de apenas omitir passos.\n**3 exemplos distintos:**\n1. **Falta sintática (*syntactic*)**: emissão de uma mensagem malformada (ex.: JSON truncado ou cabeçalho com *bit-flip*).\n2. **Falta semântica (*semantic*)**: emissão de uma mensagem sintaticamente válida mas com valor incorreto (ex.: devolver saldo errado ou cotação obsoleta/falsa).\n3. **Falta bizantina (*Byzantine*)**: comportamento arbitrário ou malicioso (ex.: um nó enviar valores contraditórios a dois pares distintos no mesmo instante para quebrar o acordo).\n\n**(c) Modelo síncrono vs semi-síncrono (6 pontos)**\n- **Síncrono**: existem **limites superiores conhecidos** para o tempo de entrega de mensagens, o tempo de processamento e as diferenças entre relógios (*clock skew*).\n- **Semi-síncrono (*partially synchronous*)**: os limites superiores existem, mas ou são **desconhecidos** à partida, ou passam a valer apenas **eventualmente** (após um período finito mas arbitrário).\n\n---\n\n### Rubrica de Avaliação (20 pontos)\n- **(a) Definição rigorosa de falta omissiva** — 3 pts\n- **(a) 3 exemplos distintos e corretos** — 4 pts\n- **(b) Definição rigorosa de falta assertiva** — 3 pts\n- **(b) 3 exemplos distintos e corretos** — 4 pts\n- **(c) Caracterização precisa de síncrono (3 atributos + limites conhecidos)** — 3 pts\n- **(c) Caracterização precisa de semi-síncrono (desconhecidos ou eventuais)** — 3 pts",
+        "en": "### Model Answer\n\n**(a) Omission faults (7 points)**\nAn omission fault occurs when a component (process or channel) **fails to perform one or more actions/messages required by its specification**, while never executing an incorrect action or fabricating data outside the specification.\n**3 distinct examples:**\n1. ***Crash-stop* / *Fail-stop***: a process halts permanently and stops sending/receiving messages (in *fail-stop*, the halt is reliably detectable).\n2. ***Crash-recovery***: a process halts abruptly, loses volatile state, and later restarts.\n3. ***Send omission* / *Receive omission* / *Crash-link***: a process skips sending a required message (*send*), drops an incoming message without processing it (*receive*), or a channel permanently fails (*crash-link*).\n\n**(b) Assertive faults (7 points)**\nAn assertive fault occurs when a component **performs or emits actions outside its specification** — producing incorrect or arbitrary results rather than merely omitting steps.\n**3 distinct examples:**\n1. **Syntactic fault**: sending a malformed message (e.g. truncated JSON or header bit-flip).\n2. **Semantic fault**: sending a syntactically valid message carrying a wrong value (e.g. returning an incorrect balance or bogus quote).\n3. **Byzantine fault**: arbitrary or malicious behaviour (e.g. a node sending contradictory values to two distinct peers simultaneously to break agreement).\n\n**(c) Synchronous vs semi-synchronous model (6 points)**\n- **Synchronous**: there exist **known upper bounds** on message delivery delays, processing delays, and clock differences (*clock skew*).\n- **Semi-synchronous (*partially synchronous*)**: upper bounds exist, yet they are either **unknown** a priori or hold only **eventually** (after a finite but unknown time).\n\n---\n\n### Grading Rubric (20 points)\n- **(a) Accurate definition of omission faults** — 3 pts\n- **(a) 3 distinct valid examples** — 4 pts\n- **(b) Accurate definition of assertive faults** — 3 pts\n- **(b) 3 distinct valid examples** — 4 pts\n- **(c) Precise synchronous definition (3 timing attributes + known bounds)** — 3 pts\n- **(c) Precise semi-synchronous definition (unknown or eventual bounds)** — 3 pts"
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Elabore uma resposta integrada que articule as duas partes seguintes:\n\n(a) Argumente sobre a **adequação de um sistema distribuído à implementação de sistemas replicados** (discutindo as suas cinco propriedades favoráveis) e enuncie os **quatro fatores** que condicionam a escolha de uma técnica de replicação.\n\n(b) Relacione a incerteza do problema ***Two Generals*** (argumento da última mensagem sobre canais com perdas) com o fenómeno de ***unknown outcome*** quando um cliente envia uma escrita a um servidor que sofre um *crash* sem responder.",
+        "en": "Write an integrated answer covering both parts below:\n\n(a) Argue why a **distributed system is well suited to implementing replicated systems** (discussing its five favourable properties) and list the **four factors** that govern the choice of a replication technique.\n\n(b) Connect the uncertainty in the ***Two Generals*** problem (the last-message argument over lossy channels) with the ***unknown outcome*** phenomenon when a client sends a write request to a server that crashes without replying."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo\n\n**(a) Adequação à replicação e fatores de escolha (10 pontos)**\nUm sistema distribuído favorece naturalmente a tolerância a faltas por replicação graças a cinco propriedades:\n1. **Modularidade (*modularity*)**: permite decompor o sistema em componentes bem delimitados e identificar pontos críticos (SPOF).\n2. **Redundância incremental (*incremental redundancy*)**: permite replicar apenas os componentes vitais sem reestruturar toda a plataforma.\n3. **Degradação graciosa (*graceful degradation*)**: a perda de um subconjunto de nós reduz capacidade ou desempenho sem causar paragem total.\n4. **Heterogeneidade (*heterogeneity*)**: permite usar hardware, software ou zonas distintas para reduzir falhas correlacionadas.\n5. **Encapsulamento (*encapsulation*)**: isola falhas locais atrás de interfaces claras, dificultando a propagação de erros.\n\nA estratégia concreta de replicação depende de **quatro fatores**: (1) **mutabilidade do estado** (*state mutability*), (2) **modelo de concorrência** (*concurrency model*), (3) **tipo e número de faltas** (*fault model*), e (4) ***workload bias*** (ex.: proporção entre leituras e escritas).\n\n**(b) *Two Generals* e *unknown outcome* (10 pontos)**\nNo problema *Two Generals*, dois processos sobre um canal sujeito a perda não conseguem atingir *common knowledge* em número finito de mensagens: pela lógica da última mensagem, quem envia a última mensagem nunca sabe se ela chegou; confirmar essa confirmação apenas transfere a dúvida para o remetente seguinte.\nA mesma assimetria de observação surge quando um cliente envia `write(x, 5)` a um servidor e este sofre *crash* (ou a resposta se perde): o cliente não distingue se o pedido se perdeu **antes** de ser executado ou se foi executado e a resposta se perdeu **depois**. Em ambos os casos, a ausência de confirmação não equivale a falha definitiva — é um ***unknown outcome*** (`info`). Para lidar com isso na prática, os sistemas tolerantes a faltas recorrem a replicação coordenada, *idempotency* ou protocolos que preservam *Safety* mesmo perante incerteza de entrega.\n\n---\n\n### Rubrica de Avaliação (20 pontos)\n- **(a) Explicação das 5 propriedades favoráveis** — 6 pts\n- **(a) Enumeração e relevância dos 4 fatores de escolha** — 4 pts\n- **(b) Argumento da última mensagem em *Two Generals*** — 5 pts\n- **(b) Ligação rigorosa ao *unknown outcome* no *crash* do servidor** — 5 pts",
+        "en": "### Model Answer\n\n**(a) Suitability for replication and design factors (10 points)**\nA distributed system naturally supports fault-tolerant replication through five properties:\n1. **Modularity**: decomposes the system into clear components so single points of failure (SPOFs) can be isolated.\n2. **Incremental redundancy**: replicates only critical components without redesigning the entire infrastructure.\n3. **Graceful degradation**: losing a subset of nodes reduces capacity or performance rather than causing a total outage.\n4. **Heterogeneity**: combines diverse hardware, software, or zones to reduce correlated failures.\n5. **Encapsulation**: isolates local faults behind clean interfaces, limiting error propagation.\n\nThe specific replication strategy depends on **four factors**: (1) **state mutability**, (2) **concurrency model**, (3) **type and number of faults (*fault model*)**, and (4) ***workload bias*** (e.g. read-to-write ratio).\n\n**(b) *Two Generals* and *unknown outcome* (10 points)**\nIn *Two Generals*, two processes communicating over a lossy channel cannot reach *common knowledge* in finitely many messages: by the last-message argument, the sender of the final message can never know whether it arrived; adding another acknowledgement only shifts that exact uncertainty to the next sender.\nThe very same observability asymmetry appears when a client sends `write(x, 5)` to a server that crashes (or whose reply drops): the client cannot distinguish whether the request was lost **before** execution or executed and lost its reply **afterwards**. In both cases, silence is not proof of definitive failure — it is an ***unknown outcome*** (`info`). Practical fault-tolerant systems address this with coordinated replication, *idempotency*, or protocols preserving *Safety* despite delivery uncertainty.\n\n---\n\n### Grading Rubric (20 points)\n- **(a) Explanation of the 5 favourable properties** — 6 pts\n- **(a) Enumeration and relevance of the 4 design factors** — 4 pts\n- **(b) Last-message argument in *Two Generals*** — 5 pts\n- **(b) Rigorous connection to *unknown outcome* on server crash** — 5 pts"
+      }
+    }
+  ]
+}

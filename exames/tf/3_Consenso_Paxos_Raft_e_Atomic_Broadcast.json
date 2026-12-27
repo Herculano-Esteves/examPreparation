@@ -1,0 +1,1102 @@
+{
+  "title": {
+    "pt": "Exame 3 — Consenso, Paxos, Raft e Atomic Broadcast",
+    "en": "Exam 3 — Consensus, Paxos, Raft and Atomic Broadcast"
+  },
+  "description": {
+    "pt": "Exame progressivo de aprendizagem cobrindo Atomic Broadcast, o problema de Consensus, Single-Decree Paxos (invariantes P1–P2c, Fases 1 e 2, learners, liveness e CASPaxos), Raft (mapeamento com Paxos, termos, eleições, Log Matching, restrição de eleição, regra de commit s1–s5, leituras lineares e timeouts aleatórios) e os dois algoritmos de Consensus para Atomic Broadcast.",
+    "en": "Progressive learning exam covering Atomic Broadcast, the Consensus problem, Single-Decree Paxos (invariants P1–P2c, Phases 1 and 2, learners, liveness, and CASPaxos), Raft (Paxos mapping, terms, elections, Log Matching, election restriction, the s1–s5 commit rule, linearizable reads, and randomised timeouts), and the two Consensus-to-Atomic-Broadcast algorithms."
+  },
+  "createdAt": "2026-12-22",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na especificação da primitiva *Atomic Broadcast* (*Total Order Broadcast*), com operações `abcast(m)` e `abdeliver(m)`, qual das seguintes formulações corresponde rigorosamente à propriedade de *Total Order*?",
+        "en": "In the specification of the *Atomic Broadcast* (*Total Order Broadcast*) primitive, with operations `abcast(m)` and `abdeliver(m)`, which of the following statements strictly corresponds to the *Total Order* property?"
+      },
+      "options": {
+        "pt": [
+          "Se um processo sem faltas executa `abdeliver(m)`, então todos os processos sem faltas acabam por executar `abdeliver(m)`.",
+          "Se um processo executa `abdeliver(m)`, então fá-lo no máximo uma vez e apenas se `m` tiver sido previamente difundida via `abcast(m)`.",
+          "Se dois processos executam ambos `abdeliver` para as mensagens `m` e `m'`, então entregam ambas exatamente pela mesma ordem.",
+          "Se um processo sem faltas executa `abcast(m)`, então esse mesmo processo acaba por executar `abdeliver(m)`."
+        ],
+        "en": [
+          "If a non-faulty process executes `abdeliver(m)`, then all non-faulty processes eventually execute `abdeliver(m)`.",
+          "If a process executes `abdeliver(m)`, then it does so at most once and only if `m` was previously broadcast via `abcast(m)`.",
+          "If two processes both execute `abdeliver` for messages `m` and `m'`, then they deliver both in the exact same order.",
+          "If a non-faulty process executes `abcast(m)`, then that same process eventually executes `abdeliver(m)`."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A propriedade de **Total Order** garante que quaisquer dois processos que entreguem ambas as mensagens `m` e `m'` o fazem pela mesma ordem. As restantes alíneas correspondem, respetivamente, a *Agreement* (acordo sobre o conjunto entregue), *Integrity* (sem duplicações nem invenções) e *Termination* (entrega garantida ao emissor correto).",
+        "en": "The **Total Order** property guarantees that any two processes that deliver both messages `m` and `m'` do so in the same order. The other options correspond respectively to *Agreement* (agreement on the delivered set), *Integrity* (no duplication or fabrication), and *Termination* (guaranteed delivery for a correct sender)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes afirmações distingue corretamente a propriedade de *Agreement* da propriedade de *Termination* no *Atomic Broadcast*?",
+        "en": "Which of the following statements correctly distinguishes the *Agreement* property from the *Termination* property in *Atomic Broadcast*?"
+      },
+      "options": {
+        "pt": [
+          "*Agreement* exige que, se um processo sem faltas entregar `m`, todos os processos sem faltas acabem por entregar `m`; *Termination* exige que, se um processo sem faltas difundir `m`, esse processo acabe por entregar `m`.",
+          "*Agreement* exige que, se um processo sem faltas difundir `m`, esse processo acabe por entregar `m`; *Termination* exige que, se um processo sem faltas entregar `m`, todos os processos sem faltas acabem por entregar `m`.",
+          "*Agreement* exige que dois processos que entreguem `m` e `m'` o façam na mesma ordem; *Termination* exige que cada mensagem seja entregue no máximo uma vez por cada processo.",
+          "*Agreement* exige que apenas mensagens previamente difundidas sejam entregues; *Termination* exige que todos os processos entreguem todas as mensagens em tempo real estrito."
+        ],
+        "en": [
+          "*Agreement* requires that if a non-faulty process delivers `m`, all non-faulty processes eventually deliver `m`; *Termination* requires that if a non-faulty process broadcasts `m`, it eventually delivers `m`.",
+          "*Agreement* requires that if a non-faulty process broadcasts `m`, it eventually delivers `m`; *Termination* requires that if a non-faulty process delivers `m`, all non-faulty processes eventually deliver `m`.",
+          "*Agreement* requires that two processes delivering `m` and `m'` do so in the same order; *Termination* requires that each message is delivered at most once by each process.",
+          "*Agreement* requires that only previously broadcast messages are delivered; *Termination* requires that all processes deliver all messages within strict real-time bounds."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Em *Atomic Broadcast*: **Termination** assegura que um emissor sem faltas acaba por entregar a sua própria mensagem (`abcast(m)` ⇒ eventualmente `abdeliver(m)`), enquanto **Agreement** propaga essa entrega aos restantes processos sem faltas. Combinadas, garantem que todos os processos corretos acabam por entregar todas as mensagens enviadas por processos corretos.",
+        "en": "In *Atomic Broadcast*: **Termination** ensures that a non-faulty sender eventually delivers its own message (`abcast(m)` ⇒ eventually `abdeliver(m)`), while **Agreement** extends delivery to all other non-faulty processes. Together, they imply every correct process eventually delivers every message broadcast by correct processes."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No *Atomic Broadcast*, um protocolo que entregue uma mensagem fabricada `m` (nunca submetida por `abcast`) em todos os processos sem faltas e exatamente pela mesma ordem continua a satisfazer *Agreement* e *Total Order*, violando especificamente a propriedade de *Integrity*.",
+        "en": "In *Atomic Broadcast*, a protocol that delivers a fabricated message `m` (never submitted via `abcast`) at all non-faulty processes in the exact same order still satisfies *Agreement* and *Total Order*, specifically violating the *Integrity* property."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. **Integrity** impõe duas condições: (1) entrega no máximo uma vez por mensagem, e (2) apenas se a mensagem tiver sido previamente difundida via `abcast`. Sem *Integrity*, um protocolo poderia inventar ou duplicar mensagens de forma perfeitamente ordenada e acordada por todos os processos.",
+        "en": "True. **Integrity** enforces two conditions: (1) at-most-once delivery per message, and (2) only if the message was previously broadcast via `abcast`. Without *Integrity*, a protocol could invent or duplicate messages in a completely consistent and totally ordered way across all processes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere o problema de **Consensus** num conjunto finito e conhecido de réplicas em que cada réplica propõe uma operação. Qual das seguintes opções enuncia exatamente as três propriedades clássicas de *Consensus*?",
+        "en": "Consider the **Consensus** problem over a known finite set of replicas where each replica proposes an operation. Which of the following options states the exact three classic properties of *Consensus*?"
+      },
+      "options": {
+        "pt": [
+          "*Integrity* (a operação decidida é entregue no máximo uma vez), *Agreement* (nenhuma réplica decide de forma diferente) e *Total Order* (todas as operações são decididas pela mesma ordem).",
+          "*Non-triviality* (a operação escolhida foi proposta por alguma réplica), *Agreement* (nenhuma par de réplicas escolhe operações diferentes) e *Termination* (todas as réplicas sem faltas acabam por escolher).",
+          "*Non-triviality* (todas as operações propostas são eventualmente escolhidas), *Agreement* (a maioria das réplicas escolhe a mesma operação) e *Termination* (pelo menos uma réplica sem faltas acaba por escolher).",
+          "*Non-triviality* (a operação escolhida foi proposta por todas as réplicas), *Agreement* (nenhum par de réplicas escolhe de forma diferente) e *Termination* (todas as réplicas acabam por escolher)."
+        ],
+        "en": [
+          "*Integrity* (the decided operation is delivered at most once), *Agreement* (no replica decides differently), and *Total Order* (all operations are decided in the same order).",
+          "*Non-triviality* (the chosen operation was proposed by some replica), *Agreement* (no two replicas choose differently), and *Termination* (all non-faulty replicas eventually choose).",
+          "*Non-triviality* (all proposed operations are eventually chosen), *Agreement* (a majority of replicas choose the same operation), and *Termination* (at least one non-faulty replica eventually chooses).",
+          "*Non-triviality* (the chosen operation was proposed by all replicas), *Agreement* (no two replicas choose differently), and *Termination* (all replicas eventually choose)."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "As três propriedades exatas de *Consensus* são: **Non-triviality** (ou *Validity*: o valor escolhido tem de ter sido proposto), **Agreement** (não há dois processos a decidir valores distintos) e **Termination** (todos os processos *sem faltas* acabam por decidir). Repare nas subtis armadilhas das alíneas erradas: 'maioria' vs 'nenhum par', 'proposta por todas' vs 'proposta', 'todas as réplicas' vs 'réplicas sem faltas'.",
+        "en": "The exact three properties of *Consensus* are: **Non-triviality** (or *Validity*: the chosen value was proposed), **Agreement** (no two replicas decide differently), and **Termination** (all *non-faulty* replicas eventually decide). Notice the subtle traps in the distractors: 'majority' vs 'no two', 'proposed by all' vs 'proposed', and 'all replicas' vs 'non-faulty replicas'."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "```text\nAlgoritmo 1:                  Algoritmo 2:                  Algoritmo 3:\nConsensus(Operation o) {      Consensus(Operation o) {      Consensus(Operation o) {\n    return NOP;                   return o;                     while (True);\n}                             }                             }\n```",
+        "en": "```text\nAlgorithm 1:                  Algorithm 2:                  Algorithm 3:\nConsensus(Operation o) {      Consensus(Operation o) {      Consensus(Operation o) {\n    return NOP;                   return o;                     while (True);\n}                             }                             }\n```"
+      },
+      "question": {
+        "pt": "Analise os três algoritmos triviais de consenso abaixo apresentados. Qual é a correspondência correta entre cada implementação e a propriedade que ela deixa de exigir?",
+        "en": "Analyse the three trivial consensus algorithms shown below. Which is the correct mapping between each implementation and the property it drops?"
+      },
+      "options": {
+        "pt": [
+          "Algoritmo 1 sacrifica *Agreement*, Algoritmo 2 sacrifica *Termination* e Algoritmo 3 sacrifica *Non-triviality*.",
+          "Algoritmo 1 sacrifica *Termination*, Algoritmo 2 sacrifica *Non-triviality* e Algoritmo 3 sacrifica *Agreement*.",
+          "Algoritmo 1 sacrifica *Non-triviality*, Algoritmo 2 sacrifica *Termination* e Algoritmo 3 sacrifica *Agreement*.",
+          "Algoritmo 1 sacrifica *Non-triviality*, Algoritmo 2 sacrifica *Agreement* e Algoritmo 3 sacrifica *Termination*."
+        ],
+        "en": [
+          "Algorithm 1 drops *Agreement*, Algorithm 2 drops *Termination*, and Algorithm 3 drops *Non-triviality*.",
+          "Algorithm 1 drops *Termination*, Algorithm 2 drops *Non-triviality*, and Algorithm 3 drops *Agreement*.",
+          "Algorithm 1 drops *Non-triviality*, Algorithm 2 drops *Termination*, and Algorithm 3 drops *Agreement*.",
+          "Algorithm 1 drops *Non-triviality*, Algorithm 2 drops *Agreement*, and Algorithm 3 drops *Termination*."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Sem **Non-triviality**, podemos devolver sempre `NOP` (todos concordam e terminam, mas `NOP` pode nunca ter sido proposto). Sem **Agreement**, cada processo devolve diretamente o seu próprio argumento `o` (foi proposto e termina logo, mas cada um decide diferente). Sem **Termination**, basta entrar em `while(True);` (nunca se viola segurança porque nada é decidido).",
+        "en": "Without **Non-triviality**, every process can simply return `NOP` (all agree and terminate, but `NOP` may never have been proposed). Without **Agreement**, each process returns its own input `o` (valid and terminating, but processes disagree). Without **Termination**, `while(True);` trivially avoids violating safety because nothing is ever chosen."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "A implementação trivial `Consensus(Operation o) { return o; }` satisfaz simultaneamente *Non-triviality* e *Termination*, falhando exclusivamente na propriedade de *Agreement*.",
+        "en": "The trivial implementation `Consensus(Operation o) { return o; }` simultaneously satisfies *Non-triviality* and *Termination*, failing exclusively on the *Agreement* property."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. O valor retornado `o` foi efetivamente proposto pela própria réplica (*Non-triviality*) e a função retorna imediatamente em todas as réplicas sem faltas (*Termination*), mas réplicas que proponham operações distintas escolhem resultados diferentes, violando *Agreement*.",
+        "en": "True. The returned value `o` was indeed proposed by the replica itself (*Non-triviality*) and the function returns immediately on every non-faulty replica (*Termination*), but replicas proposing distinct operations decide differently, violating *Agreement*."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No modelo clássico assumido pelo algoritmo **Single-Decree Paxos**, qual das seguintes combinações descreve corretamente o tempo, a rede e o adversário?",
+        "en": "In the classic model assumed by the **Single-Decree Paxos** algorithm, which of the following combinations accurately describes timing, network, and adversary assumptions?"
+      },
+      "options": {
+        "pt": [
+          "Sistema síncrono, sem perda nem duplicação de mensagens, com faltas bizantinas em até um terço das réplicas.",
+          "Sistema assíncrono, canais estritamente fiáveis FIFO, com faltas *crash-stop* em até uma maioria das réplicas.",
+          "Sistema assíncrono, perda e duplicação possíveis de mensagens, e um adversário não-bizantino que pode causar *crash* (e eventual recuperação) numa minoria das réplicas.",
+          "Sistema parcialmente síncrono, sem duplicação de mensagens, e um adversário não-bizantino que pode provocar *crash* em até metade das réplicas simultaneamente."
+        ],
+        "en": [
+          "Synchronous system, no message loss or duplication, with Byzantine faults in up to one third of replicas.",
+          "Asynchronous system, strictly reliable FIFO channels, with *crash-stop* faults in up to a majority of replicas.",
+          "Asynchronous system, possible message loss and duplication, and a non-Byzantine adversary that may crash (and possibly recover) a minority of replicas.",
+          "Partially synchronous system, no message duplication, and a non-Byzantine adversary that may crash up to half of the replicas simultaneously."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Paxos assume um sistema **assíncrono**, canais não fiáveis (mensagens podem ser perdidas e duplicadas) e faltas **não-bizantinas** (*crash-recovery*) afetando apenas uma **minoria** das réplicas. Se metade das réplicas falhar (com $n$ par), não existe maioria disponível para atingir quórum.",
+        "en": "Paxos assumes an **asynchronous** system, unreliable channels (messages may be lost and duplicated), and **non-Byzantine** faults (*crash-recovery*) affecting only a **minority** of replicas. If half of the replicas fail (for even $n$), no majority quorum remains available."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No algoritmo Paxos, cada réplica pode desempenhar simultaneamente três papéis lógicos. Qual das opções descreve corretamente a função de cada papel e quando uma operação é considerada escolhida (*chosen*)?",
+        "en": "In the Paxos algorithm, each replica may simultaneously perform three logical roles. Which option correctly describes the function of each role and when an operation is considered *chosen*?"
+      },
+      "options": {
+        "pt": [
+          "O *proposer* propõe operações aos *acceptors*, o *acceptor* compromete-se a aceitar propostas, e o *learner* descobre que uma operação foi escolhida depois de saber que uma maioria de *acceptors* a aceitou.",
+          "O *proposer* decide a ordem final do log, o *acceptor* reencaminha mensagens aos clientes, e o *learner* vota no *proposer* que deve avançar quando um único *acceptor* aceita uma proposta.",
+          "O *proposer* propõe operações aos *learners*, o *acceptor* notifica exclusivamente o cliente que enviou o pedido, e o *learner* considera uma operação escolhida quando recebe resposta de qualquer *acceptor*.",
+          "Cada réplica é estaticamente atribuída a apenas um dos papéis (*proposer*, *acceptor* ou *learner*), e uma operação é escolhida assim que todos os *acceptors* ativos a aceitam."
+        ],
+        "en": [
+          "The *proposer* proposes operations to *acceptors*, the *acceptor* commits to accepting proposals, and the *learner* discovers an operation is chosen once it knows a majority of *acceptors* accepted it.",
+          "The *proposer* decides the final log order, the *acceptor* forwards messages to clients, and the *learner* votes on which *proposer* proceeds whenever a single *acceptor* accepts a proposal.",
+          "The *proposer* proposes operations to *learners*, the *acceptor* notifies only the originating client, and the *learner* considers an operation chosen upon receiving a response from any *acceptor*.",
+          "Each replica is statically assigned to exactly one role (*proposer*, *acceptor*, or *learner*), and an operation is chosen as soon as all active *acceptors* accept it."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Em Paxos, qualquer réplica pode acumular os três papéis em simultâneo. Uma operação é **escolhida (*chosen*)** assim que uma **maioria** dos *acceptors* aceita a proposta correspondente; o *learner* apenas toma conhecimento desse facto ao saber dessa maioria.",
+        "en": "In Paxos, any replica can act as all three roles simultaneously. An operation is **chosen** as soon as a **majority** of *acceptors* accept the corresponding proposal; a *learner* simply learns this fact once it knows a majority has accepted it."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O primeiro invariante na derivação do Paxos é **P1**: *um acceptor deve aceitar a primeira proposta que recebe*. Por que razão **P1** é necessário, e por que não basta permitir que cada *acceptor* aceite apenas uma única proposta durante toda a execução?",
+        "en": "The first invariant in deriving Paxos is **P1**: *an acceptor must accept the first proposal that it receives*. Why is **P1** necessary, and why is it not sufficient to let each *acceptor* accept only a single proposal during the entire execution?"
+      },
+      "options": {
+        "pt": [
+          "Sem P1, as mensagens duplicadas seriam descartadas; e aceitar só uma proposta quebraria a propriedade de *Agreement* em execuções com um único *proposer*.",
+          "Sem P1, um *learner* não conseguiria descobrir qual o *proposer* ativo; e aceitar só uma proposta violaria *Non-triviality* sempre que houvesse atrasos de rede.",
+          "Sem P1, duas propostas distintas receberiam o mesmo número de *ballot*; e aceitar só uma proposta permitiria faltas bizantinas nos *acceptors*.",
+          "Sem P1, uma única operação proposta poderia nunca ser aceite nem escolhida; e impedir aceitar mais de uma proposta pode causar *deadlock* se várias operações forem propostas sem que nenhuma reúna maioria."
+        ],
+        "en": [
+          "Without P1, duplicate messages would be discarded; and accepting only one proposal would break *Agreement* in executions with a single *proposer*.",
+          "Without P1, a *learner* could not discover which *proposer* is active; and accepting only one proposal would violate *Non-triviality* whenever network delays occur.",
+          "Without P1, two distinct proposals would receive the same *ballot* number; and accepting only one proposal would allow Byzantine faults in *acceptors*.",
+          "Without P1, a single proposed operation might never be accepted or chosen; and forbidding acceptors from accepting more than one proposal can cause *deadlock* if multiple operations are proposed with none reaching a majority."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Se um *acceptor* pudesse recusar a primeira proposta que recebe, uma execução com uma única proposta poderia nunca progredir. Se só pudesse aceitar uma única proposta para sempre, três operações diferentes propostas concorrentemente a um conjunto de *acceptors* poderiam dividir os votos sem que nenhuma atingisse maioria (*deadlock*). Logo, *acceptors* têm de poder aceitar múltiplas propostas, mas com regras rigorosas (P2 e refinamentos).",
+        "en": "If an *acceptor* could reject the first proposal it receives, a single-proposal execution might never make progress. If it could only ever accept one proposal, multiple concurrent proposals could split the *acceptors* so that none achieves a majority (*deadlock*). Therefore, *acceptors* must be able to accept multiple proposals under strict invariants (P2 and refinements)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na derivação de segurança do Paxos, comparam-se três invariantes muito próximos (**P2**, **P2a** e **P2b**). Qual das seguintes afirmações corresponde exatamente ao invariante **P2b**?",
+        "en": "In Paxos's safety derivation, three closely related invariants are compared (**P2**, **P2a**, and **P2b**). Which of the following statements corresponds strictly to invariant **P2b**?"
+      },
+      "options": {
+        "pt": [
+          "Se uma proposta com operação `o` é *aceite*, então toda a proposta de número superior que for *escolhida* tem operação `o`.",
+          "Se uma proposta com operação `o` é *escolhida*, então toda a proposta de número superior que for *proposta* tem operação `o`.",
+          "Se uma proposta com operação `o` é *escolhida*, então toda a proposta de número superior que for *aceite* tem operação `o`.",
+          "Se uma proposta com operação `o` é *escolhida*, então toda a proposta de número superior que for *escolhida* tem operação `o`."
+        ],
+        "en": [
+          "If a proposal with operation `o` is *accepted*, then every higher-numbered proposal that is *chosen* has operation `o`.",
+          "If a proposal with operation `o` is *chosen*, then every higher-numbered proposal that is *proposed* has operation `o`.",
+          "If a proposal with operation `o` is *chosen*, then every higher-numbered proposal that is *accepted* has operation `o`.",
+          "If a proposal with operation `o` is *chosen*, then every higher-numbered proposal that is *chosen* has operation `o`."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A cadeia exata de reforço é:\n- **P2**: se `(m, o)` é *chosen*, toda a `(n > m, x)` que for **chosen** tem `x = o`.\n- **P2a**: se `(m, o)` é *chosen*, toda a `(n > m, x)` que for **accepted** tem `x = o`.\n- **P2b**: se `(m, o)` é *chosen*, toda a `(n > m, x)` que for **proposed** tem `x = o`.\nA primeira alínea é falsa/excessiva (confunde `accepted` com `chosen` na hipótese).",
+        "en": "The exact strengthening chain is:\n- **P2**: if `(m, o)` is *chosen*, every `(n > m, x)` that is **chosen** has `x = o`.\n- **P2a**: if `(m, o)` is *chosen*, every `(n > m, x)` that is **accepted** has `x = o`.\n- **P2b**: if `(m, o)` is *chosen*, every `(n > m, x)` that is **proposed** has `x = o`.\nThe first option is invalid/overly strong (swapping `chosen` with `accepted` in the premise)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Por que razão o invariante **P2a** não pode ser mantido diretamente se um *acceptor* cumprir **P1** num sistema assíncrono, levando à necessidade de reforçá-lo para **P2b**?",
+        "en": "Why can invariant **P2a** not be upheld directly if an *acceptor* obeys **P1** in an asynchronous system, forcing the strengthening to **P2b**?"
+      },
+      "options": {
+        "pt": [
+          "Porque, em redes assíncronas, os *acceptors* não podem saber qual é o número da última proposta *chosen*, logo têm de recusar qualquer proposta de número superior.",
+          "Porque, se um *learner* ficar isolado numa partição, poderá escolher uma segunda operação mesmo sem obter maioria dos *acceptors*.",
+          "Porque uma proposta pode já ter sido escolhida sem que uma certa réplica `r` tenha recebido qualquer proposta; se um *proposer* emitir uma proposta de número superior com outra operação, **P1** obriga `r` a aceitá-la, violando **P2a**.",
+          "Porque um *proposer* assíncrono perde a capacidade de gerar números de proposta estritamente crescentes após um *crash* seguido de recuperação."
+        ],
+        "en": [
+          "Because in asynchronous networks *acceptors* cannot tell what the highest *chosen* proposal number is, so they must reject all higher-numbered proposals.",
+          "Because if a *learner* becomes isolated in a partition, it can choose a second operation even without obtaining a majority of *acceptors*.",
+          "Because a proposal can already be chosen while some replica `r` has never received any proposal; if a *proposer* issues a higher-numbered proposal with a different operation, **P1** forces `r` to accept it, violating **P2a**.",
+          "Because an asynchronous *proposer* loses the ability to generate strictly increasing proposal numbers after a *crash* followed by recovery."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O conflito entre **P1** e **P2a** acontece quando uma réplica atrasada `r` nunca ouviu falar da proposta escolhida. Assim que lhe chegar a primeira proposta — mesmo com número superior e valor distinto — **P1** obriga-a a aceitá-la, violando **P2a**. A solução é restringir o lado do *proposer*: **P2b** garante que nenhum *proposer* sequer *emite* uma proposta superior com outro valor.",
+        "en": "The tension between **P1** and **P2a** arises when a delayed replica `r` never heard about the chosen proposal. When its very first proposal arrives — even with a higher number and a different value — **P1** forces it to accept, violating **P2a**. The fix is to constrain the *proposer*: **P2b** ensures no *proposer* even *issues* a higher-numbered proposal with a different value."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a direção correta da cadeia de implicação lógica entre os invariantes de segurança do Paxos?",
+        "en": "Which is the correct direction of the logical implication chain among Paxos's safety invariants?"
+      },
+      "options": {
+        "pt": [
+          "$P2b \\implies P2a \\implies P2$",
+          "$P2 \\implies P2a \\implies P2b$",
+          "$P2a \\implies P2b \\implies P2$",
+          "$P2 \\implies P2b \\implies P2a$"
+        ],
+        "en": [
+          "$P2b \\implies P2a \\implies P2$",
+          "$P2 \\implies P2a \\implies P2b$",
+          "$P2a \\implies P2b \\implies P2$",
+          "$P2 \\implies P2b \\implies P2a$"
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Como uma proposta tem de ser **proposta** antes de poder ser **aceite**, e tem de ser **aceite** (por uma maioria) antes de poder ser **escolhida**, restringir as propostas emitidas (**P2b**) implica automaticamente a restrição sobre as aceites (**P2a**), que por sua vez implica a restrição sobre as escolhidas (**P2**).",
+        "en": "Because a proposal must be **proposed** before it can be **accepted**, and must be **accepted** (by a majority) before it can be **chosen**, constraining proposed values (**P2b**) automatically enforces the constraint on accepted values (**P2a**), which in turn enforces it on chosen values (**P2**)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Para satisfazer **P2b**, o algoritmo Paxos mantém o invariante **P2c**. Qual das opções reproduz fielmente a definição de **P2c**?",
+        "en": "To satisfy **P2b**, the Paxos algorithm maintains invariant **P2c**. Which option faithfully reproduces the definition of **P2c**?"
+      },
+      "options": {
+        "pt": [
+          "Para quaisquer `n` e `o`, se `(n, o)` é emitida, existe um conjunto *não vazio* `S` de *acceptors* tal que nenhum aceitou propostas com número $< n$, **ou** `o` é a operação mais frequente entre as aceites em `S`.",
+          "Para quaisquer `n` e `o`, se `(n, o)` é emitida, existe uma *maioria* `S` de *acceptors* tal que nenhum aceitou propostas com número $< n$, **e** `o` é a operação da proposta de maior número aceite em `S`.",
+          "Para quaisquer `n` e `o`, se `(n, o)` é emitida, existe uma *maioria* `S` de *acceptors* tal que nenhum aceitou propostas com número $< n$, **ou** `o` é a operação da proposta de *menor* número entre as de número $< n$ aceites em `S`.",
+          "Para quaisquer `n` e `o`, se `(n, o)` é emitida, existe uma *maioria* `S` de *acceptors* tal que (a) nenhum em `S` aceitou proposta com número $< n$, **ou** (b) `o` é a operação da proposta de *maior* número entre todas as de número $< n$ aceites pelos *acceptors* em `S`."
+        ],
+        "en": [
+          "For any `n` and `o`, if `(n, o)` is issued, there is a *non-empty* set `S` of *acceptors* such that none accepted proposals numbered $< n$, **or** `o` is the most frequent operation accepted in `S`.",
+          "For any `n` and `o`, if `(n, o)` is issued, there is a *majority* `S` of *acceptors* such that none accepted proposals numbered $< n$, **and** `o` is the operation of the highest-numbered proposal accepted in `S`.",
+          "For any `n` and `o`, if `(n, o)` is issued, there is a *majority* `S` of *acceptors* such that none accepted proposals numbered $< n$, **or** `o` is the operation of the *lowest*-numbered proposal among those numbered $< n$ accepted in `S`.",
+          "For any `n` and `o`, if `(n, o)` is issued, there is a *majority* `S` of *acceptors* such that (a) no acceptor in `S` accepted any proposal numbered $< n$, **or** (b) `o` is the operation of the *highest*-numbered proposal among all proposals numbered $< n$ accepted by acceptors in `S`."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Repare nos três detalhes exatos de **P2c**: (1) `S` tem de ser uma **maioria** (para intersetar qualquer maioria `C` que tenha escolhido uma proposta anterior), (2) a condição é um **ou** (ou ninguém em `S` aceitou nada $< n$, ou adota-se um valor já aceite), e (3) adota-se a operação da proposta de **maior número** ($< n$), garantindo apanhar a mais recente (que, por indução, já transporta o valor escolhido).",
+        "en": "Notice the three exact requirements of **P2c**: (1) `S` must be a **majority** (so it intersects any majority `C` that chose an earlier proposal), (2) the clauses are joined by **or** (either no one in `S` accepted anything $< n$, or we adopt an already-accepted value), and (3) we adopt the operation of the **highest-numbered** proposal ($< n$), ensuring we pick up the most recent one (which by induction carries the chosen value)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "```mermaid\nflowchart LR\n    subgraph C[\"Maioria C (escolheu (m, o))\"]\n        a1[\"Acceptor 1\"]\n        a2[\"Acceptor 2\"]\n        a3[\"Acceptor 3 (a)\"]\n    end\n    subgraph S[\"Maioria S (consultada para n > m)\"]\n        a3\n        a4[\"Acceptor 4\"]\n        a5[\"Acceptor 5\"]\n    end\n```",
+        "en": "```mermaid\nflowchart LR\n    subgraph C[\"Majority C (chose (m, o))\"]\n        a1[\"Acceptor 1\"]\n        a2[\"Acceptor 2\"]\n        a3[\"Acceptor 3 (a)\"]\n    end\n    subgraph S[\"Majority S (consulted for n > m)\"]\n        a3\n        a4[\"Acceptor 4\"]\n        a5[\"Acceptor 5\"]\n    end\n```"
+      },
+      "question": {
+        "pt": "Analise o diagrama de interseção de maiorias da prova por indução de **P2b** a partir de **P2c**. Se `(m, o)` foi escolhida pela maioria `C` e assumimos por hipótese de indução que toda a proposta aceite com número em `[m, n - 1]` tem valor `o`, por que motivo a proposta `n` emitida sob **P2c** tem obrigatoriamente de ter valor `o`?",
+        "en": "Examine the majority-intersection diagram from the inductive proof of **P2b** using **P2c**. If `(m, o)` was chosen by majority `C` and we assume by induction that every accepted proposal numbered in `[m, n - 1]` has value `o`, why must proposal `n` issued under **P2c** necessarily carry value `o`?"
+      },
+      "options": {
+        "pt": [
+          "Porque o ramo (a) de **P2c** é garantido sempre que `S` não contém nenhum membro de `C`, permitindo escolher qualquer valor `o`.",
+          "Porque `S` e `C` são maiorias, logo partilham pelo menos um *acceptor* `a` que já aceitou algo em `[m, n - 1]`; isto exclui o ramo (a) de **P2c** e, como o maior número $< n$ aceite em `S` é $\\ge m$, a hipótese de indução obriga esse valor a ser `o`.",
+          "Porque todos os *acceptors* em `S` são obrigados a ter aceite exatamente a proposta `(m, o)` para responder ao *proposer* da ronda `n`.",
+          "Porque, mesmo que algum *acceptor* em `S` tenha aceite uma proposta `(k, y)` com $k < m$ e $y \\ne o$, a regra da maioria escolhe automaticamente o valor `o` por votação."
+        ],
+        "en": [
+          "Because branch (a) of **P2c** holds whenever `S` contains no member of `C`, allowing any value `o` to be selected.",
+          "Because both `S` and `C` are majorities, they share at least one *acceptor* `a` that already accepted something in `[m, n - 1]`; this rules out branch (a) of **P2c**, and since the highest proposal number $< n$ accepted in `S` is $\\ge m$, the induction hypothesis forces its value to be `o`.",
+          "Because every *acceptor* in `S` must have accepted the exact proposal `(m, o)` in order to respond to the *proposer* in round `n`.",
+          "Because even if some *acceptor* in `S` accepted a proposal `(k, y)` with $k < m$ and $y \\ne o$, the majority rule automatically selects `o` by tallying votes."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O ponto crucial é que `a ∈ C ∩ S` garante a existência de pelo menos uma proposta aceite em `S` com número $\\ge m$ (logo o ramo (a) é impossível). Consequentemente, o máximo número $< n$ aceite em `S` — seja em `a` ou noutro membro de `S` — é pelo menos `m` e no máximo `n - 1`. Pela hipótese de indução, qualquer proposta nesse intervalo tem operação `o`!",
+        "en": "The crucial point is that `a ∈ C ∩ S` guarantees at least one accepted proposal in `S` with number $\\ge m$ (so branch (a) is impossible). Consequently, the highest proposal number $< n$ accepted in `S` — whether at `a` or another member of `S` — lies in `[m, n - 1]`. By the induction hypothesis, any proposal in that interval has operation `o`!"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na **Fase 1b** do Paxos (`prepare` / `promise`), sob que condição exata um *acceptor* responde com uma promessa (*promise*) ao receber um pedido `prepare(n)`?",
+        "en": "In **Phase 1b** of Paxos (`prepare` / `promise`), under what exact condition does an *acceptor* respond with a *promise* upon receiving a `prepare(n)` request?"
+      },
+      "options": {
+        "pt": [
+          "Se `n` for maior ou igual ao número de qualquer pedido `accept` que tenha aceite, prometendo não aceitar propostas futuras com número $> n$.",
+          "Se `n` for maior do que o número de qualquer proposta já aceite, devolvendo *todas* as propostas que aceitou até ao momento.",
+          "Se `n` for estritamente maior do que o número de qualquer pedido `prepare` a que já tenha respondido, prometendo não aceitar mais propostas com número $< n$ e devolvendo a proposta de maior número (se existir) que já tenha aceite.",
+          "Se `n` for maior do que o número da primeira proposta recebida, prometendo aceitar incondicionalmente a próxima mensagem `accept(n, o)` independentemente de pedidos `prepare` posteriores."
+        ],
+        "en": [
+          "If `n` is greater than or equal to the number of any `accept` request it has accepted, promising not to accept future proposals numbered $> n$.",
+          "If `n` is greater than the number of any proposal it has already accepted, returning *all* proposals it has accepted so far.",
+          "If `n` is strictly greater than the number of any `prepare` request to which it has already responded, promising not to accept any more proposals numbered $< n$ and returning the highest-numbered proposal (if any) it has already accepted.",
+          "If `n` is greater than the number of the first proposal it received, promising to unconditionally accept the next `accept(n, o)` regardless of any later `prepare` requests."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O *acceptor* compara `n` com o maior **`prepare`** a que já respondeu (não apenas com o maior `accept`!). Ao prometer, garante não aceitar nenhuma proposta com número `< n` no futuro — o que impede que aceitações *futuras* invalidem a descoberta feita pelo *proposer* — e devolve apenas a proposta de **maior número** já aceite (se houver).",
+        "en": "The *acceptor* compares `n` against the highest **`prepare`** it has already responded to (not merely the highest `accept`!). By promising, it guarantees not to accept any proposal numbered `< n` in the future — preventing *future* acceptances from invalidating the proposer's discovery — and returns only the **highest-numbered** accepted proposal (if any)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "```mermaid\nsequenceDiagram\n    participant P as Proposer\n    participant A1 as Acceptor 1\n    participant A2 as Acceptor 2\n    participant A3 as Acceptor 3\n    P->>A1: prepare(n)\n    P->>A2: prepare(n)\n    A1-->>P: promise(max_b, max_v)\n    A2-->>P: promise(max_b, max_v)\n    P->>A1: accept(n, o)\n    P->>A2: accept(n, o)\n    A1-->>P: accepted(n, o)\n    A2-->>P: accepted(n, o)\n```",
+        "en": "```mermaid\nsequenceDiagram\n    participant P as Proposer\n    participant A1 as Acceptor 1\n    participant A2 as Acceptor 2\n    participant A3 as Acceptor 3\n    P->>A1: prepare(n)\n    P->>A2: prepare(n)\n    A1-->>P: promise(max_b, max_v)\n    A2-->>P: promise(max_b, max_v)\n    P->>A1: accept(n, o)\n    P->>A2: accept(n, o)\n    A1-->>P: accepted(n, o)\n    A2-->>P: accepted(n, o)\n```"
+      },
+      "question": {
+        "pt": "Observe o diagrama de sequência das Fases 1 e 2 do Paxos. Qual das afirmações descreve corretamente a regra de decisão do *proposer* na **Fase 2a** e do *acceptor* na **Fase 2b**?",
+        "en": "Observe the sequence diagram of Paxos Phases 1 and 2. Which statement correctly describes the decision rule for the *proposer* in **Phase 2a** and the *acceptor* in **Phase 2b**?"
+      },
+      "options": {
+        "pt": [
+          "Na Fase 2a, recebendo promessas de uma maioria, o *proposer* envia `accept(n, o)` onde `o` é o valor da proposta de maior número reportada (ou qualquer valor se nenhuma foi reportada); na Fase 2b, o *acceptor* aceita salvo se já tiver respondido a um `prepare` com número $> n$.",
+          "Na Fase 2a, recebendo promessas de uma maioria, o *proposer* envia `accept(n, o)` onde `o` é o seu próprio valor caso já haja promessas com valores; na Fase 2b, o *acceptor* aceita salvo se já tiver aceite uma proposta com número $< n$.",
+          "Na Fase 2a, recebendo promessas de todos os *acceptors*, o *proposer* escolhe a operação mais frequente nas respostas; na Fase 2b, o *acceptor* aceita salvo se já tiver respondido a um `prepare` com número $\\ge n$.",
+          "Na Fase 2a, recebendo promessas de uma maioria, o *proposer* envia `accept(n, o)` com o valor da proposta de menor número reportada; na Fase 2b, o *acceptor* aceita mesmo que tenha prometido para um número $> n$."
+        ],
+        "en": [
+          "In Phase 2a, after receiving promises from a majority, the *proposer* sends `accept(n, o)` where `o` is the value of the highest-numbered proposal reported (or any value if none was reported); in Phase 2b, the *acceptor* accepts unless it has already responded to a `prepare` numbered $> n$.",
+          "In Phase 2a, after receiving promises from a majority, the *proposer* sends `accept(n, o)` where `o` is its own value if any promises carried values; in Phase 2b, the *acceptor* accepts unless it has already accepted a proposal numbered $< n$.",
+          "In Phase 2a, after receiving promises from all *acceptors*, the *proposer* picks the most frequent operation in the responses; in Phase 2b, the *acceptor* accepts unless it has already responded to a `prepare` numbered $\\ge n$.",
+          "In Phase 2a, after receiving promises from a majority, the *proposer* sends `accept(n, o)` with the value of the lowest-numbered proposal reported; in Phase 2b, the *acceptor* accepts even if it promised for a number $> n$."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Atenção ao pormenor subtil da Fase 2b: o *acceptor* só recusa `accept(n, o)` se já tiver respondido a um `prepare` com número **estritamente maior** que `n` (`> n`), porque já pode ter respondido a `prepare(n)` do próprio *proposer*! Na Fase 2a, o *proposer* adota o valor do maior número reportado, ou usa o seu próprio valor caso nenhum *acceptor* da maioria tenha reportado propostas aceites.",
+        "en": "Notice the subtle boundary in Phase 2b: the *acceptor* only rejects `accept(n, o)` if it has already responded to a `prepare` with number **strictly greater** than `n` (`> n`), because it may already have responded to this very proposer's `prepare(n)`! In Phase 2a, the *proposer* adopts the highest-numbered reported value, or uses its own value if no acceptor in the majority reported any accepted proposal."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "| Acceptor | Maior proposta aceite `(n, op)` |\n| :--- | :--- |\n| `A1` | `(2, op_X)` |\n| `A2` | `(2, op_X)` |\n| `A3` | `(2, op_X)` |\n| `A4` | `(1, op_Y)` |\n| `A5` | *(nenhuma)* |",
+        "en": "| Acceptor | Highest accepted proposal `(n, op)` |\n| :--- | :--- |\n| `A1` | `(2, op_X)` |\n| `A2` | `(2, op_X)` |\n| `A3` | `(2, op_X)` |\n| `A4` | `(1, op_Y)` |\n| `A5` | *(none)* |"
+      },
+      "question": {
+        "pt": "Seguindo o estado dos 5 *acceptors* descrito acima, o *proposer* $p$ recebe um pedido de cliente para propor `op_Z`. Inicia a Fase 1 com `prepare(5)` e obtém promessas da maioria $\\{A_3, A_4, A_5\\}$. Que proposta deve $p$ enviar na Fase 2a?",
+        "en": "Given the state of the 5 *acceptors* described above, *proposer* $p$ receives a client request to propose `op_Z`. It runs Phase 1 with `prepare(5)` and obtains promises from the majority $\\{A_3, A_4, A_5\\}$. Which proposal must $p$ send in Phase 2a?"
+      },
+      "options": {
+        "pt": [
+          "`accept(5, op_Z)`, porque $p$ tem prioridade por usar um número de proposta superior a todas as rondas anteriores.",
+          "`accept(5, op_Y)`, porque `op_Y` foi reportada por $A_4$ e tem o menor número de proposta entre as respostas.",
+          "`accept(2, op_X)`, porque o *proposer* deve reutilizar o número original do valor adotado em vez do seu novo número `5`.",
+          "`accept(5, op_X)`, porque entre as promessas de $\\{A_3, A_4, A_5\\}$ a proposta de maior número aceite é `(2, op_X)` (superior a `(1, op_Y)`)."
+        ],
+        "en": [
+          "`accept(5, op_Z)`, because $p$ takes precedence by using a proposal number higher than all earlier rounds.",
+          "`accept(5, op_Y)`, because `op_Y` was reported by $A_4$ and has the lowest proposal number among the responses.",
+          "`accept(2, op_X)`, because the *proposer* must reuse the original proposal number of the adopted value instead of its new number `5`.",
+          "`accept(5, op_X)`, because among the promises from $\\{A_3, A_4, A_5\\}$ the highest-numbered accepted proposal is `(2, op_X)` (higher than `(1, op_Y)`)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O *proposer* $p$ tem de usar o **seu** número de proposta `5` (para o qual obteve a promessa da maioria!) e **adotar** o valor da proposta de maior número reportada na maioria: `(2, op_X)` vence `(1, op_Y)` porque `2 > 1`. Note como isto preserva o valor `op_X` que já tinha sido aceite pela maioria `{A1, A2, A3}`!",
+        "en": "*Proposer* $p$ must use **its own** proposal number `5` (for which it holds the majority promise!) and **adopt** the value of the highest-numbered proposal reported in the majority: `(2, op_X)` beats `(1, op_Y)` because `2 > 1`. Notice how this preserves `op_X`, which had already been accepted by the majority `{A1, A2, A3}`!"
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Se os números de proposta (*ballots*) no Paxos forem apenas inteiros simples sem um identificador único do nó (`node_id`) para desempate, dois *proposers* podem emitir propostas com o mesmo número e operações distintas, violando a propriedade de *Agreement*.",
+        "en": "If proposal numbers (*ballots*) in Paxos are plain integers without a unique node identifier (`node_id`) for tie-breaking, two *proposers* can issue proposals with the same number and distinct operations, violating *Agreement*."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. A prova de segurança do Paxos assume que propostas distintas têm números distintos e totalmente ordenados. Sem o par `(n, node_id)`, dois *proposers* podem usar o mesmo inteiro `n` com valores `x` e `y`: subconjuntos diferentes de *acceptors* podem aceitar `x` e `y` sob o mesmo `n` e até ambos acreditar que o seu valor foi escolhido.",
+        "en": "True. Paxos's safety proof relies on distinct proposals having distinct, totally ordered numbers. Without the pair `(n, node_id)`, two *proposers* can use the same integer `n` for values `x` and `y`: different subsets of *acceptors* may accept `x` and `y` under the same `n` and both could appear chosen."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere um cluster Paxos com $N=3$ *acceptors*. Em qual dos cenários de implementação abaixo ocorre uma quebra direta de **segurança** (*safety*), permitindo que um valor já escolhido seja perdido?",
+        "en": "Consider a Paxos cluster with $N=3$ *acceptors*. In which of the implementation scenarios below does a direct **safety** violation occur, allowing an already-chosen value to be lost?"
+      },
+      "options": {
+        "pt": [
+          "Dois *proposers* competem continuamente, aumentando os seus números de *ballot* após cada recusa de `accept`.",
+          "A Fase 1 espera apenas por **1** promessa e a Fase 2 exige **2** aceitações, **ou** um *acceptor* que reinicia após *crash* esquece as promessas e os valores aceites que tinha gravado.",
+          "Um *proposer* envia `accept(n, o)` para apenas 2 *acceptors* em vez de todos os 3, recebendo resposta positiva de ambos.",
+          "Um *proposer* sofre um atraso de rede e envia uma mensagem `prepare(n)` com um *ballot* inferior a outro que já circulou, sendo recusado pelos *acceptors*."
+        ],
+        "en": [
+          "Two *proposers* continually compete, raising their *ballot* numbers after each rejected `accept`.",
+          "Phase 1 waits for only **1** promise while Phase 2 requires **2** acceptances, **or** an *acceptor* that restarts after a *crash* forgets its previously recorded promises and accepted values.",
+          "A *proposer* sends `accept(n, o)` to only 2 *acceptors* instead of all 3, receiving positive replies from both.",
+          "A *proposer* experiences a network delay and sends a `prepare(n)` message with a *ballot* lower than one already seen, getting rejected by *acceptors*."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Para que **P2c** se mantenha, os quóruns da Fase 1 e da Fase 2 têm obrigatoriamente de **se intersetar** (com $N=3$, $1 + 2 = 3 \\not> 3$ permite que a Fase 1 consulte apenas o *acceptor* que não participou na Fase 2!). Além disso, se um *acceptor* perder o estado persistente após *crash-recovery*, pode quebrar promessas anteriores ou esquecer valores já escolhidos.",
+        "en": "For **P2c** to hold, Phase 1 and Phase 2 quorums must strictly **intersect** (with $N=3$, $1 + 2 = 3 \\not> 3$ allows Phase 1 to query only the single *acceptor* excluded from Phase 2!). Furthermore, if an *acceptor* loses its persistent state upon *crash-recovery*, it may break earlier promises or forget chosen values."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Sobre o papel dos *learners* no Paxos, qual das opções descreve corretamente o compromisso entre notificar todos os *learners* e usar um *distinguished learner* (e como lidar com perda de mensagens)?",
+        "en": "Regarding the role of *learners* in Paxos, which option correctly describes the trade-off between notifying all *learners* and using a *distinguished learner* (and how message loss is handled)?"
+      },
+      "options": {
+        "pt": [
+          "Usar um *distinguished learner* aumenta o número de mensagens mas reduz a latência; se um *learner* não souber do valor escolhido devido a perda de mensagens, tem de esperar passivamente até que os *acceptors* reiniciem.",
+          "Enviar aceitações para todos os *learners* minimiza o tráfego de rede; se nenhum *learner* descobrir o valor escolhido, o Paxos garante que uma nova operação completamente distinta será escolhida em substituição.",
+          "Enviar aceitações para todos os *learners* é mais rápido mas custoso em mensagens; usar um *distinguished learner* (que informa os restantes) poupa mensagens mas é mais lento. Se a perda de mensagens impedir um *learner* de saber se há valor escolhido, ele pode iniciar uma proposta Paxos para o descobrir.",
+          "Num modelo não-bizantino, um *learner* nunca pode confiar noutro *learner* para saber que um valor foi escolhido, sendo sempre obrigado a recolher diretamente aceitações de uma maioria de *acceptors*."
+        ],
+        "en": [
+          "Using a *distinguished learner* increases message count but lowers latency; if a *learner* fails to learn a chosen value due to message loss, it must wait passively until *acceptors* restart.",
+          "Sending acceptances to all *learners* minimises network traffic; if no *learner* learns the chosen value, Paxos guarantees a completely different operation will be chosen instead.",
+          "Sending acceptances to all *learners* is faster but message-expensive; using a *distinguished learner* (which informs the others) is thriftier but slower. If message loss prevents a *learner* from learning whether a value was chosen, it can issue a Paxos proposal to discover it.",
+          "In a non-Byzantine model, one *learner* can never trust another *learner* to find out a value was chosen, and must always collect acceptances directly from a majority of *acceptors*."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O compromisso clássico é custo de mensagens vs latência (todos os *learners* vs *distinguished learner* — que é possível porque não há faltas bizantinas). Em caso de perda de mensagens, um *learner* curioso pode simplesmente executar o próprio algoritmo Paxos como *proposer*: pela propriedade de segurança, se algum valor já foi escolhido, acabará por descobri-lo e propô-lo.",
+        "en": "The classic trade-off is message cost vs latency (all *learners* vs a *distinguished learner* — valid because failures are non-Byzantine). Under message loss, a *learner* wanting to learn whether a value was chosen can simply run Paxos as a *proposer*: by safety, if a value was already chosen, it will discover and propose that same value."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "```mermaid\nsequenceDiagram\n    participant P as Proposer p\n    participant A as Maioria de Acceptors\n    participant Q as Proposer q\n    P->>A: prepare(n1)\n    A-->>P: promise(n1)\n    Q->>A: prepare(n2 > n1)\n    A-->>Q: promise(n2)\n    P->>A: accept(n1, op_p)\n    A--xP: ignorado (prometeu n2)\n    P->>A: prepare(n3 > n2)\n    A-->>P: promise(n3)\n    Q->>A: accept(n2, op_q)\n    A--xQ: ignorado (prometeu n3)\n```",
+        "en": "```mermaid\nsequenceDiagram\n    participant P as Proposer p\n    participant A as Majority of Acceptors\n    participant Q as Proposer q\n    P->>A: prepare(n1)\n    A-->>P: promise(n1)\n    Q->>A: prepare(n2 > n1)\n    A-->>Q: promise(n2)\n    P->>A: accept(n1, op_p)\n    A--xP: ignored (promised n2)\n    P->>A: prepare(n3 > n2)\n    A-->>P: promise(n3)\n    Q->>A: accept(n2, op_q)\n    A--xQ: ignored (promised n3)\n```"
+      },
+      "question": {
+        "pt": "Analise o cenário de *dueling proposers* ilustrado acima. Que propriedade do problema de **Consensus** o algoritmo Paxos básico **não** assegura por si só, e que mecanismo resolve tipicamente o problema na prática?",
+        "en": "Analyse the *dueling proposers* scenario illustrated above. Which property of the **Consensus** problem does basic Paxos **not** guarantee by itself, and what mechanism typically solves it in practice?"
+      },
+      "options": {
+        "pt": [
+          "Não assegura **Termination** (*liveness*); resolve-se adotando uma *weak leader election* para eleger um *proposer* distinguido que evita competição constante.",
+          "Não assegura **Agreement** (*safety*); resolve-se exigindo que ambos os *proposers* contactem unanimemente todos os *acceptors* em cada fase.",
+          "Não assegura **Non-triviality** (*validity*); resolve-se permitindo que o *proposer* com menor número de proposta imponha sempre a sua operação.",
+          "Não assegura **Total Order**; resolve-se removendo a Fase 1 do protocolo quando há perda de mensagens entre os *proposers*."
+        ],
+        "en": [
+          "It does not guarantee **Termination** (*liveness*); this is addressed by adopting a *weak leader election* to select a distinguished *proposer* and avoid perpetual contention.",
+          "It does not guarantee **Agreement** (*safety*); this is addressed by requiring both *proposers* to unanimously contact all *acceptors* in every phase.",
+          "It does not guarantee **Non-triviality** (*validity*); this is addressed by letting the *proposer* with the lower proposal number always enforce its operation.",
+          "It does not guarantee **Total Order**; this is addressed by removing Phase 1 of the protocol whenever messages are lost between *proposers*."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O Paxos básico garante rigorosamente *safety* (*Non-triviality* e *Agreement*), mas **não garante *Termination* (*liveness*)**: no duelo de *proposers*, `p` e `q` invalidam-se mutuamente para sempre sem nunca concluir a Fase 2. Uma *weak leader election* (mesmo que ocasionalmente eleja dois líderes, pois isso não quebra *safety*) permite que um único *proposer* distinguido faça progresso.",
+        "en": "Basic Paxos strictly guarantees *safety* (*Non-triviality* and *Agreement*), but **does not guarantee *Termination* (*liveness*)**: in a proposer duel, `p` and `q` keep preempting each other forever without finishing Phase 2. A *weak leader election* (even if it occasionally produces two leaders, since that cannot break *safety*) lets a distinguished *proposer* make progress."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a diferença fundamental entre o **Single-Decree Paxos** clássico e a variante **CASPaxos** na forma como um *proposer* trata o valor adotado após a Fase 1?",
+        "en": "What is the fundamental difference between classic **Single-Decree Paxos** and the **CASPaxos** variant in how a *proposer* treats the value adopted after Phase 1?"
+      },
+      "options": {
+        "pt": [
+          "No *Single-Decree Paxos*, o *proposer* aplica a sua operação ao valor adotado; no *CASPaxos*, o *proposer* descarta completamente o valor adotado e substitui-o sempre por um `NOP`.",
+          "No *Single-Decree Paxos*, cada ronda decide um log infinito de operações; no *CASPaxos*, o sistema decide exatamente um único valor para toda a sua vida útil.",
+          "No *Single-Decree Paxos*, a Fase 1 não devolve valores aceites; no *CASPaxos*, não existe Fase 2 porque a decisão ocorre logo após recolher as promessas.",
+          "No *Single-Decree Paxos*, o *proposer* que adota um valor propõe-no *inalterado* (desistindo do seu), decidindo um único valor uma vez; no *CASPaxos*, o *proposer* aplica a sua operação ao valor adotado e propõe o novo resultado, permitindo transições de estado sucessivas sem um log."
+        ],
+        "en": [
+          "In *Single-Decree Paxos*, the *proposer* applies its operation to the adopted value; in *CASPaxos*, the *proposer* discards the adopted value and always replaces it with `NOP`.",
+          "In *Single-Decree Paxos*, each round decides an infinite log of operations; in *CASPaxos*, the system decides a single immutable value for its entire lifetime.",
+          "In *Single-Decree Paxos*, Phase 1 does not return accepted values; in *CASPaxos*, there is no Phase 2 because the decision finishes right after collecting promises.",
+          "In *Single-Decree Paxos*, a *proposer* that adopts a value proposes it *unchanged* (giving up its own), deciding one value once; in *CASPaxos*, the *proposer* applies its operation to the adopted value and proposes the resulting value, enabling successive state transitions without a log."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "No **Single-Decree Paxos**, todas as rondas convergem para **um único valor imutável**. No **CASPaxos**, as rondas encadeiam transições de estado (cada ronda adota o estado mais recente e aplica-lhe a função de atualização antes de executar a Fase 2), mantendo linearizabilidade por chave sem replicar um log de operações.",
+        "en": "In **Single-Decree Paxos**, all rounds converge on **one immutable value**. In **CASPaxos**, rounds chain state transitions (each round adopts the latest state and applies its update function before running Phase 2), preserving per-key linearizability without replicating an operation log."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O Raft pode ser compreendido como uma otimização do Paxos em que um líder eleito pede promessas uma única vez para todos os *slots* de um log. Qual das seguintes tabelas apresenta o mapeamento **exatamente correto** entre conceitos de Paxos e Raft?",
+        "en": "Raft can be understood as a Paxos optimisation where an elected leader requests promises once for all *slots* of a log. Which of the following tables shows the **strictly accurate** mapping between Paxos and Raft concepts?"
+      },
+      "options": {
+        "pt": [
+          "`ballot` $\\leftrightarrow$ `log index`; `prepare/promise` $\\leftrightarrow$ `AppendEntries`; `accept` $\\leftrightarrow$ `RequestVote`; `chosen` $\\leftrightarrow$ `applied`.",
+          "`ballot [n, node_id]` $\\leftrightarrow$ `term`; `prepare/promise` (para todos os *slots*) $\\leftrightarrow$ `RequestVote/vote`; `accept(ballot, slot, op)` $\\leftrightarrow$ `AppendEntries(term, entries)`; `chosen` $\\leftrightarrow$ `committed`.",
+          "`ballot [n, node_id]` $\\leftrightarrow$ `term`; `prepare/promise` $\\leftrightarrow$ `AppendEntries`; `accept` $\\leftrightarrow$ `RequestVote/vote`; `chosen` $\\leftrightarrow$ `committed`.",
+          "`ballot` $\\leftrightarrow$ `commitIndex`; `prepare/promise` $\\leftrightarrow$ `heartbeat`; `accept` $\\leftrightarrow$ `RequestVote`; `chosen` $\\leftrightarrow$ `elected`."
+        ],
+        "en": [
+          "`ballot` $\\leftrightarrow$ `log index`; `prepare/promise` $\\leftrightarrow$ `AppendEntries`; `accept` $\\leftrightarrow$ `RequestVote`; `chosen` $\\leftrightarrow$ `applied`.",
+          "`ballot [n, node_id]` $\\leftrightarrow$ `term`; `prepare/promise` (for all *slots*) $\\leftrightarrow$ `RequestVote/vote`; `accept(ballot, slot, op)` $\\leftrightarrow$ `AppendEntries(term, entries)`; `chosen` $\\leftrightarrow$ `committed`.",
+          "`ballot [n, node_id]` $\\leftrightarrow$ `term`; `prepare/promise` $\\leftrightarrow$ `AppendEntries`; `accept` $\\leftrightarrow$ `RequestVote/vote`; `chosen` $\\leftrightarrow$ `committed`.",
+          "`ballot` $\\leftrightarrow$ `commitIndex`; `prepare/promise` $\\leftrightarrow$ `heartbeat`; `accept` $\\leftrightarrow$ `RequestVote`; `chosen` $\\leftrightarrow$ `elected`."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A eleição no Raft (`RequestVote/vote`) funciona como uma **Fase 1** (`prepare/promise`) para todos os *slots* futuros do log num determinado **`term`** (que cumpre o papel de *ballot*, único por eleição porque cada servidor vota no máximo uma vez por *term*). Depois de eleito, o líder executa apenas **Fase 2** via `AppendEntries(term, entries)` para replicar entradas até se tornarem **`committed`** (`chosen`, com a regra adicional do *term* atual).",
+        "en": "Raft's election (`RequestVote/vote`) acts as **Phase 1** (`prepare/promise`) for all future log *slots* under a given **`term`** (which serves as the *ballot*, ensuring at most one winner per term since each server votes at most once per term). Once elected, the leader performs only **Phase 2** via `AppendEntries(term, entries)` to replicate entries until they become **`committed`** (`chosen`, with the current-term rule)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "```mermaid\nstateDiagram-v2\n    [*] --> Follower\n    Follower --> Candidate : election timeout\n    Candidate --> Candidate : timeout (novo term)\n    Candidate --> Leader : maioria de votos\n    Candidate --> Follower : líder com term >= atual\n    Leader --> Follower : descobre term > atual\n```",
+        "en": "```mermaid\nstateDiagram-v2\n    [*] --> Follower\n    Follower --> Candidate : election timeout\n    Candidate --> Candidate : timeout (new term)\n    Candidate --> Leader : majority of votes\n    Candidate --> Follower : leader with term >= current\n    Leader --> Follower : discovers term > current\n```"
+      },
+      "question": {
+        "pt": "De acordo com a máquina de estados do Raft ilustrada acima, qual das seguintes condições faz um servidor no estado **`Candidate`** regressar imediatamente ao estado **`Follower`**?",
+        "en": "According to the Raft state machine illustrated above, which of the following conditions causes a server in the **`Candidate`** state to transition back to the **`Follower`** state?"
+      },
+      "options": {
+        "pt": [
+          "Expirar o seu temporizador de eleição (*election timeout*) sem obter maioria de votos.",
+          "Receber um pedido de voto (`RequestVote`) de qualquer outro candidato no mesmo *term*.",
+          "Receber um *heartbeat* (`AppendEntries`) de um líder cujo *term* seja **maior ou igual** (`>=`) ao seu *term* atual.",
+          "Receber um *heartbeat* (`AppendEntries`) de um líder cujo *term* seja **estritamente maior** (`>`) do que o seu *term* atual."
+        ],
+        "en": [
+          "Its election timeout expires without obtaining a majority of votes.",
+          "Receiving a vote request (`RequestVote`) from any other candidate in the same *term*.",
+          "Receiving a *heartbeat* (`AppendEntries`) from a leader whose *term* is **greater than or equal to** (`>=`) its current *term*.",
+          "Receiving a *heartbeat* (`AppendEntries`) from a leader whose *term* is **strictly greater** (`>`) than its current *term*."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Atenção à fronteira `>=`! Um candidato que está no *term* $t$ pode perder a eleição para outro candidato que ganhou **esse mesmo *term* $t$**. Quando recebe um *heartbeat* desse líder com `term == t` (ou superior), reconhece-o como líder legítimo e reverte para `Follower`. Se o temporizador expirar sem vencedor, mantém-se `Candidate`, incrementa o *term* e inicia nova eleição.",
+        "en": "Mind the `>=` boundary! A candidate in *term* $t$ may lose the election to another candidate who won **that very same *term* $t$**. Upon receiving a *heartbeat* from that leader with `term == t` (or higher), it recognises the legitimate leader and steps down to `Follower`. If its timeout expires with no winner, it stays `Candidate`, increments its *term*, and starts a new election."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "A característica mais saliente do Raft é a identificação de um líder. É garantido que em **cada instante físico** existe no máximo um único processo no estado de **`Leader`**?",
+        "en": "The most prominent feature of Raft is electing a leader. Is it guaranteed that at **every physical instant** there is at most one process in the **`Leader`** state?"
+      },
+      "options": {
+        "pt": [
+          "Não: o Raft garante no máximo um líder **por *term***, mas em instantes físicos distintos pode haver dois nós simultaneamente no estado `Leader` em *terms* diferentes (ex.: líder antigo isolado numa partição); os *terms* funcionam como *fencing* para preservar segurança.",
+          "Sim: o Raft garante no máximo um líder em cada instante físico, porque assim que um novo candidato vence a eleição o líder anterior é obrigado por um relógio síncrono a transitar para `Follower`.",
+          "Não: o Raft permite intencionalmente que dois líderes vençam o **mesmo *term*** em partições distintas, reconciliando depois ambos os logs por ordem alfabética.",
+          "Sim: o Raft garante exatamente um líder em cada instante físico e em cada *term*, nunca existindo períodos sem líder mesmo durante eleições empatadas."
+        ],
+        "en": [
+          "No: Raft guarantees at most one leader **per *term***, but at a given physical instant two nodes can simultaneously be in the `Leader` state across different *terms* (e.g. an old leader isolated in a partition); *terms* act as *fencing* to preserve safety.",
+          "Yes: Raft guarantees at most one leader at every physical instant, because as soon as a new candidate wins an election a synchronous clock forces the previous leader to step down to `Follower`.",
+          "No: Raft intentionally allows two leaders to win the **same *term*** in separate partitions, reconciling both logs afterward in alphabetical order.",
+          "Yes: Raft guarantees exactly one leader at every physical instant and in every *term*, never experiencing periods without a leader even during tied elections."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Esta é uma distinção fundamental entre **tempo lógico (*term*)** e **tempo físico**:\n- **No máximo 1 líder por *term***: garantido, pois cada servidor vota no máximo uma vez por *term* e são precisos mais de metade dos votos.\n- **No máximo 1 líder por instante físico**: **não** garantido! Num sistema assíncrono/particionado, o líder do *term* $t$ pode ainda julgar-se líder depois de uma maioria já ter elegido outro líder no *term* $t+1$. Porém, o líder antigo não consegue fazer *commit* de novas entradas nem sobrepor-se ao *term* $t+1$.",
+        "en": "This is a crucial distinction between **logical time (*term*)** and **physical time**:\n- **At most 1 leader per *term***: guaranteed, because each server votes at most once per *term* and winning requires a majority.\n- **At most 1 leader at any physical instant**: **not** guaranteed! In an asynchronous/partitioned system, the leader of *term* $t$ can still believe it is leader after a majority has already elected a new leader in *term* $t+1$. However, the old leader cannot commit new entries or override *term* $t+1$."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No Raft, todos os *terms* têm exatamente um líder eleito e cada réplica observa obrigatoriamente todas as transições de *term* antes de processar novos pedidos.",
+        "en": "In Raft, every *term* has exactly one elected leader, and every replica is guaranteed to observe every *term* transition before processing new requests."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Alguns *terms* terminam **sem líder** devido a eleições empatadas (*split votes*). Além disso, devido à assincronia e perda de mensagens, diferentes réplicas observam transições de *term* em instantes distintos — e uma réplica atrasada pode saltar vários *terms* inteiros sem nunca os observar.",
+        "en": "False. Some *terms* end with **no leader** due to *split votes*. Furthermore, because of asynchrony and message loss, different replicas observe *term* transitions at different times — and a delayed replica may skip entire *terms* without ever observing them."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Durante uma eleição no Raft, que regra de votação individual assegura que no máximo um candidato pode vencer num mesmo *term*?",
+        "en": "During a Raft election, which individual voting rule ensures that at most one candidate can win in the same *term*?"
+      },
+      "options": {
+        "pt": [
+          "Cada réplica vota no máximo uma vez por *election timeout*, escolhendo o candidato que enviar o *term* mais baixo.",
+          "Cada réplica pode votar em múltiplos candidatos no mesmo *term*, mas apenas o candidato com maior `node_id` vence em caso de empate.",
+          "Cada réplica vota apenas depois de esperar que todos os candidatos lhe enviem `RequestVote`, escolhendo então o que tiver menos entradas no log.",
+          "Cada réplica vota em no máximo um candidato num dado *term*, numa base *first-come-first-served* (sujeita à restrição de log *up-to-date*)."
+        ],
+        "en": [
+          "Each replica votes at most once per *election timeout*, picking the candidate that sends the lowest *term*.",
+          "Each replica may vote for multiple candidates in the same *term*, but only the candidate with the highest `node_id` wins a tie.",
+          "Each replica votes only after waiting for all candidates to send `RequestVote`, then picks the one with fewer log entries.",
+          "Each replica votes for at most one candidate in a given *term*, on a *first-come-first-served* basis (subject to the *up-to-date* log restriction)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Votar em **no máximo um candidato por *term*** (persistindo essa escolha) implica, pela propriedade de interseção de maiorias, que dois candidatos distintos não conseguem ambos reunir a maioria dos votos no mesmo *term*.",
+        "en": "Voting for **at most one candidate per *term*** (persistently) implies, via majority intersection, that two distinct candidates cannot both collect a majority of votes in the same *term*."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes opções enuncia exatamente as duas garantias da **Log Matching Property** do Raft?",
+        "en": "Which of the following options states the exact two guarantees of Raft's **Log Matching Property**?"
+      },
+      "options": {
+        "pt": [
+          "Se duas entradas em logs distintos tiverem o mesmo *index*, armazenam a mesma operação e todas as entradas *seguintes* são idênticas.",
+          "Se duas entradas em logs distintos tiverem o mesmo *index* e o mesmo *term*, armazenam a mesma operação e os logs são idênticos em todas as entradas *precedentes*.",
+          "Se duas entradas em logs distintos tiverem o mesmo *term*, armazenam a mesma operação e os logs têm obrigatoriamente o mesmo comprimento total.",
+          "Se duas entradas em logs distintos tiverem o mesmo *index* e o mesmo *term*, os logs são idênticos em todas as entradas *subsequentes*, mesmo que ainda não tenham sido *committed*."
+        ],
+        "en": [
+          "If two entries in different logs have the same *index*, they store the same operation and all *subsequent* entries are identical.",
+          "If two entries in different logs have the same *index* and *term*, they store the same operation and the logs are identical in all *preceding* entries.",
+          "If two entries in different logs have the same *term*, they store the same operation and the logs necessarily have the same total length.",
+          "If two entries in different logs have the same *index* and *term*, the logs are identical in all *subsequent* entries, even if they are not yet *committed*."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A **Log Matching Property** baseia-se em dois factos: (1) apenas um líder cria entradas em cada *term* e nunca altera um *index* dentro do mesmo *term* (logo mesmo `index` + mesmo `term` ⇒ mesma operação), e (2) o líder envia no `AppendEntries` a entrada anterior (`prevLogIndex`, `prevLogTerm`), garantindo por indução que todo o **prefixo precedente** é idêntico.",
+        "en": "The **Log Matching Property** rests on two facts: (1) only one leader creates entries in a given *term* and never reuses an *index* within that *term* (so same `index` + same `term` ⇒ same operation), and (2) the leader includes the preceding entry (`prevLogIndex`, `prevLogTerm`) in `AppendEntries`, ensuring by induction that the entire **preceding prefix** matches."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "| Servidor | Slot 1 | Slot 2 | Slot 3 | Slot 4 |\n| :--- | :---: | :---: | :---: | :---: |\n| `n0` | `a1` | `b1` | `c1` | `d1` |\n| `n1` | `a1` | `e2` | — | — |\n| `n2` | `a1` | `e2` | — | — |",
+        "en": "| Server | Slot 1 | Slot 2 | Slot 3 | Slot 4 |\n| :--- | :---: | :---: | :---: | :---: |\n| `n0` | `a1` | `b1` | `c1` | `d1` |\n| `n1` | `a1` | `e2` | — | — |\n| `n2` | `a1` | `e2` | — | — |"
+      },
+      "question": {
+        "pt": "Analise o estado dos 3 servidores descrito acima, onde `a1` e `e2` estão *committed* (`x_t` denota a operação `x` criada no *term* `t`). A partição recupera e **`n0`** pede o voto a **`n2`** no *term* 3. Que decisão deve **`n2`** tomar e por que não basta comparar apenas o comprimento do log?",
+        "en": "Analyse the state of the 3 servers above, where `a1` and `e2` are *committed* (`x_t` denotes operation `x` created in *term* `t`). The partition heals and **`n0`** asks **`n2`** for its vote in *term* 3. What decision must **`n2`** make, and why is comparing log length alone insufficient?"
+      },
+      "options": {
+        "pt": [
+          "`n2` deve votar em `n0`, porque o log de `n0` tem comprimento 4 (maior que 2) e portanto é garantidamente mais recente.",
+          "`n2` deve votar em `n0`, mas exigir que `n0` adopte `e2` durante a votação antes de enviar *heartbeats*.",
+          "`n2` deve **recusar** o voto a `n0`, porque compara `(lastLogTerm, lastLogIndex)`: `n2` tem `(2, 2)` e `n0` tem `(1, 4)`; como `2 > 1`, `n0` não tem `e2` (*committed*) e comparar só o comprimento elegeria um líder desatualizado.",
+          "`n2` deve **recusar** o voto a `n0`, porque `n0` não pode candidatar-se a nenhum *term* superior a 1 depois de ter sido isolado numa partição."
+        ],
+        "en": [
+          "`n2` must vote for `n0`, because `n0`'s log has length 4 (greater than 2) and is therefore guaranteed to be more up to date.",
+          "`n2` must vote for `n0`, while requiring `n0` to adopt `e2` during voting before sending *heartbeats*.",
+          "`n2` must **refuse** to vote for `n0`, because it compares `(lastLogTerm, lastLogIndex)`: `n2` has `(2, 2)` and `n0` has `(1, 4)`; since `2 > 1`, `n0` lacks *committed* entry `e2`, and comparing length alone would elect a stale leader.",
+          "`n2` must **refuse** to vote for `n0`, because `n0` cannot run for any *term* higher than 1 after having been isolated in a partition."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O log mais comprido não é necessariamente o mais atualizado! `n0` acumulou `b1, c1, d1` (nunca replicadas, *term* 1) enquanto esteve isolado. Comparando primeiro **`lastLogTerm`** (`2 > 1`), e usando `lastLogIndex` apenas para desempate quando os *terms* são iguais, `n2` rejeita `n0` e protege `e2` (*committed*).",
+        "en": "A longer log is not necessarily more up to date! `n0` appended `b1, c1, d1` (never replicated, *term* 1) while partitioned. By comparing **`lastLogTerm`** first (`2 > 1`), and using `lastLogIndex` only as a tie-breaker when terms match, `n2` rejects `n0` and protects *committed* entry `e2`."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quando o líder $p$ de um *term* falha sendo `op` a última operação a que fez *commit*, como garante o algoritmo Raft que o próximo líder **já tem `op` no seu log** antes de fazer *commit* a qualquer nova operação?",
+        "en": "When the leader $p$ of a *term* crashes with `op` as its last *committed* operation, how does Raft guarantee that the next leader **already has `op` in its log** before committing any new operation?"
+      },
+      "options": {
+        "pt": [
+          "Como `op` está armazenada numa maioria de servidores e o candidato precisa de votos de uma maioria, as duas maiorias intersetam-se pelo menos num servidor com `op`; pela restrição de eleição (*up-to-date log*), esse servidor recusa votar em candidatos que não tenham `op` (ou um log ainda mais atualizado).",
+          "O novo líder é sempre eleito em primeiro lugar com qualquer log e, antes de aceitar pedidos de clientes, executa uma Fase 1 de Paxos para recolher e copiar `op` a partir dos *followers*.",
+          "Todos os *followers* enviam periodicamente cópias completas dos seus logs entre si até alcançarem unanimidade, só depois permitindo a realização de uma eleição.",
+          "O candidato contacta apenas os servidores que não votaram no *term* anterior, garantindo que pelo menos um deles contém `op` porque esses servidores estiveram sempre ativos."
+        ],
+        "en": [
+          "Because `op` is stored on a majority of servers and a candidate needs votes from a majority, the two majorities intersect at least one server holding `op`; via the *up-to-date log* election restriction, that server refuses to vote for candidates lacking `op` (or a more up-to-date log).",
+          "The new leader is always elected first with any log and, before accepting client requests, executes a Paxos Phase 1 to pull and adopt `op` from *followers*.",
+          "All *followers* periodically gossip complete copies of their logs to each other until reaching unanimity, only then allowing an election to start.",
+          "The candidate contacts only servers that did not vote in the previous *term*, ensuring at least one holds `op` because those servers stayed continuously active."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "O Raft assegura esta propriedade *no próprio instante da eleição*, sem transferir entradas do *follower* para o líder: **interseção de maiorias** (a maioria que replicou `op` interseta a maioria que votou no novo líder) + **restrição de eleição** (nenhum votante aceita um candidato com log menos atualizado que o seu) garantem que o vencedor contém todas as entradas *committed* anteriores.",
+        "en": "Raft enforces this *at the exact moment of election*, without pulling entries from followers to the leader: **majority intersection** (the majority storing `op` intersects the majority voting for the new leader) + the **election restriction** (no voter grants a vote to a candidate whose log is less up to date than its own) guarantee the winner holds every previously committed entry."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Comparando o mecanismo de recuperação do líder no **Paxos** (adotar entradas a partir das promessas) com o do **Raft** (restrição de eleição), qual das seguintes afirmações resume corretamente a diferença de fluxo de dados?",
+        "en": "Comparing leader recovery in **Paxos** (adopting entries from promises) with **Raft** (election restriction), which of the following statements accurately summarises the difference in data flow?"
+      },
+      "options": {
+        "pt": [
+          "No Paxos, os *acceptors* rejeitam candidatos desatualizados e nunca enviam entradas; no Raft, o novo líder puxa sempre as entradas em falta a partir dos *followers*.",
+          "Tanto no Paxos como no Raft, o fluxo de entradas é estritamente bidirecional durante o *heartbeat*, com o líder a mesclar operações dos *followers* no seu log.",
+          "Tanto no Paxos como no Raft, o líder nunca adota valores nem compara logs, bastando usar um *term* ou *ballot* superior para sobrescrever qualquer valor anterior.",
+          "No Paxos, o novo *proposer* adota entradas em falta vindas das promessas (e repropõe-nas com o seu novo *ballot*); no Raft, as entradas fluem estritamente do líder para os *followers*, mantendo cada entrada o *term* em que foi criada."
+        ],
+        "en": [
+          "In Paxos, *acceptors* reject outdated candidates and never send entries; in Raft, the new leader always pulls missing entries from *followers*.",
+          "In both Paxos and Raft, data flows strictly bidirectionally during *heartbeats*, with the leader merging *follower* operations into its log.",
+          "In both Paxos and Raft, the leader neither adopts values nor compares logs, simply using a higher *term* or *ballot* to overwrite earlier values.",
+          "In Paxos, the new *proposer* adopts missing entries returned in promises (and re-proposes them under its new *ballot*); in Raft, entries flow strictly one-way from leader to *followers*, and each entry keeps the *term* in which it was created."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O fluxo unidirecional do Raft simplifica muito a replicação (o líder nunca copia nada de *followers*), mas traz um preço: como as entradas **mantêm o *term* antigo** em que foram criadas (em vez de serem repropostas com o novo *term*), o Raft precisa de uma regra extra de *commit* para evitar que entradas antigas sejam erroneamente consideradas *committed*.",
+        "en": "Raft's one-way data flow greatly simplifies replication (the leader never copies entries from *followers*), but comes with a trade-off: because entries **retain their original creation *term*** (instead of being re-proposed under the new *term*), Raft requires an extra *commit* rule to prevent older-term entries from being mistakenly treated as *committed*."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Numa execução de Raft em que a verificação de log *up-to-date* é desativada (os votantes deixam de comparar `(lastLogTerm, lastLogIndex)` antes de votar), qual é a consequência principal sob partições de rede?",
+        "en": "In a Raft execution where the *up-to-date* log check is disabled (voters stop comparing `(lastLogTerm, lastLogIndex)` before voting), what is the primary consequence under network partitions?"
+      },
+      "options": {
+        "pt": [
+          "O sistema apenas perde *liveness* (mais *split votes*), mantendo intactas todas as entradas previamente *committed* nos logs dos servidores.",
+          "Um candidato isolado com um log desatualizado pode vencer uma eleição após a partição recuperar e **sobrescrever entradas já *committed*** nos *followers*, violando segurança (*safety*).",
+          "Os *followers* passam a rejeitar automaticamente qualquer `AppendEntries` desse líder porque o *term* da eleição é inferior ao `lastLogTerm`.",
+          "O líder eleito é forçado a transformar todas as entradas *committed* anteriores em operações `NOP`, preservando a linearizabilidade das leituras."
+        ],
+        "en": [
+          "The system only loses *liveness* (more *split votes*), keeping all previously *committed* entries intact in server logs.",
+          "An isolated candidate with a stale log can win an election after the partition heals and **overwrite already-*committed* entries** on *followers*, violating *safety*.",
+          "*Followers* automatically reject any `AppendEntries` from that leader because the election *term* is lower than `lastLogTerm`.",
+          "The elected leader is forced to convert all earlier *committed* entries into `NOP` operations, preserving read linearizability."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Sem a restrição de eleição, qualquer nó com acesso a uma maioria pode tornar-se líder mesmo sem possuir entradas *committed*. Como no Raft o líder **impõe o seu log aos *followers*** (sem adotar nada deles), esse líder apaga silenciosamente operações que já tinham sido consideradas *committed* — uma violação grave de *safety*.",
+        "en": "Without the election restriction, any node that reaches a majority can become leader even while missing *committed* entries. Because a Raft leader **overwrites *followers'* logs with its own** (adopting nothing), it silently destroys operations that had already been *committed* — a severe *safety* violation."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Todos os 5 servidores (`s1–s5`) têm `x1` no *slot* 1.\n1. No *term* 2, `s1` é líder, acrescenta `y2` no *slot* 2, replica-a apenas para `s2` e sofre *crash*.\n2. No *term* 3, `s5` é eleito (votos de `s3, s4, s5`), acrescenta `z3` no *slot* 2 (só no seu log) e sofre *crash*.\n3. No *term* 4, `s1` recupera e é eleito (com o log `[x1, y2]`). Replica `y2` para `s3` → `y2` está agora em `s1, s2, s3`.\n\n| Servidor | Slot 1 | Slot 2 |\n| :--- | :---: | :---: |\n| `s1` | `x1` | `y2` |\n| `s2` | `x1` | `y2` |\n| `s3` | `x1` | `y2` |\n| `s4` | `x1` | — |\n| `s5` | `x1` | `z3` |",
+        "en": "All 5 servers (`s1–s5`) have `x1` in *slot* 1.\n1. In *term* 2, `s1` is leader, appends `y2` at *slot* 2, replicates it only to `s2`, and crashes.\n2. In *term* 3, `s5` is elected (votes from `s3, s4, s5`), appends `z3` at *slot* 2 (only in its own log), and crashes.\n3. In *term* 4, `s1` recovers and is elected (with log `[x1, y2]`). It replicates `y2` to `s3` → `y2` is now on `s1, s2, s3`.\n\n| Server | Slot 1 | Slot 2 |\n| :--- | :---: | :---: |\n| `s1` | `x1` | `y2` |\n| `s2` | `x1` | `y2` |\n| `s3` | `x1` | `y2` |\n| `s4` | `x1` | — |\n| `s5` | `x1` | `z3` |"
+      },
+      "question": {
+        "pt": "Considere o cenário clássico de 5 servidores (`s1–s5`) descrito acima. No passo (iii), `y2` passou a estar armazenada em **3 de 5 servidores** (`s1, s2, s3`, uma maioria). Se `s1` (líder no *term* 4) considerasse `y2` imediatamente *committed* apenas por contar cópias, por que razão `y2` ainda poderia ser perdida?",
+        "en": "Consider the classic 5-server scenario (`s1–s5`) described above. In step (iii), `y2` is now stored on **3 of 5 servers** (`s1, s2, s3`, a majority). If `s1` (leader in *term* 4) immediately considered `y2` *committed* simply by counting replicas, why could `y2` still be lost?"
+      },
+      "options": {
+        "pt": [
+          "Porque `s4` (com `[x1]`) pode vencer o *term* 5 com os votos de `s1`, `s2` e `s3`, sobrescrevendo `y2` com uma entrada `NOP`.",
+          "Porque no passo (iii) apenas `s1` e `s2` têm `y2`, não existindo ainda maioria de réplicas com essa operação.",
+          "Porque se `s1` falhar antes de replicar uma entrada do *term* 4, **`s5`** (que tem `z3` no *slot* 2, *term* 3) pode vencer o *term* 5 com votos de `s2, s3, s4` e de si próprio (pois `lastLogTerm = 3 > 2`) e **sobrescrever `y2` por `z3`**.",
+          "Porque a *Log Matching Property* proíbe que uma entrada do *term* 2 seja replicada para `s3` durante o *term* 4."
+        ],
+        "en": [
+          "Because `s4` (holding `[x1]`) can win *term* 5 with votes from `s1`, `s2`, and `s3`, overwriting `y2` with a `NOP` entry.",
+          "Because in step (iii) only `s1` and `s2` hold `y2`, so no majority of replicas has stored that operation yet.",
+          "Because if `s1` crashes before replicating an entry from *term* 4, **`s5`** (holding `z3` in *slot* 2, *term* 3) can win *term* 5 with votes from `s2, s3, s4`, and itself (since `lastLogTerm = 3 > 2`) and **overwrite `y2` with `z3`**.",
+          "Because the *Log Matching Property* forbids an entry from *term* 2 from being replicated to `s3` during *term* 4."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Eis o erro subtil que a regra de *commit* do Raft resolve! No final do passo (iii):\n- `s1, s2, s3` têm `[x1, y2]` (`lastLogTerm = 2`).\n- `s4` tem `[x1]` (`lastLogTerm = 1`).\n- `s5` tem `[x1, z3]` (`lastLogTerm = 3`).\nA restrição de eleição **não trava `s5`**, pois `3 > 2` e `3 > 1`! Assim, se `s1` falhar, `s5` é legalmente eleito no *term* 5 com votos de `{s2, s3, s4, s5}` e substitui `y2` por `z3` em todos os nós.",
+        "en": "This is the exact subtle flaw Raft's commit rule fixes! At the end of step (iii):\n- `s1, s2, s3` hold `[x1, y2]` (`lastLogTerm = 2`).\n- `s4` holds `[x1]` (`lastLogTerm = 1`).\n- `s5` holds `[x1, z3]` (`lastLogTerm = 3`).\nThe election restriction **does not stop `s5`**, since `3 > 2` and `3 > 1`! Thus, if `s1` crashes, `s5` is legally elected in *term* 5 with votes from `{s2, s3, s4, s5}` and overwrites `y2` with `z3` across all nodes."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No cenário `s1–s5` anterior, como é que a **regra de *commit* do Raft** impede que `y2` seja perdida depois de `s1` se tornar líder no *term* 4?",
+        "en": "In the previous `s1–s5` scenario, how does **Raft's commit rule** prevent `y2` from being lost after `s1` becomes leader in *term* 4?"
+      },
+      "options": {
+        "pt": [
+          "O líder `s1` nunca faz *commit* de entradas de *terms* anteriores (`y2`) apenas contando cópias; apenas conta cópias de entradas criadas no seu ***term* atual** (`term 4`). Assim que uma entrada do *term* 4 estiver numa maioria, todas as entradas anteriores (incluindo `y2`) ficam indiretamente *committed* pela *Log Matching Property*.",
+          "O líder `s1` reescreve o *term* de `y2` de 2 para 4 no momento em que a replica para `s3`, impedindo que `s5` tenha um *term* superior.",
+          "O líder `s1` exige unanimidade (5/5 cópias) para fazer *commit* de qualquer entrada cujo *term* seja inferior ao *term* atual.",
+          "O líder `s1` apaga `y2` do seu log sempre que é eleito num novo *term*, forçando o cliente a reenviar a operação com o novo *term*."
+        ],
+        "en": [
+          "Leader `s1` never commits entries from previous *terms* (`y2`) merely by counting replicas; it only counts replicas of entries created in its ***current term*** (`term 4`). Once a *term* 4 entry is stored on a majority, all preceding entries (including `y2`) are indirectly committed via the *Log Matching Property*.",
+          "Leader `s1` rewrites `y2`'s *term* from 2 to 4 when replicating it to `s3`, preventing `s5` from holding a higher *term*.",
+          "Leader `s1` requires unanimity (5/5 replicas) to commit any entry whose *term* is lower than the current *term*.",
+          "Leader `s1` discards `y2` from its log whenever it is elected in a new *term*, forcing the client to resubmit the operation under the new *term*."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Ao exigir que uma entrada do ***term* atual** (ex.: `w4` no *slot* 3) esteja numa maioria antes de avançar o `commitIndex`, a maioria que contém `w4` tem `lastLogTerm = 4`. Logo, `s5` (`lastLogTerm = 3`) deixa de conseguir vencer qualquer eleição futura — e `y2` é comprometida de forma permanente junto com `w4`!",
+        "en": "By requiring an entry from the **current *term*** (e.g. `w4` at *slot* 3) to reach a majority before advancing `commitIndex`, the majority holding `w4` has `lastLogTerm = 4`. Consequently, `s5` (`lastLogTerm = 3`) can no longer win any future election — and `y2` is safely committed along with `w4`!"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num cluster Raft com leituras otimizadas em que o líder responde diretamente a pedidos de leitura usando o seu estado local (sem passar pelo log nem contactar uma maioria), que anomalia pode ocorrer durante uma partição de rede?",
+        "en": "In a Raft cluster with an optimisation where the leader answers read requests directly from its local state (without going through the log or contacting a majority), what anomaly can occur during a network partition?"
+      },
+      "options": {
+        "pt": [
+          "Um *follower* recém-reiniciado pode responder com o valor futuro de uma operação que ainda nem foi enviada pelo cliente.",
+          "O sistema entra em *deadlock* permanente porque o líder antigo deixa de enviar *heartbeats* aos restantes nós.",
+          "As entradas já *committed* no log do líder novo são automaticamente truncadas para coincidir com o líder antigo.",
+          "Um líder **obsoleto** (isolado numa partição, sem saber que outro líder já foi eleito num *term* superior e processou escritas) devolve **valores desatualizados**, violando *linearizability*."
+        ],
+        "en": [
+          "A newly restarted *follower* may return the future value of an operation not yet submitted by the client.",
+          "The system enters permanent *deadlock* because the old leader stops sending *heartbeats* to the remaining nodes.",
+          "Already-*committed* entries in the new leader's log are automatically truncated to match the old leader.",
+          "A **stale** leader (isolated in a partition, unaware that a new leader was elected in a higher *term* and processed writes) returns **outdated values**, violating *linearizability*."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O líder isolado ainda se acredita líder (não recebeu nenhum *term* superior!), logo servir leituras locais devolve um estado antigo mesmo *depois* de o novo líder ter concluído escritas noutro lado da partição — violação clássica de *linearizability*. A solução é passar as leituras pelo log (ou confirmar liderança com uma maioria antes de responder).",
+        "en": "The isolated leader still believes it is leader (having seen no higher *term*!), so serving local reads returns stale data even *after* the new leader has committed writes on the other side of the partition — a classic *linearizability* violation. The fix is to route reads through the log (or confirm leadership with a majority before replying)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num cluster Raft em que todos os nós utilizam exatamente o **mesmo *election timeout* fixo**, observa-se uma enxurrada de eventos `Candidate` sem que nenhum líder seja eleito durante muito tempo. Como se classifica este problema e qual é a solução adotada pelo Raft?",
+        "en": "In a Raft cluster where all nodes use the exact **same fixed *election timeout***, a flood of `Candidate` events occurs with no leader elected for a long time. How is this problem classified, and what solution does Raft adopt?"
+      },
+      "options": {
+        "pt": [
+          "É um problema de **segurança** (*safety*); resolve-se permitindo que cada servidor vote em múltiplos candidatos no mesmo *term*.",
+          "É um problema de **vivacidade** (*liveness*); resolve-se com ***randomized election timeouts*** (temporizadores aleatórios) para desfazer *split votes*.",
+          "É um problema de **consistência** (*Log Matching*); resolve-se desligando o envio periódico de *heartbeats* pelo líder.",
+          "É um problema de **segurança** (*safety*); resolve-se obrigando o nó com menor `node_id` a tornar-se líder sem votação."
+        ],
+        "en": [
+          "It is a **safety** problem; it is solved by letting each server vote for multiple candidates in the same *term*.",
+          "It is a **liveness** problem; it is solved with ***randomized election timeouts*** to break *split votes*.",
+          "It is a **consistency** problem (*Log Matching*); it is solved by disabling periodic *heartbeats* from the leader.",
+          "It is a **safety** problem; it is solved by forcing the node with the lowest `node_id` to become leader without voting."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Tal como o *backoff* aleatório após preempção no Paxos, os *randomized election timeouts* no Raft são uma técnica de ***liveness***: evitam *split votes* repetitivos em que vários servidores entram em `Candidate` no mesmo instante, dividindo os votos indefinidamente. A *safety* nunca é comprometida pelo empate.",
+        "en": "Much like random backoff after preemption in Paxos, *randomized election timeouts* in Raft are a ***liveness*** mechanism: they prevent repeated *split votes* where multiple servers transition to `Candidate` simultaneously and split the vote indefinitely. *Safety* is never compromised by a tie."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "```mermaid\nflowchart LR\n    R1[\"Réplica 1: recebe abcd\"] --> C[\"Consensus\"]\n    R2[\"Réplica 2: recebe bacd\"] --> C\n    R3[\"Réplica 3: recebe acbd\"] --> C\n    C --> D1[\"Réplica 1 entrega: bacd\"]\n    C --> D2[\"Réplica 2 entrega: bacd\"]\n    C --> D3[\"Réplica 3 entrega: bacd\"]\n```",
+        "en": "```mermaid\nflowchart LR\n    R1[\"Replica 1: receives abcd\"] --> C[\"Consensus\"]\n    R2[\"Replica 2: receives bacd\"] --> C\n    R3[\"Replica 3: receives acbd\"] --> C\n    C --> D1[\"Replica 1 delivers: bacd\"]\n    C --> D2[\"Replica 2 delivers: bacd\"]\n    C --> D3[\"Replica 3 delivers: bacd\"]\n```"
+      },
+      "question": {
+        "pt": "No **primeiro algoritmo** clássico para construir *Atomic Broadcast* a partir de *Consensus* (ilustrado acima), o que decide exatamente cada instância de *Consensus*?",
+        "en": "In the **first** classic algorithm for building *Atomic Broadcast* from *Consensus* (illustrated above), what does each instance of *Consensus* decide?"
+      },
+      "options": {
+        "pt": [
+          "Qual das mensagens recebidas deve ser descartada por duplicação, deixando cada réplica entregar as restantes pela sua própria ordem de chegada.",
+          "Qual é o identificador do cliente autorizado a transmitir na ronda seguinte, sendo apenas a sua próxima mensagem entregue por *broadcast*.",
+          "Uma **sequência** (conjunto e ordem) de mensagens a entregar: cada réplica propõe as mensagens que recebeu na sua ordem local e todas decidem e entregam exatamente a mesma sequência.",
+          "Qual é o *term* atual do protocolo, entregando todas as mensagens em ordem alfabética do identificador do emissor."
+        ],
+        "en": [
+          "Which received message should be discarded as a duplicate, leaving each replica to deliver the rest in its own arrival order.",
+          "Which client identifier is authorised to transmit in the next round, delivering only its next message via broadcast.",
+          "A **sequence** (set and order) of messages to deliver: each replica proposes the messages it received in its local order, and all decide and deliver the exact same sequence.",
+          "What the current protocol *term* is, delivering all messages in alphabetical order of sender identifier."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Nesta primeira abordagem, as réplicas podem receber mensagens (`a, b, c, d`) em ordens diferentes (`abcd`, `bacd`, `acbd`). Propõem essa sequência a uma instância de **Consensus**; como todas têm de decidir o mesmo valor (ex.: `bacd`), obtém-se acordo simultâneo sobre **que mensagens** e **em que ordem** entregar.",
+        "en": "In this first approach, replicas may receive messages (`a, b, c, d`) in different orders (`abcd`, `bacd`, `acbd`). They propose that sequence to an instance of **Consensus**; because all must decide the same value (e.g. `bacd`), they simultaneously agree on **which messages** and **in what order** to deliver."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "```mermaid\nflowchart LR\n    M[\"Mensagens: a, b, c, d\"] --> S[\"Líder / Sequencer (Consensus)\"]\n    S --> R1[\"Réplica 1 (mesma ordem)\"]\n    S --> R2[\"Réplica 2 (mesma ordem)\"]\n    S --> R3[\"Réplica 3 (mesma ordem)\"]\n```",
+        "en": "```mermaid\nflowchart LR\n    M[\"Messages: a, b, c, d\"] --> S[\"Leader / Sequencer (Consensus)\"]\n    S --> R1[\"Replica 1 (same order)\"]\n    S --> R2[\"Replica 2 (same order)\"]\n    S --> R3[\"Replica 3 (same order)\"]\n```"
+      },
+      "question": {
+        "pt": "No **segundo algoritmo** clássico para construir *Atomic Broadcast* a partir de *Consensus* (ilustrado acima), qual é a principal ideia arquitetural que o torna mais eficiente em operação normal?",
+        "en": "In the **second** classic algorithm for building *Atomic Broadcast* from *Consensus* (illustrated above), what is the key architectural idea that makes it more efficient during normal operation?"
+      },
+      "options": {
+        "pt": [
+          "Unificar o papel de **líder do Consensus** (ex.: líder do Raft) com o papel de ***sequencer***: em operação normal, esse líder único determina a ordem de chegada das mensagens e replica-a através do log consensual.",
+          "Eliminar completamente o protocolo de *Consensus*, confiando permanentemente num *sequencer* estático sem tolerância a faltas nem mecanismo de substituição.",
+          "Executar em paralelo uma instância completa de Fase 1 e Fase 2 do Paxos para cada cliente distinto antes de entregar qualquer mensagem.",
+          "Substituir a ordenação total por ordenação causal, uma vez que o *sequencer* apenas entrega mensagens ao cliente que as emitiu."
+        ],
+        "en": [
+          "Unifying the role of **Consensus leader** (e.g. Raft's leader) with the role of ***sequencer***: in normal operation, this single leader determines message arrival order and replicates it via the consensus log.",
+          "Eliminating the *Consensus* protocol completely, permanently relying on a static *sequencer* with no fault tolerance or replacement mechanism.",
+          "Running a full Paxos Phase 1 and Phase 2 instance in parallel for every distinct client before delivering any message.",
+          "Replacing total order with causal order, since the *sequencer* only delivers messages back to the client that sent them."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Ao **unificar o líder de *Consensus* e o *sequencer***, evita-se a sobrecarga de coordenar múltiplos proponentes concorrentes por cada lote de mensagens em operação normal: o líder recebe as mensagens, ordena-as e replica essa ordem no log consensual (enquanto o algoritmo de *Consensus* subjacente garante *failover* seguro se o líder falhar).",
+        "en": "By **unifying the *Consensus* leader and the *sequencer***, the system avoids the overhead of competing proposers per message batch during normal operation: the leader receives messages, assigns their order, and replicates that order through the consensus log (while the underlying *Consensus* algorithm ensures safe *failover* if the leader crashes)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "No algoritmo de *Atomic Broadcast* baseado na unificação de líder e *sequencer*, se o *sequencer* sofrer um *crash*, a propriedade de *Total Order* é permanentemente violada porque o próximo *sequencer* pode reordenar mensagens já entregues.",
+        "en": "In the *Atomic Broadcast* algorithm based on unifying the leader and *sequencer*, if the *sequencer* crashes, the *Total Order* property is permanently violated because the next *sequencer* may reorder already-delivered messages."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. Um *crash* do *sequencer* afeta temporariamente a **vivacidade** (*liveness*) até que seja eleito um novo líder; a **segurança** (*Total Order* e *Agreement*) mantém-se intacta porque as mensagens já entregues foram previamente decididas/*committed* pelo mecanismo de *Consensus* subjacente.",
+        "en": "False. A *sequencer* crash temporarily affects **liveness** until a new leader is elected; **safety** (*Total Order* and *Agreement*) remains intact because already-delivered messages were previously decided/*committed* by the underlying *Consensus* mechanism."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Explique rigorosamente as quatro propriedades que definem a primitiva de comunicação **Atomic Broadcast** (*Total Order Broadcast*). De seguida, descreva e compare os **dois algoritmos** clássicos para implementar ordenação total de mensagens recorrendo a **Consensus**.",
+        "en": "Rigorously explain the four properties defining the **Atomic Broadcast** (*Total Order Broadcast*) communication primitive. Then describe and compare the **two classic algorithms** for implementing total message ordering using **Consensus**."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo e Rubrica de Avaliação (Total: 20 pontos)\n\n#### 1. As 4 propriedades do *Atomic Broadcast* (8 pontos — 2 pts cada)\n- **Integrity:** se um processo executa `abdeliver(m)`, fá-lo **no máximo uma vez** e apenas se `m` tiver sido previamente difundida via `abcast(m)` (impede duplicações e mensagens fabricadas).\n- **Termination:** se um processo **sem faltas** executa `abcast(m)`, então esse processo acaba por executar `abdeliver(m)`.\n- **Agreement:** se um processo **sem faltas** executa `abdeliver(m)`, então **todos** os processos sem faltas acabam por executar `abdeliver(m)`.\n- **Total Order:** se dois processos executam ambos `abdeliver` para `m` e `m'`, então entregam ambas **pela mesma ordem**.\n\n#### 2. Os dois algoritmos de ordenação total via *Consensus* (12 pontos — 6 pts cada)\n- **Algoritmo 1 (Consensus sobre sequências/conjuntos):** cada réplica recebe as mensagens pela sua ordem local (ex.: `abcd`, `bacd`, `acbd`) e submete essa sequência a uma instância de *Consensus*. A decisão única (ex.: `bacd`) fixa simultaneamente o conjunto de mensagens e a respetiva ordem de entrega em todas as réplicas corretas.\n- **Algoritmo 2 (Unificação de Líder / *Sequencer*):** unifica-se o papel de líder do algoritmo de *Consensus* (como no Raft) com o de *sequencer*. Em operação normal, esse líder recebe as mensagens, define a sua ordem num log replicado e propaga-as; o *Consensus* garante substituição segura caso o líder falhe, evitando competição entre proponentes e reduzindo a latência/custo por mensagem.\n",
+        "en": "### Model Answer & Grading Rubric (Total: 20 points)\n\n#### 1. The 4 Properties of *Atomic Broadcast* (8 points — 2 pts each)\n- **Integrity:** if a process executes `abdeliver(m)`, it does so **at most once** and only if `m` was previously broadcast via `abcast(m)` (prevents duplicates and fabricated messages).\n- **Termination:** if a **non-faulty** process executes `abcast(m)`, then it eventually executes `abdeliver(m)`.\n- **Agreement:** if a **non-faulty** process executes `abdeliver(m)`, then **all** non-faulty processes eventually execute `abdeliver(m)`.\n- **Total Order:** if two processes both execute `abdeliver` for `m` and `m'`, then they deliver both **in the same order**.\n\n#### 2. The Two Total-Order Algorithms via *Consensus* (12 points — 6 pts each)\n- **Algorithm 1 (Consensus over sequences/sets):** each replica receives messages in its local arrival order (e.g. `abcd`, `bacd`, `acbd`) and proposes that sequence to an instance of *Consensus*. The single decided sequence (e.g. `bacd`) simultaneously determines both which messages are delivered and in what exact order across all correct replicas.\n- **Algorithm 2 (Unified Leader / *Sequencer*):** the *Consensus* leader role (as in Raft) is unified with the *sequencer* role. In normal operation, this single leader receives messages, assigns their order in a replicated log, and propagates them; *Consensus* guarantees safe failover if the leader crashes, avoiding proposer contention and lowering per-message overhead.\n"
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Considere o algoritmo **Single-Decree Paxos**.\na) Demonstre (por indução, invocando **P2b**, **P2c**, as Fases 1 e 2 e a interseção de maiorias) por que razão, assim que uma proposta $P = (m, o)$ é escolhida (*chosen*), **qualquer proposta de número $n > m$ emitida posteriormente propõe obrigatoriamente o valor $o$**.\nb) Indique que propriedade do problema de **Consensus** o Paxos básico **não** garante por si só, descrevendo um cenário concreto que o demonstre e uma solução prática habitual.",
+        "en": "Consider the **Single-Decree Paxos** algorithm.\na) Prove (by induction, invoking **P2b**, **P2c**, Phases 1 and 2, and majority intersection) why once a proposal $P = (m, o)$ is *chosen*, **every higher-numbered proposal $n > m$ issued afterward must propose value $o$**.\nb) State which property of the **Consensus** problem basic Paxos **does not** guarantee on its own, describing a concrete scenario demonstrating it and a common practical remedy."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo e Rubrica de Avaliação (Total: 20 pontos)\n\n#### a) Prova de segurança — P2b via P2c (13 pontos)\n1. **Enunciar P2b (2 pts):** se `(m, o)` é escolhida, toda a proposta emitida com número $n > m$ tem valor `o`.\n2. **Hipótese de indução (2 pts):** assumir que toda a proposta aceite com número no intervalo `[m, n - 1]` tem valor `o`.\n3. **Interseção de maiorias (3 pts):** como `(m, o)` foi escolhida, existe uma maioria `C` de *acceptors* que a aceitou. Para emitir `(n, x)`, o *proposer* executa a Fase 1 (`prepare(n)`) e recolhe promessas de uma maioria `S`. Como `C` e `S` são ambas maiorias, partilham pelo menos um *acceptor* `a ∈ C ∩ S`.\n4. **Papel das promessas e de P2c (4 pts):** `a` já aceitou `(m, o)` (ou algo superior em `[m, n - 1]`), logo o ramo vazio de P2c não se aplica. Como os *acceptors* em `S` prometeram **não aceitar** novas propostas $< n$ e devolveram a proposta de **maior número** aceite, o máximo reportado em `S` tem obrigatoriamente número em `[m, n - 1]`.\n5. **Conclusão (2 pts):** pela hipótese de indução, esse valor máximo é `o`; a Fase 2a obriga o *proposer* a adotar `o`, pelo que `x = o`.\n\n#### b) Propriedade não garantida e cenário de bloqueio (7 pontos)\n- **Propriedade (2 pts):** **Termination** (*liveness*).\n- **Cenário (*dueling proposers*) (3 pts):** `p` completa a Fase 1 com `n1`; antes de `p` concluir a Fase 2, `q` completa a Fase 1 com `n2 > n1` (invalidando o `accept(n1)` de `p`); `p` tenta novamente com `n3 > n2` (invalidando o `accept(n2)` de `q`), repetindo-se indefinidamente sem decidir.\n- **Solução prática (2 pts):** *weak leader election* para selecionar um único *proposer* distinguido (ex.: como no Raft), eventualmente combinada com atrasos aleatórios (*random backoff*).\n",
+        "en": "### Model Answer & Grading Rubric (Total: 20 points)\n\n#### a) Safety Proof — P2b via P2c (13 points)\n1. **State P2b (2 pts):** if `(m, o)` is chosen, every proposal issued with number $n > m$ has value `o`.\n2. **Induction hypothesis (2 pts):** assume every accepted proposal numbered in `[m, n - 1]` has value `o`.\n3. **Majority intersection (3 pts):** since `(m, o)` was chosen, some majority `C` of *acceptors* accepted it. To issue `(n, x)`, the *proposer* runs Phase 1 (`prepare(n)`) and collects promises from a majority `S`. Because both `C` and `S` are majorities, they share at least one *acceptor* `a ∈ C ∩ S`.\n4. **Role of promises and P2c (4 pts):** `a` already accepted `(m, o)` (or a higher proposal in `[m, n - 1]`), ruling out P2c's empty branch. Because *acceptors* in `S` promised **not to accept** any further proposals $< n$ and returned their **highest-numbered** accepted proposal, the maximum reported in `S` necessarily lies in `[m, n - 1]`.\n5. **Conclusion (2 pts):** by the induction hypothesis, that maximum proposal carries `o`; Phase 2a forces the *proposer* to adopt `o`, so `x = o`.\n\n#### b) Missing Property and Liveness Scenario (7 points)\n- **Property (2 pts):** **Termination** (*liveness*).\n- **Scenario (*dueling proposers*) (3 pts):** `p` finishes Phase 1 with `n1`; before `p` finishes Phase 2, `q` finishes Phase 1 with `n2 > n1` (causing `p`'s `accept(n1)` to be rejected); `p` retries with `n3 > n2` (causing `q`'s `accept(n2)` to be rejected), looping indefinitely without choosing a value.\n- **Practical remedy (2 pts):** *weak leader election* to pick a distinguished *proposer* (e.g. as in Raft), possibly paired with random backoff.\n"
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "Considere o algoritmo **Raft**.\na) É garantido que, em cada **instante físico**, existe no máximo um único processo no estado de **`Leader`**? Responda diretamente (**Sim** ou **Não**) e justifique indicando os pressupostos e como o algoritmo preserva segurança.\nb) Suponha que o líder `p` falha sendo `op` a última operação a que fez *commit*. Explique detalhadamente como o Raft assegura que o próximo líder **tem `op` no seu log** antes de fazer *commit* a qualquer outra operação (incluindo o papel da **regra de *commit*** do *term* atual).",
+        "en": "Consider the **Raft** algorithm.\na) Is it guaranteed that, at every **physical instant**, there is at most one process in the **`Leader`** state? Answer directly (**Yes** or **No**) and justify, stating assumptions and how the algorithm preserves safety.\nb) Suppose leader `p` crashes with `op` as its last *committed* operation. Explain in detail how Raft guarantees that the next leader **has `op` in its log** before committing any other operation (including the role of the current-term **commit rule**)."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo e Rubrica de Avaliação (Total: 20 pontos)\n\n#### a) Líder único em cada instante físico (8 pontos)\n- **Resposta direta (2 pts):** **Não.** O Raft garante no máximo **um líder por *term*** (tempo lógico), não em cada instante físico.\n- **Justificação (3 pts):** num sistema assíncrono sujeito a partições de rede, o líder do *term* $t$ pode continuar a julgar-se líder depois de uma maioria já ter avançado para o *term* $t+1$ e elegido outro líder — durante esse intervalo, há dois processos no estado `Leader`.\n- **Preservação de segurança (3 pts):** os *terms* funcionam como *fencing*. Cada servidor rejeita RPCs com *term* obsoleto e atualiza o seu *term* (revertendo para `Follower`) ao observar um *term* superior. Assim, o líder antigo não consegue obter maioria para fazer *commit* de novas entradas nem sobrepor-se ao líder novo.\n\n#### b) Preservação de operações *committed* no próximo líder (12 pontos)\n- **Replicação maioritária + interseção (4 pts):** para `op` estar *committed*, tem de residir numa maioria de servidores; para vencer uma eleição, o candidato precisa de votos de uma maioria. Pelo princípio da casa dos pombos, as duas maiorias intersetam-se pelo menos num servidor que contém `op`.\n- **Restrição de eleição (*up-to-date log*) (4 pts):** cada servidor vota apenas em candidatos cujo log seja pelo menos tão atualizado como o seu, comparando `(lastLogTerm, lastLogIndex)`. Assim, nenhum candidato sem `op` (ou log igualmente/mais recente) consegue reunir maioria de votos.\n- **Regra de *commit* do *term* atual (4 pts):** como as entradas mantêm o *term* original em que foram criadas, o líder só conta cópias de entradas do **seu *term* atual** para fazer *commit* (entradas anteriores são comprometidas indiretamente pela *Log Matching Property*). Isto impede cenários como o de `s1–s5` em que uma entrada antiga replicada numa maioria ainda poderia ser sobrescrita por um líder futuro.\n",
+        "en": "### Model Answer & Grading Rubric (Total: 20 points)\n\n#### a) Unique Leader at Every Physical Instant (8 points)\n- **Direct answer (2 pts):** **No.** Raft guarantees at most **one leader per *term*** (logical time), not at every physical instant.\n- **Justification (3 pts):** in an asynchronous system subject to network partitions, the leader of *term* $t$ may still believe it is leader after a majority has moved to *term* $t+1$ and elected a new leader — during that overlap, two processes are simultaneously in the `Leader` state.\n- **Safety preservation (3 pts):** *terms* act as *fencing*. Every server rejects RPCs carrying an obsolete *term* and updates its *term* (stepping down to `Follower`) upon seeing a higher one. Hence the old leader cannot obtain a majority to commit new entries or overwrite the new leader.\n\n#### b) Retaining Committed Operations in the Next Leader (12 points)\n- **Majority replication + intersection (4 pts):** for `op` to be *committed*, it must reside on a majority of servers; to win an election, a candidate needs votes from a majority. By majority intersection, at least one server in the voter majority stores `op`.\n- **Election restriction (*up-to-date log*) (4 pts):** each server votes only for candidates whose log is at least as up to date as its own, comparing `(lastLogTerm, lastLogIndex)`. Thus no candidate lacking `op` (or a newer log) can gather a majority of votes.\n- **Current-term commit rule (4 pts):** because entries retain the *term* in which they were created, a leader only counts replicas of entries from its **current *term*** to commit (older entries are committed indirectly via the *Log Matching Property*). This prevents scenarios like `s1–s5` where a majority-replicated older-term entry could still be overwritten by a future leader.\n"
+      }
+    }
+  ]
+}

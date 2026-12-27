@@ -1,0 +1,926 @@
+{
+  "title": {
+    "pt": "TF — Exame 2: Replicação de Dados, Consistência e Quóruns",
+    "en": "FT — Exam 2: Data Replication, Consistency and Quorums"
+  },
+  "description": {
+    "pt": "Percurso progressivo sobre replicação ingénua, ROWA, critérios de corretude (Sequential-equivalence, One-copy-equivalence e Linearizability), matemática de quóruns e workload bias, algoritmo ABD (versionamento, leitura prévia e write-back) e limites de quóruns simples perante operações compare-and-set (cas).",
+    "en": "Progressive learning exam covering naive replication, ROWA, correctness criteria (Sequential-equivalence, One-copy-equivalence and Linearizability), quorum mathematics and workload bias, the ABD algorithm (versioning, pre-read and write-back), and the limits of basic quorums for compare-and-set (cas) operations."
+  },
+  "createdAt": "2026-12-22",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Um cliente envia write(x, 5) para um serviço chave-valor com um único servidor. O servidor sofre crash durante o processamento e a ligação cai sem resposta. Do ponto de vista do cliente, qual é a classificação correta deste resultado?",
+        "en": "A client sends write(x, 5) to a single-server key-value service. The server crashes mid-processing and the connection drops without a reply. From the client's perspective, what is the correct classification of this outcome?"
+      },
+      "options": {
+        "pt": [
+          "Sucesso provável (ok): a receção da ligação pelo servidor implica que a atualização já foi concluída antes da interrupção.",
+          "Erro definitivo (fail): a ausência de resposta garante que o servidor não aplicou a escrita e que o estado anterior permaneceu intacto.",
+          "Resultado desconhecido (info): o cliente não consegue distinguir se a escrita foi aplicada antes do crash ou se nunca chegou a ser executada.",
+          "Erro de concorrência (conflict): a escrita colidiu com outra operação no servidor e foi automaticamente revertida pelo sistema."
+        ],
+        "en": [
+          "Probable success (ok): acceptance of the connection by the server implies the update had already completed prior to the interruption.",
+          "Definite failure (fail): the lack of a reply guarantees that the server did not apply the write and the prior state remained intact.",
+          "Unknown outcome (info): the client cannot distinguish whether the write was applied before the crash or was never executed at all.",
+          "Concurrency error (conflict): the write collided with another operation on the server and was automatically rolled back by the system."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Quando um servidor sofre *crash* sem enviar resposta, existem pelo menos três momentos possíveis para a falha: (1) antes de receber o pedido, (2) depois de receber e aplicar o pedido mas antes de enviar a confirmação, ou (3) com a resposta perdida em trânsito. Do lado do cliente, estes cenários são indistinguíveis — trata-se de um **resultado desconhecido (`info`)**, distinto de um erro definitivo (`fail`), como chave inexistente ou falha de pré-condição em `cas`. Um cliente cujo resultado é `info` não pode simplesmente assumir que a escrita não teve efeito.",
+        "en": "When a server crashes without sending a reply, the failure could have happened: (1) before receiving the request, (2) after receiving and applying the request but before sending the acknowledgement, or (3) with the reply lost in transit. From the client's perspective, these scenarios are indistinguishable — it is an **unknown outcome (`info`)**, distinct from a definite failure (`fail`) such as a missing key or a failed `cas` precondition. A client facing an `info` outcome cannot safely assume the write had no effect."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Se colocarmos três servidores a correr exatamente o mesmo código chave-valor, mas sem qualquer coordenação ou troca de mensagens entre eles, o sistema pode produzir leituras contraditórias mesmo que nenhum servidor falhe nem ocorram atrasos extremos de rede.",
+        "en": "If we run three servers executing the exact same key-value code, but without any coordination or message exchange between them, the system can produce contradictory reads even if no server fails and no extreme network delays occur."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Sem coordenação, cada servidor mantém um estado local isolado. Se o cliente 1 envia `write(x, 10)` ao servidor `n0` e o cliente 2 lê `read(x)` do servidor `n1`, `n1` nunca tomou conhecimento da escrita e devolve o valor antigo (ou erro de chave inexistente). Replicar sem protocolo de consistência não cria um serviço replicado correto; cria apenas cópias independentes e divergentes.",
+        "en": "**True.** Without coordination, each server maintains an isolated local state. If client 1 sends `write(x, 10)` to server `n0` and client 2 invokes `read(x)` on server `n1`, `n1` has never learned about the write and returns the stale value (or a key-not-found error). Replicating without a consistency protocol does not yield a correct replicated service; it merely creates independent, diverging copies."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na estratégia ingénua A (atualizar localmente, responder imediatamente ao cliente e só depois propagar a atualização às restantes réplicas), qual é o defeito fundamental que ocorre mesmo sem falhas de servidor?",
+        "en": "In naive strategy A (update locally, reply immediately to the client, and only afterwards propagate the update to the remaining replicas), what is the fundamental flaw that occurs even without server failures?"
+      },
+      "options": {
+        "pt": [
+          "Um cliente pode ler um valor obsoleto noutra réplica mesmo após uma escrita já confirmada ter terminado com sucesso.",
+          "Uma única falha de servidor bloqueia permanentemente todas as operações de leitura nas restantes réplicas vivas.",
+          "As escritas só podem ser submetidas a um único servidor primário, criando um ponto único de falha para atualizações.",
+          "Cada escrita exige esperar pela confirmação de todas as réplicas antes de poder devolver sucesso ao cliente."
+        ],
+        "en": [
+          "A client may read a stale value from another replica even after an already acknowledged write has completed successfully.",
+          "A single server failure permanently blocks all read operations on the remaining live replicas.",
+          "Writes can only be submitted to a single primary server, creating a single point of failure for updates.",
+          "Every write must wait for acknowledgements from all replicas before it can return success to the client."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Como a resposta ao cliente é enviada **antes** de a propagação chegar às outras réplicas, uma leitura subsequente direcionada a uma réplica que ainda não recebeu a mensagem devolve um valor antigo (*stale read*), violando a ordem em tempo real (*linearizability*). Além disso, se a réplica recetora sofrer *crash* imediatamente após responder mas antes de enviar a propagação, a escrita confirmada pode perder-se permanentemente. As outras opções descrevem propriedades da estratégia B (esperar por todas) ou das estratégias C/D (primário fixo).",
+        "en": "Because the reply is sent to the client **before** propagation reaches the other replicas, a subsequent read sent to a replica that has not yet received the message returns a stale value, violating real-time order (*linearizability*). Moreover, if the receiving replica crashes right after replying and before forwarding the update, the acknowledged write may be permanently lost. The other options describe characteristics of strategy B (wait for all) or strategies C/D (fixed primary)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na estratégia ingénua B (atualizar localmente, propagar às outras réplicas e só responder ao cliente depois de todas confirmarem), qual é o compromisso direto imposto ao sistema quando uma única réplica sofre crash?",
+        "en": "In naive strategy B (update locally, propagate to all other replicas, and reply to the client only after all acknowledge), what is the direct trade-off imposed on the system when a single replica crashes?"
+      },
+      "options": {
+        "pt": [
+          "As leituras passam a devolver valores aleatórios, mas as escritas continuam disponíveis com a mesma latência.",
+          "As escritas completam-se normalmente após timeout, mas as leituras ficam permanentemente indisponíveis no sistema.",
+          "O sistema tolera automaticamente até metade das réplicas em falha desde que não existam escritas concorrentes.",
+          "As escritas deixam de conseguir completar-se nas réplicas vivas, sacrificando disponibilidade para evitar leituras obsoletas."
+        ],
+        "en": [
+          "Reads start returning arbitrary values, while writes remain available with the exact same latency.",
+          "Writes complete normally after a timeout, while reads become permanently unavailable across the system.",
+          "The system automatically tolerates up to half the replicas failing as long as there are no concurrent writes.",
+          "Writes can no longer complete on the live replicas, sacrificing availability to prevent stale reads."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Exigir confirmação de **todas** as $n$ réplicas equivale a um quórum de escrita de dimensão $|Q_w| = n$. Se uma única réplica falhar ou ficar isolada por uma partição de rede, o servidor coordenador nunca reúne as $n$ confirmações e as operações de escrita bloqueiam (ou terminam com `info`/indisponibilidade). Em contrapartida, como todas as réplicas já aplicaram a escrita antes de o cliente receber `ok`, uma leitura subsequente em qualquer réplica observa essa escrita (assumindo ausência de escritas concorrentes não ordenadas).",
+        "en": "Requiring acknowledgements from **all** $n$ replicas is equivalent to a write quorum of size $|Q_w| = n$. If even a single replica crashes or is isolated by a network partition, the coordinator never collects all $n$ acknowledgements and writes block (or time out with `info`/unavailability). On the other hand, because every replica has applied the write before the client receives `ok`, a subsequent read at any replica observes that write (assuming no unordered concurrent writes)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "| Estratégia | Encaminhamento de `write` | Encaminhamento de `read` | Espera antes de responder |\n|---|---|---|---|\n| **A** | Réplica contactada | Réplica contactada | Apenas execução local |\n| **B** | Réplica contactada | Réplica contactada | Todas as réplicas (`all`) |\n| **C** | Primário fixo (`n0`) | Réplica contactada | Apenas primário (`n0`) |\n| **D** | Primário fixo (`n0`) | Primário fixo (`n0`) | Apenas primário (`n0`) |",
+        "en": "| Strategy | `write` routing | `read` routing | Wait before replying |\n|---|---|---|---|\n| **A** | Contacted replica | Contacted replica | Local execution only |\n| **B** | Contacted replica | Contacted replica | All replicas (`all`) |\n| **C** | Fixed primary (`n0`) | Contacted replica | Primary (`n0`) only |\n| **D** | Fixed primary (`n0`) | Fixed primary (`n0`) | Primary (`n0`) only |"
+      },
+      "question": {
+        "pt": "Comparando as estratégias C e D da tabela acima, que anomalia pode ocorrer em C (mas não em D) mesmo num cenário sem falhas de servidor?",
+        "en": "Comparing strategies C and D in the table above, what anomaly can occur in C (but not in D) even in a fault-free scenario?"
+      },
+      "options": {
+        "pt": [
+          "Duas escritas concorrentes podem ser executadas em ordens opostas em n0 e nas restantes réplicas, porque C não centraliza as escritas.",
+          "Um cliente pode obter uma leitura obsoleta noutra réplica após uma escrita já concluída em n0, porque C responde a leituras localmente.",
+          "Um cliente pode nunca conseguir concluir uma leitura se n0 falhar, porque C reencaminha todas as leituras para n0.",
+          "As operações de escrita bloqueiam sempre que uma réplica secundária fica lenta, porque C espera pela confirmação de todas."
+        ],
+        "en": [
+          "Two concurrent writes can execute in opposite orders at n0 and the other replicas, because C does not centralise writes.",
+          "A client can observe a stale read at another replica after a write has already completed at n0, because C serves reads locally.",
+          "A client can never complete a read if n0 fails, because C forwards all read requests to n0.",
+          "Write operations block whenever a secondary replica becomes slow, because C waits for acknowledgements from all replicas."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em **C** (*primary for writes*), apenas as escritas passam por `n0`, mas as leituras são servidas diretamente pela cópia local da réplica contactada. Se `n0` responder à escrita antes de a propagação assíncrona alcançar `n1`, uma leitura subsequente em `n1` devolve o valor antigo (*stale read*). Em **D** (*primary for everything*), como todas as leituras e escritas passam por `n0`, o sistema comporta-se efetivamente como um único servidor centralizado — eliminando leituras obsoletas na ausência de falhas, mas ficando totalmente dependente de `n0`.",
+        "en": "In **C** (*primary for writes*), only writes go through `n0`, while reads are served directly from the local copy of the contacted replica. If `n0` acknowledges a write before asynchronous propagation reaches `n1`, a subsequent read at `n1` returns the stale value. In **D** (*primary for everything*), because all reads and writes go through `n0`, the system effectively behaves like a single centralised server — avoiding stale reads without faults, yet remaining completely dependent on `n0`."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a razão principal pela qual a estratégia D (primário fixo para todas as leituras e escritas) não resolve o problema da tolerância a faltas num serviço replicado?",
+        "en": "What is the main reason why strategy D (a fixed primary for all reads and writes) does not solve the fault-tolerance problem in a replicated service?"
+      },
+      "options": {
+        "pt": [
+          "Porque não consegue ordenar duas escritas concorrentes submetidas por clientes distintos no mesmo instante.",
+          "Porque exige que todas as réplicas secundárias estejam simultaneamente vivas para servir qualquer operação de leitura.",
+          "Porque introduz um ponto único de falha (SPOF): se o primário cair ou ficar isolado, todo o serviço deixa de responder.",
+          "Porque obriga os clientes a executar sempre uma fase de leitura prévia antes de cada escrita no primário."
+        ],
+        "en": [
+          "Because it cannot order two concurrent writes submitted by distinct clients at the same instant.",
+          "Because it requires all secondary replicas to be simultaneously alive to serve any read operation.",
+          "Because it introduces a single point of failure (SPOF): if the primary crashes or is isolated, the whole service stops responding.",
+          "Because it forces clients to always execute a pre-read phase before every write sent to the primary."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Na estratégia D, o primário `n0` serializa todas as operações e decide o estado autoritativo. Se `n0` sofrer *crash* ou ficar numa partição isolada, nenhuma réplica secundária sabe se pode assumir o papel de primário de forma segura (sem risco de *split-brain* ou perda de escritas confirmadas). As secundárias funcionam apenas como cópias de retaguarda sem mecanismo seguro de eleição ou quórum.",
+        "en": "In strategy D, the primary `n0` serialises all operations and holds the authoritative state. If `n0` crashes or falls into an isolated partition, no secondary replica knows whether it can safely take over (without risking *split-brain* or losing acknowledged writes). The secondaries act merely as backups with no safe takeover or quorum mechanism."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na abordagem Read-One-Write-All (ROWA) sobre um sistema com n réplicas, quais são exatamente as dimensões dos quóruns de leitura (Qr) e de escrita (Qw)?",
+        "en": "In the Read-One-Write-All (ROWA) approach over a system with n replicas, what are the exact sizes of the read quorum (Qr) and write quorum (Qw)?"
+      },
+      "options": {
+        "pt": [
+          "|Qr| = ⌈(n+1)/2⌉ e |Qw| = n, garantindo que duas leituras consecutivas intersetam sempre.",
+          "|Qr| = n e |Qw| = 1, exigindo leitura em todas as réplicas e permitindo escritas numa única réplica.",
+          "|Qr| = 1 e |Qw| = ⌈(n+1)/2⌉, tolerando quase metade das réplicas em falha nas escritas.",
+          "|Qr| = 1 e |Qw| = n, permitindo leituras muito rápidas e exigindo escrita em todas as réplicas."
+        ],
+        "en": [
+          "|Qr| = ⌈(n+1)/2⌉ and |Qw| = n, ensuring that two consecutive reads always intersect.",
+          "|Qr| = n and |Qw| = 1, requiring reads from all replicas and allowing writes to a single replica.",
+          "|Qr| = 1 and |Qw| = ⌈(n+1)/2⌉, tolerating almost half the replicas failing during writes.",
+          "|Qr| = 1 and |Qw| = n, enabling very fast reads and requiring writes to reach all replicas."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Em **ROWA (*Read-One-Write-All*)**, cada leitura consulta apenas **uma** réplica ($|Q_r| = 1$), enquanto cada escrita atualiza **todas** as $n$ réplicas ($|Q_w| = n$). É o caso particular extremo das regras de quórum: $|Q_r| + |Q_w| = n + 1 > n$ e $2|Q_w| = 2n > n$. A leitura é rápida e tolera até $n-1$ falhas (desde que o cliente contacte uma réplica viva), mas a escrita **não tolera nenhuma falha** ($0$ faltas).",
+        "en": "In **ROWA (*Read-One-Write-All*)**, each read queries only **one** replica ($|Q_r| = 1$), whereas each write updates **all** $n$ replicas ($|Q_w| = n$). It is the extreme special case of the quorum rules: $|Q_r| + |Q_w| = n + 1 > n$ and $2|Q_w| = 2n > n$. Reads are cheap and tolerate up to $n-1$ failures (provided the client reaches a live replica), while writes tolerate **zero failures**."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num sistema sem qualquer tipo de falhas (no faults), o protocolo ROWA ingénuo (sem qualquer mecanismo para ordenar escritas concorrentes) garante sempre que todas as réplicas terminam com o mesmo valor final.",
+        "en": "In a completely fault-free system (no faults), naive ROWA (with no mechanism to order concurrent writes) always guarantees that all replicas end up storing the same final value."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Mesmo sem falhas de servidor ou perda de mensagens, atrasos variáveis na rede permitem que duas escritas concorrentes `write(x, a)` e `write(x, b)` cheguem por ordem inversa a diferentes réplicas: a réplica `r1` aplica `a` depois `b` (ficando com `b`), enquanto `r2` aplica `b` depois `a` (ficando com `a`). A partir daí, leituras em `r1` e `r2` divergem indefinidamente.",
+        "en": "**False.** Even without server crashes or message loss, variable network delays allow two concurrent writes `write(x, a)` and `write(x, b)` to arrive in opposite orders at different replicas: replica `r1` applies `a` then `b` (ending with `b`), whereas `r2` applies `b` then `a` (ending with `a`). From then on, reads at `r1` and `r2` diverge indefinitely."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Cenário em **ROWA** sem ordenação de escritas e sem falhas:\n\n```mermaid\nsequenceDiagram\n    participant C1 as Cliente 1\n    participant R1 as Réplica 1\n    participant R2 as Réplica 2\n    participant C2 as Cliente 2\n    C1->>R1: write(x, a)\n    C2->>R2: write(x, b)\n    C2->>R1: write(x, b)\n    C1->>R2: write(x, a)\n    Note over R1: estado final = b\n    Note over R2: estado final = a\n```",
+        "en": "Scenario in **ROWA** without write ordering and without faults:\n\n```mermaid\nsequenceDiagram\n    participant C1 as Client 1\n    participant R1 as Replica 1\n    participant R2 as Replica 2\n    participant C2 as Client 2\n    C1->>R1: write(x, a)\n    C2->>R2: write(x, b)\n    C2->>R1: write(x, b)\n    C1->>R2: write(x, a)\n    Note over R1: final state = b\n    Note over R2: final state = a\n```"
+      },
+      "question": {
+        "pt": "Após as duas escritas concorrentes terminarem, um terceiro cliente executa read(x) em R1 e depois outro read(x) em R2. Que resultado é possível e qual é a consequência sobre a corretude?",
+        "en": "After both concurrent writes complete, a third client executes read(x) on R1 and then another read(x) on R2. What outcome is possible and what is its impact on correctness?"
+      },
+      "options": {
+        "pt": [
+          "Lê b em R1 e depois a em R2; as réplicas divergiram permanentemente, violando one-copy-equivalence.",
+          "Lê b em R1 e depois a em R2; ambas as réplicas ficam consistentes entre si porque as escritas foram concorrentes.",
+          "Lê obrigatoriamente b em ambas as réplicas, porque b foi a última escrita a terminar globalmente.",
+          "O serviço rejeita a segunda leitura com erro definitivo porque R1 e R2 contêm valores diferentes."
+        ],
+        "en": [
+          "It reads b on R1 and then a on R2; the replicas have permanently diverged, violating one-copy-equivalence.",
+          "It reads b on R1 and then a on R2; both replicas remain consistent with each other because the writes were concurrent.",
+          "It must read b on both replicas, because b was the last write to complete globally.",
+          "The service rejects the second read with a definite error because R1 and R2 hold different values."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Sem uma regra de ordenação (como versões totalmente ordenadas ou um primário/consenso), `R1` acaba com `b` e `R2` acaba com `a`. Um cliente que leia `R1` observa `b`, e imediatamente a seguir ao ler `R2` observa `a` — como se o valor tivesse regredido no tempo. Nenhuma história sequencial única de um sistema não replicado pode explicar `R1` ter aplicado `a → b` e `R2` ter aplicado `b → a`, violando **one-copy-equivalence**.",
+        "en": "Without an ordering rule (such as totally ordered versions or a primary/consensus), `R1` ends up with `b` and `R2` ends up with `a`. A client reading `R1` sees `b`, and immediately afterwards reading `R2` sees `a` — as if the value travelled backwards in time. No single sequential history of a non-replicated system can explain `R1` applying `a → b` and `R2` applying `b → a`, violating **one-copy-equivalence**."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere a replicação de dados com escrita em todas as réplicas (ROWA). As operações de escrita necessitam de executar uma leitura prévia?",
+        "en": "Consider data replication that writes to all replicas (ROWA). Do write operations need to execute a pre-read first?"
+      },
+      "options": {
+        "pt": [
+          "Não, nunca: como todas as réplicas são escritas, as mensagens de escrita chegam sempre na mesma ordem a todas as réplicas.",
+          "Sim, se quisermos atribuir versões crescentes (ex. vmax + 1) sem um coordenador único; não, se um único escritor ou primário/ordenação total impuser a ordem.",
+          "Sim, sempre: em ROWA é impossível escrever num subconjunto de réplicas sem primeiro ler o conteúdo completo de todas as n réplicas.",
+          "Não, porque em ROWA o quórum de leitura tem tamanho 1 e uma leitura de uma única réplica nunca ajuda a ordenar escritas concorrentes."
+        ],
+        "en": [
+          "No, never: because all replicas are written, write messages are always guaranteed to arrive in the exact same order at every replica.",
+          "Yes, if we assign increasing versions (e.g. vmax + 1) without a single coordinator; no, if a single writer or primary/total ordering imposes the order.",
+          "Yes, always: in ROWA it is impossible to write to replicas without first reading the complete contents of all n replicas.",
+          "No, because in ROWA the read quorum has size 1 and reading from a single replica can never help order concurrent writes."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Esta distinção é crucial. Em **ROWA**, se existir um **único coordenador/escritor** ou se o protocolo usar *Atomic Broadcast*/primário para impor a mesma ordem em todas as réplicas, **não** é necessária leitura prévia (porque o escritor já conhece a ordem). Porém, se **múltiplos clientes/escritores concorrentes** escreverem diretamente com carimbos de versão estilo ABD (`vmax + 1`), a leitura prévia é **necessária** para descobrir a versão mais alta já escrita — caso contrário, uma escrita mais recente poderia usar um número de versão inferior e ser descartada pelas réplicas.",
+        "en": "This distinction is crucial. In **ROWA**, if there is a **single coordinator/writer** or if the protocol uses *Atomic Broadcast*/a primary to enforce the same order across replicas, **no** pre-read is needed (the writer already knows the order). However, if **multiple concurrent clients/writers** write directly using ABD-style version numbers (`vmax + 1`), a pre-read is **necessary** to discover the highest version already written — otherwise a newer write could pick a lower version number and be silently ignored by the replicas."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das afirmações define rigorosamente o critério de corretude Sequential-equivalence?",
+        "en": "Which statement rigorously defines the Sequential-equivalence correctness criterion?"
+      },
+      "options": {
+        "pt": [
+          "Qualquer execução tem de garantir que todas as réplicas executam sempre as operações pela ordem exata dos relógios físicos locais de cada cliente.",
+          "Qualquer execução tem de ser explicável por uma história sequencial válida, preservando apenas a ordem das operações concorrentes e reordenando livremente as não concorrentes.",
+          "Qualquer execução tem de ser explicável por uma história sequencial válida, preservando apenas a ordem de chegada das mensagens nas ligações de rede de cada réplica.",
+          "Qualquer execução tem de ser explicável por uma história sequencial válida, podendo reordenar livremente operações concorrentes mas preservando a ordem das operações não concorrentes."
+        ],
+        "en": [
+          "Any execution must guarantee that all replicas always execute operations in the exact order of each client's local physical clock.",
+          "Any execution must be explainable by a valid sequential history, preserving only the order of concurrent operations while freely reordering non-concurrent ones.",
+          "Any execution must be explainable by a valid sequential history, preserving only the message arrival order across the network links of each replica.",
+          "Any execution must be explainable by a valid sequential history, freely ordering concurrent operations while preserving the order of non-concurrent operations."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "**Sequential-equivalence** exige que a execução seja explicável por uma história sequencial correta do sistema onde **a ordem de operações não concorrentes é preservada** (se $op_1$ terminou antes de $op_2$ começar, $op_1$ precede $op_2$), enquanto operações **concorrentes** (cujos intervalos de execução se sobrepõem) podem ser colocadas em qualquer ordem válida.",
+        "en": "**Sequential-equivalence** requires that the execution be explainable by a valid sequential history of the system in which **the order of non-concurrent operations is preserved** (if $op_1$ finished before $op_2$ started, $op_1$ precedes $op_2$), whereas **concurrent** operations (whose execution intervals overlap) may be placed in any valid order."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Porque razão o critério Sequential-equivalence, isoladamente, NÃO é suficiente num sistema replicado?",
+        "en": "Why is the Sequential-equivalence criterion, on its own, NOT sufficient in a replicated system?"
+      },
+      "options": {
+        "pt": [
+          "Porque proíbe que duas escritas sejam executadas ao mesmo tempo em clientes diferentes.",
+          "Porque exige um algoritmo de consenso bizantino mesmo quando não ocorrem falhas de processo.",
+          "Porque diferentes réplicas podem explicar a execução recorrendo a histórias sequenciais válidas distintas entre si.",
+          "Porque só se aplica a sistemas com um número ímpar de réplicas e quóruns estritamente maioritários."
+        ],
+        "en": [
+          "Because it forbids two writes from executing simultaneously on different clients.",
+          "Because it requires a Byzantine consensus algorithm even when no process failures occur.",
+          "Because different replicas may explain the execution using distinct valid sequential histories.",
+          "Because it only applies to systems with an odd number of replicas and strict majority quorums."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Com duas escritas concorrentes `w(a)` e `w(b)`, a ordem `w(a) → w(b)` é uma história sequencial válida e a ordem `w(b) → w(a)` também é. Do ponto de vista de *sequential-equivalence* isolado, uma réplica pode escolher a primeira história e outra réplica escolher a segunda. Num sistema replicado, porém, isso produz cópias divergentes: precisamos adicionalmente de **one-copy-equivalence** para exigir uma **única** história sequencial partilhada por todas as réplicas.",
+        "en": "With two concurrent writes `w(a)` and `w(b)`, the order `w(a) → w(b)` is a valid sequential history and `w(b) → w(a)` is also valid. Under *sequential-equivalence* alone, one replica may follow the first history and another replica the second. In a replicated system, however, this produces diverging copies: we additionally need **one-copy-equivalence** to require a **single** sequential history shared by all replicas."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Observe o seguinte traço num sistema replicado com duas réplicas (`R1`, `R2`), após duas escritas concorrentes `w(x, a)` e `w(x, b)`:\n\n```mermaid\nflowchart LR\n    subgraph R1[\"Réplica R1\"]\n        direction LR\n        a1[\"w(a)\"] --> b1[\"w(b)\"] --> r1[\"read -> b\"]\n    end\n    subgraph R2[\"Réplica R2\"]\n        direction LR\n        b2[\"w(b)\"] --> a2[\"w(a)\"] --> r2[\"read -> a\"]\n    end\n```\n\nEm termos globais, um cliente lê `b` e outro cliente lê `a` em pontos que não correspondem a nenhuma sequência única de `w(a)` e `w(b)` (ex.: após ambas terminarem, um cliente continua a ler `a` em `R2` enquanto outro lê `b` em `R1`).",
+        "en": "Consider the following trace in a replicated system with two replicas (`R1`, `R2`), after two concurrent writes `w(x, a)` and `w(x, b)`:\n\n```mermaid\nflowchart LR\n    subgraph R1[\"Replica R1\"]\n        direction LR\n        a1[\"w(a)\"] --> b1[\"w(b)\"] --> r1[\"read -> b\"]\n    end\n    subgraph R2[\"Replica R2\"]\n        direction LR\n        b2[\"w(b)\"] --> a2[\"w(a)\"] --> r2[\"read -> a\"]\n    end\n```\n\nGlobally, one client reads `b` and another client reads `a` in a way that cannot be explained by any single sequence of `w(a)` and `w(b)` (e.g., after both writes complete, one client keeps reading `a` on `R2` while another reads `b` on `R1`)."
+      },
+      "question": {
+        "pt": "Que propriedade fundamental de consistência em sistemas replicados é diretamente violada por este comportamento?",
+        "en": "Which fundamental consistency property of replicated systems is directly violated by this behaviour?"
+      },
+      "options": {
+        "pt": [
+          "One-copy-equivalence: não existe uma única história sequencial correta do sistema não replicado capaz de explicar o comportamento conjunto de R1 e R2.",
+          "Tolerância a faltas bizantinas: as réplicas executaram código arbitrário ou malicioso ao devolver valores diferentes.",
+          "Atomicidade de rede: as mensagens enviadas pelos clientes não foram entregues a ambas as réplicas.",
+          "Condição de quórum de escrita: o número de réplicas em falha excedeu o limite máximo suportado pelo protocolo."
+        ],
+        "en": [
+          "One-copy-equivalence: no single valid sequential history of the non-replicated system can explain the combined behaviour of R1 and R2.",
+          "Byzantine fault tolerance: the replicas executed arbitrary or malicious code when returning different values.",
+          "Network atomicity: the messages sent by the clients were never delivered to both replicas.",
+          "Write quorum condition: the number of failed replicas exceeded the maximum threshold supported by the protocol."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "**One-copy-equivalence** determina que qualquer execução de um sistema replicado tem de ser expressável como uma **única história correta do sistema não replicado**: embora a ordem de operações concorrentes possa ser arbitrária, tem de ser **a mesma em todas as réplicas** (ordem total). Se `R1` adota `a → b` e `R2` adota `b → a`, nenhuma história única explica as duas réplicas em simultâneo.",
+        "en": "**One-copy-equivalence** states that any execution of a replicated system must be expressible as a **single correct history of the non-replicated system**: while the order of concurrent operations may be arbitrary, it must be **the same on every replica** (a total order). If `R1` adopts `a → b` and `R2` adopts `b → a`, no single history explains both replicas simultaneously."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das alternativas distingue com maior rigor Linearizability (Strong Consistency) de One-copy-equivalence isoladamente?",
+        "en": "Which option most rigorously distinguishes Linearizability (Strong Consistency) from One-copy-equivalence alone?"
+      },
+      "options": {
+        "pt": [
+          "Linearizability exige apenas que cada réplica tenha uma ordem sequencial local, sem necessidade de concordar com as demais réplicas.",
+          "Linearizability exige uma ordem total única entre todas as réplicas e que essa ordem respeite o tempo real das operações não concorrentes.",
+          "Linearizability permite que operações não concorrentes sejam reordenadas, desde que as operações concorrentes respeitem o tempo real.",
+          "One-copy-equivalence exige concordância com o tempo real global, enquanto Linearizability apenas exige ausência de falhas de omissão."
+        ],
+        "en": [
+          "Linearizability only requires each replica to have a local sequential order, without needing to agree with the other replicas.",
+          "Linearizability requires a single total order across all replicas and that this order agrees with the real-time order of non-concurrent operations.",
+          "Linearizability allows non-concurrent operations to be reordered, as long as concurrent operations respect real time.",
+          "One-copy-equivalence requires agreement with global real time, whereas Linearizability only requires absence of omission faults."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "**Linearizability** (*Strong Consistency*) combina a exigência de **uma única ordem total global** (como se existisse apenas uma cópia do serviço) com o respeito pela **ordem em tempo real**: se uma operação $op_1$ terminou (devolveu resposta) antes de $op_2$ começar (ser invocada), então $op_1$ tem de aparecer antes de $op_2$ nessa ordem total.",
+        "en": "**Linearizability** (*Strong Consistency*) combines the requirement of a **single global total order** (as if only one copy of the service existed) with respect for **real-time ordering**: if an operation $op_1$ completed (returned) before $op_2$ began (was invoked), then $op_1$ must appear before $op_2$ in that total order."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Se um sistema replicado assegurar que todas as réplicas aplicam exatamente as mesmas escritas pela mesma ordem total (satisfazendo one-copy-equivalence), então qualquer execução desse sistema é automaticamente Linearizable.",
+        "en": "If a replicated system ensures that all replicas apply the exact same writes in the exact same total order (satisfying one-copy-equivalence), then any execution of that system is automatically Linearizable."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Mesmo que todas as réplicas concordem na ordem total (ex.: `write(x, 1) → write(x, 2)`), uma leitura iniciada **depois** de `write(x, 2)` ter terminado pode ainda ler `1` se for servida por uma réplica atrasada. Essa execução pode respeitar uma ordem total única entre as réplicas, mas **viola o tempo real** (e logo viola *linearizability*).",
+        "en": "**False.** Even if all replicas agree on the total order (e.g. `write(x, 1) → write(x, 2)`), a read initiated **after** `write(x, 2)` has completed may still return `1` if served by a lagging replica. That execution may match a single total order across replicas, yet it **violates real-time ordering** (and therefore violates *linearizability*)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere um registo inicialmente com x = 1. O Cliente A inicia write(x, 2) às t=5 e recebe confirmação às t=10. O Cliente B inicia read(x) às t=12 e recebe 1 às t=14. Que afirmação descreve corretamente esta história?",
+        "en": "Consider a register initially holding x = 1. Client A starts write(x, 2) at t=5 and receives acknowledgement at t=10. Client B starts read(x) at t=12 and receives 1 at t=14. Which statement correctly describes this history?"
+      },
+      "options": {
+        "pt": [
+          "É linearizable, porque o Cliente A e o Cliente B são clientes distintos e as suas leituras podem devolver qualquer valor antigo.",
+          "Cumpre sequential-equivalence se não houver outras operações, porque a ordem de operações não concorrentes não é relevante.",
+          "É inválida apenas se o Cliente A executar outro read(x) que devolva 2; caso contrário cumpre linearizability.",
+          "Viola linearizability, porque read(x) iniciou em tempo real após write(x, 2) ter terminado e ainda assim devolveu o valor antigo 1."
+        ],
+        "en": [
+          "It is linearizable, because Client A and Client B are distinct clients and reads may return any older value.",
+          "It satisfies sequential-equivalence if there are no other operations, because non-concurrent operation order does not matter.",
+          "It is invalid only if Client A runs another read(x) that returns 2; otherwise it satisfies linearizability.",
+          "It violates linearizability, because read(x) started in real time after write(x, 2) had finished and still returned the stale value 1."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Em *linearizability*, a relação de tempo real aplica-se **entre quaisquer clientes**: como `write(x, 2)` terminou às `t=10` e `read(x)` só começou às `t=12`, as operações não são concorrentes. Em qualquer história sequencial que respeite o tempo real, `write(x, 2)` precede `read(x)`, logo o valor lido não poderia ser `1` (a menos que existisse outra escrita `write(x, 1)` entretanto).",
+        "en": "Under *linearizability*, real-time ordering applies **across all clients**: because `write(x, 2)` ended at `t=10` and `read(x)` only started at `t=12`, the operations are not concurrent. In any real-time-respecting sequential history, `write(x, 2)` precedes `read(x)`, so the read could not return `1` (unless another write `write(x, 1)` intervened)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Para garantir a interseção correta entre quóruns de leitura (Qr) e quóruns de escrita (Qw) num sistema com n réplicas, quais são as duas condições matemáticas obrigatórias?",
+        "en": "To guarantee proper intersection between read quorums (Qr) and write quorums (Qw) in a system with n replicas, which two mathematical conditions are mandatory?"
+      },
+      "options": {
+        "pt": [
+          "|Qr| + |Qw| > n  e  2|Qw| > n",
+          "|Qr| + |Qw| >= n  e  2|Qw| >= n",
+          "|Qr| + |Qw| > n  e  2|Qr| > n",
+          "2|Qr| > n  e  |Qr| + |Qw| >= n"
+        ],
+        "en": [
+          "|Qr| + |Qw| > n  and  2|Qw| > n",
+          "|Qr| + |Qw| >= n  and  2|Qw| >= n",
+          "|Qr| + |Qw| > n  and  2|Qr| > n",
+          "2|Qr| > n  and  |Qr| + |Qw| >= n"
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Pelo princípio do pombal (*pigeonhole principle*), dois subconjuntos de um universo de $n$ réplicas partilham **pelo menos uma réplica** se e só se a soma dos seus tamanhos for **estritamente superior** a $n$:\n\n```mermaid\nflowchart TB\n    subgraph U[\"Universo de n réplicas\"]\n        direction LR\n        QR[\"Quórum de leitura (Qr)\"] --- I[\"Interseção ≥ 1 réplica\"] --- QW[\"Quórum de escrita (Qw)\"]\n    end\n    C1[\"|Qr| + |Qw| > n : leitura vê escrita\"]\n    C2[\"2|Qw| > n : duas escritas intersetam\"]\n    U --> C1\n    U --> C2\n```\n\nCom `>=` em vez de `>`, dois conjuntos poderiam particionar exatamente as $n$ réplicas sem qualquer sobreposição (ex.: $n=4, |Q_r|=2, |Q_w|=2$). E não é necessário exigir $2|Q_r| > n$ para que leituras intersetem leituras (desde que o protocolo garanta a visibilidade correta).",
+        "en": "By the pigeonhole principle, two subsets of an $n$-replica universe share **at least one replica** if and only if the sum of their sizes is **strictly greater** than $n$:\n\n```mermaid\nflowchart TB\n    subgraph U[\"Universe of n replicas\"]\n        direction LR\n        QR[\"Read quorum (Qr)\"] --- I[\"Intersection ≥ 1 replica\"] --- QW[\"Write quorum (Qw)\"]\n    end\n    C1[\"|Qr| + |Qw| > n : read sees write\"]\n    C2[\"2|Qw| > n : two writes intersect\"]\n    U --> C1\n    U --> C2\n```\n\nWith `>=` instead of `>`, two sets could partition all $n$ replicas with zero overlap (e.g. $n=4, |Q_r|=2, |Q_w|=2$). Requiring $2|Q_r| > n$ is not mandatory for quorum intersection itself (provided the protocol ensures read visibility)."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Num sistema com n = 4 réplicas, escolher |Qr| = 2 e |Qw| = 2 garante sempre que qualquer quórum de leitura interseta qualquer quórum de escrita em pelo menos uma réplica.",
+        "en": "In a system with n = 4 replicas, choosing |Qr| = 2 and |Qw| = 2 always guarantees that every read quorum intersects every write quorum in at least one replica."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "**Falso.** Com $n=4$, $|Q_r| + |Q_w| = 2 + 2 = 4$, que **não** é estritamente maior que $4$. A escrita pode completar em `{r1, r2}` e a leitura pode consultar `{r3, r4}` — zero interseção! Além disso, $2|Q_w| = 4$ também falha a condição $2|Q_w| > n$. Com $n=4$, a maioria estrita exige $\\lceil(4+1)/2\\rceil = 3$.",
+        "en": "**False.** With $n=4$, $|Q_r| + |Q_w| = 2 + 2 = 4$, which is **not** strictly greater than $4$. A write could complete on `{r1, r2}` while a read queries `{r3, r4}` — zero intersection! Moreover, $2|Q_w| = 4$ also fails $2|Q_w| > n$. With $n=4$, a strict majority requires $\\lceil(4+1)/2\\rceil = 3$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Por que razão se exige que os quóruns de escrita (Qw) sejam sempre maioritários, enquanto os quóruns de leitura (Qr) podem não o ser?",
+        "en": "Why do we require write quorums (Qw) to always be majorities, while read quorums (Qr) do not have to be?"
+      },
+      "options": {
+        "pt": [
+          "Porque leituras são operações idempotentes que não usam versões, dispensando por completo qualquer condição de interseção com Qw.",
+          "Porque duas operações de leitura têm sempre de intersetar entre si (2|Qr| > n), mas apenas uma escrita maioritária consegue propagar dados para metade das réplicas.",
+          "Porque duas operações de escrita têm sempre de intersetar entre si (2|Qw| > n) para garantir ordenação/consistência, enquanto Qr só precisa de intersetar Qw (|Qr| + |Qw| > n) — não precisando de intersetar outro Qr.",
+          "Porque o custo de rede de uma escrita é sempre inferior ao de uma leitura, tornando barato exigir Qw maioritário e Qr pequeno."
+        ],
+        "en": [
+          "Because reads are idempotent operations that never use versions, completely eliminating any need to intersect with Qw.",
+          "Because any two read operations must intersect each other (2|Qr| > n), while only a majority write can propagate data to half the replicas.",
+          "Because any two write operations must intersect each other (2|Qw| > n) to ensure ordering/consistency, whereas Qr only needs to intersect Qw (|Qr| + |Qw| > n) — it does not need to intersect another Qr.",
+          "Because the network cost of a write is always lower than that of a read, making it cheap to require a majority Qw and a small Qr."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Da condição $2|Q_w| > n$ resulta imediatamente $|Q_w| > n/2$, isto é, $Q_w$ **tem de ser obrigatoriamente uma maioria estrita** para que quaisquer duas escritas se sobreponham em pelo menos uma réplica (impedindo escritas divergentes em duas partições isoladas e garantindo que uma escrita posterior deteta a versão da anterior). Já para $Q_r$, a única restrição é $|Q_r| + |Q_w| > n$: como $|Q_w| > n/2$, basta $|Q_r| > n - |Q_w|$, o que pode ser tão pequeno quanto $|Q_r| = 1$ quando $|Q_w| = n$ (ROWA).",
+        "en": "From $2|Q_w| > n$ it follows immediately that $|Q_w| > n/2$: $Q_w$ **must be a strict majority** so that any two writes overlap on at least one replica (preventing diverging writes in two isolated partitions and allowing a later write to observe the earlier write's version). For $Q_r$, the sole constraint is $|Q_r| + |Q_w| > n$: since $|Q_w| > n/2$, it suffices to have $|Q_r| > n - |Q_w|$, which can be as small as $|Q_r| = 1$ when $|Q_w| = n$ (ROWA)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num sistema com n = 3 réplicas, quais pares (|Qr|, |Qw|) satisfazem simultaneamente ambas as condições de quórum?",
+        "en": "In a system with n = 3 replicas, which pairs (|Qr|, |Qw|) satisfy both quorum conditions simultaneously?"
+      },
+      "options": {
+        "pt": [
+          "Os pares (1, 2), (2, 2) e (1, 3), pois todos têm soma pelo menos igual a n = 3.",
+          "Apenas (1, 3) e (2, 2) — além de (2, 3), (3, 2) e (3, 3), se quisermos sobreposição redundante.",
+          "Apenas (3, 1) e (2, 2), porque o quórum de leitura tem de ser maior ou igual ao de escrita.",
+          "Apenas (2, 2), pois ROWA não é considerado um caso válido de quórum de leitura/escrita."
+        ],
+        "en": [
+          "The pairs (1, 2), (2, 2) and (1, 3), since all of them sum to at least n = 3.",
+          "Only (1, 3) and (2, 2) — plus (2, 3), (3, 2) and (3, 3) if redundant overlap is desired.",
+          "Only (3, 1) and (2, 2), because the read quorum must be greater than or equal to the write quorum.",
+          "Only (2, 2), since ROWA is not considered a valid instance of read/write quorums."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Com $n=3$, exigimos $2|Q_w| > 3 \\Rightarrow |Q_w| \\ge 2$ e $|Q_r| + |Q_w| > 3$:\n- `(1, 2)`: soma $= 3$ (não é $> 3$) — **inválido** (*non-intersecting*!).\n- `(3, 1)`: $2|Q_w| = 2$ (não é $> 3$) — **inválido**.\n- `(1, 3)`: soma $= 4 > 3$, $2|Q_w| = 6 > 3$ — **válido** (ROWA).\n- `(2, 2)`: soma $= 4 > 3$, $2|Q_w| = 4 > 3$ — **válido** (maioria estrita).\n- `(2, 3)`, `(3, 2)` e `(3, 3)` também satisfazem, mas contactam mais réplicas do que o mínimo necessário.",
+        "en": "With $n=3$, we require $2|Q_w| > 3 \\Rightarrow |Q_w| \\ge 2$ and $|Q_r| + |Q_w| > 3$:\n- `(1, 2)`: sum $= 3$ (not $> 3$) — **invalid** (*non-intersecting*!).\n- `(3, 1)`: $2|Q_w| = 2$ (not $> 3$) — **invalid**.\n- `(1, 3)`: sum $= 4 > 3$, $2|Q_w| = 6 > 3$ — **valid** (ROWA).\n- `(2, 2)`: sum $= 4 > 3$, $2|Q_w| = 4 > 3$ — **valid** (strict majority).\n- `(2, 3)`, `(3, 2)` and `(3, 3)` also satisfy both inequalities, though they contact more replicas than minimally required."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Considere n = 5 réplicas sujeitas apenas a faltas de omissão (crash). Comparando as configurações (|Qr|, |Qw|) dadas por (1, 5), (2, 4) e (3, 3), qual é a tolerância máxima a réplicas em falha (sem contar o cliente estar preso a uma réplica morta) para leituras e escritas, respetivamente?",
+        "en": "Consider n = 5 replicas subject only to omission (crash) faults. Comparing the (|Qr|, |Qw|) configurations (1, 5), (2, 4) and (3, 3), what is the maximum number of failed replicas tolerated for reads and writes, respectively?"
+      },
+      "options": {
+        "pt": [
+          "(1,5): 4 leit / 0 escr  |  (2,4): 3 leit / 1 escr  |  (3,3): 2 leit / 2 escr.",
+          "(1,5): 0 leit / 4 escr  |  (2,4): 1 leit / 3 escr  |  (3,3): 2 leit / 2 escr.",
+          "(1,5): 4 leit / 1 escr  |  (2,4): 3 leit / 2 escr  |  (3,3): 2 leit / 2 escr.",
+          "(1,5): 4 leit / 0 escr  |  (2,4): 2 leit / 1 escr  |  (3,3): 3 leit / 2 escr."
+        ],
+        "en": [
+          "(1,5): 4 read / 0 write  |  (2,4): 3 read / 1 write  |  (3,3): 2 read / 2 write.",
+          "(1,5): 0 read / 4 write  |  (2,4): 1 read / 3 write  |  (3,3): 2 read / 2 write.",
+          "(1,5): 4 read / 1 write  |  (2,4): 3 read / 2 write  |  (3,3): 2 read / 2 write.",
+          "(1,5): 4 read / 0 write  |  (2,4): 2 read / 1 write  |  (3,3): 3 read / 2 write."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "A tolerância a faltas de omissão para uma operação que exige $k$ respostas (sem *write-back* na leitura) é $n - k$:\n\n| Configuração $(|Q_r|, |Q_w|)$ | $|Q_r|+|Q_w| > 5$? | $2|Q_w| > 5$? | Faltas tol. leitura ($5-|Q_r|$) | Faltas tol. escrita ($5-|Q_w|$) |\n|---|---|---|---|---|\n| **(1, 5)** (ROWA) | $6 > 5$ (sim) | $10 > 5$ (sim) | **4** | **0** |\n| **(2, 4)** | $6 > 5$ (sim) | $8 > 5$ (sim) | **3** | **1** |\n| **(3, 3)** (Maioria) | $6 > 5$ (sim) | $6 > 5$ (sim) | **2** | **2** |\n\nNota importante: se o algoritmo de leitura incluir *write-back* para $Q_w$ (como no ABD para *linearizability*), a disponibilidade efetiva da leitura fica limitada também por $n - |Q_w|$.",
+        "en": "The omission-fault tolerance for an operation requiring $k$ replies (without read *write-back*) is $n - k$:\n\n| Configuration $(|Q_r|, |Q_w|)$ | $|Q_r|+|Q_w| > 5$? | $2|Q_w| > 5$? | Read faults tol. ($5-|Q_r|$) | Write faults tol. ($5-|Q_w|$) |\n|---|---|---|---|---|\n| **(1, 5)** (ROWA) | $6 > 5$ (yes) | $10 > 5$ (yes) | **4** | **0** |\n| **(2, 4)** | $6 > 5$ (yes) | $8 > 5$ (yes) | **3** | **1** |\n| **(3, 3)** (Majority) | $6 > 5$ (yes) | $6 > 5$ (yes) | **2** | **2** |\n\nImportant note: if the read algorithm includes a *write-back* to $Q_w$ (as in ABD for *linearizability*), effective read availability is also capped by $n - |Q_w|$."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num sistema com n = 7 réplicas usando quóruns de maioria estrita ⌈(n + 1)/2⌉, qual é o tamanho de Qr e Qw e quantas falhas de omissão simultâneas o sistema tolera em ambas as operações?",
+        "en": "In a system with n = 7 replicas using strict majority quorums ⌈(n + 1)/2⌉, what is the size of Qr and Qw, and how many simultaneous omission faults does the system tolerate for both operations?"
+      },
+      "options": {
+        "pt": [
+          "|Qr| = 3 e |Qw| = 5, tolerando até 3 falhas simultâneas em ambas as operações.",
+          "|Qr| = |Qw| = 4, tolerando até 4 falhas simultâneas em leituras e escritas.",
+          "|Qr| = |Qw| = 3, tolerando até 4 falhas simultâneas em leituras e escritas.",
+          "|Qr| = |Qw| = 4, tolerando até 3 falhas simultâneas em leituras e escritas."
+        ],
+        "en": [
+          "|Qr| = 3 and |Qw| = 5, tolerating up to 3 simultaneous failures for both operations.",
+          "|Qr| = |Qw| = 4, tolerating up to 4 simultaneous failures for both reads and writes.",
+          "|Qr| = |Qw| = 3, tolerating up to 4 simultaneous failures for both reads and writes.",
+          "|Qr| = |Qw| = 4, tolerating up to 3 simultaneous failures for both reads and writes."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Para $n=7$, a maioria estrita é $\\lceil(7 + 1)/2\\rceil = 4$. Logo $|Q_r| = |Q_w| = 4$. Verificamos: $4 + 4 = 8 > 7$ e $2 \\times 4 = 8 > 7$. Como são necessárias $4$ réplicas vivas, o sistema tolera até $7 - 4 = 3$ falhas de omissão simultâneas. (Já a opção `(3, 5)` também é válida para $n=7$, mas tolera apenas $2$ falhas nas escritas — privilegiando leituras.)",
+        "en": "For $n=7$, the strict majority is $\\lceil(7 + 1)/2\\rceil = 4$. Therefore $|Q_r| = |Q_w| = 4$. Checking: $4 + 4 = 8 > 7$ and $2 \\times 4 = 8 > 7$. Since $4$ live replicas are required, the system tolerates up to $7 - 4 = 3$ simultaneous omission faults. (The pair `(3, 5)` is also valid for $n=7$, but tolerates only $2$ faults on writes — favouring reads.)"
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num serviço de replicação de dados com workload bias fortemente dominado por leituras (read-heavy), que escolha de quóruns beneficia mais as operações de leitura e qual é o custo principal?",
+        "en": "In a data replication service with a strongly read-heavy workload bias, which quorum choice benefits read operations the most, and what is the primary cost?"
+      },
+      "options": {
+        "pt": [
+          "Manter sempre |Qr| = |Qw| = ⌈(n+1)/2⌉, pois qualquer assimetria entre |Qr| e |Qw| viola inevitavelmente a condição 2|Qw| > n.",
+          "Maximizar |Qr| (até |Qr| = n), reduzindo |Qw| (até |Qw| = 1), o que torna as leituras mais rápidas mas encarece as escritas.",
+          "Minimizar |Qr| (até |Qr| = 1, estilo ROWA), aumentando |Qw| (até |Qw| = n), o que encarece as escritas e reduz a sua tolerância a faltas.",
+          "Reduzir simultaneamente |Qr| e |Qw| para 1, maximizando o desempenho de leitura e escrita à custa apenas de maior memória local."
+        ],
+        "en": [
+          "Always keeping |Qr| = |Qw| = ⌈(n+1)/2⌉, since any asymmetry between |Qr| and |Qw| inevitably violates the 2|Qw| > n condition.",
+          "Maximising |Qr| (up to |Qr| = n), reducing |Qw| (down to |Qw| = 1), which speeds up reads while making writes more expensive.",
+          "Minimising |Qr| (down to |Qr| = 1, ROWA-style), increasing |Qw| (up to |Qw| = n), which makes writes more expensive and reduces their fault tolerance.",
+          "Simultaneously reducing both |Qr| and |Qw| to 1, maximising read and write performance at the cost of higher local memory."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "O tamanho de $|Q_r|$ determina o **workload bias**: reduzir $|Q_r|$ (ex.: `|Qr|=1` em ROWA ou `|Qr|=2` com $n=5$) diminui o número de réplicas consultadas por cada leitura (reduzindo também a fase de leitura prévia nas escritas!), mas obriga a aumentar $|Q_w|$ para manter $|Q_r| + |Q_w| > n$. O preço direto é uma escrita que contacta mais réplicas e tolera menos falhas ($n - |Q_w|$).",
+        "en": "The size of $|Q_r|$ governs the **workload bias**: shrinking $|Q_r|$ (e.g. `|Qr|=1` in ROWA or `|Qr|=2` with $n=5$) lowers the number of replicas contacted by each read (and also lowers the pre-read phase cost of writes!), yet forces $|Q_w|$ to grow to preserve $|Q_r| + |Q_w| > n$. The direct cost is writes that contact more replicas and tolerate fewer faults ($n - |Q_w|$)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quando pretendemos simultaneamente maximizar a tolerância a faltas de omissão globais e minimizar o custo das operações de escrita, que configuração de quóruns é ótima?",
+        "en": "When we aim to simultaneously maximise overall omission-fault tolerance and minimise the cost of write operations, which quorum configuration is optimal?"
+      },
+      "options": {
+        "pt": [
+          "ROWA (|Qr| = 1, |Qw| = n), porque minimiza o custo da leitura prévia nas escritas.",
+          "Maioria estrita (|Qr| = |Qw| = ⌈(n+1)/2⌉), porque minimiza |Qw| mantendo interseção entre todas as leituras e escritas.",
+          "Quórum mínimo assimétrico (|Qr| = n, |Qw| = 1), porque exige apenas uma réplica para concluir escritas.",
+          "Quórum não-intersetivo (|Qr| = 1, |Qw| = ⌊n/2⌋), porque minimiza o tráfego de rede em ambos os caminhos."
+        ],
+        "en": [
+          "ROWA (|Qr| = 1, |Qw| = n), because it minimises the cost of the pre-read phase during writes.",
+          "Strict majority (|Qr| = |Qw| = ⌈(n+1)/2⌉), because it minimises |Qw| while keeping all reads and writes intersecting.",
+          "Asymmetric minimal quorum (|Qr| = n, |Qw| = 1), because it requires only one replica to complete writes.",
+          "Non-intersecting quorum (|Qr| = 1, |Qw| = ⌊n/2⌋), because it minimises network traffic on both paths."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Como $2|Q_w| > n$, o **menor valor possível** para $|Q_w|$ é precisamente $\\lceil(n+1)/2\\rceil$. Escolhendo também $|Q_r| = \\lceil(n+1)/2\\rceil$, maximiza-se a tolerância a faltas $\\min(n - |Q_r|, n - |Q_w|) = \\lfloor(n-1)/2\\rfloor$ e minimiza-se o número de réplicas escritas (em particular para a fase `_write` e para o *write-back* de leitura no ABD).",
+        "en": "Since $2|Q_w| > n$, the **smallest possible value** for $|Q_w|$ is precisely $\\lceil(n+1)/2\\rceil$. Choosing $|Q_r| = \\lceil(n+1)/2\\rceil$ as well maximises overall fault tolerance $\\min(n - |Q_r|, n - |Q_w|) = \\lfloor(n-1)/2\\rfloor$ and minimises the number of replicas written (including both the `_write` phase and the read *write-back* in ABD)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Algoritmo **ABD (*Atomic Register*)** — referência para as próximas questões:\n\n```text\nAt clients/proxies                           At replica i, state is (xi, vi)\n\nread():                                      _read():\n  SetV = _read() from a Qr                     return (xi, vi)\n  vmax = largest (_, v) from SetV\n  (value, vmax) from SetV\n  _write(value, vmax) to a Qw\n  wait for Qw\n  return value\n\nwrite(value):                                _write(value, version):\n  SetV = _read() from a Qr                     if version > vi then\n  vmax = largest (_, v) from SetV                xi = value\n  _write(value, vmax + 1) to a Qw                vi = version\n  wait for Qw                                  return\n  return\n```",
+        "en": "**ABD (*Atomic Register*)** algorithm — reference for the following questions:\n\n```text\nAt clients/proxies                           At replica i, state is (xi, vi)\n\nread():                                      _read():\n  SetV = _read() from a Qr                     return (xi, vi)\n  vmax = largest (_, v) from SetV\n  (value, vmax) from SetV\n  _write(value, vmax) to a Qw\n  wait for Qw\n  return value\n\nwrite(value):                                _write(value, version):\n  SetV = _read() from a Qr                     if version > vi then\n  vmax = largest (_, v) from SetV                xi = value\n  _write(value, vmax + 1) to a Qw                vi = version\n  wait for Qw                                  return\n  return\n```"
+      },
+      "question": {
+        "pt": "No algoritmo ABD acima, porque se representam as versões como pares (integer, pid) ordenados lexicograficamente em vez de um simples inteiro integer?",
+        "en": "In the ABD algorithm above, why are versions represented as lexicographically ordered pairs (integer, pid) instead of a simple integer?"
+      },
+      "options": {
+        "pt": [
+          "Para que uma operação de leitura possa dispensar a fase de interseção com Qw e contactar apenas uma réplica arbitrária.",
+          "Para codificar o endereço físico da réplica primária que deve receber todas as futuras operações de escrita no sistema.",
+          "Para permitir que as réplicas detetem mensagens corrompidas na rede através de um código de deteção de erros baseado no identificador do processo.",
+          "Para garantir uma ordem total sem empates quando dois clientes concorrentes calculam o mesmo vmax + 1, permitindo que todas as réplicas escolham o mesmo vencedor sem mensagens extra."
+        ],
+        "en": [
+          "So that a read operation can skip intersecting with Qw and contact only a single arbitrary replica.",
+          "To encode the physical address of the primary replica that must receive all future write operations in the system.",
+          "To allow replicas to detect corrupted network messages via an error-detection code derived from the process identifier.",
+          "To guarantee a tie-free total order when two concurrent clients compute the same vmax + 1, allowing all replicas to choose the same winner without extra messages."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Se dois clientes concorrentes lerem ambos `vmax = 4`, ambos vão propor o inteiro `5` para valores distintos (`a` e `b`). Com apenas um inteiro, a comparação `version > vi` descartaria o segundo valor em cada réplica pela ordem de chegada — fazendo `r1` ficar com `a` e `r2` ficar com `b`! Ao incluir o identificador único do processo (`pid`) no tuplo `(integer, pid)`, `(5, pid1)` e `(5, pid2)` são sempre estritamente comparáveis: todas as réplicas acabam por convergir para o **mesmo** par vencedor sem coordenação adicional.",
+        "en": "If two concurrent clients both read `vmax = 4`, both will propose integer `5` for distinct values (`a` and `b`). With only an integer, `version > vi` would discard whichever message arrived second at each replica — leaving `r1` with `a` and `r2` with `b`! Including the unique process ID (`pid`) in the tuple `(integer, pid)` ensures `(5, pid1)` and `(5, pid2)` are strictly comparable: every replica converges on the **exact same** winning pair without extra coordination."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Referência: pseudocódigo do algoritmo **ABD** apresentado anteriormente (`if version > vi then xi = value; vi = version`).",
+        "en": "Reference: **ABD** algorithm pseudocode shown previously (`if version > vi then xi = value; vi = version`)."
+      },
+      "question": {
+        "pt": "O que pode acontecer na réplica i se removermos o teste if version > vi then e sobrescrevermos sempre (xi, vi) com (value, version)?",
+        "en": "What can happen at replica i if we remove the if version > vi then guard and always overwrite (xi, vi) with (value, version)?"
+      },
+      "options": {
+        "pt": [
+          "Uma mensagem _write antiga atrasada na rede pode sobrescrever uma versão mais recente já aplicada, provocando regressão do estado armazenado.",
+          "As escritas deixam de conseguir terminar no cliente porque as réplicas deixam de enviar confirmações de receção.",
+          "O quórum de escrita passa automaticamente de maioria estrita para ROWA, impedindo qualquer tolerância a faltas.",
+          "Os clientes deixam de precisar da fase _read() prévia na escrita porque as réplicas ordenam sempre por tempo de chegada."
+        ],
+        "en": [
+          "A delayed older _write message in the network can overwrite a newer version already applied, causing the stored state to regress.",
+          "Writes can no longer complete at the client because replicas stop sending acknowledgement replies.",
+          "The write quorum automatically degrades from strict majority to ROWA, preventing any fault tolerance.",
+          "Clients no longer need the pre-read _read() phase on writes because replicas always order by arrival time."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Em redes assíncronas, mensagens podem chegar fora de ordem. A guarda **`if version > vi then`** garante **monotonicidade** na réplica: o par `(xi, vi)` nunca regride para uma versão inferior. Sem ela, um `_write(old, (2, p1))` atrasado pode substituir `(new, (5, p2))`, destruindo a consistência mesmo que todas as escritas tenham usado versões únicas e crescentes.",
+        "en": "In asynchronous networks, messages can arrive out of order. The **`if version > vi then`** guard ensures **monotonicity** at the replica: `(xi, vi)` never regresses to a lower version. Without it, a delayed `_write(old, (2, p1))` could overwrite `(new, (5, p2))`, breaking consistency even when all writes used unique increasing versions."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Referência: pseudocódigo do algoritmo **ABD** apresentado anteriormente (`write(value)`).",
+        "en": "Reference: **ABD** algorithm pseudocode shown previously (`write(value)`)."
+      },
+      "question": {
+        "pt": "Na operação write(value) do algoritmo ABD, por que motivo o cliente executa primeiro SetV = _read() from a Qr antes de enviar _write(value, vmax + 1) para um Qw?",
+        "en": "In the ABD write(value) operation, why does the client first run SetV = _read() from a Qr before sending _write(value, vmax + 1) to a Qw?"
+      },
+      "options": {
+        "pt": [
+          "Para adquirir um lock exclusivo sobre todas as réplicas de Qw, garantindo que operações read-modify-write nunca perdem atualizações.",
+          "Para verificar se existe algum cliente concorrente a executar read() e esperar que essa leitura termine antes de começar a escrita.",
+          "Para descobrir a versão mais alta já visível num quórum que interseta qualquer escrita anterior concluída, assegurando que a nova escrita escolhe uma versão estritamente maior.",
+          "Para reduzir o tamanho de Qw para 1 réplica, evitando a necessidade de contactar a maioria durante a fase de escrita."
+        ],
+        "en": [
+          "To acquire an exclusive lock over every replica in Qw, ensuring read-modify-write operations never lose updates.",
+          "To check whether any concurrent client is running read() and wait for that read to finish before starting the write.",
+          "To discover the highest version already visible in a quorum that intersects every previously completed write, ensuring the new write picks a strictly higher version.",
+          "To shrink Qw down to 1 replica, avoiding the need to contact a majority during the write phase."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Como $|Q_r| + |Q_w| > n$, o conjunto $Q_r$ lido no início da escrita interseta obrigatoriamente o $Q_w$ de qualquer escrita que já tenha terminado. Assim, `vmax` é pelo menos tão grande quanto a versão dessa escrita anterior, garantindo que `vmax + 1` é **estritamente maior** e será aceite pelas réplicas de $Q_w$. Sem esta leitura prévia, um cliente que não tenha visto a escrita anterior poderia gerar um número de versão inferior e ver a sua escrita ignorada pela regra `if version > vi`.",
+        "en": "Because $|Q_r| + |Q_w| > n$, the $Q_r$ read at the start of the write necessarily intersects the $Q_w$ of every previously completed write. Thus `vmax` is at least as large as that earlier write's version, guaranteeing `vmax + 1` is **strictly greater** and will be accepted by replicas in $Q_w$. Without this pre-read, a client unaware of the previous write could pick a lower version number and have its write ignored by the `if version > vi` rule."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Considere `n = 3`, quóruns de maioria `(2, 2)`, **sem** *write-back* na leitura. Inicialmente todas as réplicas guardam `(v1, 1)`. Uma escrita `write(v2)` está em curso e já chegou apenas a `n0` (a mensagem para `n1` e `n2` está atrasada):\n\n```mermaid\nsequenceDiagram\n    participant W as Escritor\n    participant n0 as n0 (v2,2)\n    participant n1 as n1 (v1,1)\n    participant n2 as n2 (v1,1)\n    participant CA as Cliente A\n    participant CB as Cliente B\n    W->>n0: _write(v2, 2)\n    Note over n0: atualizado para (v2, 2)\n    CA->>n0: _read() -> (v2, 2)\n    CA->>n1: _read() -> (v1, 1)\n    Note over CA: devolve v2 (novo!)\n    CB->>n1: _read() -> (v1, 1)\n    CB->>n2: _read() -> (v1, 1)\n    Note over CB: devolve v1 (antigo!)\n```",
+        "en": "Consider `n = 3`, majority quorums `(2, 2)`, **without** read *write-back*. Initially all replicas hold `(v1, 1)`. An in-progress `write(v2)` has reached only `n0` so far (its messages to `n1` and `n2` are delayed):\n\n```mermaid\nsequenceDiagram\n    participant W as Writer\n    participant n0 as n0 (v2,2)\n    participant n1 as n1 (v1,1)\n    participant n2 as n2 (v1,1)\n    participant CA as Client A\n    participant CB as Client B\n    W->>n0: _write(v2, 2)\n    Note over n0: updated to (v2, 2)\n    CA->>n0: _read() -> (v2, 2)\n    CA->>n1: _read() -> (v1, 1)\n    Note over CA: returns v2 (new!)\n    CB->>n1: _read() -> (v1, 1)\n    CB->>n2: _read() -> (v1, 1)\n    Note over CB: returns v1 (old!)\n```"
+      },
+      "question": {
+        "pt": "O Cliente A termina a sua leitura devolvendo v2. O Cliente B inicia a sua leitura depois de A terminar e devolve v1. Qual é a análise correta desta execução (inversão new-then-old)?",
+        "en": "Client A finishes its read returning v2. Client B begins its read after A finishes and returns v1. What is the correct analysis of this execution (new-then-old inversion)?"
+      },
+      "options": {
+        "pt": [
+          "É válida para linearizability, porque a escrita write(v2) ainda estava em curso quando ambas as leituras ocorreram.",
+          "Viola linearizability: embora write(v2) esteja em curso, A e B não são concorrentes e uma vez que A observou v2, B não pode regressar a v1.",
+          "Acontece apenas porque a condição |Qr| + |Qw| > n foi violada neste cenário com n = 3 e maioria (2, 2).",
+          "Só seria possível resolver esta anomalia se os clientes usassem relógios físicos sincronizados por GPS."
+        ],
+        "en": [
+          "It is valid for linearizability, because write(v2) was still in progress when both reads executed.",
+          "It violates linearizability: although write(v2) is in progress, A and B are non-concurrent, and once A observed v2, B cannot revert to v1.",
+          "It only happens because the |Qr| + |Qw| > n condition was violated in this n = 3 majority (2, 2) scenario.",
+          "This anomaly could only be resolved if clients used GPS-synchronised physical clocks."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Esta é a clássica **inversão *new-then-old***. A condição de quórum **não** foi violada (`2 + 2 > 3`), porque `write(v2)` ainda não tinha completado o seu quórum de escrita `Qw`. Ainda assim, `A` terminou devolvendo o valor novo `v2` e `B` começou **depois** de `A` terminar, mas devolveu `v1`. Nenhuma ordem total que respeite o tempo real admite `write(v2) → read_A(v2) → read_B(v1)` (o valor não pode andar para trás no tempo).",
+        "en": "This is the classic ***new-then-old* inversion**. The quorum rule was **not** violated (`2 + 2 > 3`), because `write(v2)` had not yet finished writing to its write quorum `Qw`. Even so, `A` finished returning the new value `v2` and `B` started **after** `A` finished, yet returned `v1`. No total order respecting real time permits `write(v2) → read_A(v2) → read_B(v1)` (the value cannot move backwards in time)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "header": {
+        "pt": "Referência: pseudocódigo do algoritmo **ABD** (`read()` com `_write(value, vmax) to a Qw; wait for Qw`).",
+        "en": "Reference: **ABD** algorithm pseudocode (`read()` with `_write(value, vmax) to a Qw; wait for Qw`)."
+      },
+      "question": {
+        "pt": "De que modo a fase de write-back dentro da operação read() do algoritmo ABD elimina a inversão new-then-old e assegura Linearizability?",
+        "en": "How does the write-back phase inside the ABD read() operation eliminate the new-then-old inversion and guarantee Linearizability?"
+      },
+      "options": {
+        "pt": [
+          "Antes de devolver (value, vmax), o leitor espera que a escrita original termine em todas as n réplicas do sistema.",
+          "Antes de devolver (value, vmax), o leitor cancela todas as escritas concorrentes ainda em curso para que nenhuma réplica receba valores mais novos.",
+          "Antes de devolver (value, vmax), o leitor incrementa a versão para vmax + 1 e apaga as versões mais antigas de todas as réplicas.",
+          "Antes de devolver (value, vmax), o leitor garante que esse par está gravado num quórum Qw; assim, qualquer leitura posterior cujo Qr interseta Qw observa uma versão >= vmax."
+        ],
+        "en": [
+          "Before returning (value, vmax), the reader waits for the original write to complete on all n replicas in the system.",
+          "Before returning (value, vmax), the reader cancels all concurrent in-progress writes so that no replica receives newer values.",
+          "Before returning (value, vmax), the reader increments the version to vmax + 1 and deletes older versions from every replica.",
+          "Before returning (value, vmax), the reader ensures that pair is stored at a quorum Qw; thus any later read whose Qr intersects Qw observes a version >= vmax."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "No cenário anterior, o Cliente A só pode devolver `(v2, 2)` **depois** de gravar `(v2, 2)` num quórum `Qw` (por exemplo `{n0, n1}`). Quando o Cliente B inicia depois de A terminar, o seu `Qr` (ex.: `{n1, n2}`) interseta obrigatoriamente `{n0, n1}` em `n1`, vendo `(v2, 2)` — tornando impossível regressar a `v1`! Note-se que o *write-back* reutiliza o mesmo `vmax` (não incrementa para `vmax + 1`), porque não é uma nova escrita lógica.",
+        "en": "In the previous scenario, Client A may only return `(v2, 2)` **after** persisting `(v2, 2)` to a quorum `Qw` (say `{n0, n1}`). When Client B starts after A finishes, its `Qr` (e.g. `{n1, n2}`) necessarily intersects `{n0, n1}` at `n1`, observing `(v2, 2)` — making it impossible to revert to `v1`! Notice that *write-back* reuses the same `vmax` (it does not increment to `vmax + 1`), because it is not a new logical write."
+      }
+    },
+    {
+      "type": "boolean",
+      "question": {
+        "pt": "Se adicionarmos o write-back do algoritmo ABD às leituras numa configuração ROWA (|Qr| = 1, |Qw| = n), uma única réplica em falha passa a impedir também a conclusão das leituras.",
+        "en": "If we add ABD's read write-back to a ROWA configuration (|Qr| = 1, |Qw| = n), a single failed replica now also prevents reads from completing."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "**Verdadeiro.** Com *write-back*, toda a operação `read()` tem de completar `_write(value, vmax)` para um quórum `Qw`. Em ROWA, $|Q_w| = n$, pelo que se uma única réplica estiver indisponível, nem escritas nem leituras conseguem concluir o `wait for Qw`. Este é um excelente exemplo de como *linearizability* com *write-back* altera o perfil real de disponibilidade de uma configuração.",
+        "en": "**True.** With *write-back*, every `read()` operation must complete `_write(value, vmax)` to a quorum `Qw`. In ROWA, $|Q_w| = n$, so if a single replica is unavailable, neither writes nor reads can complete `wait for Qw`. This clearly illustrates how *linearizability* via *write-back* reshapes the real availability profile of a quorum configuration."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Suponha que implementamos cas(k, expected, new_val) sobre o algoritmo ABD da forma simples: (1) ler valor atual de Qr; (2) se for igual a expected, executar write(k, new_val) em Qw; (3) devolver sucesso. Porque é que isto NÃO impede lost updates?",
+        "en": "Suppose we implement cas(k, expected, new_val) on top of ABD naively: (1) read current value from Qr; (2) if equal to expected, run write(k, new_val) to Qw; (3) return success. Why does this NOT prevent lost updates?"
+      },
+      "options": {
+        "pt": [
+          "Porque dois clientes concorrentes podem ler o mesmo valor expected na fase (1), ambos passar a comparação local e ambos executar write na fase (2), reportando dois sucessos quando apenas um deveria vencer.",
+          "Porque o teste if version > vi na réplica impede que qualquer segunda escrita de cas seja aplicada quando existe concorrência.",
+          "Porque os quóruns de leitura e escrita não intersetam durante a operação cas, mesmo satisfazendo |Qr| + |Qw| > n.",
+          "Porque o write-back da operação de leitura apaga o valor new_val escrito imediatamente antes pela operação cas."
+        ],
+        "en": [
+          "Because two concurrent clients can both read the same expected value in step (1), both pass the local comparison, and both run write in step (2), reporting two successes when only one should succeed.",
+          "Because the if version > vi check at the replica prevents any second cas write from applying under concurrency.",
+          "Because read and write quorums fail to intersect during cas operations, even when |Qr| + |Qw| > n holds.",
+          "Because the read write-back erases the new_val written immediately beforehand by the cas operation."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Num serviço com `x = 1`, dois clientes executam simultaneamente `cas(x, 1, 2)` e `cas(x, 1, 3)`. Como as fases de leitura e escrita **não são atómicas em conjunto**, ambos leem `1`, ambos validam `1 == 1` e ambos executam o seu `write`. O algoritmo ABD apenas garante atomicidade de `read` e `write` individuais; **não** garante a exclusão mútua exigida por uma operação *read-modify-write* (`cas`).",
+        "en": "On a store with `x = 1`, two clients concurrently issue `cas(x, 1, 2)` and `cas(x, 1, 3)`. Because the read and write phases are **not atomic together**, both read `1`, both pass `1 == 1`, and both perform their `write`. ABD guarantees atomicity for individual `read` and `write` operations; it does **not** provide the mutual exclusion required by a *read-modify-write* operation (`cas`)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Para tentar evitar lost updates em cas sem consenso completo, um servidor adquire um lock por chave num quórum QL antes de ler/comparar/escrever e liberta-o no fim. Que duas exigências são necessárias para garantir exclusão mútua com writes normais?",
+        "en": "To try preventing lost updates in cas without full consensus, a server acquires a per-key lock at a quorum QL before reading/comparing/writing and releases it afterwards. Which two requirements are necessary to guarantee mutual exclusion alongside regular writes?"
+      },
+      "options": {
+        "pt": [
+          "Exigir apenas |QL| = 1 porque o lock é verificado antes do quórum Qr, dispensando completamente as operações write de adquirir o lock.",
+          "Exigir 2|QL| > n para que dois detentores nunca adquiram o lock em simultâneo, e fazer as operações write normais também respeitarem o lock para não se intrometerem entre o read e o write de um cas.",
+          "Exigir 2|QL| > n apenas para os clientes que falham, mantendo as operações write livres para escrever diretamente sem lock.",
+          "Exigir |QL| + |Qr| > n apenas nas leituras, permitindo que dois servidores retenham o lock ao mesmo tempo em partições distintas."
+        ],
+        "en": [
+          "Require only |QL| = 1 because the lock is checked before Qr, completely freeing regular write operations from acquiring the lock.",
+          "Require 2|QL| > n so two holders can never acquire the lock simultaneously, and make regular write operations also respect the lock so they cannot interleave between a cas read and write.",
+          "Require 2|QL| > n only for failing clients, leaving regular write operations free to write directly without a lock.",
+          "Require |QL| + |Qr| > n only on reads, allowing two servers to hold the lock simultaneously in distinct partitions."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Primeiro, dois servidores concorrentes não podem segurar o *lock* em simultâneo se e só se quaisquer dois quóruns de *lock* se intersetarem: $2|Q_L| > n$ (maioria estrita). Segundo, se um `write` normal ignorar o *lock*, pode escrever entre o `read` e o `write` de um `cas`, violando a linearizabilidade da transição *read-modify-write* (um `cas(x, 1, 2)` poderia sobrescrever um `write(x, 9)` recém-concluído).",
+        "en": "First, two concurrent servers cannot hold the lock simultaneously if and only if any two lock quorums intersect: $2|Q_L| > n$ (strict majority). Second, if a regular `write` bypasses the lock, it can land between a `cas`'s read and write, violating the linearizability of the *read-modify-write* transition (e.g. `cas(x, 1, 2)` overwriting a freshly completed `write(x, 9)`)."
+      }
+    },
+    {
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a principal vulnerabilidade de disponibilidade (liveness) de um lock simples por quórum quando ocorre um crash ou uma partição de rede?",
+        "en": "What is the main availability (liveness) vulnerability of a simple quorum-based lock when a crash or network partition occurs?"
+      },
+      "options": {
+        "pt": [
+          "Assim que qualquer réplica que não detém o lock sofre crash, o lock é libertado automaticamente e todos os locks pendentes são apagados.",
+          "Um lock por quórum viola sempre safety, permitindo que todas as réplicas apliquem valores distintos sempre que uma mensagem atrasa.",
+          "Se o detentor do lock sofrer crash antes de libertar o lock, a chave fica bloqueada indefinidamente para todos os outros clientes (ou pode ocorrer impasse se dois servidores bloquearem metades distintas de QL).",
+          "O quórum QL deixa de poder ser calculado com n ímpar, exigindo reiniciar o cluster inteiro após cada operação cas."
+        ],
+        "en": [
+          "As soon as any replica not holding the lock crashes, the lock is automatically released and all pending locks are cleared.",
+          "A quorum lock always violates safety, allowing all replicas to apply distinct values whenever a single message is delayed.",
+          "If the lock holder crashes before releasing the lock, the key remains blocked indefinitely for all other clients (or deadlock can occur if two servers lock distinct subsets of QL).",
+          "The quorum QL can no longer be computed for odd n, requiring a full cluster restart after every cas operation."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Um *lock* simples garante **exclusão mútua (*safety*)**, mas não tolera a falha do detentor (**liveness**): se o servidor com o *lock* cair ou ficar isolado antes de enviar *unlock*, ninguém mais consegue modificar a chave sem um mecanismo seguro para transferir a posse (que requer, essencialmente, o poder de **consenso**, como em Paxos/Raft). Adicionalmente, dois servidores a tentar adquirir o *lock* ao mesmo tempo podem cada um bloquear parte do quórum (*livelock*/impasse).",
+        "en": "A simple lock provides **mutual exclusion (*safety*)**, yet cannot survive the holder failing (**liveness**): if the server holding the lock crashes or is partitioned before unlocking, no other client can modify the key without a safe takeover mechanism (which fundamentally requires **consensus**, as in Paxos/Raft). Moreover, two servers trying to acquire the lock simultaneously can each lock a subset of the quorum (*livelock*/deadlock)."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "(7 pontos) Explique de forma rigorosa:\n1. Porque recorremos a diferentes tamanhos de quórum (Qr e Qw) na replicação de dados.\n2. Porque exigimos que o quórum de escrita (Qw) seja sempre maioritário, enquanto o quórum de leitura (Qr) pode não o ser.\n3. Para n = 5 réplicas com faltas de omissão, compare as configurações (1, 5), (2, 4) e (3, 3) quanto à tolerância a faltas de leitura/escrita e ao workload bias.",
+        "en": "(7 marks) Explain rigorously:\n1. Why we use different quorum sizes (Qr and Qw) in data replication.\n2. Why write quorums (Qw) must always be strict majorities, whereas read quorums (Qr) do not have to be.\n3. For n = 5 replicas under omission faults, compare configurations (1, 5), (2, 4) and (3, 3) in terms of read/write fault tolerance and workload bias."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo e critérios de avaliação (7 pontos)\n\n**1. Porquê diferentes quóruns (2 pontos):**\n- Permite equilibrar compromissos entre **tolerância a faltas**, **custo/latência** de leituras vs escritas e **carga de rede**, conforme o *workload bias* da aplicação.\n- Ao passar de ROWA ($|Q_w|=n$) para $|Q_w|<n$, o sistema passa a tolerar faltas também nas escritas.\n- Um sistema *read-heavy* beneficia de $|Q_r|$ pequeno (ex. $|Q_r|=1$), pagando um $|Q_w|$ maior; um sistema equilibrado minimiza o custo máximo e maximiza a tolerância global.\n\n**2. Porquê $Q_w$ sempre maioritário e $Q_r$ não (2,5 pontos):**\n- Condições de interseção obrigatórias:\n  $$|Q_r| + |Q_w| > n \\quad \\text{e} \\quad 2|Q_w| > n$$\n- De $2|Q_w| > n$ resulta $|Q_w| > n/2$: quaisquer duas escritas têm de intersetar em pelo menos uma réplica para evitar escritas divergentes/isoladas e permitir ordenação de versões.\n- Para $Q_r$, exige-se apenas interseção com $Q_w$ ($|Q_r| + |Q_w| > n$), **não** sendo obrigatório que duas leituras intersetem entre si ($2|Q_r| > n$). Assim, $|Q_r|$ pode ser inferior à maioria (até $|Q_r|=1$ se $|Q_w|=n$).\n\n**3. Comparação numérica para $n = 5$ (2,5 pontos):**\n\n| Configuração $(|Q_r|, |Q_w|)$ | Tolerância leitura ($5-|Q_r|$) | Tolerância escrita ($5-|Q_w|$) | *Workload bias* |\n|---|---|---|---|\n| **(1, 5)** (ROWA) | 4 faltas | 0 faltas | Fortemente *read-heavy* (sem *write-back*) |\n| **(2, 4)** | 3 faltas | 1 falta | Moderadamente *read-heavy* com 1 falta de escrita tolerada |\n| **(3, 3)** (Maioria) | 2 faltas | 2 faltas | Equilibrado; minimiza $|Q_w|$ e maximiza tolerância conjunta |\n\n*(Nota de rigor: mencionar que com write-back na leitura do ABD a disponibilidade efetiva da leitura também fica limitada por $n - |Q_w|$ é valorizado.)*",
+        "en": "### Model answer and marking scheme (7 marks)\n\n**1. Why different quorums (2 marks):**\n- Allows trading off **fault tolerance**, **read vs write cost/latency**, and **network load** according to the application's *workload bias*.\n- Moving from ROWA ($|Q_w|=n$) to $|Q_w|<n$ makes writes fault-tolerant.\n- A *read-heavy* workload benefits from a smaller $|Q_r|$ (e.g. $|Q_r|=1$) at the expense of a larger $|Q_w|$; a balanced workload minimises worst-case cost and maximises joint fault tolerance.\n\n**2. Why $Q_w$ must always be a majority and $Q_r$ need not be (2.5 marks):**\n- Mandatory intersection conditions:\n  $$|Q_r| + |Q_w| > n \\quad \\text{and} \\quad 2|Q_w| > n$$\n- From $2|Q_w| > n$ we get $|Q_w| > n/2$: any two writes must overlap on at least one replica to prevent isolated diverging writes and enable version ordering.\n- $Q_r$ only needs to intersect $Q_w$ ($|Q_r| + |Q_w| > n$); it does **not** need to intersect another $Q_r$ ($2|Q_r| > n$). Therefore $|Q_r|$ can be smaller than a majority (down to $|Q_r|=1$ when $|Q_w|=n$).\n\n**3. Numerical comparison for $n = 5$ (2.5 marks):**\n\n| Configuration $(|Q_r|, |Q_w|)$ | Read tolerance ($5-|Q_r|$) | Write tolerance ($5-|Q_w|$) | *Workload bias* |\n|---|---|---|---|\n| **(1, 5)** (ROWA) | 4 faults | 0 faults | Strongly *read-heavy* (without *write-back*) |\n| **(2, 4)** | 3 faults | 1 fault | Moderately *read-heavy* tolerating 1 write fault |\n| **(3, 3)** (Majority) | 2 faults | 2 faults | Balanced; minimises $|Q_w|$ and maximises joint tolerance |\n\n*(Bonus rigour: noting that with ABD read write-back, effective read availability is also bounded by $n - |Q_w|$ is rewarded.)*"
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "(7 pontos) Analise o protocolo de leitura/escrita em sistemas replicados:\n1. Considere replicação com escrita em todas as réplicas (ROWA). As escritas necessitam de executar uma leitura prévia? Justifique distinguindo os casos relevantes.\n2. Explique por que razão o algoritmo ABD necessita do passo de write-back na operação de leitura para garantir Linearizability, ilustrando com o cenário de inversão new-then-old em n = 3.",
+        "en": "(7 marks) Analyse the read/write protocol in replicated systems:\n1. Consider replication that writes to all replicas (ROWA). Do writes need to execute a pre-read first? Justify by distinguishing the relevant cases.\n2. Explain why the ABD algorithm requires a write-back step inside its read operation to guarantee Linearizability, illustrating with the new-then-old inversion scenario for n = 3."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo e critérios de avaliação (7 pontos)\n\n**1. Leitura prévia nas escritas em ROWA (3 pontos):**\n- **Não** é necessária se existir um **único escritor/primário** ou um mecanismo de ordenação total (ex.: *Atomic Broadcast*) que imponha a mesma ordem de escrita a todas as réplicas.\n- **Sim** é necessária se **múltiplos clientes concorrentes** escreverem diretamente usando números de versão crescentes estilo ABD (`vmax + 1` com tuplo `(integer, pid)`): sem ler primeiro, uma escrita mais recente poderia atribuir uma versão inferior à já existente e ser descartada pela regra `if version > vi`.\n\n**2. Necessidade do *write-back* no ABD e cenário *new-then-old* (4 pontos):**\n- Mesmo com $|Q_r|+|Q_w|>n$, $2|Q_w|>n$, tuplos `(integer, pid)` e guarda `if version > vi`, uma escrita **ainda em curso** (não concluída em $Q_w$) pode ser observada por um leitor antes de chegar às restantes réplicas.\n- Exemplo com $n=3$ e maioria $(2,2)$, estado inicial `(v1, 1)`:\n\n```mermaid\nsequenceDiagram\n    participant W as Escritor\n    participant n0 as n0\n    participant n1 as n1\n    participant n2 as n2\n    participant A as Leitor A\n    participant B as Leitor B\n    W->>n0: _write(v2, 2) (só chegou a n0)\n    A->>n0: _read() -> (v2, 2)\n    A->>n1: _read() -> (v1, 1)\n    Note over A: sem write-back devolve v2\n    B->>n1: _read() -> (v1, 1)\n    B->>n2: _read() -> (v1, 1)\n    Note over B: iniciado após A, devolve v1!\n```\n\n- **Correção via *write-back*:** antes de devolver `(v2, 2)`, o Leitor A escreve `_write(v2, 2)` num quórum `Qw` (ex.: `{n0, n1}`) e aguarda confirmação. Qualquer Leitor B iniciado após A terminar lerá um `Qr` que interseta `Qw` (em pelo menos uma réplica), garantindo versão $\\ge 2$ e restaurando *linearizability*.",
+        "en": "### Model answer and marking scheme (7 marks)\n\n**1. Pre-read for writes in ROWA (3 marks):**\n- **No**, it is not needed if there is a **single writer/primary** or a total-order mechanism (e.g. *Atomic Broadcast*) enforcing the same write order across all replicas.\n- **Yes**, it is needed if **multiple concurrent clients** write directly using increasing ABD-style versions (`vmax + 1` with `(integer, pid)` tuples): without reading first, a newer write could pick a lower version than an existing one and be dropped by `if version > vi`.\n\n**2. Need for *write-back* in ABD and *new-then-old* scenario (4 marks):**\n- Even with $|Q_r|+|Q_w|>n$, $2|Q_w|>n$, `(integer, pid)` tuples and `if version > vi`, an **in-progress** write (not yet completed at $Q_w$) can be seen by one reader before reaching the remaining replicas.\n- Example with $n=3$ and majority $(2,2)$, initial state `(v1, 1)`:\n\n```mermaid\nsequenceDiagram\n    participant W as Writer\n    participant n0 as n0\n    participant n1 as n1\n    participant n2 as n2\n    participant A as Reader A\n    participant B as Reader B\n    W->>n0: _write(v2, 2) (reached only n0)\n    A->>n0: _read() -> (v2, 2)\n    A->>n1: _read() -> (v1, 1)\n    Note over A: without write-back returns v2\n    B->>n1: _read() -> (v1, 1)\n    B->>n2: _read() -> (v1, 1)\n    Note over B: started after A, returns v1!\n```\n\n- **Fix via *write-back*:** before returning `(v2, 2)`, Reader A executes `_write(v2, 2)` to a quorum `Qw` (e.g. `{n0, n1}`) and waits for acknowledgements. Any Reader B starting after A completes will read from a `Qr` intersecting `Qw` (in at least one replica), guaranteeing version $\\ge 2$ and restoring *linearizability*."
+      }
+    },
+    {
+      "type": "written",
+      "question": {
+        "pt": "(6 pontos) Explique porque os quóruns simples de leitura/escrita (mesmo usando o algoritmo ABD linearizável) são insuficientes para implementar corretamente uma operação read-modify-write como cas (Compare-and-Set). Em seguida, descreva como um lock por quórum tenta resolver o problema e quais são as suas limitações de disponibilidade (liveness).",
+        "en": "(6 marks) Explain why basic read/write quorums (even using the linearizable ABD algorithm) are insufficient to correctly implement a read-modify-write operation such as cas (Compare-and-Set). Then describe how a quorum-based lock attempts to solve the problem and explain its availability (liveness) limitations."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo e critérios de avaliação (6 pontos)\n\n**1. Insuficiência de quóruns simples para `cas` (2,5 pontos):**\n- O ABD garante atomicidade (linearizabilidade) de operações `read` e `write` **separadas**, mas não torna indivisível o ciclo composto `ler → comparar → escrever`.\n- Com `x = 1`, dois clientes concorrentes (`cas(x, 1, 2)` e `cas(x, 1, 3)`) podem ambos ler `1`, ambos concluir localmente que a pré-condição é verdadeira e ambos prosseguir com `write`. Um dos efeitos é perdido (*lost update*) e ambos devolvem sucesso, quando numa execução sequencial exatamente um deveria ter sucedido e o outro falhado.\n\n**2. Solução tentativa com *lock* por quórum (2 pontos):**\n- Antes do `cas`, o servidor adquire um *lock* exclusivo para a chave num quórum $Q_L$ tal que **$2|Q_L| > n$** (maioria estrita), impedindo que dois servidores obtenham o *lock* em simultâneo.\n- As operações **`write` normais** também precisam de respeitar o *lock*, caso contrário poderiam intercalar-se entre o `read` e o `write` do `cas`.\n\n**3. Limitações de disponibilidade / *liveness* (1,5 pontos):**\n- Se o servidor detentor do *lock* sofrer **crash** ou ficar isolado por uma partição de rede antes de libertar o *lock*, a chave fica bloqueada indefinidamente para todos os clientes.\n- Adicionalmente, dois servidores concorrentes a tentar bloquear a chave podem adquirir subconjuntos disjuntos de $Q_L$, provocando impasse (*livelock*/bloqueio mútuo) se não existir mecanismo de libertação/eleição segura baseado em consenso (ex.: Paxos/Raft).",
+        "en": "### Model answer and marking scheme (6 marks)\n\n**1. Insufficiency of basic quorums for `cas` (2.5 marks):**\n- ABD guarantees atomicity (linearizability) for **individual** `read` and `write` operations, but does not make the composite cycle `read → compare → write` indivisible.\n- Given `x = 1`, two concurrent clients (`cas(x, 1, 2)` and `cas(x, 1, 3)`) can both read `1`, both validate the precondition locally, and both proceed to `write`. One update is lost (*lost update*) and both report success, whereas in any sequential execution exactly one should succeed and the other fail.\n\n**2. Tentative solution with a quorum lock (2 marks):**\n- Before executing `cas`, the server acquires an exclusive per-key lock on a quorum $Q_L$ satisfying **$2|Q_L| > n$** (strict majority), preventing two servers from holding the lock simultaneously.\n- Regular **`write` operations** must also respect the lock; otherwise they could interleave between the `cas`'s read and write.\n\n**3. Availability / *liveness* limitations (1.5 marks):**\n- If the lock holder **crashes** or is isolated by a network partition before releasing the lock, the key remains blocked indefinitely for all clients.\n- Furthermore, two concurrent servers attempting to lock the key can each acquire disjoint subsets of $Q_L$, causing deadlock/*livelock* without a safe consensus-based takeover/recovery mechanism (e.g. Paxos/Raft)."
+      }
+    }
+  ]
+}

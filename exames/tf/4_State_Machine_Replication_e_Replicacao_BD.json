@@ -1,0 +1,1060 @@
+{
+  "title": {
+    "pt": "Exame 4 — State Machine Replication e Replicação de Bases de Dados",
+    "en": "Exam 4 — State Machine Replication and Database Replication"
+  },
+  "description": {
+    "pt": "Percurso progressivo sobre replicação de funções genéricas (SMR): Active vs Passive Replication (Primary-Backup), modelo funcional de 5 fases, integração online de réplicas, não-determinismo em DBMS, execução conservadora vs otimista (Postgres-R vs DBSM), conflitos Ta/Tb, desenho de testes de certificação (Snapshot Isolation vs Strict Serializability) e compromissos de desempenho.",
+    "en": "Progressive journey through generic function replication (SMR): Active vs Passive Replication (Primary-Backup), 5-phase functional model, online replica integration, DBMS non-determinism, conservative vs optimistic execution (Postgres-R vs DBSM), Ta/Tb write conflicts, certification test design (Snapshot Isolation vs Strict Serializability), and performance trade-offs."
+  },
+  "createdAt": "2026-12-22",
+  "languages": [
+    "pt",
+    "en"
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "O que distingue fundamentalmente a replicação de funções genéricas (*State Machine Replication* — SMR) da replicação de dados simples baseada apenas em operações `read` e `write`?",
+        "en": "What fundamentally distinguishes generic function replication (*State Machine Replication* — SMR) from simple data replication based solely on `read` and `write` operations?"
+      },
+      "options": {
+        "pt": [
+          "Uma função genérica pode ler e escrever qualquer conjunto finito de variáveis de estado e devolver um resultado produzido por código arbitrário.",
+          "Uma função genérica só pode ler um único registo atómico por invocação e escrever o novo valor apenas se o canal for síncrono.",
+          "Uma função genérica pode ler e escrever qualquer conjunto finito de variáveis de estado, mas não pode devolver valores ao cliente invocador.",
+          "Uma função genérica só pode atualizar variáveis em paralelo sem qualquer ordenação total entre pedidos submetidos por clientes distintos."
+        ],
+        "en": [
+          "A generic function can read and write any finite set of state variables and return a result produced by arbitrary code.",
+          "A generic function can only read a single atomic register per invocation and write the new value only if the channel is synchronous.",
+          "A generic function can read and write any finite set of state variables, but cannot return values to the invoking client.",
+          "A generic function can only update variables in parallel without any total order between requests submitted by distinct clients."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Em *State Machine Replication* (SMR), generaliza-se a replicação para além de registos `read`/`write`: cada pedido invoca uma função genérica que pode aceder e modificar um conjunto finito arbitrário de variáveis de estado e devolver um valor resultante da execução de código arbitrário. As restantes opções restringem indevidamente o modelo a um único registo, removem o valor de retorno ou ignoram a necessidade de ordenação.",
+        "en": "In *State Machine Replication* (SMR), replication is generalised beyond `read`/`write` registers: each request invokes a generic function that may read and modify an arbitrary finite set of state variables and return a value resulting from executing arbitrary code. The other options unduly restrict the model to a single register, omit the return value, or ignore total ordering."
+      }
+    },
+    {
+      "id": 2,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes combinações descreve corretamente o modelo de sistema clássico assumido para estudar as técnicas fundamentais de *State Machine Replication* (ativa e passiva)?",
+        "en": "Which of the following combinations accurately describes the classical system model assumed when studying the core techniques of *State Machine Replication* (active and passive)?"
+      },
+      "options": {
+        "pt": [
+          "Processos síncronos, canais assíncronos não fiáveis, faltas bizantinas e impossibilidade de *Consensus*.",
+          "Processos assíncronos sequenciais, canais assíncronos fiáveis, faltas omissivas e *Consensus* resolúvel.",
+          "Processos assíncronos concorrentes, canais síncronos com perda limitada, faltas bizantinas e *Consensus* resolúvel.",
+          "Processos assíncronos sequenciais, canais assíncronos com perdas permanentes, faltas assertivas e impossibilidade de *Consensus*."
+        ],
+        "en": [
+          "Synchronous processes, unreliable asynchronous channels, Byzantine faults, and unsolvable *Consensus*.",
+          "Asynchronous sequential processes, reliable asynchronous channels, omission faults, and solvable *Consensus*.",
+          "Asynchronous concurrent processes, synchronous bounded-loss channels, Byzantine faults, and solvable *Consensus*.",
+          "Asynchronous sequential processes, asynchronous permanent-loss channels, assertive faults, and unsolvable *Consensus*."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "O modelo base de SMR assume clientes e servidores assíncronos sequenciais, canais de comunicação assíncronos fiáveis, faltas omissivas (*omission faults*) e que o problema de *Consensus* é resolúvel (o que viabiliza *Atomic Broadcast*). Embora a replicação ativa também possa ser estendida para faltas bizantinas (esperando maioria de respostas iguais), o modelo base das duas técnicas foca-se em faltas omissivas e *Consensus* resolúvel.",
+        "en": "The base SMR model assumes asynchronous sequential clients and servers, reliable asynchronous communication channels, omission faults, and solvable *Consensus* (which enables *Atomic Broadcast*). Although active replication can be extended to Byzantine faults (waiting for a majority of identical replies), the base model for both techniques centres on omission faults and solvable *Consensus*."
+      }
+    },
+    {
+      "id": 3,
+      "type": "boolean",
+      "question": {
+        "pt": "No modelo assíncrono com canais fiáveis e faltas omissivas, assume-se que *Consensus* é resolúvel porque a construção das técnicas clássicas de *State Machine Replication* (ativa e passiva) depende da primitiva de *Atomic Broadcast* (`abcast`).",
+        "en": "In the asynchronous model with reliable channels and omission faults, *Consensus* is assumed to be solvable because the classical *State Machine Replication* techniques (active and passive) rely on the *Atomic Broadcast* (`abcast`) primitive."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Tanto a replicação ativa (para entregar pedidos pela mesma ordem a todas as réplicas) como a replicação passiva (para entregar atualizações de estado e decisões pela mesma ordem a todas as réplicas) recorrem ao *Atomic Broadcast* (`abcast`), cuja implementação num sistema distribuído tolerante a faltas é equivalente à resolução de *Consensus*.",
+        "en": "True. Both active replication (to deliver requests in the same order to every replica) and passive replication (to deliver state updates and decisions in the same order to every replica) rely on *Atomic Broadcast* (`abcast`), whose fault-tolerant implementation is equivalent to solving *Consensus*."
+      }
+    },
+    {
+      "id": 4,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Para que todas as cópias (réplicas) de uma *state machine* permaneçam sempre num estado idêntico após processar um conjunto de pedidos, que condições têm de se verificar simultaneamente?",
+        "en": "For every copy (replica) of a state machine to remain in an identical state after processing a set of requests, which conditions must hold simultaneously?"
+      },
+      "options": {
+        "pt": [
+          "Estado inicial diferente, mesmas operações, mesma ordem de execução e execução determinística em todas as réplicas.",
+          "Estado inicial idêntico, mesmas operações, ordem de entrega local arbitrária e execução determinística em todas as réplicas.",
+          "Estado inicial idêntico, mesmas operações, mesma ordem de execução e execução determinística em todas as réplicas.",
+          "Estado inicial idêntico, mesmas operações, mesma ordem de execução e execução concorrente não-determinística em todas as réplicas."
+        ],
+        "en": [
+          "Different initial state, same operations, same execution order, and deterministic execution on every replica.",
+          "Identical initial state, same operations, arbitrary local delivery order, and deterministic execution on every replica.",
+          "Identical initial state, same operations, same execution order, and deterministic execution on every replica.",
+          "Identical initial state, same operations, same execution order, and non-deterministic concurrent execution on every replica."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Um protocolo de *Atomic Broadcast* (ou um log de consenso como Raft) garante apenas duas propriedades cruciais para o estado: que todas as réplicas recebem as **mesmas operações** e pela **mesma ordem**. Cabe à própria aplicação/serviço garantir que todas arrancam do **mesmo estado inicial** e que a **execução é determinística**.",
+        "en": "An *Atomic Broadcast* protocol (or a consensus log such as Raft) guarantees only two essential properties for state equality: that all replicas receive the **same operations** in the **same order**. The application/service itself must ensure that all replicas start from the **same initial state** and that **execution is deterministic**."
+      }
+    },
+    {
+      "id": 5,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na arquitetura ilustrada (modelo com faltas omissivas), como procede o cliente (ou o seu *proxy*) após difundir o pedido via `abcast` para todas as réplicas?",
+        "en": "In the illustrated architecture (omission fault model), how does the client (or its proxy) proceed after broadcasting the request via `abcast` to all replicas?"
+      },
+      "options": {
+        "pt": [
+          "Aguarda por um segundo `abcast` de confirmação enviado pelas réplicas depois de atualizarem o estado local.",
+          "Aguarda por respostas idênticas de todas as réplicas ativas antes de entregar o resultado final ao cliente.",
+          "Aguarda exclusivamente pela resposta da réplica com menor identificador, reenviando o pedido se esta demorar.",
+          "Aguarda apenas pela primeira resposta recebida de qualquer réplica, ignorando as restantes respostas duplicadas."
+        ],
+        "en": [
+          "It waits for a second confirmation `abcast` sent by the replicas after updating their local state.",
+          "It waits for identical replies from all active replicas before delivering the final result to the client.",
+          "It waits exclusively for the reply from the replica with the lowest identifier, resending if it is delayed.",
+          "It waits only for the first reply received from any replica, ignoring the remaining duplicate replies."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "No modelo de faltas omissivas (em que réplicas corretas não produzem resultados errados/arbitrários), todas as réplicas determinísticas que recebem o `abcast` produzem exatamente a mesma resposta. Assim, o cliente (ou proxy) pode aceitar logo a **primeira resposta** recebida.",
+        "en": "In the omission fault model (where correct replicas do not produce arbitrary/wrong outputs), all deterministic replicas receiving the `abcast` produce the exact same reply. Therefore, the client (or proxy) can accept the **first reply** received."
+      },
+      "header": {
+        "pt": "Considere o seguinte fluxo de execução numa arquitetura de **Active Replication** (Replicação Ativa):\n\n```mermaid\nsequenceDiagram\n    participant C as Client / Proxy\n    participant R1 as Replica 1\n    participant R2 as Replica 2\n    participant R3 as Replica 3\n    C->>R1: abcast(Request)\n    C->>R2: abcast(Request)\n    C->>R3: abcast(Request)\n    Note over R1,R3: Cada réplica processa o pedido<br/>e atualiza o seu estado local\n    R1-->>C: Reply\n    R2-->>C: Reply\n    R3-->>C: Reply\n```",
+        "en": "Consider the following execution flow in an **Active Replication** architecture:\n\n```mermaid\nsequenceDiagram\n    participant C as Client / Proxy\n    participant R1 as Replica 1\n    participant R2 as Replica 2\n    participant R3 as Replica 3\n    C->>R1: abcast(Request)\n    C->>R2: abcast(Request)\n    C->>R3: abcast(Request)\n    Note over R1,R3: Each replica processes the request<br/>and updates its local state\n    R1-->>C: Reply\n    R2-->>C: Reply\n    R3-->>C: Reply\n```"
+      }
+    },
+    {
+      "id": 6,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Se o sistema de *Active Replication* operar sob um modelo de **faltas bizantinas** (onde réplicas comprometidas podem enviar respostas incorretas ou fabricadas), que regra de aceitação deve o cliente ou *proxy* aplicar?",
+        "en": "If an *Active Replication* system operates under a **Byzantine fault model** (where compromised replicas may send incorrect or fabricated replies), which acceptance rule must the client or proxy apply?"
+      },
+      "options": {
+        "pt": [
+          "Aguardar até receber uma maioria de respostas idênticas provenientes de réplicas distintas.",
+          "Aguardar pela primeira resposta que chegue com assinatura válida de qualquer réplica do grupo.",
+          "Aguardar pela média aritmética das respostas recebidas antes de o temporizador expirar.",
+          "Aguardar exclusivamente pela resposta da réplica eleita como primária na vista atual."
+        ],
+        "en": [
+          "Wait until a majority of identical replies from distinct replicas is received.",
+          "Wait for the first reply arriving with a valid signature from any replica in the group.",
+          "Wait for the arithmetic mean of replies received before the timer expires.",
+          "Wait exclusively for the reply from the replica elected as primary in the current view."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Sob faltas bizantinas, a primeira resposta pode vir de uma réplica faltosa e conter um valor falso. Por isso, o cliente (ou *proxy*) tem de esperar por uma **maioria de respostas idênticas** (e não por uma única resposta, nem pela média, nem por um primário).",
+        "en": "Under Byzantine faults, the first reply may come from a faulty replica and carry a forged value. Therefore, the client (or proxy) must wait for a **majority of identical replies** (not a single reply, an average, or a designated primary)."
+      }
+    },
+    {
+      "id": 7,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na *Passive Replication* (*Primary-Backup*) ilustrada, que mensagem é difundida via `abcast` pelo primário e **quando** é essa difusão realizada?",
+        "en": "In the illustrated *Passive Replication* (*Primary-Backup*) flow, what message is broadcast via `abcast` by the primary and **when** is that broadcast performed?"
+      },
+      "options": {
+        "pt": [
+          "O pedido original do cliente, difundido antes de o primário o executar localmente.",
+          "O tuplo `(request id, state update, reply)`, difundido após o primário executar o pedido.",
+          "Apenas o `state update`, difundido em paralelo enquanto os *backups* reexecutam o pedido.",
+          "O tuplo `(request id, state update, reply)`, difundido apenas depois de o primário responder ao cliente."
+        ],
+        "en": [
+          "The original client request, broadcast before the primary executes it locally.",
+          "The tuple `(request id, state update, reply)`, broadcast after the primary executes the request.",
+          "Only the `state update`, broadcast in parallel while the backups re-execute the request.",
+          "The tuple `(request id, state update, reply)`, broadcast only after the primary replies to the client."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em *Passive Replication*, apenas o **primário executa** o pedido. Só **depois de executar** e atualizar o seu próprio estado é que faz `abcast` de `(request id, state update, reply)` para as restantes réplicas. Os *backups* não reexecutam o código da função; apenas aplicam o *state update* recebido no `abdelivery`.",
+        "en": "In *Passive Replication*, only the **primary executes** the request. Only **after executing** and updating its own state does it `abcast` `(request id, state update, reply)` to the other replicas. The backups do not re-execute the function code; they simply apply the state update upon `abdelivery`."
+      },
+      "header": {
+        "pt": "Considere o seguinte fluxo de execução numa arquitetura de **Passive Replication** (*Primary-Backup*):\n\n```mermaid\nsequenceDiagram\n    participant C as Client\n    participant P as Primary (R1)\n    participant B1 as Backup (R2)\n    participant B2 as Backup (R3)\n    C->>P: Request\n    Note over P: Executa o pedido e<br/>atualiza o estado local\n    P->>B1: abcast(req_id, state_update, reply)\n    P->>B2: abcast(req_id, state_update, reply)\n    P->>P: abdelivery\n    B1-->>B1: abdelivery & aplica update\n    B2-->>B2: abdelivery & aplica update\n    P-->>C: Reply\n```",
+        "en": "Consider the following execution flow in a **Passive Replication** (*Primary-Backup*) architecture:\n\n```mermaid\nsequenceDiagram\n    participant C as Client\n    participant P as Primary (R1)\n    participant B1 as Backup (R2)\n    participant B2 as Backup (R3)\n    C->>P: Request\n    Note over P: Executes request and<br/>updates local state\n    P->>B1: abcast(req_id, state_update, reply)\n    P->>B2: abcast(req_id, state_update, reply)\n    P->>P: abdelivery\n    B1-->>B1: abdelivery & applies update\n    B2-->>B2: abdelivery & applies update\n    P-->>C: Reply\n```"
+      }
+    },
+    {
+      "id": 8,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na replicação passiva (*Primary-Backup*), porque deve o primário enviar a resposta ao cliente apenas **após** o `abdelivery` da mensagem de atualização (e não logo após executar o pedido localmente)?",
+        "en": "In passive replication (*Primary-Backup*), why must the primary send the reply to the client only **after** `abdelivery` of the update message (rather than immediately after executing the request locally)?"
+      },
+      "options": {
+        "pt": [
+          "Para reduzir o número total de mensagens trocadas no sistema, agrupando várias respostas numa única difusão fiável.",
+          "Para permitir que os *backups* reexecutem o pedido em paralelo e votem sobre o valor correto antes de a resposta ser libertada para a rede.",
+          "Para assegurar que o primário não devolve o efeito de uma operação cuja atualização de estado ainda pode perder-se caso o primário falhe antes da difusão ordenada.",
+          "Para garantir que o cliente recebe uma resposta distinta de cada *backup*, confirmando que todas as réplicas já concluíram o *commit* em disco."
+        ],
+        "en": [
+          "To reduce the total number of messages exchanged in the system by batching multiple replies into a single reliable broadcast.",
+          "To allow backups to re-execute the request in parallel and vote on the correct value before the reply is released to the network.",
+          "To ensure the primary does not return the effect of an operation whose state update could still be lost if the primary crashes before ordered broadcast completes.",
+          "To ensure the client receives a separate reply from each backup confirming that all replicas have completed committing to disk."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Se o primário respondesse imediatamente após executar localmente e falhasse antes do `abcast`/`abdelivery`, o cliente teria observado um resultado cujo efeito **não** foi registado nos *backups* (violando consistência após *fail-over*). Esperar pelo `abdelivery` garante que a atualização ficou entregue na ordem total do grupo antes de ser visível externamente.",
+        "en": "If the primary replied immediately after local execution and crashed before `abcast`/`abdelivery`, the client would have observed an outcome whose state effect was **never** recorded on the backups (violating consistency upon failover). Waiting for `abdelivery` ensures the update is durably ordered within the group before becoming externally visible."
+      }
+    },
+    {
+      "id": 9,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Comparando os 3 momentos de falha do primário ilustrados acima do ponto de vista da **transparência para o cliente** (na formulação clássica de *Primary-Backup*), qual é a classificação correta?",
+        "en": "Comparing the 3 primary failure moments illustrated above from the perspective of **client transparency** (in the classical *Primary-Backup* model), which classification is correct?"
+      },
+      "options": {
+        "pt": [
+          "Momento 1: não transparente; Momento 2: transparente; Momento 3: pode não ser transparente.",
+          "Momento 1: pode não ser transparente; Momento 2: transparente; Momento 3: não transparente.",
+          "Momento 1: transparente; Momento 2: não transparente; Momento 3: pode não ser transparente.",
+          "Momento 1: transparente; Momento 2: pode não ser transparente; Momento 3: não transparente."
+        ],
+        "en": [
+          "Moment 1: not transparent; Moment 2: transparent; Moment 3: might not be transparent.",
+          "Moment 1: might not be transparent; Moment 2: transparent; Moment 3: not transparent.",
+          "Moment 1: transparent; Moment 2: not transparent; Moment 3: might not be transparent.",
+          "Moment 1: transparent; Moment 2: might not be transparent; Moment 3: not transparent."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na formulação clássica de *Primary-Backup*: (1) se o primário falha muito cedo (antes do estado ser afetado/difundido), o novo primário assume e o pedido nem foi aplicado — transparente (com reenvio/proxy); (2) se falha a meio da execução/envio de `abcast`, pode ou não ter sido entregue — pode não ser transparente; (3) se falha após `abdelivery` (os *backups* já têm o estado atualizado) mas antes de o primário enviar o `reply` ao cliente, a falha é visível ao cliente (não transparente sem suporte extra de *fail-over* de resposta/deduplicação por `request id`).",
+        "en": "In the classical *Primary-Backup* formulation: (1) if the primary crashes early (before state is modified/broadcast), failover occurs cleanly — transparent; (2) if it crashes during execution/`abcast`, delivery is uncertain — might not be transparent; (3) if it crashes after `abdelivery` (backups already applied the update) but before sending `reply`, the client perceives the primary failure — not transparent without additional reply-failover/`request id` deduplication."
+      },
+      "header": {
+        "pt": "Considere os **3 momentos críticos** em que a réplica primária ($R_1$) pode falhar durante o processamento de um pedido em *Passive Replication* (*Primary-Backup*):\n\n```mermaid\nflowchart LR\n    A[\"Momento 1:<br/>Antes de o primário<br/>difundir o pedido/update\"] --> B[\"Momento 2:<br/>Durante a execução ou<br/>difusão do abcast<br/>(estado incerto nos backups)\"]\n    B --> C[\"Momento 3:<br/>Após abdelivery nos backups,<br/>mas antes de enviar Reply\"]\n```",
+        "en": "Consider the **3 critical moments** at which the primary replica ($R_1$) can fail while processing a request in *Passive Replication* (*Primary-Backup*):\n\n```mermaid\nflowchart LR\n    A[\"Moment 1:<br/>Before the primary<br/>broadcasts the update\"] --> B[\"Moment 2:<br/>During execution or<br/>while broadcasting abcast<br/>(uncertain delivery)\"]\n    B --> C[\"Moment 3:<br/>After abdelivery on backups,<br/>before sending Reply\"]\n```"
+      }
+    },
+    {
+      "id": 10,
+      "type": "boolean",
+      "question": {
+        "pt": "Na replicação passiva (*Primary-Backup*) sem mecanismos adicionais no cliente, se o primário falhar imediatamente após o `abdelivery` da atualização de estado nos *backups*, o cliente nunca se apercebe dessa falha porque o novo primário sabe automaticamente que deve responder ao pedido original.",
+        "en": "In passive replication (*Primary-Backup*) without additional client-side mechanisms, if the primary crashes immediately after `abdelivery` of the state update on the backups, the client never perceives the failure because the new primary automatically knows to reply to the original request."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. O cliente aguarda pela resposta do primário ao qual submeteu o pedido. Mesmo que o `abdelivery` já tenha atualizado o estado dos *backups*, a falha do primário antes de enviar o `reply` pode ser percebida pelo cliente (por *timeout* / quebra de ligação), obrigando a mecanismos de reenvio e reconhecimento pelo `request id` para evitar reexecução duplicada.",
+        "en": "False. The client is waiting for the reply from the primary to which it sent the request. Even though `abdelivery` has already updated the backups' state, the primary's crash before sending `reply` can be perceived by the client (via timeout or broken connection), requiring retry and `request id` tracking to avoid duplicate execution."
+      }
+    },
+    {
+      "id": 11,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual das seguintes afirmações resume corretamente a comparação entre **Active Replication** e **Passive Replication**?",
+        "en": "Which of the following statements accurately summarises the comparison between **Active Replication** and **Passive Replication**?"
+      },
+      "options": {
+        "pt": [
+          "Ativa: apenas funções determinísticas, replicação transparente, falhas de réplicas transparentes. Passiva: qualquer função, consciência de primário, falha do primário pode ser percebida.",
+          "Ativa: qualquer função, replicação transparente, falha do primário visível. Passiva: apenas funções determinísticas, consciência de primário, falhas transparentes.",
+          "Ativa: apenas funções determinísticas, consciência de primário, falhas de réplicas transparentes. Passiva: apenas funções determinísticas, replicação transparente, falha do primário visível.",
+          "Ativa: qualquer função, consciência de primário, falhas de réplicas transparentes. Passiva: qualquer função, replicação transparente, falha do primário sempre invisível."
+        ],
+        "en": [
+          "Active: only deterministic functions, transparent replication, transparent replica failures. Passive: any function, awareness of primary, primary failure can be perceived.",
+          "Active: any function, transparent replication, visible primary failure. Passive: only deterministic functions, awareness of primary, transparent failures.",
+          "Active: only deterministic functions, awareness of primary, transparent replica failures. Passive: only deterministic functions, transparent replication, visible primary failure.",
+          "Active: any function, awareness of primary, transparent replica failures. Passive: any function, transparent replication, primary failure always invisible."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Esta é a dicotomia clássica de SMR: a **replicação ativa** exige determinismo, mas oferece transparência total tanto da replicação como das falhas individuais de réplicas; a **replicação passiva** suporta funções não-determinísticas (pois só o primário executa), mas introduz a noção de primário cuja falha pode ser percebida pelo cliente.",
+        "en": "This is the classical SMR trade-off: **active replication** requires determinism but provides full transparency for both replication and individual replica failures; **passive replication** supports non-deterministic functions (since only the primary executes) but introduces awareness of a primary whose failure can be perceived by the client."
+      }
+    },
+    {
+      "id": 12,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em **Active Replication**, como é possível preservar transparência perante falhas individuais de réplicas mesmo quando o cliente comunica diretamente através de uma única ligação TCP?",
+        "en": "In **Active Replication**, how can transparency to individual replica failures be preserved even when the client communicates over a single connection?"
+      },
+      "options": {
+        "pt": [
+          "O cliente exige que todas as réplicas partilhem o mesmo endereço IP físico na rede local sem qualquer camada de encaminhamento.",
+          "O cliente usa uma réplica qualquer como *proxy*, que efetua o `abcast` do pedido e responde assim que obtém a resposta — embora o cliente possa ter de mudar de *proxy* se essa réplica cair.",
+          "O cliente envia o pedido via *reliable multicast* apenas para o primário, que delega a execução para a réplica de menor carga.",
+          "O cliente desativa o `abcast` e envia o pedido sequencialmente a cada réplica esperando *timeout* entre elas."
+        ],
+        "en": [
+          "The client requires all replicas to share the same physical IP address on the local network without any forwarding layer.",
+          "The client uses any replica as a proxy, which performs `abcast` of the request and replies once it receives the answer — though the client may switch proxies if that replica crashes.",
+          "The client sends the request via reliable multicast only to the primary, which delegates execution to the least loaded replica.",
+          "The client disables `abcast` and sends the request sequentially to each replica waiting for a timeout between them."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Em *Active Replication*, o cliente pode invocar diretamente `abcast` para todas as réplicas ou contactar **qualquer réplica como *proxy***. Essa réplica reencaminha o pedido via `abcast` para o grupo, todas executam deterministicamente e o *proxy* devolve a resposta. Todas as réplicas são simétricas; nenhuma tem papel exclusivo de primário.",
+        "en": "In *Active Replication*, the client can either invoke `abcast` directly to all replicas or contact **any replica as a proxy**. That replica broadcasts the request via `abcast` to the group, all replicas execute deterministically, and the proxy returns the reply. All replicas are symmetric; none has an exclusive primary role."
+      }
+    },
+    {
+      "id": 13,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No Modelo Funcional de 5 Fases para protocolos de replicação, qual é o papel específico da **Fase 2 (*Server coordination*)** por oposição à **Fase 4 (*Agreement coordination*)**?",
+        "en": "In the 5-Phase Functional Model for replication protocols, what is the specific role of **Phase 2 (*Server coordination*)** as opposed to **Phase 4 (*Agreement coordination*)**?"
+      },
+      "options": {
+        "pt": [
+          "A Fase 2 trata da resposta final ao cliente **após** a execução, enquanto a Fase 4 gere a descoberta de réplicas no arranque do sistema.",
+          "A Fase 2 coordena o acordo/atualizações **após** a Fase 3 (Execution), enquanto a Fase 4 entrega o pedido do cliente à primeira réplica.",
+          "A Fase 2 coordena a execução e ordenação das operações **antes** da Fase 3 (Execution), enquanto a Fase 4 coordena o acordo/atualizações **após** a execução.",
+          "A Fase 2 e a Fase 4 executam exatamente a mesma função em duplicado para tolerar faltas bizantinas em sistemas síncronos."
+        ],
+        "en": [
+          "Phase 2 handles the final client response **after** execution, whereas Phase 4 manages replica discovery at system startup.",
+          "Phase 2 coordinates agreement/updates **after** Phase 3 (Execution), whereas Phase 4 delivers the client request to the first replica.",
+          "Phase 2 coordinates execution and ordering of operations **before** Phase 3 (Execution), whereas Phase 4 coordinates agreement/updates **after** execution.",
+          "Phase 2 and Phase 4 perform the exact same function twice in order to tolerate Byzantine faults in synchronous systems."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A distinção temporal face à Fase 3 (*Execution*) é a chave do modelo de Wiesmann et al.: a **Fase 2 (*Server coordination*)** ocorre **antes** de executar (ex.: `abcast` do pedido em replicação ativa ou execução conservadora), enquanto a **Fase 4 (*Agreement coordination*)** ocorre **depois** de executar (ex.: `abcast` do *update* em replicação passiva ou certificação otimista).",
+        "en": "The temporal position relative to Phase 3 (*Execution*) is the key to Wiesmann et al.'s model: **Phase 2 (*Server coordination*)** occurs **before** execution (e.g. `abcast` of the request in active replication or conservative execution), whereas **Phase 4 (*Agreement coordination*)** occurs **after** execution (e.g. `abcast` of the update in passive replication or optimistic certification)."
+      },
+      "header": {
+        "pt": "O **Modelo Funcional de 5 Fases** (Wiesmann et al.) decompõe o ciclo de vida de um pedido em sistemas replicados nas seguintes etapas sequenciais:\n\n```mermaid\nflowchart LR\n    P1[\"Fase 1:<br/>Client contact\"] --> P2[\"Fase 2:<br/>Server coordination\"]\n    P2 --> P3[\"Fase 3:<br/>Execution\"]\n    P3 --> P4[\"Fase 4:<br/>Agreement coordination\"]\n    P4 --> P5[\"Fase 5:<br/>Client response\"]\n```",
+        "en": "The **5-Phase Functional Model** (Wiesmann et al.) decomposes the lifecycle of a request in replicated systems into the following sequential stages:\n\n```mermaid\nflowchart LR\n    P1[\"Phase 1:<br/>Client contact\"] --> P2[\"Phase 2:<br/>Server coordination\"]\n    P2 --> P3[\"Phase 3:<br/>Execution\"]\n    P3 --> P4[\"Phase 4:<br/>Agreement coordination\"]\n    P4 --> P5[\"Phase 5:<br/>Client response\"]\n```"
+      }
+    },
+    {
+      "id": 14,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Mapeando a **Replicação Ativa** no Modelo Funcional de 5 Fases, qual das fases está **ausente** (vazia)?",
+        "en": "Mapping **Active Replication** onto the 5-Phase Functional Model, which phase is **absent** (empty)?"
+      },
+      "options": {
+        "pt": [
+          "Fase 2 (*Server coordination*).",
+          "Fase 3 (*Execution*).",
+          "Fase 5 (*Client response*).",
+          "Fase 4 (*Agreement coordination*)."
+        ],
+        "en": [
+          "Phase 2 (*Server coordination*).",
+          "Phase 3 (*Execution*).",
+          "Phase 5 (*Client response*).",
+          "Phase 4 (*Agreement coordination*)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na **Replicação Ativa**, os pedidos são totalmente ordenados via `abcast` na **Fase 2 (*Server coordination*)**, antes de serem executados deterministicamente por todas as réplicas na **Fase 3 (*Execution*)**. Como todas chegam exatamente ao mesmo estado e resposta sem coordenação adicional, a **Fase 4 (*Agreement coordination*)** não existe.",
+        "en": "In **Active Replication**, requests are totally ordered via `abcast` in **Phase 2 (*Server coordination*)**, before being deterministically executed by all replicas in **Phase 3 (*Execution*)**. Because every replica reaches the exact same state and reply with no extra coordination, **Phase 4 (*Agreement coordination*)** is absent."
+      }
+    },
+    {
+      "id": 15,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Mapeando a **Replicação Passiva (*Primary-Backup*)** no Modelo Funcional de 5 Fases, qual das fases está **ausente** (vazia)?",
+        "en": "Mapping **Passive Replication (*Primary-Backup*)** onto the 5-Phase Functional Model, which phase is **absent** (empty)?"
+      },
+      "options": {
+        "pt": [
+          "Fase 2 (*Server coordination*).",
+          "Fase 1 (*Client contact*).",
+          "Fase 3 (*Execution*).",
+          "Fase 4 (*Agreement coordination*)."
+        ],
+        "en": [
+          "Phase 2 (*Server coordination*).",
+          "Phase 1 (*Client contact*).",
+          "Phase 3 (*Execution*).",
+          "Phase 4 (*Agreement coordination*)."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Na **Replicação Passiva**, o cliente contacta o primário (Fase 1) e o primário **executa logo** (Fase 3) sem coordenação prévia com os *backups* — logo a **Fase 2 (*Server coordination*)** está ausente. Só depois da execução é que ocorre a **Fase 4 (*Agreement coordination*)** para propagar o *state update* via `abcast`.",
+        "en": "In **Passive Replication**, the client contacts the primary (Phase 1) and the primary **executes immediately** (Phase 3) without prior coordination with backups — hence **Phase 2 (*Server coordination*)** is absent. Only after execution does **Phase 4 (*Agreement coordination*)** occur to propagate the state update via `abcast`."
+      }
+    },
+    {
+      "id": 16,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "No processo de **integração *online* de uma nova réplica**, qual é o erro crítico que ocorre se a transferência de estado (*state transfer*) não for coordenada com o fluxo ordenado de pedidos?",
+        "en": "In **online replica integration**, what critical error occurs if state transfer is not coordinated with the ordered stream of requests?"
+      },
+      "options": {
+        "pt": [
+          "A nova réplica é automaticamente promovida a primária antes de concluir o `state reception`, perdendo os dados das réplicas antigas.",
+          "A nova réplica pode obter um estado inconsistente por perder ou duplicar efeitos de operações executadas em paralelo durante a transferência.",
+          "Os clientes deixam de poder usar o protocolo TCP e têm de migrar permanentemente para comunicação síncrona sem falhas.",
+          "A função determinística da aplicação torna-se não-determinística apenas nas réplicas antigas que enviaram o *snapshot*."
+        ],
+        "en": [
+          "The new replica is automatically promoted to primary before completing `state reception`, wiping the state on old replicas.",
+          "The new replica may obtain an inconsistent state by missing or duplicating effects of operations executed concurrently during the transfer.",
+          "Clients can no longer use TCP and must permanently migrate to synchronous fault-free communication.",
+          "The application's deterministic function becomes non-deterministic only on the old replicas that sent the snapshot."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Para integrar uma réplica **online** sem parar o sistema, o pedido de estado tem de definir um ponto de corte consistente na ordem total de mensagens (`abcast`). Sem essa coordenação, pedidos aplicados a meio da cópia podem ficar perdidos ou aplicados duas vezes, deixando o estado da nova réplica divergente.",
+        "en": "To integrate a replica **online** without stopping the system, the state request must establish a consistent cut point in the total message order (`abcast`). Without this coordination, requests applied mid-copy can be lost or applied twice, leaving the new replica's state divergent."
+      },
+      "header": {
+        "pt": "Quando uma nova réplica $R_{new}$ se junta ao sistema para restaurar ou aumentar a resiliência, é necessário sincronizar o seu estado com o das réplicas existentes com **mínima disrupção** (*online integration*):\n\n```mermaid\nsequenceDiagram\n    participant R1 as Existing Replicas (R1, R2)\n    participant Rn as New Replica (R_new)\n    Note over R1: Continuam a processar pedidos\n    Rn->>R1: state request (integrado na ordem)\n    R1-->>Rn: state reception (snapshot consistente)\n    Note over Rn: Aplica pedidos posteriores ao snapshot<br/>e começa a servir normalmente\n```",
+        "en": "When a new replica $R_{new}$ joins the system to restore or increase resilience, its state must be synchronised with existing replicas with **minimal disruption** (*online integration*):\n\n```mermaid\nsequenceDiagram\n    participant R1 as Existing Replicas (R1, R2)\n    participant Rn as New Replica (R_new)\n    Note over R1: Continue processing requests\n    Rn->>R1: state request (ordered point)\n    R1-->>Rn: state reception (consistent snapshot)\n    Note over Rn: Applies requests ordered after snapshot<br/>and begins serving normally\n```"
+      }
+    },
+    {
+      "id": 17,
+      "type": "boolean",
+      "question": {
+        "pt": "A replicação de um Sistema de Gestão de Bases de Dados (DBMS) é considerada um caso particular de replicação de dados simples (`read`/`write`), e não de *State Machine Replication*.",
+        "en": "Replicating a Database Management System (DBMS) is considered a special case of simple data replication (`read`/`write`), rather than *State Machine Replication*."
+      },
+      "solution": 1,
+      "explanation": {
+        "pt": "Falso. A replicação de um DBMS é um caso particular de **State Machine Replication** (não de replicação de dados simples!), pois as operações são transações complexas com múltiplas interações, controlo de concorrência e regras próprias (*\"particular life styles and social etiquette\"*).",
+        "en": "False. Replicating a DBMS is a special case of **State Machine Replication** (not simple data replication!), because operations are complex multi-interaction transactions with concurrency control and distinct semantics."
+      }
+    },
+    {
+      "id": 18,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "A técnica de **replicação ativa** (*Active Replication*) adequa-se geralmente à replicação de Sistemas de Gestão de Bases de Dados (DBMS)?",
+        "en": "Is **Active Replication** generally well-suited for replicating Database Management Systems (DBMS)?"
+      },
+      "options": {
+        "pt": [
+          "Sim, porque os motores SQL garantem por omissão que transações concorrentes executam exatamente pela mesma ordem física em todas as réplicas.",
+          "Sim, porque a replicação ativa dispensa qualquer protocolo de ordenação total quando há apenas operações de escrita em tabelas.",
+          "Não, porque os DBMS são sistemas altamente concorrentes e apresentam múltiplas fontes de não-determinismo na execução das transações.",
+          "Não, porque a replicação ativa proíbe por definição a execução de transações que leiam mais do que uma linha da mesma tabela."
+        ],
+        "en": [
+          "Yes, because SQL engines guarantee by default that concurrent transactions execute in the exact same physical order on all replicas.",
+          "Yes, because active replication eliminates the need for any total order protocol whenever transactions only write to tables.",
+          "No, because DBMS engines are highly concurrent systems exhibiting multiple sources of non-determinism during transaction execution.",
+          "No, because active replication forbids by definition executing transactions that read more than one row from the same table."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A **replicação ativa** exige execução estritamente determinística. Os DBMS reais são altamente concorrentes e possuem várias fontes de não-determinismo — escalonamento de *threads* e transações, ordem de aquisição de *locks*, *deadlocks* e *aborts* locais (ex.: *timeouts*, falhas de memória), funções de relógio/tempo atual, números aleatórios e certos *triggers* — o que faria réplicas ativas divergir silenciosamente. Por isso, recorre-se normalmente à replicação passiva.",
+        "en": "**Active replication** requires strictly deterministic execution. Real DBMS engines are highly concurrent and contain several sources of non-determinism — thread and transaction scheduling, lock acquisition order, local deadlocks and aborts (e.g. timeouts, memory limits), clock/timestamp functions, random values, and certain triggers — which would cause active replicas to diverge silently. Therefore, passive replication is typically used."
+      }
+    },
+    {
+      "id": 19,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Suponha uma base de dados replicada com **replicação ativa**, onde uma réplica sofre um *abort* não-determinístico local numa transação $T$ (com probabilidade $p > 0$), enquanto outra réplica executa $T$ com sucesso (*commit*). Qual é o efeito imediato para os clientes?",
+        "en": "Suppose a database uses **active replication**, where one replica locally and non-deterministically aborts transaction $T$ (with probability $p > 0$) while another replica commits $T$. What is the immediate effect observed by clients?"
+      },
+      "options": {
+        "pt": [
+          "O *abort* local propaga-se automaticamente como uma falta bizantina e despromove a réplica que executou $T$ com sucesso.",
+          "O protocolo de ordenação total corrige automaticamente o estado da réplica que abortou reenviando a transação antes da próxima leitura.",
+          "O cliente bloqueia indefinidamente porque o *proxy* só aceita a transação se receber respostas idênticas de todas as réplicas.",
+          "Os estados das réplicas divergem e clientes que leiam de réplicas diferentes observam histórias incompatíveis (uma inclui $T$ e outra não)."
+        ],
+        "en": [
+          "The local abort automatically escalates as a Byzantine fault and demotes the replica that committed $T$.",
+          "The total order protocol automatically repairs the aborted replica's state by resending the transaction before the next read.",
+          "The client blocks indefinitely because the proxy only accepts the transaction after receiving identical replies from every replica.",
+          "Replica states diverge, and clients reading from different replicas observe incompatible histories (one includes $T$ and the other does not)."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "O *Atomic Broadcast*/log garante apenas que $T$ foi entregue na mesma posição em todas as réplicas. Quando uma réplica decide abortar $T$ de forma não-determinística e outra faz *commit*, os estados divergem silenciosamente. Leituras subsequentes em nós distintos passam a devolver dados incompatíveis, quebrando *1-copy-equivalence* e *strict serializability*.",
+        "en": "*Atomic Broadcast*/log only guarantees that $T$ was delivered at the same position on every replica. When one replica non-deterministically aborts $T$ while another commits it, their states diverge silently. Subsequent reads from different nodes return incompatible data, breaking *1-copy-equivalence* and *strict serializability*."
+      }
+    },
+    {
+      "id": 20,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na replicação *Primary-Backup* de bases de dados, qual é o *trade-off* clássico entre propagação **assíncrona** (*Asynch PB*, padrão em muitos DBMS) e propagação **síncrona** (*Synch PB*)?",
+        "en": "In *Primary-Backup* database replication, what is the classic trade-off between **asynchronous** propagation (*Asynch PB*, standard in many DBMS) and **synchronous** propagation (*Synch PB*)?"
+      },
+      "options": {
+        "pt": [
+          "Na assíncrona, o primário responde antes de as atualizações chegarem aos *backups* (menor latência, mas risco de perda em *fail-over*); na síncrona, aguarda propagação antes de responder (maior consistência, maior latência).",
+          "Na assíncrona, o primário aguarda confirmação de todos os *backups* antes de responder (zero perda); na síncrona, responde logo ao cliente e só propaga no final do dia.",
+          "Na assíncrona, apenas um nó pode receber leituras; na síncrona, qualquer *backup* pode aceitar escritas independentes sem qualquer coordenação.",
+          "Na assíncrona, as réplicas exigem relógios físicos sincronizados por GPS; na síncrona, o protocolo tolera perdas arbitrárias de pacotes sem reenvio."
+        ],
+        "en": [
+          "In asynchronous PB, the primary replies before updates reach the backups (lower latency, but risk of lost updates on failover); in synchronous PB, it waits for propagation before replying (stronger consistency, higher latency).",
+          "In asynchronous PB, the primary waits for acknowledgements from all backups before replying (zero loss); in synchronous PB, it replies immediately and propagates only at end of day.",
+          "In asynchronous PB, only one node may accept reads; in synchronous PB, any backup may accept independent writes without coordination.",
+          "In asynchronous PB, replicas require GPS-synchronised physical clocks; in synchronous PB, the protocol tolerates arbitrary packet loss without retransmission."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Em **Asynch PB**, o cliente recebe resposta imediatamente após o *commit* no primário (baixo tempo de resposta), mas se o primário falhar antes da propagação `rbcast`/`vscast`, as atualizações confirmadas podem perder-se. Em **Synch PB**, o primário espera pela propagação antes de responder, evitando perda em *fail-over* ao custo de maior latência.",
+        "en": "In **Asynch PB**, the client receives a reply right after the primary commits (low latency), but if the primary crashes before `rbcast`/`vscast` propagation, acknowledged updates can be lost. In **Synch PB**, the primary waits for propagation before replying, avoiding loss on failover at the cost of higher latency."
+      }
+    },
+    {
+      "id": 21,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Quais são os **três requisitos** clássicos da **replicação estritamente consistente de bases de dados** (*strictly consistent database replication*) para oferecer distribuição e tolerância a faltas transparentes?",
+        "en": "Which **three requirements** classically define **strictly consistent database replication** for transparent distribution and fault tolerance?"
+      },
+      "options": {
+        "pt": [
+          "Réplicas eventualmente consistentes após reconciliação periódica, *locking* distribuído em duas fases e *fail-over* manual assistido por operador.",
+          "Réplicas estritamente consistentes nas fronteiras de transação, ausência de reconciliação posterior e *fail-over* automático sem perda de atualizações.",
+          "Réplicas estritamente consistentes apenas dentro da mesma transação, reconciliação automática por *timestamps* e *fail-over* com perda limitada.",
+          "Réplicas consistentes apenas para transações de leitura, protocolo *two-phase commit* síncrono e execução exclusiva em arquitetura *single-master*."
+        ],
+        "en": [
+          "Eventually consistent replicas after periodic reconciliation, distributed two-phase locking, and operator-assisted manual failover.",
+          "Strictly consistent replicas on transaction boundaries, no post-hoc reconciliation, and automatic failover without loss of updates.",
+          "Strictly consistent replicas only within a single transaction, automatic timestamp reconciliation, and failover with bounded loss.",
+          "Consistent replicas only for read transactions, synchronous two-phase commit, and execution restricted to single-master architecture."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "A replicação estritamente consistente procura evitar os problemas de *Asynch PB* e *multi-master* com reconciliação: exige consistência estrita nas fronteiras de transação (*1-copy-equivalence*), **zero reconciliação** e ***fail-over* automático sem perda de atualizações**, privilegiando comunicação de grupo face a *distributed locking* + *atomic commitment* tradicional.",
+        "en": "Strictly consistent replication addresses the shortcomings of *Asynch PB* and reconciliation-based *multi-master*: it requires strict consistency on transaction boundaries (*1-copy-equivalence*), **no reconciliation**, and **automatic failover without loss of updates**, favouring group communication primitives over traditional distributed locking and atomic commitment."
+      }
+    },
+    {
+      "id": 22,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Em protocolos modernos de replicação de bases de dados *multi-master* (*update-anywhere*) baseados em comunicação de grupo, porque se substitui uma simples primitiva `rbcast` (*Reliable Broadcast*) por `atomic mcast` (*Atomic Multicast*)?",
+        "en": "In modern *multi-master* (*update-anywhere*) database replication protocols built on group communication, why is a simple `rbcast` (*Reliable Broadcast*) replaced by `atomic mcast` (*Atomic Multicast*)?"
+      },
+      "options": {
+        "pt": [
+          "Porque `rbcast` só funciona em redes ponto-a-ponto síncronas com no máximo duas réplicas ligadas em anel.",
+          "Porque `atomic mcast` é mais rápido por não exigir qualquer garantia de que todas as réplicas corretas recebam a mesma mensagem.",
+          "Porque `atomic mcast` acrescenta **entrega totalmente ordenada** além de fiável, permitindo serializar globalmente transações conflituantes concorrentes.",
+          "Porque `atomic mcast` elimina automaticamente a necessidade de mecanismos de controlo de concorrência local dentro de cada DBMS."
+        ],
+        "en": [
+          "Because `rbcast` only operates on synchronous point-to-point networks with at most two replicas connected in a ring.",
+          "Because `atomic mcast` is faster by dropping any guarantee that all correct replicas receive the same message.",
+          "Because `atomic mcast` adds **totally ordered delivery** on top of reliability, allowing conflicting concurrent transactions to be globally serialised.",
+          "Because `atomic mcast` automatically removes the need for local concurrency control mechanisms inside each DBMS."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A diferença essencial é a **ordem total**: `rbcast` garante fiabilidade (entrega atómica no grupo), mas réplicas distintas podem entregar mensagens em ordens diferentes. O `atomic mcast` garante entrega atómica **e totalmente ordenada**, permitindo que todas as réplicas serializem transações conflituantes pela mesma ordem global (*1-copy-equivalence*).",
+        "en": "The essential difference is **total order**: `rbcast` guarantees reliability (all-or-nothing delivery within the group), but distinct replicas may deliver messages in different orders. `atomic mcast` guarantees atomic **and totally ordered** delivery, allowing every replica to serialise conflicting transactions in the exact same global order (*1-copy-equivalence*)."
+      }
+    },
+    {
+      "id": 23,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na **Execução Conservadora** ilustrada acima, qual afirmação descreve com rigor a ordem das primitivas de comunicação e do passo de execução?",
+        "en": "In the **Conservative Execution** flow illustrated above, which statement rigorously describes the order of communication primitives and the execution step?"
+      },
+      "options": {
+        "pt": [
+          "As transações são ordenadas **após** a execução via `reliable mcast` e o resultado final é difundido via `atomic mcast`.",
+          "As transações são ordenadas **após** a execução via `atomic mcast` e não existe qualquer mensagem adicional de `reliable mcast`.",
+          "As transações são ordenadas **antes** da execução via `reliable mcast` e as atualizações são difundidas após execução via `atomic mcast`.",
+          "As transações são ordenadas **antes** da execução via `atomic mcast` e as atualizações são difundidas após execução via `reliable mcast`."
+        ],
+        "en": [
+          "Transactions are ordered **after** execution via `reliable mcast`, and the final result is broadcast via `atomic mcast`.",
+          "Transactions are ordered **after** execution via `atomic mcast`, and no additional `reliable mcast` message is used.",
+          "Transactions are ordered **before** execution via `reliable mcast`, and updates are broadcast after execution via `atomic mcast`.",
+          "Transactions are ordered **before** execution via `atomic mcast`, and updates are broadcast after execution via `reliable mcast`."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Na **Execução Conservadora**, a ideia central é **evitar conflitos antes de executar**: usa-se `atomic mcast` **antes** da execução para ordenar as transações (classificadas em *conflict classes*); transações conflituantes executam-se sequencialmente. Depois da execução na réplica responsável, difunde-se a atualização com `reliable mcast` (já não precisa de ordem total porque a ordem de conflito já foi estabelecida!).",
+        "en": "In **Conservative Execution**, the core idea is to **prevent conflicts before execution**: `atomic mcast` is used **before** execution to order transactions (grouped into conflict classes); conflicting transactions execute sequentially. After execution on the responsible replica, the update is broadcast with `reliable mcast` (total order is no longer needed there because conflict order was already fixed!)."
+      },
+      "header": {
+        "pt": "Observe o fluxo da **Execução Conservadora** na replicação de bases de dados:\n\n```mermaid\nsequenceDiagram\n    participant C as Client\n    participant R1 as Replica 1 (Master of T)\n    participant R2 as Replica 2\n    participant R3 as Replica 3\n    C->>R1: Request T\n    R1->>R1: atomic mcast(T)\n    R1->>R2: atomic mcast(T)\n    R1->>R3: atomic mcast(T)\n    Note over R1,R3: Classificação em conflict classes<br/>Execução sequencial de conflitos em R1\n    R1->>R1: Execute T\n    R1->>R2: reliable mcast(Update)\n    R1->>R3: reliable mcast(Update)\n    R1-->>C: Reply\n```",
+        "en": "Observe the flow of **Conservative Execution** in database replication:\n\n```mermaid\nsequenceDiagram\n    participant C as Client\n    participant R1 as Replica 1 (Master of T)\n    participant R2 as Replica 2\n    participant R3 as Replica 3\n    C->>R1: Request T\n    R1->>R1: atomic mcast(T)\n    R1->>R2: atomic mcast(T)\n    R1->>R3: atomic mcast(T)\n    Note over R1,R3: Classification into conflict classes<br/>Sequential execution of conflicts on R1\n    R1->>R1: Execute T\n    R1->>R2: reliable mcast(Update)\n    R1->>R3: reliable mcast(Update)\n    R1-->>C: Reply\n```"
+      }
+    },
+    {
+      "id": 24,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num protocolo de replicação de bases de dados com **Execução Conservadora**, qual é a finalidade de agrupar as transações em **classes de conflito** (*conflict classes*)?",
+        "en": "In a database replication protocol with **Conservative Execution**, what is the purpose of grouping transactions into **conflict classes**?"
+      },
+      "options": {
+        "pt": [
+          "Permitir que transações de classes de conflito disjuntas executem em paralelo, impondo execução sequencial apenas entre transações conflituantes.",
+          "Permitir que duas transações que escrevem nos mesmos itens executem em simultâneo sem qualquer tipo de coordenação global.",
+          "Eliminar completamente a necessidade de `atomic mcast` sempre que todas as transações forem de escrita.",
+          "Garantir que todas as transações do sistema executam estritamente uma de cada vez, independentemente das tabelas acedidas."
+        ],
+        "en": [
+          "To allow transactions from disjoint conflict classes to execute in parallel, enforcing sequential execution only between conflicting transactions.",
+          "To allow two transactions writing the same items to execute simultaneously without any global coordination.",
+          "To completely remove the need for `atomic mcast` whenever all transactions perform writes.",
+          "To ensure every transaction in the system executes strictly one at a time, regardless of which tables are accessed."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Se todas as transações conflituantes fossem tratadas num único fluxo sequencial global, o paralelismo seria zero. As **conflict classes** permitem executar **em paralelo** transações que acedem a conjuntos disjuntos de dados, preservando a ordem sequencial apenas entre transações que possam conflituar.",
+        "en": "If all transactions were processed in a single global sequential stream, there would be zero parallelism. **Conflict classes** allow transactions accessing disjoint data sets to execute **in parallel**, preserving sequential ordering only between potentially conflicting transactions."
+      }
+    },
+    {
+      "id": 25,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Qual é a diferença estrutural mais saliente entre os algoritmos otimistas **Postgres-R** e **DataBase State Machine (DBSM)** no que toca às primitivas de comunicação de grupo utilizadas?",
+        "en": "What is the most salient structural difference between the optimistic algorithms **Postgres-R** and **DataBase State Machine (DBSM)** regarding the group communication primitives used?"
+      },
+      "options": {
+        "pt": [
+          "O **DBSM** usa `atomic mcast` seguido de `reliable mcast` para propagar o resultado/decisão; o **Postgres-R** usa apenas `atomic mcast`, realizando certificação determinística local em cada réplica.",
+          "O **Postgres-R** usa `atomic mcast` seguido de `reliable mcast` para propagar o resultado/decisão; o **DBSM** usa apenas `atomic mcast`, realizando certificação determinística local em cada réplica.",
+          "O **Postgres-R** ordena as transações **antes** de as executar com `atomic mcast`; o **DBSM** ordena as transações **depois** de as executar apenas com `reliable mcast`.",
+          "Tanto o **Postgres-R** como o **DBSM** dispensam completamente `atomic mcast` e recorrem apenas a *two-phase commit* tradicional."
+        ],
+        "en": [
+          "**DBSM** uses `atomic mcast` followed by `reliable mcast` to propagate the outcome/decision; **Postgres-R** uses only `atomic mcast`, performing deterministic local certification on each replica.",
+          "**Postgres-R** uses `atomic mcast` followed by `reliable mcast` to propagate the outcome/decision; **DBSM** uses only `atomic mcast`, performing deterministic local certification on each replica.",
+          "**Postgres-R** orders transactions **before** execution with `atomic mcast`; **DBSM** orders transactions **after** execution using only `reliable mcast`.",
+          "Both **Postgres-R** and **DBSM** completely eliminate `atomic mcast` and rely solely on traditional two-phase commit."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Ambos executam otimisticamente (ordenam **depois** da execução). A diferença marcante está na comunicação após a execução: **Postgres-R** realiza uma difusão `atomic mcast` e posteriormente um `reliable mcast` (para difundir a decisão/atualização final após a validação local na réplica dona), enquanto **DBSM** envia tudo numa única mensagem de **`atomic mcast`** e cada réplica decide localmente (*commit*/*abort*) através do mesmo teste determinístico de certificação.",
+        "en": "Both execute optimistically (ordering **after** execution). The striking difference lies in post-execution communication: **Postgres-R** performs an `atomic mcast` followed by a `reliable mcast` (to disseminate the final update/decision after local validation on the delegate replica), whereas **DBSM** sends everything in a single **`atomic mcast`** message and every replica decides locally (commit/abort) via the same deterministic certification test."
+      },
+      "header": {
+        "pt": "Compare as duas arquiteturas clássicas de **Execução Otimista** na replicação de bases de dados (**Postgres-R** vs **DBSM**):\n\n```mermaid\nsequenceDiagram\n    participant R1 as Replica 1 (Local)\n    participant Others as Other Replicas (R2, R3)\n    rect rgb(45, 35, 65)\n        Note over R1,Others: Postgres-R\n        R1->>R1: Execution (local)\n        R1->>Others: atomic mcast (write-set / req)\n        Note over R1,Others: Resolução de conflitos / commit local\n        R1->>Others: reliable mcast (Update / decision)\n    end\n    rect rgb(30, 50, 55)\n        Note over R1,Others: DBSM (DataBase State Machine)\n        R1->>R1: Execution (local)\n        R1->>Others: atomic mcast (read-set, write-set, updates)\n        Note over R1,Others: Certificação determinística local em todas\n    end\n```",
+        "en": "Compare the two classical **Optimistic Execution** architectures in database replication (**Postgres-R** vs **DBSM**):\n\n```mermaid\nsequenceDiagram\n    participant R1 as Replica 1 (Local)\n    participant Others as Other Replicas (R2, R3)\n    rect rgb(45, 35, 65)\n        Note over R1,Others: Postgres-R\n        R1->>R1: Execution (local)\n        R1->>Others: atomic mcast (write-set / req)\n        Note over R1,Others: Conflict resolution / local commit\n        R1->>Others: reliable mcast (Update / decision)\n    end\n    rect rgb(30, 50, 55)\n        Note over R1,Others: DBSM (DataBase State Machine)\n        R1->>R1: Execution (local)\n        R1->>Others: atomic mcast (read-set, write-set, updates)\n        Note over R1,Others: Deterministic local certification on all\n    end\n```"
+      }
+    },
+    {
+      "id": 26,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na abordagem **DBSM** (*DataBase State Machine*), o que deve ser incluído na mensagem enviada via `atomic mcast` após a execução local da transação na réplica delegada?",
+        "en": "In the **DBSM** (*DataBase State Machine*) approach, what must be included in the message sent via `atomic mcast` after local execution on the delegate replica?"
+      },
+      "options": {
+        "pt": [
+          "Apenas o código SQL bruto da transação original, para que as restantes réplicas a reexecutem do zero e comparem resultados.",
+          "Apenas o identificador do cliente e o *timestamp* do relógio físico local, pois o `atomic mcast` reconstrói o *write-set* na rede.",
+          "Os metadados necessários para certificação determinística (`read-set`, `write-set`) juntamente com as atualizações produzidas (novos valores a instalar).",
+          "Apenas o resultado booleano `commit`/`abort` decidido unilateralmente pela réplica delegada antes de contactar as restantes."
+        ],
+        "en": [
+          "Only the raw SQL text of the original transaction, so that all other replicas re-execute it from scratch and compare results.",
+          "Only the client identifier and local physical clock timestamp, since `atomic mcast` reconstructs the write-set inside the network.",
+          "The metadata required for deterministic certification (`read-set`, `write-set`) together with the produced updates (new values to install).",
+          "Only the boolean `commit`/`abort` decision made unilaterally by the delegate replica before contacting the others."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Em **DBSM**, as outras réplicas **não reexecutam** a transação (o que evita o problema de não-determinismo!). Por isso, a mensagem `atomic mcast` transporta o **`read-set`** e o **`write-set`** (para o teste de certificação determinístico) bem como as **atualizações** a aplicar caso a transação seja aprovada (*committed*).",
+        "en": "In **DBSM**, the other replicas **do not re-execute** the transaction (avoiding non-determinism!). Therefore, the `atomic mcast` message carries the **`read-set`** and **`write-set`** (for the deterministic certification test) as well as the **updates** to install if the transaction commits."
+      }
+    },
+    {
+      "id": 27,
+      "type": "boolean",
+      "question": {
+        "pt": "Tanto o protocolo **Postgres-R** como o **DBSM** assentam no paradigma de replicação passiva e recorrem a uma primitiva de `atomic mcast` para serializar globalmente transações conflituantes concorrentes, assegurando *1-copy-equivalence*.",
+        "en": "Both the **Postgres-R** and **DBSM** protocols build on the passive replication paradigm and use an `atomic mcast` primitive to globally serialise conflicting concurrent transactions, ensuring *1-copy-equivalence*."
+      },
+      "solution": 0,
+      "explanation": {
+        "pt": "Verdadeiro. Ambos executam a transação numa única réplica (replicação passiva/delegada) e usam `atomic mcast` para impor uma ordem global total que permite serializar conflitos entre transações executadas concorrentemente em réplicas distintas, garantindo *1-copy-equivalence*.",
+        "en": "True. Both execute the transaction on a single replica (passive/delegate execution) and rely on `atomic mcast` to establish a global total order that serialises conflicts among concurrent transactions executed on different replicas, ensuring *1-copy-equivalence*."
+      }
+    },
+    {
+      "id": 28,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Comparando o impacto de **latência e rondas de comunicação** entre **Postgres-R** e **DBSM**, qual afirmação reflete corretamente o comportamento estrutural destes dois protocolos otimistas?",
+        "en": "Comparing **latency and communication rounds** between **Postgres-R** and **DBSM**, which statement correctly reflects the structural behaviour of these two optimistic protocols?"
+      },
+      "options": {
+        "pt": [
+          "Ambos exigem exatamente o mesmo número de mensagens e rondas porque o `reliable mcast` no Postgres-R é sempre substituído por um `read` local.",
+          "O Postgres-R evita a segunda ronda de `reliable mcast` porque cada réplica valida localmente após o `atomic mcast`; o DBSM requer uma ronda adicional de `reliable mcast` para confirmar/propagar o resultado final.",
+          "O DBSM não envia qualquer mensagem pela rede durante o *commit* de uma transação de escrita; apenas o Postgres-R comunica com outras réplicas.",
+          "O DBSM evita a segunda ronda de `reliable mcast` porque cada réplica valida localmente após o `atomic mcast`; o Postgres-R requer uma ronda adicional de `reliable mcast` para confirmar/propagar o resultado final."
+        ],
+        "en": [
+          "Both require the exact same number of messages and rounds because Postgres-R always replaces `reliable mcast` with a local read.",
+          "Postgres-R avoids the second `reliable mcast` round because each replica certifies locally after `atomic mcast`; DBSM requires an additional `reliable mcast` round to confirm/propagate the final outcome.",
+          "DBSM sends zero messages over the network when committing a write transaction; only Postgres-R communicates with other replicas.",
+          "DBSM avoids the second `reliable mcast` round because each replica certifies locally after `atomic mcast`; Postgres-R requires an additional `reliable mcast` round to confirm/propagate the final outcome."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "No **DBSM**, o protocolo termina a coordenação com o único **`atomic mcast`** — ao entregar a mensagem, cada réplica executa o mesmo teste determinístico e decide igualmente sem nova troca de mensagens. No **Postgres-R**, existe o passo adicional de **`reliable mcast`**, aumentando a coordenação necessária antes da resposta final.",
+        "en": "In **DBSM**, coordination concludes with the single **`atomic mcast`** — upon delivery, every replica runs the same deterministic test and reaches the exact same decision without another message exchange. In **Postgres-R**, an additional **`reliable mcast`** step is needed before the final outcome is fully propagated."
+      }
+    },
+    {
+      "id": 29,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Num sistema de replicação de bases de dados por **certificação** (otimista) que pretende garantir **strict serializability** (linearizabilidade das transações), o que pode acontecer se uma transação **só de leitura (*read-only*)** for respondida imediatamente pela réplica delegada sem passar pela ordem total (`atomic mcast`/log)?",
+        "en": "In a **certification-based** (optimistic) database replication system aiming for **strict serializability** (linearisable transactions), what can happen if a **read-only** transaction is answered immediately by the delegate replica without going through the total order (`atomic mcast`/log)?"
+      },
+      "options": {
+        "pt": [
+          "A réplica delegada pode estar atrasada face a escritas já confirmadas noutras réplicas e devolver uma leitura obsoleta (*stale read*), violando a ordem em tempo real.",
+          "A transação de leitura é automaticamente convertida numa escrita concorrente que corrompe o *write-set* das transações seguintes.",
+          "O protocolo entra necessariamente em *deadlock* permanente porque transações só de leitura não libertam os seus *locks* globais.",
+          "Nada pode falhar, porque transações que não modificam dados nunca interferem com *strict serializability* em qualquer réplica."
+        ],
+        "en": [
+          "The delegate replica may lag behind writes already committed on other replicas and return a stale read, violating real-time order.",
+          "The read-only transaction is automatically converted into a concurrent write that corrupts the write-set of subsequent transactions.",
+          "The protocol inevitably enters a permanent deadlock because read-only transactions never release their global locks.",
+          "Nothing can go wrong, because transactions that do not modify data can never interfere with strict serializability on any replica."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Tal como nas leituras locais (*LOCAL_READS*) de um líder obsoleto ou de um seguidor atrasado em sistemas de consenso, responder a uma transação *read-only* diretamente a partir da cópia local sem ordenação (`atomic mcast`/log) pode devolver um estado desatualizado relativamente a transações já concluídas noutras réplicas — quebrando a ordem em tempo real (anomalias `-realtime`).",
+        "en": "Just like local reads (*LOCAL_READS*) served by a stale leader or lagging follower in consensus systems, answering a *read-only* transaction directly from the local copy without ordering (`atomic mcast`/log) can return state that lags behind transactions already committed elsewhere — violating real-time order (`-realtime` anomalies)."
+      }
+    },
+    {
+      "id": 30,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Como garantem a **execução conservadora** e a **execução otimista** que a submissão simultânea de $T_a$ e $T_b$ **não** causa uma execução incorreta?",
+        "en": "How do **conservative execution** and **optimistic execution** ensure that submitting $T_a$ and $T_b$ simultaneously does **not** cause an incorrect execution?"
+      },
+      "options": {
+        "pt": [
+          "Conservadora: permite executar $T_a$ e $T_b$ em paralelo e aborta a segunda via certificação. Otimista: ordena antes da execução com `atomic mcast` para evitar sobreposição.",
+          "Conservadora: ordena $T_a$ e $T_b$ antes da execução com `atomic mcast` e executa-as sequencialmente. Otimista: permite executar em paralelo, ordena depois com `atomic mcast` e aborta a segunda conflituante.",
+          "Conservadora: descarta sempre ambas as transações ao detetar o conflito. Otimista: aplica *merge* automático dos valores escritos por $T_a$ e $T_b$ sem abortos.",
+          "Conservadora: envia $T_a$ e $T_b$ via `reliable mcast` sem ordem total. Otimista: impede que $T_b$ comece a executar enquanto $T_a$ não tiver terminado em todas as réplicas."
+        ],
+        "en": [
+          "Conservative: lets $T_a$ and $T_b$ execute in parallel and aborts the second via certification. Optimistic: orders before execution with `atomic mcast` to prevent overlap.",
+          "Conservative: orders $T_a$ and $T_b$ before execution with `atomic mcast` and executes them sequentially. Optimistic: lets them execute in parallel, orders afterwards with `atomic mcast`, and aborts the conflicting later one.",
+          "Conservative: always drops both transactions upon detecting conflict. Optimistic: automatically merges the values written by $T_a$ and $T_b$ without aborting.",
+          "Conservative: sends $T_a$ and $T_b$ via `reliable mcast` without total order. Optimistic: prevents $T_b$ from starting execution until $T_a$ completes on every replica."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Na **execução conservadora**, o `atomic mcast` ocorre **antes** da execução: as duas transações conflituantes ficam numa ordem total pré-definida e são executadas **sequencialmente**, nunca produzindo conflito concorrente. Na **execução otimista**, ambas podem executar em paralelo sobre estados iniciais semelhantes, mas o `atomic mcast` **após** a execução ordena-as globalmente e a validação/certificação aborta a que conflituar com a que foi ordenada primeiro.",
+        "en": "In **conservative execution**, `atomic mcast` happens **before** execution: the two conflicting transactions receive a predefined total order and execute **sequentially**, preventing concurrent conflict. In **optimistic execution**, both may run in parallel on similar initial states, but post-execution `atomic mcast` globally orders them and validation/certification aborts the one conflicting with the earlier committed transaction."
+      },
+      "header": {
+        "pt": "**Cenário partilhado ($T_a$ e $T_b$):** Considere duas transações $T_a$ e $T_b$ submetidas **simultaneamente** a réplicas distintas, ambas **a escrever no mesmo subconjunto de itens** de uma tabela da base de dados (ou seja, $WS(T_a) \\cap WS(T_b) \\neq \\emptyset$).",
+        "en": "**Shared scenario ($T_a$ and $T_b$):** Consider two transactions $T_a$ and $T_b$ submitted **simultaneously** to distinct replicas, both **writing to the same subset of items** in a database table (i.e., $WS(T_a) \\cap WS(T_b) \\neq \\emptyset$)."
+      }
+    },
+    {
+      "id": 31,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na replicação de bases de dados com **execução otimista** (ex.: DBSM, Postgres-R), considere os quatro desfechos teóricos para a submissão simultânea de $T_a$ e $T_b$ (ambas a escrever nos mesmos itens): **(a)** sucesso de ambas; **(b)** falha de ambas; **(c)** sucesso de $T_a$ e falha de $T_b$; **(d)** sucesso de $T_b$ e falha de $T_a$. Quais destes desfechos **podem** ocorrer na ausência de outros conflitos externos?",
+        "en": "In database replication with **optimistic execution** (e.g. DBSM, Postgres-R), consider the four theoretical outcomes for the simultaneous submission of $T_a$ and $T_b$ (both writing the same items): **(a)** both succeed; **(b)** both fail; **(c)** $T_a$ succeeds and $T_b$ fails; **(d)** $T_b$ succeeds and $T_a$ fails. Which of these outcomes **can** occur in the absence of other external conflicts?"
+      },
+      "options": {
+        "pt": [
+          "Apenas (a) sucesso de ambas, porque o `atomic mcast` reconcilia automaticamente as escritas concorrentes sem abortos.",
+          "Apenas (b) falha de ambas, porque a deteção de conflito de escrita invalida sempre tanto a primeira como a segunda transação.",
+          "Apenas (c) sucesso de $T_a$ e falha de $T_b$, ou (d) sucesso de $T_b$ e falha de $T_a$, consoante a ordem entregue pelo `atomic mcast`.",
+          "Qualquer um de (a), (b), (c) ou (d), porque o `atomic mcast` não garante ordem consistente entre as duas transações."
+        ],
+        "en": [
+          "Only (a) both succeed, because `atomic mcast` automatically reconciles concurrent writes without aborts.",
+          "Only (b) both fail, because write-conflict detection always invalidates both the first and the second transaction.",
+          "Only (c) $T_a$ succeeds and $T_b$ fails, or (d) $T_b$ succeeds and $T_a$ fails, depending on the order delivered by `atomic mcast`.",
+          "Any of (a), (b), (c), or (d), because `atomic mcast` does not guarantee a consistent order between the two transactions."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "Sem outros conflitos externos: **nunca** podem ter ambas sucesso *(a)* porque $WS(T_a) \\cap WS(T_b) \\neq \\emptyset$ e executaram concorrentemente antes da certificação. Também **não** falham ambas *(b)* por mútuo conflito na ausência de conflitos externos (a primeira a ser entregue no `atomic mcast` tem sucesso e a segunda é abortada). Logo, conforme a ordem imposta pelo `atomic mcast`, ocorre **(c)** ou **(d)**.",
+        "en": "Absent other external conflicts: both can **never** succeed *(a)* because $WS(T_a) \\cap WS(T_b) \\neq \\emptyset$ and they ran concurrently before certification. Nor do both fail *(b)* solely due to conflicting with each other (the first delivered by `atomic mcast` commits and the second aborts). Hence, depending on the order delivered by `atomic mcast`, either **(c)** or **(d)** occurs."
+      },
+      "header": {
+        "pt": "**Cenário partilhado ($T_a$ e $T_b$):** Considere duas transações $T_a$ e $T_b$ submetidas **simultaneamente** a réplicas distintas, ambas **a escrever no mesmo subconjunto de itens** de uma tabela da base de dados (ou seja, $WS(T_a) \\cap WS(T_b) \\neq \\emptyset$).",
+        "en": "**Shared scenario ($T_a$ and $T_b$):** Consider two transactions $T_a$ and $T_b$ submitted **simultaneously** to distinct replicas, both **writing to the same subset of items** in a database table (i.e., $WS(T_a) \\cap WS(T_b) \\neq \\emptyset$)."
+      }
+    },
+    {
+      "id": 32,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Suponha que um protocolo de certificação **enfraquece** o seu teste e verifica conflitos **apenas** entre os *write-sets* (duas transações conflitam apenas se ambas escreverem a mesma chave — semântica de **Snapshot Isolation**). O que acontece ao cenário $T_1, T_2$ acima?",
+        "en": "Suppose a certification protocol **weakens** its test and checks conflicts **only** between *write-sets* (two transactions conflict only if both write the same key — **Snapshot Isolation** semantics). What happens to the $T_1, T_2$ scenario above?"
+      },
+      "options": {
+        "pt": [
+          "O *append* de $T_1$ é perdido porque o teste apenas por *write-set* permite que duas transações escrevam concorrentemente na mesma chave.",
+          "$T_2$ é abortada no índice 8 porque $WS(T_1)$ interseta $RS(T_2)$ na chave $y$, preservando assim *strict serializability*.",
+          "Ambas são abortadas porque a certificação apenas por *write-set* rejeita sempre transações que executem leituras antes de escritas.",
+          "Ambas fazem *commit* porque $WS(T_1)=\\{y\\}$ e $WS(T_2)=\\{x\\}$ são disjuntos, produzindo a anomalia *write-skew* (`G2-item`), embora nunca ocorram *lost updates* diretos."
+        ],
+        "en": [
+          "$T_1$'s append is lost because the write-set-only test allows two transactions to concurrently write the same key.",
+          "$T_2$ is aborted at index 8 because $WS(T_1)$ intersects $RS(T_2)$ on key $y$, thereby preserving *strict serializability*.",
+          "Both are aborted because write-set-only certification always rejects transactions that perform reads before writes.",
+          "Both commit because $WS(T_1)=\\{y\\}$ and $WS(T_2)=\\{x\\}$ are disjoint, producing a *write-skew* (`G2-item`) anomaly, even though direct *lost updates* never occur."
+        ]
+      },
+      "solution": [
+        3
+      ],
+      "explanation": {
+        "pt": "Testar apenas $WS(T_1) \\cap WS(T_2) \\neq \\emptyset$ implementa **Snapshot Isolation**: protege contra *lost updates* (porque duas escritas concorrentes na mesma chave nunca passam ambas), mas **deixa passar *write-skew* (`G2-item`)**! Aqui, $T_1$ lê $x=[]$ e escreve $y$; $T_2$ lê $y=[]$ e escreve $x$. Os *write-sets* $\\{y\\}$ e $\\{x\\}$ são disjuntos, logo ambas fazem *commit*, embora nenhuma ordem serial explique que ambas leram listas vazias.",
+        "en": "Checking only $WS(T_1) \\cap WS(T_2) \\neq \\emptyset$ implements **Snapshot Isolation**: it prevents direct *lost updates* (since two concurrent writes to the same key cannot both commit), yet **allows *write-skew* (`G2-item`)**! Here, $T_1$ reads $x=[]$ and writes $y$; $T_2$ reads $y=[]$ and writes $x$. Their write-sets $\\{y\\}$ and $\\{x\\}$ are disjoint, so both commit even though no serial order explains both observing empty lists."
+      },
+      "header": {
+        "pt": "Considere uma base de dados inicialmente com $x = []$ e $y = []$. Dois clientes submetem concorrentemente a réplicas distintas:\n- $T_1 = [\\text{read}(x) \\to [],\\; \\text{append}(y, 1)]$ (entregue no índice **7** do log)\n- $T_2 = [\\text{read}(y) \\to [],\\; \\text{append}(x, 2)]$ (entregue no índice **8** do log)\n\nCada réplica delegada executou a sua transação sobre o estado inicial vazio antes de qualquer uma ter sido instalada.",
+        "en": "Consider a database initially with $x = []$ and $y = []$. Two clients concurrently submit to distinct replicas:\n- $T_1 = [\\text{read}(x) \\to [],\\; \\text{append}(y, 1)]$ (delivered at log index **7**)\n- $T_2 = [\\text{read}(y) \\to [],\\; \\text{append}(x, 2)]$ (delivered at log index **8**)\n\nEach delegate replica executed its transaction on the initial empty state before either had been installed."
+      }
+    },
+    {
+      "id": 33,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Agora suponha o enfraquecimento oposto: um teste de certificação verifica **apenas** se alguma transação concorrente já confirmada escreveu numa chave do **`read-set`** de $T$ (ignorando o `write-set` de $T$). Que falha grave ocorre com transações concorrentes de escrita cega (ex.: $T_a = [\\text{append}(x, 1)]$ e $T_b = [\\text{append}(x, 2)]$ sobre $x=[]$)?",
+        "en": "Now suppose the opposite weakening: a certification test checks **only** whether any concurrently committed transaction wrote to a key in $T$'s **`read-set`** (ignoring $T$'s `write-set`). What severe failure occurs with concurrent blind-write transactions (e.g. $T_a = [\\text{append}(x, 1)]$ and $T_b = [\\text{append}(x, 2)]$ on $x=[]$)?"
+      },
+      "options": {
+        "pt": [
+          "Ambas têm $RS = \\emptyset$, logo ambas passam na certificação e a segunda sobrescreve $x$ com $[2]$, perdendo o *append* de $T_a$ (*lost update*).",
+          "Ambas são abortadas indefinidamente porque a regra de `read-set` exige pelo menos uma leitura em cada transação.",
+          "A primeira é abortada e a segunda faz *commit*, garantindo *strict serializability* à custa de maior taxa de abortos.",
+          "O teste deteta o conflito na chave $x$ automaticamente e funde os dois valores em $x = [1, 2]$ sem perda."
+        ],
+        "en": [
+          "Both have $RS = \\emptyset$, so both pass certification and the second overwrites $x$ with $[2]$, losing $T_a$'s append (*lost update*).",
+          "Both abort indefinitely because the `read-set` rule requires at least one read in every transaction.",
+          "The first aborts and the second commits, preserving strict serializability at the cost of a higher abort rate.",
+          "The test automatically detects the conflict on key $x$ and merges both values into $x = [1, 2]$ without loss."
+        ]
+      },
+      "solution": [
+        0
+      ],
+      "explanation": {
+        "pt": "Sem verificar o **`write-set`**, escritas cegas concorrentes (que não leem $x$ antes de fazer *append* em $x$) têm $RS = \\emptyset$, pelo que ambas são certificadas com sucesso! A instalação do novo valor de $T_b$ ($x=[2]$) apaga o efeito de $T_a$ ($x=[1]$), causando um ***lost update***. Para **strict serializability** em certificação, é necessário verificar interseção do `write-set` das transações concorrentes já confirmadas tanto com o **`read-set`** como com o **`write-set`** de $T$.",
+        "en": "Without checking the **`write-set`**, concurrent blind writes (which do not read $x$ before appending to $x$) have $RS = \\emptyset$, so both pass certification! Installing $T_b$'s new value ($x=[2]$) overwrites $T_a$'s effect ($x=[1]$), causing a ***lost update***. For **strict serializability** in certification, one must check whether the write-set of concurrently committed transactions intersects **either** $T$'s `read-set` or its `write-set`."
+      }
+    },
+    {
+      "id": 34,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Na avaliação comparativa entre **Execução Conservadora (`Cons`)**, **DBSM** e **Postgres-R (`PGR`)** com *Coarse Grain CC* versus *Fine Grain CC*, qual é o efeito típico de aumentar o número de clientes sob **controlo de concorrência de granularidade fina** (*Fine Grain CC*)?",
+        "en": "In the comparative evaluation of **Conservative Execution (`Cons`)**, **DBSM**, and **Postgres-R (`PGR`)** under *Coarse Grain CC* versus *Fine Grain CC*, what is the typical effect of increasing concurrent clients under **Fine Grain CC**?"
+      },
+      "options": {
+        "pt": [
+          "A taxa de abortos (*Abort Rate*) é sempre zero em DBSM e PGR, enquanto `Cons` aborta a maioria das transações devido à ordenação prévia.",
+          "Reduzem-se os falsos conflitos entre transações, permitindo maior débito (`TPM`), embora os protocolos otimistas (`DBSM`, `PGR`) apresentem alguma taxa de aborto (*Abort Rate*) quando há contenção real.",
+          "A latência de `Cons` torna-se estritamente independente do número de clientes, mesmo acima de 4000 clientes concorrentes.",
+          "`PGR` ultrapassa sempre `DBSM` em `TPM` e tem menor latência em qualquer carga porque o `reliable mcast` adicional reduz o custo de rede."
+        ],
+        "en": [
+          "The *Abort Rate* is always zero in DBSM and PGR, while `Cons` aborts most transactions due to prior ordering.",
+          "False conflicts between transactions are reduced, enabling higher throughput (`TPM`), though optimistic protocols (`DBSM`, `PGR`) still incur some *Abort Rate* under real contention.",
+          "`Cons` latency becomes strictly independent of client count, even beyond 4000 concurrent clients.",
+          "`PGR` always outperforms `DBSM` in `TPM` and has lower latency on every workload because the extra `reliable mcast` lowers network cost."
+        ]
+      },
+      "solution": [
+        1
+      ],
+      "explanation": {
+        "pt": "Com **Fine Grain CC** (granularidade fina, ex.: por tuplo/item em vez de tabelas inteiras), menos transações entram em conflito artificial: o débito (`TPM`) cresce substancialmente face a *Coarse Grain CC*. Os protocolos otimistas (**DBSM** e **PGR**) tiram partido do paralelismo optimista mas pagam uma **Abort Rate** não nula sob contenção real, ao passo que a execução conservadora (**Cons**) evita abortos de conflito à custa de serialização e latência adicionais antes de executar.",
+        "en": "With **Fine Grain CC** (fine granularity, e.g. per row/item rather than whole tables), fewer transactions suffer artificial conflicts: throughput (`TPM`) increases substantially relative to *Coarse Grain CC*. Optimistic protocols (**DBSM** and **PGR**) benefit from optimistic parallelism while incurring a non-zero **Abort Rate** under real contention, whereas conservative execution (**Cons**) avoids conflict aborts at the cost of extra serialisation and waiting latency before execution."
+      },
+      "header": {
+        "pt": "Tendência típica de desempenho em sistemas replicados comparando **Execução Conservadora (`Cons`)**, **DBSM** e **Postgres-R (`PGR`)** em função do número de clientes concorrentes (0 a 4000):\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"500\", \"1000\", \"2000\", \"3000\", \"4000\"],\n    \"datasets\": [\n      {\"label\": \"DBSM G (Coarse Grain CC) - TPM\", \"data\": [4500, 7200, 9500, 10200, 10400], \"borderColor\": \"#a78bfa\", \"tension\": 0.25},\n      {\"label\": \"Cons G (Coarse Grain CC) - TPM\", \"data\": [3800, 5600, 6800, 7000, 6900], \"borderColor\": \"#fbbf24\", \"tension\": 0.25}\n    ]\n  },\n  \"options\": {\n    \"responsive\": true,\n    \"plugins\": {\"title\": {\"display\": true, \"text\": \"Tendência ilustrativa de TPM (Transações/Min) vs Clientes\"}}\n  }\n}\n```",
+        "en": "Typical performance trend in replicated database systems comparing **Conservative Execution (`Cons`)**, **DBSM**, and **Postgres-R (`PGR`)** as the number of concurrent clients scales (0 to 4000):\n\n```chart\n{\n  \"type\": \"line\",\n  \"data\": {\n    \"labels\": [\"500\", \"1000\", \"2000\", \"3000\", \"4000\"],\n    \"datasets\": [\n      {\"label\": \"DBSM G (Coarse Grain CC) - TPM\", \"data\": [4500, 7200, 9500, 10200, 10400], \"borderColor\": \"#a78bfa\", \"tension\": 0.25},\n      {\"label\": \"Cons G (Coarse Grain CC) - TPM\", \"data\": [3800, 5600, 6800, 7000, 6900], \"borderColor\": \"#fbbf24\", \"tension\": 0.25}\n    ]\n  },\n  \"options\": {\n    \"responsive\": true,\n    \"plugins\": {\"title\": {\"display\": true, \"text\": \"Illustrative TPM (Transactions/Min) vs Clients trend\"}}\n  }\n}\n```"
+      }
+    },
+    {
+      "id": 35,
+      "type": "multiple_choice",
+      "question": {
+        "pt": "Comparando **replicação ativa** com **replicação por certificação (otimista)** em bases de dados, para que tipo de motor e *workload* é a **certificação** particularmente vantajosa?",
+        "en": "Comparing **active replication** with **certification-based (optimistic) replication** for databases, for which kind of engine and workload is **certification** particularly advantageous?"
+      },
+      "options": {
+        "pt": [
+          "Motores sem qualquer controlo de concorrência local que só aceitam transações de um único cliente sequencial de cada vez.",
+          "Motores estritamente determinísticos e *workloads* com altíssima contenção de escrita na mesma chave, onde os abortos otimistas seriam constantes.",
+          "Motores potencialmente não-determinísticos e *workloads* com transações longas ou raros conflitos, onde executar uma só vez numa réplica e validar o *write-set* evita reexecução em todas.",
+          "Motores onde não é possível extrair o `read-set` nem o `write-set` das transações após a execução local."
+        ],
+        "en": [
+          "Engines lacking any local concurrency control that only accept transactions from a single sequential client at a time.",
+          "Strictly deterministic engines and workloads with very high write contention on the same key, where optimistic aborts would be constant.",
+          "Potentially non-deterministic engines and workloads with long transactions or rare conflicts, where executing once on one replica and certifying the write-set avoids re-execution everywhere.",
+          "Engines where neither the `read-set` nor the `write-set` of transactions can be extracted after local execution."
+        ]
+      },
+      "solution": [
+        2
+      ],
+      "explanation": {
+        "pt": "A **certificação** destaca-se quando o motor **não é determinístico** (apenas uma réplica executa a transação; as outras só certificam e aplicam atualizações) e quando os conflitos são **raros** ou as transações são **caras/longas** (evita desperdiçar CPU a reexecutar tudo em todas as réplicas). Já com altíssima contenção num motor determinístico, a taxa de abortos da certificação torna-se penalizadora e a replicação ativa pode ser preferível.",
+        "en": "**Certification** shines when the engine is **non-deterministic** (only one replica executes the transaction; the others merely certify and apply updates) and when conflicts are **rare** or transactions are **expensive/long** (avoiding wasted CPU re-executing everything on every replica). Conversely, under extreme contention on a deterministic engine, certification's abort rate becomes costly and active replication may be preferable."
+      }
+    },
+    {
+      "id": 36,
+      "type": "written",
+      "question": {
+        "pt": "**(Síntese — 20 pontos)** Responda de forma estruturada e rigorosa:\n\n1. A técnica de **Replicação Ativa** adequa-se geralmente à replicação de Sistemas de Gestão de Bases de Dados (DBMS)? Justifique detalhadamente indicando **pelo menos 4 fontes de não-determinismo** em DBMS reais e o seu impacto.\n2. Na **Replicação Passiva (*Primary-Backup*)**, explique os **3 momentos críticos** em que o primário pode falhar e indique em qual(is) a falha é transparente para o cliente.\n3. Mapeie a **Replicação Ativa** e a **Replicação Passiva** no **Modelo Funcional de 5 Fases** (*Client contact → Server coordination → Execution → Agreement coordination → Client response*).",
+        "en": "**(Synthesis — 20 points)** Answer rigorously and systematically:\n\n1. Is **Active Replication** generally well-suited for replicating Database Management Systems (DBMS)? Justify in detail, identifying **at least 4 sources of non-determinism** in real DBMS engines and their impact.\n2. In **Passive Replication (*Primary-Backup*)**, explain the **3 critical moments** at which the primary may crash and indicate which are transparent to the client.\n3. Map **Active Replication** and **Passive Replication** onto the **5-Phase Functional Model** (*Client contact → Server coordination → Execution → Agreement coordination → Client response*)."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo e critérios de avaliação (20 pontos)\n\n1. **Adequação da Replicação Ativa a DBMS (8 pts):**\n   - **Resposta direta (1 pt):** **Não**, geralmente não se adequa.\n   - **Motivo central (2 pts):** A replicação ativa exige execução estritamente determinística em todas as réplicas para que, partindo do mesmo estado inicial e recebendo os mesmos pedidos na mesma ordem (`abcast`), todas produzam exatamente o mesmo estado final e resposta.\n   - **Fontes de não-determinismo (4 pts — 1 pt cada, ex.):** (i) concorrência e escalonamento de transações/*threads*; (ii) ordem de aquisição de *locks* e resolução de *deadlocks*; (iii) *aborts* locais não-determinísticos (timeouts, falta de memória, conflitos internos); (iv) leitura de relógios/timestamps, geradores aleatórios ou *triggers* dependentes do ambiente.\n   - **Impacto (1 pt):** Divergência silenciosa entre réplicas — clientes que leem de réplicas diferentes observam histórias incompatíveis (violando *1-copy-equivalence*).\n\n2. **Os 3 momentos críticos de falha do primário em *Primary-Backup* (6 pts — 2 pts cada):**\n   - **Momento 1 (antes da difusão/alteração visível):** Transparente para o cliente; o novo primário assume sem perda de consistência.\n   - **Momento 2 (durante a execução ou envio do `abcast`):** *Pode não ser transparente* para o cliente, pois é incerto se o `abdelivery` chegou a ocorrer nas restantes réplicas.\n   - **Momento 3 (após `abdelivery` nos *backups*, mas antes do `reply` ao cliente):** *Não é transparente* para o cliente (sem mecanismos extra de *fail-over* de resposta / deduplicação por `request id`).\n\n3. **Mapeamento no Modelo Funcional de 5 Fases (6 pts — 3 pts cada):**\n   - **Replicação Ativa:** Fases **1 → 2 → 3 → 5** (omite a **Fase 4 — *Agreement coordination***, pois a ordenação ocorre *antes* da execução via `abcast`).\n   - **Replicação Passiva:** Fases **1 → 3 → 4 → 5** (omite a **Fase 2 — *Server coordination***, pois o primário executa primeiro e coordena o acordo/atualização *após* a execução via `abcast`).",
+        "en": "### Model answer and grading rubric (20 points)\n\n1. **Suitability of Active Replication for DBMS (8 pts):**\n   - **Direct answer (1 pt):** **No**, it is generally not suitable.\n   - **Core reason (2 pts):** Active replication requires strictly deterministic execution on all replicas so that, starting from the same initial state and receiving the same requests in the same order (`abcast`), all replicas produce the exact same final state and reply.\n   - **Sources of non-determinism (4 pts — 1 pt each, e.g.):** (i) concurrency and transaction/thread scheduling; (ii) lock acquisition order and deadlock resolution; (iii) local non-deterministic aborts (timeouts, memory pressure, internal conflicts); (iv) clock/timestamp functions, random generators, or environment-dependent triggers.\n   - **Impact (1 pt):** Silent divergence across replicas — clients reading from different replicas observe incompatible histories (violating *1-copy-equivalence*).\n\n2. **The 3 critical primary failure moments in *Primary-Backup* (6 pts — 2 pts each):**\n   - **Moment 1 (before broadcast/visible change):** Transparent to the client; failover occurs cleanly.\n   - **Moment 2 (during execution or `abcast` transmission):** *Might not be transparent*, since it is uncertain whether `abdelivery` occurred on the backups.\n   - **Moment 3 (after `abdelivery` on backups, before sending `reply`):** *Not transparent* to the client (without additional reply-failover / `request id` deduplication).\n\n3. **Mapping onto the 5-Phase Functional Model (6 pts — 3 pts each):**\n   - **Active Replication:** Phases **1 → 2 → 3 → 5** (omits **Phase 4 — *Agreement coordination***, since ordering happens *before* execution via `abcast`).\n   - **Passive Replication:** Phases **1 → 3 → 4 → 5** (omits **Phase 2 — *Server coordination***, since the primary executes first and coordinates updates *after* execution via `abcast`)."
+      },
+      "explanation": {
+        "pt": "Foque a sua argumentação nas causas estruturais, evitando repetir descrições genéricas sem ligar à consistência e às fases do modelo.",
+        "en": "Focus your argument on structural causes, avoiding generic descriptions unconnected to consistency and the phases of the model."
+      }
+    },
+    {
+      "id": 37,
+      "type": "written",
+      "question": {
+        "pt": "**(Síntese — 20 pontos)** Considere a replicação estritamente consistente de bases de dados:\n\n1. Compare, focando-se nas **diferenças**, os protocolos otimistas **Postgres-R** e **DataBase State Machine (DBSM)** (primitivas de comunicação de grupo, número de rondas, local da decisão de *commit*/*abort*).\n2. Considere duas transações $T_a$ e $T_b$ submetidas simultaneamente a réplicas distintas que **escrevem no mesmo subconjunto de itens**. Explique como a **execução conservadora** e a **execução otimista** garantem a correção.\n3. Apenas para a **execução otimista** (sem outros conflitos externos), indique qual(is) dos 4 desfechos pode(m) ocorrer — **(a)** sucesso de ambas, **(b)** falha de ambas, **(c)** sucesso de $T_a$ e falha de $T_b$, **(d)** sucesso de $T_b$ e falha de $T_a$ — justificando cada caso.",
+        "en": "**(Synthesis — 20 points)** Consider strictly consistent database replication:\n\n1. Compare, focusing on **differences**, the optimistic protocols **Postgres-R** and **DataBase State Machine (DBSM)** (group communication primitives, number of rounds, where the commit/abort decision is made).\n2. Consider two transactions $T_a$ and $T_b$ submitted simultaneously to distinct replicas that **write to the same subset of items**. Explain how **conservative execution** and **optimistic execution** guarantee correctness.\n3. For **optimistic execution** only (absent other external conflicts), state which of the 4 outcomes can occur — **(a)** both succeed, **(b)** both fail, **(c)** $T_a$ succeeds and $T_b$ fails, **(d)** $T_b$ succeeds and $T_a$ fails — justifying each case."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo e critérios de avaliação (20 pontos)\n\n1. **Comparação Postgres-R vs DBSM (7 pts):**\n   - **Semelhança base (1 pt):** Ambos seguem replicação passiva otimista (executam primeiro e usam `atomic mcast` após execução) e garantem *1-copy-equivalence*.\n   - **Primitivas e rondas (3 pts):** **Postgres-R** utiliza **`atomic mcast` + `reliable mcast`** (segunda ronda de comunicação para difundir a atualização/decisão após a resolução local de conflitos). **DBSM** utiliza apenas **`atomic mcast`**, transportando *read-set*, *write-set* e atualizações numa só difusão ordenada.\n   - **Decisão e simetria (3 pts):** Em **DBSM**, cada réplica executa exatamente o mesmo **teste de certificação determinístico local** sobre a mensagem entregue e decide igualmente *commit* ou *abort* sem mensagens adicionais. Em **Postgres-R**, a validação e a propagação do resultado envolvem coordenação adicional via `reliable mcast`.\n\n2. **Cenário $T_a$ e $T_b$ — Conservadora vs Otimista (6 pts — 3 pts cada):**\n   - **Execução Conservadora:** Usa `atomic mcast` **antes** da execução para ordenar $T_a$ e $T_b$ (ambas pertencem à mesma *conflict class*). A segunda só inicia execução depois de a primeira concluir e propagar o efeito, evitando conflito concorrente e preservando *1-copy-equivalence*.\n   - **Execução Otimista:** Permite executar $T_a$ e $T_b$ **concorrentemente** nas respetivas réplicas. Após a execução, usa `atomic mcast` para estabelecer uma ordem total entre elas; o teste de certificação/validação aprova a primeira e aborta a segunda por interseção nos itens escritos.\n\n3. **Análise dos 4 desfechos na execução otimista (7 pts):**\n   - **(a) Sucesso de ambas — IMPOSSÍVEL (2 pts):** Violaria consistência (*1-copy-equivalence* / *lost update*), pois executaram sobre estados pré-execução concorrentes e escrevem nos mesmos itens ($WS(T_a) \\cap WS(T_b) \\neq \\emptyset$).\n   - **(b) Falha de ambas — NÃO ocorre pelo conflito mútuo (2 pts):** A primeira entregue pelo `atomic mcast` não tem conflito com nenhuma transação concorrente anterior, logo é aprovada (só poderia falhar por fatores/conflitos externos ao par).\n   - **(c) Sucesso de $T_a$, falha de $T_b$ — POSSÍVEL (1.5 pts):** Ocorre se $T_a$ for entregue antes de $T_b$ pelo `atomic mcast`.\n   - **(d) Sucesso de $T_b$, falha de $T_a$ — POSSÍVEL (1.5 pts):** Ocorre se $T_b$ for entregue antes de $T_a$ pelo `atomic mcast`.",
+        "en": "### Model answer and grading rubric (20 points)\n\n1. **Postgres-R vs DBSM comparison (7 pts):**\n   - **Shared foundation (1 pt):** Both follow optimistic passive replication (execute first, `atomic mcast` afterwards) and guarantee *1-copy-equivalence*.\n   - **Primitives and rounds (3 pts):** **Postgres-R** uses **`atomic mcast` + `reliable mcast`** (a second round to disseminate the update/decision after local conflict resolution). **DBSM** uses only **`atomic mcast`**, carrying read-set, write-set, and updates in one ordered broadcast.\n   - **Decision and symmetry (3 pts):** In **DBSM**, every replica executes the exact same **deterministic local certification test** upon delivery and reaches the same commit/abort decision without extra messages. In **Postgres-R**, validation and outcome propagation require the extra `reliable mcast` step.\n\n2. **Scenario $T_a$ and $T_b$ — Conservative vs Optimistic (6 pts — 3 pts each):**\n   - **Conservative Execution:** Uses `atomic mcast` **before** execution to order $T_a$ and $T_b$ (they share a conflict class). The second starts only after the first finishes and propagates updates, preventing concurrent conflict and preserving *1-copy-equivalence*.\n   - **Optimistic Execution:** Lets $T_a$ and $T_b$ execute **concurrently** on their respective replicas. After execution, `atomic mcast` establishes a total order; certification/validation commits the first and aborts the second due to overlapping written items.\n\n3. **Analysis of the 4 outcomes in optimistic execution (7 pts):**\n   - **(a) Both succeed — IMPOSSIBLE (2 pts):** Would violate consistency (*1-copy-equivalence* / *lost update*), as both ran concurrently on pre-execution snapshots and write the same items ($WS(T_a) \\cap WS(T_b) \\neq \\emptyset$).\n   - **(b) Both fail — DOES NOT occur from mutual conflict (2 pts):** The first transaction delivered by `atomic mcast` has no prior conflicting concurrent transaction and commits (it could only abort due to external conflicts/faults).\n   - **(c) $T_a$ succeeds, $T_b$ fails — POSSIBLE (1.5 pts):** Occurs when `atomic mcast` delivers $T_a$ before $T_b$.\n   - **(d) $T_b$ succeeds, $T_a$ fails — POSSIBLE (1.5 pts):** Occurs when `atomic mcast` delivers $T_b$ before $T_a$."
+      },
+      "explanation": {
+        "pt": "Compare sempre as primitivas usadas e a ordem entre execução e `atomic mcast` antes de concluir sobre os desfechos de conflito.",
+        "en": "Always compare the primitives used and the ordering between execution and `atomic mcast` before concluding on conflict outcomes."
+      }
+    },
+    {
+      "id": 38,
+      "type": "written",
+      "question": {
+        "pt": "**(Síntese — 20 pontos)** Desenhe um protocolo de **certificação otimista** para uma base de dados chave-valor que suporte `read(k)` e `append(k, v)`, garantindo **Strict Serializability**:\n\n1. Especifique exatamente que informação deve ser enviada na entrada ordenada (`atomic mcast` / log) — não inclua o código SQL/transação para reexecução.\n2. Formule rigorosamente o **teste determinístico de certificação** aplicado por cada réplica ao entregar a transação $T$ executada na versão/índice de snapshot $s(T)$.\n3. Demonstre, com um contraexemplo concreto para cada caso, que anomalia aparece quando:\n   - (a) o teste verifica **apenas o `read-set`**;\n   - (b) o teste verifica **apenas o `write-set`** (*Snapshot Isolation*);\n   - (c) transações **só de leitura** são respondidas imediatamente pelo delegado sem passar pela ordem total.",
+        "en": "**(Synthesis — 20 points)** Design an **optimistic certification** protocol for a key-value database supporting `read(k)` and `append(k, v)`, guaranteeing **Strict Serializability**:\n\n1. Specify exactly what information must be included in the ordered entry (`atomic mcast` / log) — do not include the raw transaction for re-execution.\n2. Rigorously state the **deterministic certification test** applied by each replica upon delivering transaction $T$ executed against snapshot version/index $s(T)$.\n3. Demonstrate, with one concrete counterexample for each case, which anomaly appears when:\n   - (a) the test checks **only the `read-set`**;\n   - (b) the test checks **only the `write-set`** (*Snapshot Isolation*);\n   - (c) **read-only** transactions are answered immediately by the delegate without going through the total order."
+      },
+      "solution": {
+        "pt": "### Resposta-modelo e critérios de avaliação (20 pontos)\n\n1. **Conteúdo da entrada ordenada (5 pts):**\n   - `tx_id` / `request_id` (para identificar e responder ao cliente certo),\n   - `s(T)`: índice/versão do *snapshot* local sobre o qual o delegado executou $T$,\n   - `read-set` $RS(T)$: conjunto de chaves lidas por $T$,\n   - `write-set` $WS(T)$: mapa de chaves escritas para os respetivos **novos valores** produzidos (ex.: `x -> [1, 3]`),\n   - Valores lidos (ou resposta pré-calculada) para devolver ao cliente caso seja aprovada.\n\n2. **Teste determinístico de certificação (6 pts):**\n   - Seja $C_{after}(s(T))$ o conjunto de chaves escritas (`write-set`) por todas as transações **confirmadas (*committed*)** com índice estritamente superior a $s(T)$ e inferior ao índice atual de $T$.\n   - A réplica **aborta** $T$ se $(RS(T) \\cup WS(T)) \\cap C_{after}(s(T)) \\neq \\emptyset$.\n   - Caso contrário, **confirma (*commit*)** $T$, instala atomicamente as entradas de $WS(T)$, regista o índice atual como última versão escrita para cada chave em $WS(T)$ e avança a versão.\n   - Todas as réplicas chegam exatamente à mesma decisão porque partem do mesmo histórico de commits e recebem $T$ no mesmo índice ordenado.\n\n3. **Contraexemplos das 3 omissões (9 pts — 3 pts cada):**\n   - **(a) Apenas `read-set` (`lost update`):** Duas escritas cegas concorrentes $T_a=[\\text{append}(x,1)]$ e $T_b=[\\text{append}(x,2)]$ sobre $x=[]$ têm ambas $RS = \\emptyset$. Ambas passam na certificação e a segunda sobrescreve $x$ com $[2]$, perdendo o *append* de $T_a$.\n   - **(b) Apenas `write-set` (*Snapshot Isolation* / `write-skew` `G2-item`):** Com $x=[], y=[]$, $T_1=[r(x)\\to[],\\; \\text{append}(y,1)]$ e $T_2=[r(y)\\to[],\\; \\text{append}(x,2)]$. Os *write-sets* $\\{y\\}$ e $\\{x\\}$ são disjuntos, logo ambas fazem *commit*, embora nenhuma ordem serial explique que ambas leram listas vazias.\n   - **(c) Leituras locais sem log (*stale read* / `-realtime`):** Um cliente confirma uma escrita $W(x,1)$ na réplica $R_1$ e imediatamente lê $x$ numa réplica atrasada $R_2$ que responde localmente com $x=[]$ antes de instalar o log de $W$, violando a ordem em tempo real.",
+        "en": "### Model answer and grading rubric (20 points)\n\n1. **Ordered entry contents (5 pts):**\n   - `tx_id` / `request_id` (to match and reply to the submitting client),\n   - `s(T)`: local snapshot version/index against which the delegate executed $T$,\n   - `read-set` $RS(T)$: set of keys read by $T$,\n   - `write-set` $WS(T)$: map from written keys to their **new values** produced (e.g. `x -> [1, 3]`),\n   - Values read (or precomputed reply) to return to the client if committed.\n\n2. **Deterministic certification test (6 pts):**\n   - Let $C_{after}(s(T))$ be the set of keys written (`write-set`) by all **committed** transactions at log indices strictly greater than $s(T)$ and less than $T$'s current index.\n   - A replica **aborts** $T$ if $(RS(T) \\cup WS(T)) \\cap C_{after}(s(T)) \\neq \\emptyset$.\n   - Otherwise, it **commits** $T$, atomically installs $WS(T)$, records the current index as the last commit version for each key in $WS(T)$, and advances the version.\n   - Every replica reaches the exact same decision because all share the same committed history and receive $T$ at the same ordered index.\n\n3. **Counterexamples for the 3 omissions (9 pts — 3 pts each):**\n   - **(a) `read-set` only (`lost update`):** Two concurrent blind writes $T_a=[\\text{append}(x,1)]$ and $T_b=[\\text{append}(x,2)]$ on $x=[]$ both have $RS = \\emptyset$. Both pass certification and the second overwrites $x$ with $[2]$, losing $T_a$'s append.\n   - **(b) `write-set` only (*Snapshot Isolation* / `write-skew` `G2-item`):** Starting from $x=[], y=[]$, $T_1=[r(x)\\to[],\\; \\text{append}(y,1)]$ and $T_2=[r(y)\\to[],\\; \\text{append}(x,2)]$. Write-sets $\\{y\\}$ and $\\{x\\}$ are disjoint, so both commit even though no serial order explains both observing empty lists.\n   - **(c) Local reads without log (`stale read` / `-realtime`):** A client commits write $W(x,1)$ on replica $R_1$ and immediately reads $x$ from a lagging replica $R_2$ that serves $x=[]$ locally before installing $W$'s log entry, violating real-time order."
+      },
+      "explanation": {
+        "pt": "Um teste de certificação completo para *strict serializability* exige verificar interseção contra `read-set` e `write-set` **e** ordenar também leituras puras.",
+        "en": "A complete certification test for *strict serializability* requires checking overlap against both `read-set` and `write-set` **and** ordering read-only transactions as well."
+      }
+    }
+  ]
+}
